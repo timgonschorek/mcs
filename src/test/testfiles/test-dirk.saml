@@ -1,0 +1,10 @@
+component main
+
+	state: [0..2] init 0;
+	
+	state < 2 -> choice: ((state' = state + 1));
+	state = 2 -> choice: ((state' = 2));
+
+endcomponent
+
+NUSMVSPEC !EF (main.state = 1);
