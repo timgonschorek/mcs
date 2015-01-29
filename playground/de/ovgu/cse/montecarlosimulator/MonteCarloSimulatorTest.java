@@ -1,18 +1,13 @@
 package de.ovgu.cse.montecarlosimulator;
 
-import java.io.FileInputStream;
-import java.io.FileNotFoundException;
-import java.io.IOException;
 import java.math.BigDecimal;
 
 import org.eclipse.emf.common.util.EList;
 import org.eclipse.xtext.nodemodel.util.NodeModelUtils;
-import org.eclipse.xtext.validation.CheckMode;
 
 import de.ovgu.cse.vecs.saml.SamlSystem;
 import de.ovgu.cse.vecs.saml.exceptions.SamlTransformationException;
 import de.ovgu.cse.vecs.saml.exceptions.ValidationException;
-import de.ovgu.cse.vecs.saml.helper.SamlAstHelper;
 import de.ovgu.cse.vecs.saml.modification.translation.saml.SamlTranslator;
 import de.ovgu.cse.vecs.saml.saml.Component;
 import de.ovgu.cse.vecs.saml.saml.Declaration;
@@ -89,24 +84,5 @@ public class MonteCarloSimulatorTest {
 	}
 	
 
-
-	    
-    private static SamlSystem getSamlSystemFromFile( String path ){
-        FileInputStream fis = null;
-        SamlSystem imported = null;
-        try {
-            fis = new FileInputStream( path );
-            imported = SamlAstHelper.parseStream(fis, CheckMode.NORMAL_AND_FAST );
  
-        } catch (FileNotFoundException e1) {
-            e1.printStackTrace();
-            System.err.println( "Problems while loading the file " + path );
-        }
-        catch (IOException e) {
-            e.printStackTrace();
-            System.err.println( "AST-Helper could not parse FileInputStream: " + fis.toString() );
-        }
-        
-        return imported;
-    }	    
 }

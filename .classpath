@@ -68,5 +68,6 @@
 	<classpathentry kind="lib" path="C:/Program Files/eclipse/plugins/org.eclipse.emf.mwe2.lib_2.6.0.v201405200714.jar"/>
 	<classpathentry kind="lib" path="C:/Program Files/eclipse/plugins/org.eclipse.emf.mwe2.runtime_2.6.0.v201405200714.jar"/>
 	<classpathentry kind="lib" path="C:/Program Files/eclipse/plugins/org.eclipse.emf_2.6.0.v20140519-0339.jar"/>
+	<classpathentry combineaccessrules="false" kind="src" path="/vecs-simulator"/>
 	<classpathentry kind="output" path="bin"/>
 </classpath>
