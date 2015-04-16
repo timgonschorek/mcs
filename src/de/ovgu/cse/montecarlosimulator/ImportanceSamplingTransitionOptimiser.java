@@ -42,7 +42,7 @@ public class ImportanceSamplingTransitionOptimiser {
 	private double epsFF= 1e-30;
 	private double epsGS= 1e-10;
 	
-	private int maxiter = 2;    // maximale Anzahl der Iterationen
+	private int maxiter = 30;    // maximale Anzahl der Iterationen
 	
 	private String log;    // report from the calculation
 	
@@ -145,23 +145,29 @@ public class ImportanceSamplingTransitionOptimiser {
 		int i,j,k;		
 		// calc S		
 		for(i=0;i<this.m;i++){   // Durchläuft Anzahl der Pfade
-			S[i]=1.0;
+			S[i]=-1.0;
 			for(j=0;j<this.l;j++) {  //Durchläuft die Pfadlänge-1 ( mal Komponentenazahl)
-				S[i]*=-this.p[this.pt[i][j]]*this.p[this.pt[i][j]]/(ps[this.pt[i][j]]*ps[this.pt[i][j]]);
+				S[i]*=this.p[this.pt[i][j]] * this.p[this.pt[i][j]] / (ps[this.pt[i][j]] * ps[this.pt[i][j]]);
 			}		
 		}			
 		// calc r		
-		for(i=0;i<this.m;i++)
-			for(j=0;j<this.l;j++) {
+		for(i=0;i<this.m;i++) {
+			for(j=0;j<this.n;j++) {
 				r[i][j]=0.0;
+			}
+		
+			for(j=0;j<this.l;j++) {
+	
                 h=1.0;
-                for(k=0;k<this.l;k++)
+                for(k=0;k<this.l;k++) {
                 	if(k!=j) {
                 		h*=ps[this.pt[i][k]];
                 	}
+                }
                 r[i][this.pt[i][j]]+=h;
                 	
-                }             	
+            }             	
+		}
 		// product from S and r	
 		for(k=0;k<this.n;k++) {
 			dF[k]=0.0;
@@ -246,7 +252,7 @@ public class ImportanceSamplingTransitionOptimiser {
 		int[] Rand = new int[this.n];
 		int[] plR = new int[this.n];
 		
-		for(i=0;i<this.n;i++)           // start initialisation
+		for(i=0;i<this.n;i++)           // start initialization
 			   a_ps[i]=this.p[i];
 		
 		for(i=0;i<this.maxiter;i++) {
@@ -271,7 +277,7 @@ public class ImportanceSamplingTransitionOptimiser {
 			
 			//wo liegt a_ps auf dem Rand?
 			for(j=0;j<this.n;j++) {
-				if (a_ps[j]-this.pm[j]<this.epsR)
+				if (a_ps[j]-this.pm[j] < this.epsR)
 			    	Rand[j]=1;
 				else
 			        Rand[j]=0;
@@ -288,13 +294,18 @@ public class ImportanceSamplingTransitionOptimiser {
 				if(plR[j]==0)
 					dF[j]=0.0;         // set to zero, all values for dimensions which must not change
 	
-			dF=keep_allnorm(dF,this.pl);
+			for(j=0;j<this.n;j++)
+				if(this.pl[j]==0)
+					plR[j]=0;         // set to zero, all values for dimensions which must not change
+	
+			dF=keep_allnorm(dF,plR);
 			
 			h=0.0;
 			for(j=0;j<this.n;j++)
 				h+=dF[j]*dF[j];
 			this.log+="\nSquare Sum dF = "+h;
 			if(h<this.epsFF){
+				this.log+="\nSquare Sum dF too small";
 				Fertig=true;
 				break;
 			}
@@ -305,13 +316,14 @@ public class ImportanceSamplingTransitionOptimiser {
 			for(j=0;j<this.n;j++) {
 				if (dF[j]==0.0) continue;
 				if (Rand[j]==1) continue;
-				maxl=dF[j]/(a_ps[j]-pm[j]);
+				maxl=dF[j]/(a_ps[j] - this.pm[j]);
 				if (maxl>max) {
 					max=maxl;
 					maxj=j;
 				}
 			}
-			if(max==0) {
+			if(max==0.0) {
+				this.log+="\nno intersection with border";
 				Fertig=true;
 			    break;
 			} 
@@ -439,6 +451,9 @@ public class ImportanceSamplingTransitionOptimiser {
 		      }
 		}
 		
+		if (Fertig!=true) {
+			this.log+="too few Iteration steps!";
+		}
 				
 		this.log+= "\nn= " + this.n + " m= " + this.m + " l= " + this.l + "\nFertig" ;
 		

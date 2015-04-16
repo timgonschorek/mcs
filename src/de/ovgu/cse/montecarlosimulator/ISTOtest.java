@@ -16,7 +16,7 @@ public class ISTOtest {
 		
 		double[] pm = new double[n];
 		for (i=0;i<n;i++) 
-			pm[i]=0.001;
+			pm[i]=0.01;
 		
 		int[] pl = {0, 1, 0, 1, 0, 0, 0,
 			        0, 0, 1, 0, 0, 1, 0,
