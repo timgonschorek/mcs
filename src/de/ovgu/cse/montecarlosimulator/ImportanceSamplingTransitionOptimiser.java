@@ -25,17 +25,22 @@ public class ImportanceSamplingTransitionOptimiser {
 	
 	private int[] pv;     // all those indices with probabilities from the same
 	                      // distribution have the same integer value in this vector
-	                      // the numbers starting with 1 up to the numbers ob distributions
+	                      // the numbers starting with 1 up to the numbers of distributions
 	                      // must used
 	
-	private int m=0;      // number of pathes given in the table pt[][]
-	private int l=0;      // general path length. 
+	
 	private int[][] pt;   // table of indices of those probabilities from p[] or ps[],
 	                      // which contributed to the total path probability
 						  // Index start with 0
+	private int m=0;      // number of paths given in the table pt[][], the value gets extracted from pt[][]
+	private int l=0;      // general path length(times the number of components in the VECS model),
+                          //	the value gets extracted from pt[][]
+	     
 	
-	private double[] ps;  // vector with all probabilities to use in the MonteCarlo
+	
+	private double[] ps;  // result vector with all probabilities to use later in the MonteCarlo
 	                      // Simulation with ImportanceSampling
+	
 	
 	private double eps = 1e-6;  // tiny-Values needed in the algorithm
 	private double epsR= 1e-10; 
@@ -44,7 +49,7 @@ public class ImportanceSamplingTransitionOptimiser {
 	
 	private int maxiter = 30;    // maximale Anzahl der Iterationen
 	
-	private String log;    // report from the calculation
+	private String log;          // report from the calculation
 	
 
 	
@@ -81,9 +86,14 @@ public class ImportanceSamplingTransitionOptimiser {
 	}
 
 	public void setPt(int[][] pt) {
+		int i;
 		
 		this.m=pt.length;
 		this.l=pt[0].length;
+		
+		for(i=1;i<this.m;i++)
+			if ( pt[i].length != this.l)
+				throw new IllegalArgumentException( "Length of all paths in pt needs to be the same"); 
 		
 		this.pt = pt;
 	}
@@ -127,9 +137,9 @@ public class ImportanceSamplingTransitionOptimiser {
 		double h;
 		int i,j;
 		
-		for(i=0; i<this.m; i++){  // Durchläuft Anzahl der Pfade			
+		for(i=0; i<this.m; i++){  // i goes from 0 to the numer of paths			
 			h=1.0;		
-			for(j=0;j<this.l;j++) {  //Durchläuft die Pfadlänge-1 ( mal Komponentenazahl)
+			for(j=0;j<this.l;j++) {  //j goes from 0 to the length of paths minus one ( times the number of componets in des VECS-model)
 				h*=this.p[this.pt[i][j]]*this.p[this.pt[i][j]]/ps[this.pt[i][j]];
 			}		
 			F+=h;			
@@ -144,9 +154,9 @@ public class ImportanceSamplingTransitionOptimiser {
 		double h;
 		int i,j,k;		
 		// calc S		
-		for(i=0;i<this.m;i++){   // Durchläuft Anzahl der Pfade
+		for(i=0;i<this.m;i++){   // i goes from 0 to the numer of paths	
 			S[i]=-1.0;
-			for(j=0;j<this.l;j++) {  //Durchläuft die Pfadlänge-1 ( mal Komponentenazahl)
+			for(j=0;j<this.l;j++) {  //j goes from 0 to the length of paths minus one ( times the number of componets in des VECS-model)
 				S[i]*=this.p[this.pt[i][j]] * this.p[this.pt[i][j]] / (ps[this.pt[i][j]] * ps[this.pt[i][j]]);
 			}		
 		}			
@@ -176,11 +186,6 @@ public class ImportanceSamplingTransitionOptimiser {
 		}		
 		return dF;
 	}
-	
-	private double abs(double x) {
-		return x>0?x:-x;
-	}
-	
 	
 	private double[] keep_allnorm(double[] dF,int[] pl) {
 		int i,j;
@@ -231,7 +236,7 @@ public class ImportanceSamplingTransitionOptimiser {
 		this.log="";
 		int i,j;
 		int maxj, Flag;
-		double maxl, max,med;
+		double maxl, max, med;
 		double x0,x1,x2,x3,f1,f2;
 		
 		double R=0.61803399;             //golden ratio
@@ -373,7 +378,7 @@ public class ImportanceSamplingTransitionOptimiser {
 					bF=FUNK(b_ps);
 					
 					if(med<this.eps){
-						this.log+="\nmed zu nahe bei 0";
+						this.log+="\nSection med is to close to zero!";
 						Flag=1;
 						break;
 					}
@@ -398,7 +403,7 @@ public class ImportanceSamplingTransitionOptimiser {
 					bF=FUNK(b_ps);
 					
 					if(med<this.eps){
-						log+="\nmed zu nahe bei 1";
+						log+="\nSection med is to close to one!";
 						Flag=1;
 						break;
 					}	
@@ -413,7 +418,7 @@ public class ImportanceSamplingTransitionOptimiser {
 				
 			}
 			
-			// now golden ratio search
+			// now do the golden ratio search
 			
 			for(j=0;j<this.n;j++)
 				c_ps[j]=a_ps[j]- x1 *alpha*dF[j];
@@ -424,7 +429,7 @@ public class ImportanceSamplingTransitionOptimiser {
 			f2=FUNK(c_ps);
 	
 			
-			while(abs(x3-x0)>this.epsGS*(abs(x1)+abs(x2))) {
+			while(Math.abs(x3-x0)>this.epsGS*(Math.abs(x1)+Math.abs(x2))) {
 				if(f2<f1) {
 					x0=x1; x1=x2; x2=R*x1+C*x3;
 					
@@ -452,10 +457,10 @@ public class ImportanceSamplingTransitionOptimiser {
 		}
 		
 		if (Fertig!=true) {
-			this.log+="too few Iteration steps!";
+			this.log+="Too few Iteration steps!";
 		}
 				
-		this.log+= "\nn= " + this.n + " m= " + this.m + " l= " + this.l + "\nFertig" ;
+		this.log+= "\nn= " + this.n + " m= " + this.m + " l= " + this.l + "\nready" ;
 		
 		this.ps = new double[this.n];
 		
