@@ -1,0 +1,77 @@
+package de.ovgu.cse.montecarlosimulator;
+
+public class ISTODemo {
+
+	public static void main(String[] args) {
+		int i,j;
+		
+		int n=49;
+		double[] p = {0, 0.01 , 0   , 0.99, 0    , 0    , 0   ,
+				      0, 0    , 0.98, 0   , 0    , 0.02 , 0   ,
+				      0, 0    , 0   , 0.5 , 0.5  , 0    , 0   ,
+				      0, 0    , 0   , 1   , 0    , 0    , 0   , 
+				      0, 0	  ,	0.5	, 0.5 ,	0    , 0    , 0   ,  
+				      0, 0.495, 0   , 0   , 0.495, 0    , 0.01, 
+				      0, 0    , 0   , 0   , 0    , 0    , 1    };
+		
+		double[] pm = new double[n];
+		for (i=0;i<n;i++) 
+			pm[i]=0.01;
+		
+		int[] pl = {0, 1, 0, 1, 0, 0, 0,
+			        0, 0, 1, 0, 0, 1, 0,
+			        0, 0, 0, 1, 1, 0, 0,
+			        0, 0, 0, 0, 0, 0, 0, 
+			        0, 0, 1, 1,	0, 0, 0,  
+			        0, 1, 0, 0, 1, 0, 1, 
+			        0, 0, 0, 0, 0, 0, 0};
+		
+		int[] pv = {1, 1, 1, 1, 1, 1, 1, 
+				    2, 2, 2, 2, 2, 2, 2, 
+				    3, 3, 3, 3, 3, 3, 3,
+				    4, 4, 4, 4, 4, 4, 4, 
+				    5, 5, 5, 5, 5, 5, 5, 
+				    6, 6, 6, 6, 6, 6, 6, 
+				    7, 7, 7, 7, 7, 7, 7};
+		
+		int[][] pt = {{ 1, 12, 36, 12, 36, 12, 36, 12, 41}, //Start with zero
+				      { 1, 12, 36, 12, 36, 12, 41, 48, 48},
+				      { 1, 12, 36, 12, 41, 48, 48, 48, 48},
+				      { 1, 12, 41, 48, 48, 48, 48, 48, 48}};
+				     
+		double[] ps;
+		
+		String log;
+				
+		
+		
+		
+		ImportanceSamplingTransitionOptimiser ISTO = new ImportanceSamplingTransitionOptimiser();
+		
+		ISTO.Init(n);
+		
+		ISTO.setP(p);
+		ISTO.setPm(pm);
+		ISTO.setPl(pl);
+		ISTO.setPv(pv);
+		
+		ISTO.setPt(pt);
+		
+		
+		ISTO.ExcuteCalculation();
+		
+		
+		ps=ISTO.getPs();
+		log=ISTO.getLog();
+				
+		System.out.println(log);
+	
+		for(i=0;i<7;i++) {
+			for(j=0;j<7;j++)
+				System.out.print(Math.round(1000*(ps[7*i+j]))/1000.0+" ");
+			System.out.print("\n");
+		}
+		
+	}
+
+}
