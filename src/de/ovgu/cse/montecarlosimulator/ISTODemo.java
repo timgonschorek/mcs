@@ -16,7 +16,7 @@ public class ISTODemo {
 		
 		double[] pm = new double[n];
 		for (i=0;i<n;i++) 
-			pm[i]=0.01;
+			pm[i]=0.0000001;
 		
 		int[] pl = {0, 1, 0, 1, 0, 0, 0,
 			        0, 0, 1, 0, 0, 1, 0,
@@ -29,9 +29,9 @@ public class ISTODemo {
 		int[] pv = {1, 1, 1, 1, 1, 1, 1, 
 				    2, 2, 2, 2, 2, 2, 2, 
 				    3, 3, 3, 3, 3, 3, 3,
-				    4, 4, 4, 4, 4, 4, 4, 
+				    4, 4, 4, 4, 4, 4, 4,
 				    5, 5, 5, 5, 5, 5, 5, 
-				    6, 6, 6, 6, 6, 6, 6, 
+				    6, 6, 6, 6, 6, 6, 6,
 				    7, 7, 7, 7, 7, 7, 7};
 		
 		int[][] pt = {{ 1, 12, 36, 12, 36, 12, 36, 12, 41}, //Start with zero
@@ -46,14 +46,14 @@ public class ISTODemo {
 		
 		
 		
-		ImportanceSamplingTransitionOptimiser ISTO = new ImportanceSamplingTransitionOptimiser();
+		ImportanceSamplingTransitionOptimizer ISTO = new ImportanceSamplingTransitionOptimizer();
 		
 		ISTO.Init(n);
 		
 		ISTO.setP(p);
-		ISTO.setPm(pm);
-		ISTO.setPl(pl);
 		ISTO.setPv(pv);
+		ISTO.setPl(pl);
+		ISTO.setPm(pm);
 		
 		ISTO.setPt(pt);
 		
@@ -68,7 +68,7 @@ public class ISTODemo {
 	
 		for(i=0;i<7;i++) {
 			for(j=0;j<7;j++)
-				System.out.print(Math.round(1000*(ps[7*i+j]))/1000.0+" ");
+				System.out.print(Math.round(10000000*(ps[7*i+j]))/10000000.0+" ");
 			System.out.print("\n");
 		}
 		
