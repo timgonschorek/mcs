@@ -37,7 +37,7 @@ public class ImportanceSamplingTransitionOptimizer {
 
 	   // additional parameters which are needed for the algorithm:
 	
-	private int maxiter = 30;     // Maximal number of iterations which are done, if no other stop criteria occur
+	private int maxiter = 200;     // Maximal number of iterations which are done, if no other stop criteria occur
 	
     private double epsL = 1e-6;   // minimal distance from the middle point in minimum-bracketing from 0 or 1
     private double epsF = 1e-30;  // minimal allowed square of the modified gradient dF
