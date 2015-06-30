@@ -15,8 +15,8 @@ public class ISTODemo {
 				      0, 0    , 0   , 0   , 0    , 0    , 1    };
 		
 		double[] pm = new double[n];
-		for (i=0;i<n;i++) 
-			pm[i]=0.0000001;
+		for (i=0; i<n ; i++) 
+			pm[i]=0.0001;
 		
 		int[] pl = {0, 1, 0, 1, 0, 0, 0,
 			        0, 0, 1, 0, 0, 1, 0,
@@ -56,7 +56,7 @@ public class ISTODemo {
 		ISTO.setPm(pm);
 		
 		ISTO.setPt(pt);
-		
+		ISTO.setMaxiter(22);
 		
 		ISTO.ExcuteCalculation();
 		

@@ -275,6 +275,37 @@ public class ImportanceSamplingTransitionOptimizer {
 		}
 		return dF;
 	}
+	
+   private double[] just_keep_allnorm(double[] dF) {   // and use the vector this.pv
+		int i;
+		int maxpv = 0;
+		int[] anzpv;
+		double[] sumdF;
+		double rdF[] = new double[this.n];
+
+		for (i = 0; i < this.n; i++)
+			rdF[i] = dF[i];                            // copy dF
+
+		for (i = 0; i < this.n; i++)
+			if (this.pv[i] > maxpv)
+				maxpv = this.pv[i];                    // get number of distributions
+
+		anzpv = new int[maxpv + 1];
+		sumdF = new double[maxpv + 1];
+		
+		for (i = 1; i <= maxpv; i++) {
+			anzpv[i] = 0;
+			sumdF[i] = 0.0;
+		}
+		for (i = 0; i < this.n; i++) {
+			anzpv[this.pv[i]]++;                       // count the number ob entries per distribution
+			sumdF[this.pv[i]] += dF[i];                // add up all the values from the same distribution
+	    }
+		for (i = 0; i < this.n;i++) {
+			rdF[i] -= (sumdF[this.pv[i]] / anzpv[this.pv[i]]);   // subtract the average according to the distribution 
+		}                                                        // to make the sum zero.
+		return rdF;
+	}
 
 	private double[] keep_allnorm(double[] dF, int[] pl) {
 		int i, j;
@@ -332,7 +363,7 @@ public class ImportanceSamplingTransitionOptimizer {
 
 		double R = 0.61803399;                      // golden ratio
 		double C = 1.0 - R;
-		double h, alpha;
+		double h, alpha,sp;
 
 		boolean finish = false;
 
@@ -344,6 +375,7 @@ public class ImportanceSamplingTransitionOptimizer {
 		double[] c_dF = new double[this.n];
 		double[] b_ps = new double[this.n];
 		double bF;
+		double[] b_dF = new double[this.n];
 
 		int[] border = new int[this.n];
 		int[] plR = new int[this.n];
@@ -372,73 +404,68 @@ public class ImportanceSamplingTransitionOptimizer {
 				this.log += dF[j] + " ";
 			this.log += ")";
 
+			// 1)       Projection on constrain hyperspace
+			
+			b_dF=just_keep_allnorm(dF); 
+			
+			this.log += "\nb_dF= (";
 			for (j = 0; j < this.n; j++)
-				if (this.pl[j] == 0)
-					dF[j] = 0.0;                    // set to zero, all values for dimensions which
-									                // must not change
-
-			this.log += "\ndF1= (";
-			for (j = 0; j < this.n; j++)
-				this.log += dF[j] + " ";
+				this.log += b_dF[j] + " ";
 			this.log += ")";
-
-			dF = keep_allnorm(dF, this.pl);          // project the gradient on the constrain
-											         // and no change in directions which
-											         // do not allowed because of pl
-											         // pl was set from the calling class
-
-			this.log += "\ndF2= (";
-			for (j = 0; j < this.n; j++)
-				this.log += dF[j] + " ";
-			this.log += ")";
-
+			
+			// 2)       test if a_ps is on the border
+			
 			for (j = 0; j < this.n; j++) {          // where is a_ps on the border?
 				if (a_ps[j] - this.pm[j] <= 0.0)
 					border[j] = 1;                  // here 1 if it is on the border
 				else
 					border[j] = 0;                  // here 0 if it is not on the border
 			}
+	
+			// 3)      if border than plR -> 0
 
-			for (j = 0; j < this.n; j++) {          // where points -dF outward and a_ps
+			for (j = 0; j < this.n; j++) {          // where points -b_dF outward and a_ps
 											        // is on the border?
-				if ((border[j] == 1) && (dF[j] > 0.0))
+				if ((border[j] == 1) && (b_dF[j] > 0.0))
 					plR[j] = 0;                     // if yes, than set plR to 0
 				else
-					plR[j] = 1;                     // if no, than set plR to 1
+					plR[j] = 1;
 			}
 			
+			this.log += "\nplR1= (";
 			for (j = 0; j < this.n; j++)
-				if (plR[j] == 0)                    // if plR[j] is 0
-					dF[j] = 0.0;                    // set to zero, all values in dF for dimensions
-									                // which must not change
-			this.log += "\ndF3= (";
-			for (j = 0; j < this.n; j++)
-				this.log += dF[j] + " ";
+				this.log += plR[j] + " ";
 			this.log += ")";
 			
+			// 4)     if border or pl==0 -> plR ->0  // this are now the directions which must not change -> dF ->0
+			
+			for (j = 0; j < this.n; j++) 
+				if (this.pl[j]==0) 
+					plR[j] = 0;
+					
+			this.log += "\nplR2= (";
 			for (j = 0; j < this.n; j++)
-				if (this.pl[j] == 0)              // if pl[j] is 0
-					plR[j] = 0;                   // set to zero, all values in plR for dimensions
-								                  // which must not change
+				this.log += plR[j] + " ";
+			this.log += ")";
 
-			dF = keep_allnorm(dF, plR);           // project the gradient on the constrain
-										          // and no change in directions which do
-										          // not allowed because of plR
-										          // plR has now also those set to zero
-										          // which lies on the border
+			// 5) Projektion on constrain and active border and loced directions
+
+			dF = keep_allnorm(dF, plR);           
 			
 			this.log += "\ndF4= (";
 			for (j = 0; j < this.n; j++)
 				this.log += dF[j] + " ";
 			this.log += ")";
 
+			
+			
 			h = 0.0;
 			for (j = 0; j < this.n; j++)
 				h += dF[j] * dF[j];               // calculates the scalar product from the
-									              // modified gradient dF
-
+			
 			this.log += "\ndF*dF = " + h;
 
+			
 			if (h < this.epsF) {
 				this.log += "\n\nStop Iteration because:dF*dF too small!\n";
 				finish = true;
@@ -476,19 +503,17 @@ public class ImportanceSamplingTransitionOptimizer {
 			
 			   this.log += "\nborder section = c_ps= (";for (j = 0; j < this.n; j++) {this.log += c_ps[j] + " ";}this.log += ")";
 
-			   c_dF = dFUNCdps(c_ps);
+			   // now check, if minima is bejond the border on the searchedirection
 			   
-						
+			   c_dF = dFUNCdps(c_ps);
+			   		
+			   sp=0.0;
+			   
 			   for (j = 0; j < this.n; j++) {
-				  if (this.pl[j] == 0 || plR[j] == 0) {
-					 plR[j] = 0;
-					 c_dF[j] = 0.0;
-				  }
+				   sp+= c_dF[j] * dF[j];
 			   }
 			
-			   c_dF = keep_allnorm(c_dF, plR);
-
-				if (c_dF[maxj] > 0) {
+				if (sp > 0) {
 					this.log += "\nDo next iteration because minima on search direction is bejond the border.";
 					for (j = 0; j < this.n; j++)
 						a_ps[j] = c_ps[j];
