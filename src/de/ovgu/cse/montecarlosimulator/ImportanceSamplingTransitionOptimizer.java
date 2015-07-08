@@ -34,6 +34,16 @@ public class ImportanceSamplingTransitionOptimizer {
 						          // ps[], which contributed to the total path probability
 						          // Index start with 0
 	                              // the dimensions will extracted from the given array
+	                              // Each row represents one hazard path
+	
+	private int[][] pt2=null;    // table of indices of those probabilities from p[] or
+    							 // ps[], which contributed to the total path probability
+    							 // Index start with 0
+    							 // the dimensions will extracted from the given array
+    							 // Each row represents one non-hazard path
+	
+	private double weight=0;       // weight, how much the part from the non hazard-paths  
+	                             // weight again the part from the hazard-paths 
 
 	   // additional parameters which are needed for the algorithm:
 	
@@ -50,6 +60,11 @@ public class ImportanceSamplingTransitionOptimizer {
 	private int m = -1;           // number of paths given in the table pt[][], the value gets extracted from pt[][]
 	private int l = -1;           // general path length(times the number of components in the VECS model),
 						          // the value gets extracted from pt[][]
+	
+	private int m2 = -1;           // number of paths given in the table pt2[][], the value gets extracted from pt2[][]
+	private int l2 = -1;           // general path length(times the number of components in the VECS model),
+						          // the value gets extracted from pt2[][]
+
 
 	   // output, or results from the calculation: 
 
@@ -86,6 +101,16 @@ public class ImportanceSamplingTransitionOptimizer {
      	this.m=pt.length;
 		this.l=pt[0].length;
 		this.pt = pt;
+	}
+	
+	public void setPt2(int[][] pt2) {
+     	this.m2=pt2.length;
+		this.l2=pt2[0].length;
+		this.pt2 = pt2;
+	}
+	
+	public void setWeight(double weight) {
+		this.weight=weight;
 	}
 	
 // input functions to set the parameters for the algorithm and output functions to check there value
@@ -145,8 +170,11 @@ public class ImportanceSamplingTransitionOptimizer {
 		if( this.pm==null)
 			throw new IllegalArgumentException("The input pm is not set!");		
 		if( this.pt==null)
-			throw new IllegalArgumentException("The input pt is not set!");	
-		
+			throw new IllegalArgumentException("The input pt is not set!");
+		if( this.weight!=0.0)
+			if( this.pt2==null)
+				throw new IllegalArgumentException("The input pt2 is not set and Weight is not equal zero!");
+			
 		// check dimensions
 		if (this.p.length != this.n) 
 			throw new IllegalArgumentException("Dimension of p needs to be equal to n!");
@@ -161,6 +189,15 @@ public class ImportanceSamplingTransitionOptimizer {
 		for (i = 0; i < this.m; i++)
 			if (this.pt[i].length != this.l)
 				throw new IllegalArgumentException("Length of all paths in pt needs to be l!");
+		
+		if( this.weight!=0.0) {
+		   if (this.pt2.length != this.m2) 
+			   throw new IllegalArgumentException("number of path in pt2 needs to be equal to m2 and Weight is not equal zero!");			
+		   for (i = 0; i < this.m2; i++)
+			   if (this.pt2[i].length != this.l2)
+				   throw new IllegalArgumentException("Length of all paths in pt needs to be l2 and Weight is not equal zero!");
+		}
+		
 		
 		// check ranges of values
 		//p
@@ -192,6 +229,15 @@ public class ImportanceSamplingTransitionOptimizer {
 			for(j=0;j<this.l;j++)
 				if((this.pt[i][j]<0) || (this.pt[i][j]>=this.n))
 					throw new IllegalArgumentException("values in pt needs to be in the range 0 to dim probabilityvector -1!");
+		
+		// pt2
+		if( this.weight!=0.0) {
+			for(i=0;i<this.m2;i++)
+				for(j=0;j<this.l2;j++)
+					if((this.pt2[i][j]<0) || (this.pt2[i][j]>=this.n))
+						throw new IllegalArgumentException("values in pt2 needs to be in the range 0 to dim probabilityvector -1!");
+			
+		}
 
 		// check consistency
 		// p, pv
@@ -217,18 +263,28 @@ public class ImportanceSamplingTransitionOptimizer {
 // help functions for the calculation
 
 	public double FUNC(double[] ps) {     // public only for testfunction
-		double F, h;
+		double F, h1,h2;
 		int i, j;
 
 		F = 0;
 		for (i = 0; i < this.m; i++) {      // i goes from 0 to the number of paths
-			h = 1.0;
+			h1 = 1.0;
 			for (j = 0; j < this.l; j++) {  // j goes from 0 to the length of paths minus one ( times the
 											// number of components in the VECS-model)
-				h *= this.p[this.pt[i][j]] * this.p[this.pt[i][j]]
+				h1 *= this.p[this.pt[i][j]] * this.p[this.pt[i][j]]
 						/ ps[this.pt[i][j]];
 			}
-			F += h;
+			F += h1;
+		}
+		if (this.weight!=0.0) {
+			for (i = 0; i < this.m2; i++) {      // i goes from 0 to the number of paths
+				h2 = this.weight;
+				for (j = 0; j < this.l2; j++) {  // j goes from 0 to the length of paths minus one ( times the
+												// number of components in the VECS-model)
+					h2 *= ps[this.pt2[i][j]];
+				}
+				F += h2;
+			}	
 		}
 		return F;
 	}
@@ -237,6 +293,8 @@ public class ImportanceSamplingTransitionOptimizer {
 		double[] dF = new double[this.n];
 		double[] S = new double[this.m];
 		double[][] r = new double[this.m][this.n];
+		double[] S2 = null;
+		double[][] r2 = null;
 		double h;
 		int i, j, k;
 
@@ -273,6 +331,42 @@ public class ImportanceSamplingTransitionOptimizer {
 			for (i = 0; i < this.m; i++)
 				dF[k] += S[i] * r[i][k];
 		}
+		
+		// if weight != 0 than add part from the non-hazard-paths 
+		if (this.weight!=0.0) {
+			S2 = new double[this.m2];
+			r2 = new double[this.m2][this.n];
+
+			// calc S2
+			for (i = 0; i < this.m; i++) {       // i goes from 0 to the number of paths
+				S[i] = this.weight;
+			}
+			// calc r2
+			for (i = 0; i < this.m2; i++) {
+				for (j = 0; j < this.n; j++) {
+					r2[i][j] = 0.0;
+				}
+
+				for (j = 0; j < this.l2; j++) {
+
+					h = 1.0;
+					for (k = 0; k < this.l2; k++) {
+						if (k != j) {
+							h *= ps[this.pt2[i][k]];
+						}
+					}
+					r2[i][this.pt2[i][j]] += h;
+
+				}
+			}
+			// add product from S2 and r2
+			for (k = 0; k < this.n; k++) {
+				for (i = 0; i < this.m2; i++)
+					dF[k] += S2[i] * r2[i][k];
+			}
+
+		}
+		
 		return dF;
 	}
 	
