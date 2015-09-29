@@ -7,4 +7,4 @@ component main
 
 endcomponent
 
-NUSMVSPEC !EF (main.state = 1);
+SPEC !EF (main.state = 1);
