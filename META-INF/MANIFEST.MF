@@ -1,0 +1,16 @@
+Manifest-Version: 1.0
+Bundle-ManifestVersion: 2
+Bundle-Name: montecarlosimulator
+Bundle-SymbolicName: montecarlosimulator
+Bundle-Version: 1.0.0.qualifier
+Export-Package: de.ovgu.cse.montecarlosimulator,
+ de.ovgu.cse.montecarlosimulator.model,
+ de.ovgu.cse.montecarlosimulator.pathSimulation,
+ de.ovgu.cse.montecarlosimulator.simulator,
+ de.ovgu.cse.montecarlosimulator.simulator.decisionstrategy,
+ de.ovgu.cse.montecarlosimulator.tests,
+ de.ovgu.cse.montecarlosimulator.util,
+ test.testfiles
+Require-Bundle: org.eclipse.xtext;bundle-version="2.9.0",
+ de.ovgu.cse.vecs.saml;bundle-version="2.19.3",
+ org.eclipse.xtext.junit4;bundle-version="2.9.0"
