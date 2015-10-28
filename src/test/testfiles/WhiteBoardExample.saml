@@ -9,6 +9,7 @@ component whiteboardExample
 	wbExState = 6 -> 1   :(wbExState' = 6);
 endcomponent
 
+SPEC !F(whiteboardExample.wbExState = 6);
 //Hazard: wbExState = 6 
 //pathLength 10
 //batch 1000

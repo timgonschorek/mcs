@@ -7,4 +7,4 @@ component main
 
 endcomponent
 
-SPEC !EF (main.state = 1);
+SPEC !F (main.state = 1);

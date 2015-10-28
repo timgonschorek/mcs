@@ -14,3 +14,4 @@ Export-Package: de.ovgu.cse.montecarlosimulator,
 Require-Bundle: org.eclipse.xtext;bundle-version="2.9.0",
  de.ovgu.cse.vecs.saml;bundle-version="2.19.3",
  org.eclipse.xtext.junit4;bundle-version="2.9.0"
+Import-Package: de.ovgu.cse.vecs.saml.ui.internal

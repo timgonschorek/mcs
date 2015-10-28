@@ -1,20 +1,42 @@
 package de.ovgu.cse.montecarlosimulator.pathSimulation;
 
+import java.io.BufferedReader;
 import java.io.File;
+import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.io.StringReader;
+import java.nio.charset.Charset;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Future;
 
+import org.eclipse.emf.common.util.EList;
+
+import de.ovgu.cse.montecarlosimulator.ImportanceSamplingTransitionOptimizer;
 import de.ovgu.cse.vecs.saml.SamlSystem;
 import de.ovgu.cse.vecs.saml.exceptions.SamlException;
 import de.ovgu.cse.vecs.saml.external.modelchecking.TranslationResult;
+import de.ovgu.cse.vecs.saml.external.modelchecking.smv.nusmv.NuSMVAdaptor;
+import de.ovgu.cse.vecs.saml.external.modelchecking.smv.nusmv.structure.NuSMVCounterExample;
+import de.ovgu.cse.vecs.saml.external.modelchecking.smv.nusmv.structure.NuSMVResult;
+import de.ovgu.cse.vecs.saml.external.modelchecking.smv.nusmv.structure.ParsedNuSMVOutput;
 import de.ovgu.cse.vecs.saml.external.modelchecking.smv.nuxmv.NuXMVAdaptor;
+import de.ovgu.cse.vecs.saml.helper.ValueParseHelper;
 import de.ovgu.cse.vecs.saml.helper.modification.ModificationStack;
 import de.ovgu.cse.vecs.saml.helper.parsing.SamlParseHelper;
 import de.ovgu.cse.vecs.saml.modification.translation.nusmv.NuSMVTranslator;
+import de.ovgu.cse.vecs.saml.saml.Expression;
+import de.ovgu.cse.vecs.saml.saml.NondeterministicAssignment;
+import de.ovgu.cse.vecs.saml.saml.ProbabilisticAssignment;
+import de.ovgu.cse.vecs.saml.saml.Update;
+import de.ovgu.cse.vecs.saml.simulator.Simulator;
+import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistory;
+import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistoryState;
 /*
- 
 1. Dir liegt zum Modell ein Eclipse bekanntes IFile Objekt vor:
     -> SamlSystem system = (SamlSystem) modelFile.getAdapter(SamlSystem.class);
 2. Du befindest dich in einer Eclipse Umgebung:
@@ -24,30 +46,183 @@ import de.ovgu.cse.vecs.saml.modification.translation.nusmv.NuSMVTranslator;
 3. Du befindest dich nicht in einer Eclipse Umgebung:
     SamlParseHelper parseHelper = SamlParseHelper.getStandaloneInstance();
     SamlSystem system = parseHelper.parseURI(new File("pfad/zu/modell").toURI().toString());
- 
+ */
+
+/**
+ * 
+ * @author Matthias Schildwaechter
+ *
  */
 
 public class Simulate {
-	public static void main(String[] args) throws InterruptedException, ExecutionException{
-		System.out.println("Enter Main");
-		String filePath = "C:/Users/Matthias/Desktop/vecs-installer-win64/VECS/workspace/montecarlosimulator/src/test/testfiles/test-dirk.saml";
+	public static void main(String[] args) throws InterruptedException, ExecutionException, SamlException, IOException{
+		
+//        String filePath = "src/test/testfiles/test-dirk.saml";        
+		String filePath = "src/test/testfiles/WhiteBoardExample.saml";
+
 		int Pathlength = 10;
 		
+		// reads the file Path and parses it to a Saml System
 		SamlSystem samlSystem = parseToSamlSystem(filePath);
-		//ModificationStack ms = translateAccModel(samlSystem);
-		getHazardPath(samlSystem, Pathlength);
 		
+		// write parsed model to .txt
+		translateAccModel(samlSystem);
+		
+		// use nuxmv and bounded model checking
+		String result = getHazardPath(samlSystem, Pathlength);
+		
+		// output-String to BufferedReader		
+		StringReader sr = new StringReader(result);
+		BufferedReader br = new BufferedReader(sr);
+		
+		// parses the result of the model check to a "NuSMVResult"
+		ParsedNuSMVOutput parsed = new ParsedNuSMVOutput(br, samlSystem);
+		ArrayList<NuSMVResult> results = parsed.getResults();
+		
+		int index = 0;
+		NuSMVCounterExample counterExample = null;
+		if(results.get(index) instanceof NuSMVCounterExample){
+			counterExample = (NuSMVCounterExample) results.get(index);	
+		}
+//		SimulatorHistory simulatorHistory = counterExample.getHistory();
+		
+		//TESTING
+		System.out.println("component size: " + samlSystem.getAst().getContent().getComponent().size());
+		System.out.println("update size: " + samlSystem.getAst().getContent().getComponent().get(0).getContent().getUpdate().size());
+		
+		System.out.println("test: " + counterExample.getSamlSystem().getAst().getContent().getUpdate()
+				.get(0).getAssignments().getNondeterministicAssignment().get(0).getProbabilisticAssignments().getProbabilisticAssignment()
+				.get(0).getNextStateAssignments().getNextStateAssignment().get(0).getValue().toString());
+		//Nulllpointer exception... getNextStateAssignment enthält zwar ein Element, dieses ist allerdings NULL -> Expresion kann nicht verwendet werden
+		ValueParseHelper valueParser = new ValueParseHelper();
+		
+		EList<Update> updateList = counterExample.getSamlSystem().getAst().getContent().
+				getComponent().get(0).getContent().getUpdate();
+		
+		for(int i = 0; i < updateList.size(); ++i){
+			EList<ProbabilisticAssignment> PAList = updateList.get(i).getAssignments().getNondeterministicAssignment().get(0)
+					.getProbabilisticAssignments().getProbabilisticAssignment(); 
+			
+			for(int j = 0; j < PAList.size(); ++j){
+				System.out.println("Probability: " + PAList.get(j).getNumericValue().doubleValue());
+				System.out.println("nextstateAssignment " + PAList.get(j).getNextStateAssignments().getNextStateAssignment().get(0).getValue());
+				Expression expr = PAList.get(j).getNextStateAssignments().getNextStateAssignment().get(0).getValue();
+				System.out.println(expr);
+				
+				int stateNumber = valueParser.getNumericValue(expr).intValue();
+				
+				System.out.println(stateNumber);
+			}
+		}
+		
+//		startOptimizer(counterExample);
+		System.out.println(counterExample);
+		
+		
+		System.exit(0);
 	
+	}
+	private static void startOptimizer(NuSMVCounterExample counterExample){
+		
+		ImportanceSamplingTransitionOptimizer ISTO = new ImportanceSamplingTransitionOptimizer();
+		
+		// get the dimension of the input and output vectors (#States^2)
+		int stateCount = counterExample.getHistory().getKnownStates().size();
+		int n = (int) Math.pow(stateCount, 2);
+		
+		// initialize p and pl with Zero
+		double p[] = new double[n];
+		int pl[] = new int[n];
+		
+		for(int i = 0; i < p.length; ++i){
+			p[i] = 0.0;
+			pl[i] = 0;
+		}
+		
+		// ValueParseHelper for parsing the expression to the following state number
+		ValueParseHelper valueParser = new ValueParseHelper();
+		
+		// get EList of all states -> the transition-rules from this states contain the probabilities
+		EList<Update> updateList = counterExample.getSamlSystem().getAst().getContent().
+				getComponent().get(0).getContent().getUpdate();
+		
+		
+		for(int i = 0; i < updateList.size(); ++i){
+			
+			//get EList of the transition Rules from the ith state
+			EList<ProbabilisticAssignment> PAList = updateList.get(i).getAssignments().getNondeterministicAssignment().get(0)
+					.getProbabilisticAssignments().getProbabilisticAssignment();
+			
+			for(int j = 0; j < PAList.size(); ++j){
+				
+				// get the number to which state the probability leads
+				Expression expr = PAList.get(j).getNextStateAssignments().getNextStateAssignment().get(0).getValue();
+				int stateNumber = valueParser.getNumericValue(expr).intValue();
+				
+				// write the probability to the right position e.g. a probability leads from state 2 to 3
+				// then this probability is written to p[14]
+				p[i * updateList.size() + stateNumber] = PAList.get(j).getNumericValue().doubleValue();
+				
+				// writes a 1 to the position of a transition
+				pl[i * updateList.size() + stateNumber] = 1;
+				
+			}
+				
+		}	
+		
+		/*
+		 * 
+		 * all those indices with probabilities from the same
+		 * distribution have the same integer value in this vector
+		 * the numbers starting with 1 up to the numbers of
+		 * distributions must used
+		 * 
+		*/	
+		int pv[] = new int[n];
+		for(int i = 0; i < stateCount; ++i){
+			for(int j = 0; j < stateCount; ++j){
+				p[i * stateCount + j] = i;
+			}
+		}
+		
+		/*
+		 * 
+		 * vector with minimal values. The calculation will not
+		 * deliver smaller new values for the ImportanceSampling
+		 * 
+		 */ 
+		double[] pm = new double[n];
+		for (int i=0; i<n ; i++){
+			pm[i]=0.0001;
+		}
+		
+		
+		int[][] pt = new int[7][];	
+		
+		
+//		#############################
+		ISTO.Init(n);   	// general dimension for the input and output vectors p, pm, pl, pv and ps
+		
+		ISTO.setP(p);		// vector with all probabilities from the original model
+		ISTO.setPv(pv);		
+		ISTO.setPl(pl);
+		ISTO.setPm(pm);
+		
+		ISTO.setPt(pt);
+		ISTO.setMaxiter(22);
+		ISTO.checkinput();
+		ISTO.ExcuteCalculation();
 	}
 	
 	//returns abstract syntax tree of .saml
-	private static  SamlSystem parseToSamlSystem(String filePath){
-		System.out.println("Enter parse to SamlSystem");
+	private static SamlSystem parseToSamlSystem(String filePath){
+		
 		SamlParseHelper parseHelper = (SamlParseHelper) SamlParseHelper.getStandaloneInstance();
 		try {
 			
 			SamlSystem samlSystem = parseHelper.parseURI((new File(filePath).toURI()).toString());
 			return samlSystem;
+			
 		} catch (IOException e1) {
 			// TODO Auto-generated catch block
 			e1.printStackTrace();
@@ -56,61 +231,49 @@ public class Simulate {
 		
 	}
 	
-	//parses the Saml-System to SMV
-	private static ModificationStack translateAccModel(SamlSystem samlSystem){     
-		System.out.println("Enter translateAccModel");
+	//parses the Saml-System to SMV and writes it to a .smv file
+	private static void translateAccModel(SamlSystem samlSystem){     
 		
         ModificationStack modifierStack = new ModificationStack( samlSystem, true, NuSMVTranslator.class );
         try {
-        	
-        	FileWriter writer = new FileWriter("translatedToSMV");
+        	FileWriter writer = new FileWriter("translatedToSMV.smv");
         	modifierStack.performModifications(writer);
         	writer.close();
-        	
-        	System.out.println("After performModifications");
-            
-            
-        	return modifierStack;
         	
         } catch (IOException | SamlException e) {
         	// TODO Auto-generated catch block
         	e.printStackTrace();
         }
-        
-		return null;
-        
+  
     }
 	
 	//model check with parameters -> returns the hazard of given length
-	private static void getHazardPath(SamlSystem system, int PathLength) throws InterruptedException, ExecutionException{
-		System.out.println("Enter getHazardPath");
-		
+	private static String getHazardPath(SamlSystem system, int PathLength) throws InterruptedException, ExecutionException, SamlException{
+
     	//int to string
-		String strI = "" + PathLength;
+		String length = "" + PathLength;
 		
-		String[] options = {"-bmc", "-bmc_length", strI};
+		String[] options = {"-bmc", "-bmc_length", length};
 		
-		//[Pfadlänge] [Nusmv-Datei]
 		NuXMVAdaptor ada = new NuXMVAdaptor("C:/Users/Matthias/Desktop/nuxmv-1.0.1-win-64.tar/nuxmv-1.0.1-win-64/nuxmv-1.0.1-win-64/nuXmv.exe", options);
 		
-		//NuSMVAdaptor ada = new NuSMVAdaptor("C:/Users/Matthias/Desktop/vecs-installer-win64/VECS/lib/nusmv/bin/NuSMV.exe", options);
+//		NuSMVAdaptor ada = new NuSMVAdaptor("C:/Users/Matthias/Desktop/vecs-installer-win64/VECS/lib/nusmv/bin/NuSMV.exe", options);
 		
 		Future<TranslationResult> futureResult = ada.performTranslationAndModelCheck(system);
-		System.out.println(futureResult.get().resultFileContent);
+		String result = futureResult.get().getResult();
+		System.out.println(result);
+		
+		try {
+			FileWriter writer = new FileWriter("HazardPath.txt");
+			writer.write(result);
+			writer.close();
+			
+		} catch (IOException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
+		return result;
+		
 	}
-
-
-//    static String readFile(String path, Charset encoding)
-//
-//    throws IOException
-//    {
-//    	byte[] encoded = Files.readAllBytes(Paths.get(path));
-//    	return new String(encoded, encoding);
-//    }
-
-    
-//    FileWriter writer = new FileWriter(testFolder + "\\acceptor_" + fileEntry.getName()
-//    		.substring(fileEntry.getName().lastIndexOf("_") + 1, fileEntry.getName().lastIndexOf(".saml")) + "_" + i + ".sh");
-//    writer.write(content);
-//    writer.close();
+	
 }
