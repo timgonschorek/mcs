@@ -35,8 +35,8 @@ import de.ovgu.cse.vecs.saml.saml.ProbabilisticAssignment;
 import de.ovgu.cse.vecs.saml.saml.Update;
 import de.ovgu.cse.vecs.saml.simulator.Simulator;
 import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistory;
-import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistoryState;
 /*
+ 
 1. Dir liegt zum Modell ein Eclipse bekanntes IFile Objekt vor:
     -> SamlSystem system = (SamlSystem) modelFile.getAdapter(SamlSystem.class);
 2. Du befindest dich in einer Eclipse Umgebung:
@@ -47,6 +47,7 @@ import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistoryState;
     SamlParseHelper parseHelper = SamlParseHelper.getStandaloneInstance();
     SamlSystem system = parseHelper.parseURI(new File("pfad/zu/modell").toURI().toString());
  */
+import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistoryState;
 
 /**
  * 
