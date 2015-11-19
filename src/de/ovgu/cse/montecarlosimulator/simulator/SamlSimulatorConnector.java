@@ -5,14 +5,14 @@ import java.util.LinkedList;
 import de.ovgu.cse.montecarlosimulator.model.Path;
 import de.ovgu.cse.vecs.saml.SamlSystem;
 import de.ovgu.cse.vecs.saml.exceptions.ValidationException;
-import de.ovgu.cse.vecs.simulator.InterpretedSimulator;
-import de.ovgu.cse.vecs.simulator.Simulator;
-import de.ovgu.cse.vecs.simulator.decision.IncompleteDecisionException;
-import de.ovgu.cse.vecs.simulator.decision.NoDecisionStrategyException;
-import de.ovgu.cse.vecs.simulator.history.SimulatorHistory;
-import de.ovgu.cse.vecs.simulator.history.SimulatorHistoryState;
-import de.ovgu.cse.vecs.simulator.history.SimulatorHistoryToShortException;
-import de.ovgu.cse.vecs.simulator.history.UnknownSimulatorHistoryStateException;
+import de.ovgu.cse.vecs.saml.simulator.InterpretedSimulator;
+import de.ovgu.cse.vecs.saml.simulator.Simulator;
+import de.ovgu.cse.vecs.saml.simulator.decision.IncompleteDecisionException;
+import de.ovgu.cse.vecs.saml.simulator.decision.NoDecisionStrategyException;
+import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistory;
+import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistoryState;
+import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistoryToShortException;
+import de.ovgu.cse.vecs.saml.simulator.history.UnknownSimulatorHistoryStateException;
 
 
 public class SamlSimulatorConnector {

@@ -6,6 +6,7 @@ import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.io.StringReader;
+import java.math.BigDecimal;
 import java.nio.charset.Charset;
 import java.nio.file.Files;
 import java.nio.file.Paths;
@@ -15,10 +16,14 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Future;
 
 import org.eclipse.emf.common.util.EList;
+import org.eclipse.xtext.EcoreUtil2;
+
+import com.sun.javafx.collections.MappingChange.Map;
 
 import de.ovgu.cse.montecarlosimulator.ImportanceSamplingTransitionOptimizer;
 import de.ovgu.cse.vecs.saml.SamlSystem;
 import de.ovgu.cse.vecs.saml.exceptions.SamlException;
+import de.ovgu.cse.vecs.saml.exceptions.ValidationException;
 import de.ovgu.cse.vecs.saml.external.modelchecking.TranslationResult;
 import de.ovgu.cse.vecs.saml.external.modelchecking.smv.nusmv.NuSMVAdaptor;
 import de.ovgu.cse.vecs.saml.external.modelchecking.smv.nusmv.structure.NuSMVCounterExample;
@@ -29,25 +34,20 @@ import de.ovgu.cse.vecs.saml.helper.ValueParseHelper;
 import de.ovgu.cse.vecs.saml.helper.modification.ModificationStack;
 import de.ovgu.cse.vecs.saml.helper.parsing.SamlParseHelper;
 import de.ovgu.cse.vecs.saml.modification.translation.nusmv.NuSMVTranslator;
+import de.ovgu.cse.vecs.saml.saml.Component;
 import de.ovgu.cse.vecs.saml.saml.Expression;
 import de.ovgu.cse.vecs.saml.saml.NondeterministicAssignment;
 import de.ovgu.cse.vecs.saml.saml.ProbabilisticAssignment;
 import de.ovgu.cse.vecs.saml.saml.Update;
+import de.ovgu.cse.vecs.saml.simulator.InterpretedSimulator;
 import de.ovgu.cse.vecs.saml.simulator.Simulator;
+import de.ovgu.cse.vecs.saml.simulator.decision.IncompleteDecisionException;
+import de.ovgu.cse.vecs.saml.simulator.decision.NoDecisionStrategyException;
 import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistory;
-/*
- 
-1. Dir liegt zum Modell ein Eclipse bekanntes IFile Objekt vor:
-    -> SamlSystem system = (SamlSystem) modelFile.getAdapter(SamlSystem.class);
-2. Du befindest dich in einer Eclipse Umgebung:
-    Injector injector = SamlActivator.getInstance().getInjector(SamlActivator.DE_OVGU_CSE_VECS_SAML_SAML);
-    SamlParseHelper parseHelper = (SamlParseHelper) injector.getInstance(IParseHelper.class);
-    SamlSystem system = parseHelper.parseURI(new File("pfad/zu/modell").toURI().toString());
-3. Du befindest dich nicht in einer Eclipse Umgebung:
-    SamlParseHelper parseHelper = SamlParseHelper.getStandaloneInstance();
-    SamlSystem system = parseHelper.parseURI(new File("pfad/zu/modell").toURI().toString());
- */
 import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistoryState;
+import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistoryToShortException;
+import de.ovgu.cse.vecs.saml.simulator.history.UnknownSimulatorHistoryStateException;
+
 
 /**
  * 
@@ -85,18 +85,77 @@ public class Simulate {
 		if(results.get(index) instanceof NuSMVCounterExample){
 			counterExample = (NuSMVCounterExample) results.get(index);	
 		}
-//		SimulatorHistory simulatorHistory = counterExample.getHistory();
+		SimulatorHistory simulatorHistory = counterExample.getHistory();
 		
+		//##############################################################
 		//TESTING
-		System.out.println("component size: " + samlSystem.getAst().getContent().getComponent().size());
-		System.out.println("update size: " + samlSystem.getAst().getContent().getComponent().get(0).getContent().getUpdate().size());
+		System.out.println("component count: " + samlSystem.getAst().getContent().getComponent().size());
+		System.out.println("update count: " + samlSystem.getAst().getContent().getComponent().get(0).getContent().getUpdate().size());
 		
-		System.out.println("test: " + counterExample.getSamlSystem().getAst().getContent().getUpdate()
-				.get(0).getAssignments().getNondeterministicAssignment().get(0).getProbabilisticAssignments().getProbabilisticAssignment()
-				.get(0).getNextStateAssignments().getNextStateAssignment().get(0).getValue().toString());
-		//Nulllpointer exception... getNextStateAssignment enthält zwar ein Element, dieses ist allerdings NULL -> Expresion kann nicht verwendet werden
-		ValueParseHelper valueParser = new ValueParseHelper();
+		try {
+			// initialize InterpretedSimulator
+			InterpretedSimulator sim = new InterpretedSimulator(counterExample.getSamlSystem());
+			sim.setHistory(counterExample.getHistory());
+			
+			// set the actual state to the first one
+			int stateCount = sim.getHistory().getKnownStates().size();
+			sim.back(stateCount-1);
+			
+			sim.syncHistoryToAst();
+			
+			System.out.println("current " + sim.getCurrentState().getNumericStateValues());
+			
+			
+			// get map with active updates
+			java.util.Map<Component, Update> updates = sim.getActiveUpdates();
+
+//			ValueParseHelper.getNumericValue(updateExpr)
+			
+			for(int i = 0; i < stateCount; ++i){
+				
+				
+				Iterator<Update> UIter = updates.values().iterator();
+				System.out.println("size of updates from the actual state: " + updates.values().size());
+				
+				double[][] pt; 
+				// try to output the state which follows on the first probability of the current state
+				while(UIter.hasNext()){
+//					pt[][] = UIter.next().getAssignments().getNondeterministicAssignment().get(0).getProbabilisticAssignments()
+//							.getProbabilisticAssignment().get(0).getNumericValue();
+					
+					System.out.println("Probability: " + UIter.next().getAssignments().getNondeterministicAssignment()
+							.get(0).getProbabilisticAssignments().getProbabilisticAssignment().get(0).getNumericValue());
+					
+					
+				}
+				sim.next(1);
+				
+				
+			}
+	
+		} catch (ValidationException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		} catch (SimulatorHistoryToShortException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		} catch (NoDecisionStrategyException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		} catch (IncompleteDecisionException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		} 
 		
+		// output the path of the simulator History (the counter example)
+		Iterator<SimulatorHistoryState> iter = simulatorHistory.getKnownStates().iterator();
+		while(iter.hasNext()){
+			Iterator<BigDecimal> iter2 = iter.next().getNumericStateValues().values().iterator();
+			while(iter2.hasNext())
+			System.out.println(iter2.next());
+		}
+		
+		// output the probabilities and try to output the following states (list with one element -> null, just like at the simulator)
 		EList<Update> updateList = counterExample.getSamlSystem().getAst().getContent().
 				getComponent().get(0).getContent().getUpdate();
 		
@@ -104,26 +163,21 @@ public class Simulate {
 			EList<ProbabilisticAssignment> PAList = updateList.get(i).getAssignments().getNondeterministicAssignment().get(0)
 					.getProbabilisticAssignments().getProbabilisticAssignment(); 
 			
+			System.out.println("Count: " + PAList.size());
+			
 			for(int j = 0; j < PAList.size(); ++j){
+				
 				System.out.println("Probability: " + PAList.get(j).getNumericValue().doubleValue());
-				System.out.println("nextstateAssignment " + PAList.get(j).getNextStateAssignments().getNextStateAssignment().get(0).getValue());
-				Expression expr = PAList.get(j).getNextStateAssignments().getNextStateAssignment().get(0).getValue();
-				System.out.println(expr);
-				
-				int stateNumber = valueParser.getNumericValue(expr).intValue();
-				
-				System.out.println(stateNumber);
 			}
 		}
 		
 //		startOptimizer(counterExample);
-		System.out.println(counterExample);
 		
 		
 		System.exit(0);
 	
 	}
-	private static void startOptimizer(NuSMVCounterExample counterExample){
+	private static ImportanceSamplingTransitionOptimizer startOptimizer(NuSMVCounterExample counterExample) throws ValidationException, SimulatorHistoryToShortException, NoDecisionStrategyException, IncompleteDecisionException{
 		
 		ImportanceSamplingTransitionOptimizer ISTO = new ImportanceSamplingTransitionOptimizer();
 		
@@ -147,18 +201,36 @@ public class Simulate {
 		EList<Update> updateList = counterExample.getSamlSystem().getAst().getContent().
 				getComponent().get(0).getContent().getUpdate();
 		
+		// Initialize Simulator to get the states numbers
+		InterpretedSimulator sim = new InterpretedSimulator(counterExample.getSamlSystem());
+		sim.setHistory(counterExample.getHistory());
+			
+		// go to state zero
+		sim.back(stateCount-1);
+
 		
 		for(int i = 0; i < updateList.size(); ++i){
 			
-			//get EList of the transition Rules from the ith state
+			// get EList of the transition Rules from the ith state
 			EList<ProbabilisticAssignment> PAList = updateList.get(i).getAssignments().getNondeterministicAssignment().get(0)
-					.getProbabilisticAssignments().getProbabilisticAssignment();
+					.getProbabilisticAssignments().getProbabilisticAssignment();	
+			
+			// next state, except the first is active
+			if(i != 0){
+				sim.next();
+				sim.syncHistoryToAst();
+			}
+			
+			// get active Updates
+			java.util.Map<Component, Update> updates = sim.getActiveUpdates();
+			Iterator<Update> UpdateIterator = updates.values().iterator();
 			
 			for(int j = 0; j < PAList.size(); ++j){
 				
 				// get the number to which state the probability leads
-				Expression expr = PAList.get(j).getNextStateAssignments().getNextStateAssignment().get(0).getValue();
-				int stateNumber = valueParser.getNumericValue(expr).intValue();
+//				Expression expr = PAList.get(j).getNextStateAssignments().getNextStateAssignment().get(0).getValue();
+//				int stateNumber = valueParser.getNumericValue(expr).intValue();
+				int stateNumber = UpdateIterator.next().g;
 				
 				// write the probability to the right position e.g. a probability leads from state 2 to 3
 				// then this probability is written to p[14]
@@ -213,6 +285,9 @@ public class Simulate {
 		ISTO.setMaxiter(22);
 		ISTO.checkinput();
 		ISTO.ExcuteCalculation();
+		
+		System.out.println(ISTO.getLog());
+		return ISTO;
 	}
 	
 	//returns abstract syntax tree of .saml
@@ -256,7 +331,7 @@ public class Simulate {
 		
 		String[] options = {"-bmc", "-bmc_length", length};
 		
-		NuXMVAdaptor ada = new NuXMVAdaptor("C:/Users/Matthias/Desktop/nuxmv-1.0.1-win-64.tar/nuxmv-1.0.1-win-64/nuxmv-1.0.1-win-64/nuXmv.exe", options);
+		NuXMVAdaptor ada = new NuXMVAdaptor("C:/Users/Matthias/Desktop/vecs-installer-win64/VECS/lib/nuxmv/nuXmv.exe", options);
 		
 //		NuSMVAdaptor ada = new NuSMVAdaptor("C:/Users/Matthias/Desktop/vecs-installer-win64/VECS/lib/nusmv/bin/NuSMV.exe", options);
 		

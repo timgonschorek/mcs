@@ -2,7 +2,7 @@ package de.ovgu.cse.montecarlosimulator.model;
 
 import java.util.LinkedList;
 
-import de.ovgu.cse.vecs.simulator.history.SimulatorHistoryState;
+import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistoryState;
 
 public class Path {
     LinkedList<SimulatorHistoryState> states = new LinkedList<SimulatorHistoryState>();

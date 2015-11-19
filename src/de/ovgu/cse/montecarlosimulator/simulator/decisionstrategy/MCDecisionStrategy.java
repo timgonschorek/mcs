@@ -7,8 +7,8 @@ import org.eclipse.xtext.EcoreUtil2;
 import de.ovgu.cse.vecs.saml.saml.Component;
 import de.ovgu.cse.vecs.saml.saml.ProbabilisticAssignment;
 import de.ovgu.cse.vecs.saml.saml.Update;
-import de.ovgu.cse.vecs.simulator.decision.Decision;
-import de.ovgu.cse.vecs.simulator.decision.DecisionStrategy;
+import de.ovgu.cse.vecs.saml.simulator.decision.Decision;
+import de.ovgu.cse.vecs.saml.simulator.decision.DecisionStrategy;
 
 public class MCDecisionStrategy implements DecisionStrategy{
 

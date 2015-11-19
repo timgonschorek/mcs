@@ -478,6 +478,8 @@ public class ImportanceSamplingTransitionOptimizer {
 
 		for (i = 0; i < this.n; i++)
 			a_ps[i] = this.p[i];                    // start initialization
+		
+		
 
 		for (i = 0; i < this.maxiter; i++) {
 			this.log += "\n\ndo main iteration step no.:" + i;
