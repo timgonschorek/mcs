@@ -1,6 +1,6 @@
 component whiteboardExample
 	wbExState: [0..6] init 0;
-	wbExState = 0 -> 0.01:(wbExState' = 1) + 0.99:(wbExState' = 3);
+	wbExState = 0 -> 0.99:(wbExState' = 3) + 0.01:(wbExState' = 1);
 	wbExState = 1 -> 0.02:(wbExState' = 5) + 0.98:(wbExState' = 2);
 	wbExState = 2 -> 0.5 :(wbExState' = 3) + 0.5 :(wbExState' = 4);
 	wbExState = 3 -> 1   :(wbExState' = 3);

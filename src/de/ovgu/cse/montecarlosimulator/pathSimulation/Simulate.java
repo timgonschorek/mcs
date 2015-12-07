@@ -173,44 +173,123 @@ private static  EList<ProbabilisticAssignment> outputProbAssignsOfHazard(NuSMVCo
 	
 	// initialize InterpretedSimulator
 	InterpretedSimulator sim = new InterpretedSimulator(counterExample.getSamlSystem());
-	
 	sim.setHistory(simulatorHistory);
 				
 	int hazardLength = sim.getHistory().getKnownStates().size();
 	
-	System.out.println("current State of the Simulator " + sim.getCurrentState().getNumericStateValues().values().iterator().next());
-					
-	EList<ProbabilisticAssignment> probAssigns = new BasicEList<ProbabilisticAssignment>();
+	int[] path = new int[hazardLength];
+	// go back to start State
 	
-	// Output hazard Path with used Probabilities (backwards)
-	for(int i = hazardLength - 1; i > 0; --i){
+	for(int i = hazardLength-1; i > 0; --i){
+		path[i] = sim.getCurrentState().getNumericStateValues().values().iterator().next().intValue();
 		sim.back(1);
+	}
+	path[0] = sim.getCurrentState().getNumericStateValues().values().iterator().next().intValue();
+	
+	
+
+					
+	EList<ProbabilisticAssignment> hazardProbAssigns = new BasicEList<ProbabilisticAssignment>();
+	EList<Component> components = sim.getAst().getContent().getComponent();
+	List<ProbabilisticAssignment> probAssigns;
+	
+	// set "decision" just to have it, and read the used probabilites
+	Decision decision = new Decision();
+	DecisionForForwardIteration dffI = new DecisionForForwardIteration();
+	
+	// Output hazard Path with used Probabilities (backwards)	
+	int step = 1;
+	int choice = 0;
+	Component actualComponent;
+	
+	System.out.println("State: " + sim.getCurrentState().getNumericStateValues().values().iterator().next().intValue());
+	for(int i = 0; i < hazardLength-1; ++i){
 		
-		// TODO: Problem, wenn mehrere components...
-		Component component = sim.getAst().getContent().getComponent().get(0);
+		// iterates through all possible probAssigns, until the one which leads to the right next state is found
+		while(true){
+			dffI.setChoice(choice);
+			decision = dffI.makeDecision(sim.getActiveUpdates());
+			
+			sim.doNext(decision);
+			
+			if(sim.getCurrentState().getNumericStateValues().values().iterator().next().intValue() != path[step]){
+				sim.back(1);
+				choice++;
+			}
+			else{
+				break;
+			}
 		
-		// set "decision" just to have it, and read the used probabilites
-		Update curUpdate = sim.getActiveUpdates().values().iterator().next();  // TODO: wenn 2 components - > Problem (nimmt nur 1. aktive update)
+		}
+		choice = 0;
+		step++;
 		
-		Decision decision = new Decision();
-		List<ProbabilisticAssignment> allContentsOfType = EcoreUtil2.getAllContentsOfType(curUpdate, ProbabilisticAssignment.class);
-		decision.putComponentAssignments(component, allContentsOfType.get(0).getNextStateAssignments());
-		// TODO: wenn zwei components, sind auch 2 updates aktiv -> get(0) funzt nicht mehr
-		
+		//TODO: bei mehreren Components wahrscheinlich immer das letzte... -> Problem
+		actualComponent = dffI.getActualComponent();
+				
 		// get used Probability
-		EObject prob = decision.getComponentAssignments(component).eContainer();
+		EObject prob = decision.getComponentAssignments(actualComponent).eContainer();
 		
 		// add Probabilistic Assignments to assign them later to the index of p[]
-		probAssigns.add((ProbabilisticAssignment) prob);
+		hazardProbAssigns.add((ProbabilisticAssignment) prob);
 		
 		// just for control - output used probability
 		Method m = prob.getClass().getMethod("getNumericValue");
 		double probability = ((BigDecimal) m.invoke(prob)).doubleValue();
 		System.out.println("Used Probability: " + probability);
-		System.out.println("current State of the Simulator " + sim.getCurrentState().getNumericStateValues().values().iterator().next());
+		System.out.println("State: " + sim.getCurrentState().getNumericStateValues().values().iterator().next().intValue());
 		
 	}
-	return probAssigns;
+	
+	
+/*	for(int i = hazardLength - 1; i > 0; --i){
+
+		
+		for(Component component : components){
+			
+			// get the active updates for every component
+			Update curUpdate = sim.getActiveUpdates().get(component);
+			
+			// get all ProbAssigns of the aktive update of "component"
+			probAssigns = EcoreUtil2.getAllContentsOfType(curUpdate, ProbabilisticAssignment.class);
+			
+			// remove proxy 
+			for(int ti = 0; ti < probAssigns.size(); ++ti){
+				ProbabilisticAssignment temp = probAssigns.get(ti);
+				if(temp.isIgnored()){
+					probAssigns.remove(ti);
+				}
+			}
+			
+			System.out.println("probAssigns.size(): " + probAssigns.size());
+			
+			
+			for(int ti = probAssigns.size()-1; ti >= 0 ; --ti){
+				System.out.println("Zugehörige Wahrscheinlichkeiten: " + probAssigns.get(ti).getNumericValue());
+				decision.putComponentAssignments(component, probAssigns.get(ti).getNextStateAssignments());	
+			} 
+//			decision.putComponentAssignments(component, probAssigns.get(0).getNextStateAssignments());
+			
+			
+			
+			sim.doNext(decision);
+			
+			// get used Probability
+			EObject prob = decision.getComponentAssignments(sim.getAst().getContent().getComponent().get(0)).eContainer();
+			
+			// add Probabilistic Assignments to assign them later to the index of p[]
+			hazardProbAssigns.add((ProbabilisticAssignment) prob);
+			
+			// just for control - output used probability
+			Method m = prob.getClass().getMethod("getNumericValue");
+			double probability = ((BigDecimal) m.invoke(prob)).doubleValue();
+			System.out.println("Used Probability: " + probability);
+			System.out.println("current State of the Simulator " + sim.getCurrentState().getNumericStateValues().values().iterator().next());
+		}
+		
+		
+	}*/
+	return hazardProbAssigns;
 	
 }
 
