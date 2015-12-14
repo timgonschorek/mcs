@@ -9,8 +9,14 @@ import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.Iterator;
+import java.util.LinkedList;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Future;
 
@@ -31,6 +37,8 @@ import de.ovgu.cse.vecs.saml.helper.modification.ModificationStack;
 import de.ovgu.cse.vecs.saml.helper.parsing.SamlParseHelper;
 import de.ovgu.cse.vecs.saml.modification.translation.nusmv.NuSMVTranslator;
 import de.ovgu.cse.vecs.saml.saml.Component;
+import de.ovgu.cse.vecs.saml.saml.Declaration;
+import de.ovgu.cse.vecs.saml.saml.Formula;
 import de.ovgu.cse.vecs.saml.saml.ProbabilisticAssignment;
 import de.ovgu.cse.vecs.saml.saml.Update;
 import de.ovgu.cse.vecs.saml.simulator.InterpretedSimulator;
@@ -38,6 +46,7 @@ import de.ovgu.cse.vecs.saml.simulator.decision.Decision;
 import de.ovgu.cse.vecs.saml.simulator.decision.IncompleteDecisionException;
 import de.ovgu.cse.vecs.saml.simulator.decision.NoDecisionStrategyException;
 import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistory;
+import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistoryState;
 import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistoryToShortException;
 
 
@@ -48,7 +57,7 @@ import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistoryToShortException;
  */
 
 public class Simulate {
-	public static void main(String[] args) throws InterruptedException, ExecutionException, SamlException, IOException, IncompleteDecisionException, NoSuchMethodException, SecurityException, IllegalAccessException, IllegalArgumentException, InvocationTargetException, NoDecisionStrategyException{
+	public static void main(String[] args) throws InterruptedException, ExecutionException, SamlException, IOException, IncompleteDecisionException, NoSuchMethodException, SecurityException, IllegalAccessException, IllegalArgumentException, InvocationTargetException, NoDecisionStrategyException, SimulatorHistoryToShortException{
 		
 //        String filePath = "src/test/testfiles/test-dirk.saml";        
 		String filePath = "src/test/testfiles/WhiteBoardExample.saml";
@@ -58,7 +67,7 @@ public class Simulate {
 		// reads the file Path and parses it to a Saml System
 		SamlSystem samlSystem = parseToSamlSystem(filePath);
 		
-		// write parsed model to .txt
+		// gen smv file
 		translateAccModel(samlSystem);
 		
 		// use nuxmv and bounded model checking
@@ -77,75 +86,33 @@ public class Simulate {
 		if(results.get(index) instanceof NuSMVCounterExample){
 			counterExample = (NuSMVCounterExample) results.get(index);	
 		}
-		
-		
-		//##############################################################
-		//TESTING
-//		System.out.println("component count: " + samlSystem.getAst().getContent().getComponent().size());
-//		System.out.println("update count: " + samlSystem.getAst().getContent().getComponent().get(0).getContent().getUpdate().size());
-		
-		/*try {
-			EList<ProbabilisticAssignment> probAssigns = outputHazard(counterExample);
-			
-			for(int i = 0; i < probAssigns.size() ; ++i){
-				System.out.println(probAssigns.get(i).getNumericValue());
+		SimulatorHistory simHist = counterExample.getHistory();
+	/*	
+		Iterator<SimulatorHistoryState> iter = simHist .getKnownStates().iterator();
+		while(iter.hasNext()){
+			System.out.println("##");
+			Iterator<BigDecimal> iter2 = iter.next().getNumericStateValues().values().iterator();
+			while(iter2.hasNext()){
+				System.out.println("StateNumber: " + iter2.next());
 			}
-			
-			
-			InterpretedSimulator sim = new InterpretedSimulator(counterExample.getSamlSystem());
-			sim.syncHistoryToAst();
-			
-			//######
-			MCDecisionStrategy mcds = new MCDecisionStrategy();
-			Decision decision = mcds.makeDecision(sim.getActiveUpdates());
-//			sim.doNext(decision);
-//			sim.next();
-			
-
-			Component component = sim.getAst().getContent().getComponent().get(0);
-			
-			EObject prob = decision.getComponentAssignments(component).eContainer();
-			Method m = prob.getClass().getMethod("getNumericValue");
-			double probability = ((BigDecimal) m.invoke(prob)).doubleValue();
-			
-			System.out.println("Used Probability: " + probability);
-			
-			System.out.println("current State of the Simulator " + sim.getCurrentState().getNumericStateValues().values().iterator().next());
-			//######
-			
-			// get map with active updates
-			java.util.Map<Component, Update> updates = sim.getActiveUpdates();
-
-//			ValueParseHelper.getNumericValue(updateExpr)
-			
-			for(int i = 0; i < stateCount; ++i){
-				
-				
-				Iterator<Update> UIter = updates.values().iterator();
-				System.out.println("size of updates from the actual state: " + updates.values().size());
-				
-				double[][] pt; 
-				// try to output the state which follows on the first probability of the current state
-				while(UIter.hasNext()){
-//					pt[][] = UIter.next().getAssignments().getNondeterministicAssignment().get(0).getProbabilisticAssignments()
-//							.getProbabilisticAssignment().get(0).getNumericValue();
-					
-					System.out.println("Probability: " + UIter.next().getAssignments().getNondeterministicAssignment()
-							.get(0).getProbabilisticAssignments().getProbabilisticAssignment().get(0).getNumericValue());
-						
-				}
-//				sim.next();
-				
-			}
+		}
+		
+		
+		iter = simHist .getKnownStates().iterator();	
+		
+		List<SimulatorHistoryState> trace = iter.next().getTrace();
+		for (SimulatorHistoryState state : trace){
+			String values = "";
+			Iterator<Declaration> itDec = state.getNumericStateValues().keySet().iterator();
 	
-		} catch (ValidationException e) {
-			// Auto-generated catch block
-			e.printStackTrace();
-		} catch (SimulatorHistoryToShortException e) {
-			// Auto-generated catch block
-			e.printStackTrace();
-		}*/
-		
+			while( itDec.hasNext() ){
+				Declaration d = itDec.next();
+				values += "state= " + d.getName() + " value= " +state.getNumericStateValues().get(d) + " -- ";
+			}
+			values += System.lineSeparator();
+			System.out.println(values);
+		}
+		*/
 		try {
 			
 			double[] ps = startOptimizer(counterExample);
@@ -166,116 +133,135 @@ public class Simulate {
 	
 	}
 	
+// compares the reached state (from simulator) and the wanted state (Hazard) and sets the wanted adaptions
+private static boolean compareStates(SimulatorHistoryState state1, SimulatorHistoryState state2, HashMap<Declaration, Integer> choice){
 	
-private static  EList<ProbabilisticAssignment> outputProbAssignsOfHazard(NuSMVCounterExample counterExample) throws ValidationException, SimulatorHistoryToShortException, NoSuchMethodException, SecurityException, IllegalAccessException, IllegalArgumentException, InvocationTargetException, NoDecisionStrategyException, IncompleteDecisionException{
+	boolean value = true;
 	
-	SimulatorHistory simulatorHistory = counterExample.getHistory();
+	Set<Declaration> itDec = state1.getNumericStateValues().keySet();
+	int choiceValue = 0;
+	
+	// iterates through the declarations of the state and compares it with the other state
+	for(Declaration d : itDec){
+		System.out.println(state1.getNumericStateValues().get(d).intValue() +" "+ state2.getNumericStateValues().get(d).intValue());
+		
+		// if there is no match, another NextStateAssignment has to be choosen in the decision
+		if(!(state1.getNumericStateValues().get(d).intValue() == state2.getNumericStateValues().get(d).intValue())){
+			
+			// chose the next one (just for the first failed comparation
+			choiceValue = choice.get(d);
+			choice.replace(d, ++choiceValue);
+			
+			// if one doesn't match, the output is false
+			value = false;
+		}
+	}
+		
+	return value;
+}
+	
+private static  EList<ProbabilisticAssignment> outputProbAssignsOfHazard(NuSMVCounterExample counterExample) throws ValidationException, SimulatorHistoryToShortException, IncompleteDecisionException, NoSuchMethodException, SecurityException, IllegalAccessException, IllegalArgumentException, InvocationTargetException{
 	
 	// initialize InterpretedSimulator
+	SimulatorHistory simHist = counterExample.getHistory();
 	InterpretedSimulator sim = new InterpretedSimulator(counterExample.getSamlSystem());
-	sim.setHistory(simulatorHistory);
-				
+	sim.setHistory(simHist);
+	
+	// get the length of the hazard path
 	int hazardLength = sim.getHistory().getKnownStates().size();
 	
-	int[] path = new int[hazardLength];
-	// go back to start State
-	
-	for(int i = hazardLength-1; i > 0; --i){
-		path[i] = sim.getCurrentState().getNumericStateValues().values().iterator().next().intValue();
+	// get the States of the Hazard path (history did not work as expected)
+	List<SimulatorHistoryState> trace = new LinkedList<SimulatorHistoryState>();
+	for(int i = hazardLength-1; i >= 0; --i){
+		trace.add(sim.getCurrentState());
+		if(i == 0){
+			break;
+		}
 		sim.back(1);
 	}
-	path[0] = sim.getCurrentState().getNumericStateValues().values().iterator().next().intValue();
+	Collections.reverse(trace);
 	
-	
+	// For control: Output Trace
+	String values = "Trace: \n";
+	for (SimulatorHistoryState state : trace){
+		 Set<Declaration> itDec = state.getNumericStateValues().keySet();
+		for(Declaration d : itDec){
+			values += "state= " + d.getName() + " value= " +state.getNumericStateValues().get(d) + " -- ";
+		}
+		values += System.lineSeparator();
+	}
+	System.out.println(values);
+	System.out.println("_________________");
 
-					
+	
+	// Safe the used ProbAssigns to set them in pt (HashMap <ProbAssign, index>)
 	EList<ProbabilisticAssignment> hazardProbAssigns = new BasicEList<ProbabilisticAssignment>();
-	EList<Component> components = sim.getAst().getContent().getComponent();
-	List<ProbabilisticAssignment> probAssigns;
 	
-	// set "decision" just to have it, and read the used probabilites
+	// set decision to execute the forward iteration through the hazard path and get the used probabilities
 	Decision decision = new Decision();
-	DecisionForForwardIteration dffI = new DecisionForForwardIteration();
+	DecisionForForwardIteration dffI = new DecisionForForwardIteration();	
 	
-	// Output hazard Path with used Probabilities (backwards)	
-	int step = 1;
-	int choice = 0;
-	Component actualComponent;
+	// output of the Decision class
+	List<Component> actualComponents;
 	
-	System.out.println("State: " + sim.getCurrentState().getNumericStateValues().values().iterator().next().intValue());
+	// For each declaration a prob assign needs to be choosen, the chose needs to fit the next State of the Hazard
+	HashMap<Declaration, Integer> choice = new HashMap<>();
+	
+	// iterate through the Hazard path
 	for(int i = 0; i < hazardLength-1; ++i){
 		
-		// iterates through all possible probAssigns, until the one which leads to the right next state is found
+		// init choice with the Declarations and the default choiceValue
+		Set<Declaration> itDec = sim.getCurrentState().getNumericStateValues().keySet();
+		for(Declaration d : itDec){
+			choice.put(d, 0);
+		}
+		
+		// as long as the right combination of used probAssigns is not found it continues
 		while(true){
-			dffI.setChoice(choice);
-			decision = dffI.makeDecision(sim.getActiveUpdates());
 			
-			sim.doNext(decision);
-			
-			if(sim.getCurrentState().getNumericStateValues().values().iterator().next().intValue() != path[step]){
-				sim.back(1);
-				choice++;
+			// control output
+			String log = "_____ \nChoice: \n";
+			Iterator<Integer> iter = choice.values().iterator();
+			while(iter.hasNext()){
+				log += iter.next() + "\n";
 			}
+			log += "_____";
+			System.out.println(log);
+			
+			// set the actual choice 
+			dffI.setChoice(choice);
+			
+			// make the decision with the actual choice
+			decision = dffI.makeDecision(sim.getActiveUpdates());
+			sim.doNext(decision);
+
+			// if the reached state is not the one which is in the hazard path, choice will be adapted by compareStates
+			if(!compareStates(sim.getCurrentState(), trace.get(i+1), choice)){
+				
+				dffI.clearComponentList();
+				System.out.println("_-_failed_-_");
+				
+				// go back, try with new choices
+				sim.back(1);
+				
+			}
+			// match 
 			else{
+				System.out.println("passed");
 				break;
 			}
 		
 		}
-		choice = 0;
-		step++;
 		
-		//TODO: bei mehreren Components wahrscheinlich immer das letzte... -> Problem
-		actualComponent = dffI.getActualComponent();
-				
-		// get used Probability
-		EObject prob = decision.getComponentAssignments(actualComponent).eContainer();
+		// resett for next step
+		choice.clear();
 		
-		// add Probabilistic Assignments to assign them later to the index of p[]
-		hazardProbAssigns.add((ProbabilisticAssignment) prob);
-		
-		// just for control - output used probability
-		Method m = prob.getClass().getMethod("getNumericValue");
-		double probability = ((BigDecimal) m.invoke(prob)).doubleValue();
-		System.out.println("Used Probability: " + probability);
-		System.out.println("State: " + sim.getCurrentState().getNumericStateValues().values().iterator().next().intValue());
-		
-	}
-	
-	
-/*	for(int i = hazardLength - 1; i > 0; --i){
-
-		
-		for(Component component : components){
-			
-			// get the active updates for every component
-			Update curUpdate = sim.getActiveUpdates().get(component);
-			
-			// get all ProbAssigns of the aktive update of "component"
-			probAssigns = EcoreUtil2.getAllContentsOfType(curUpdate, ProbabilisticAssignment.class);
-			
-			// remove proxy 
-			for(int ti = 0; ti < probAssigns.size(); ++ti){
-				ProbabilisticAssignment temp = probAssigns.get(ti);
-				if(temp.isIgnored()){
-					probAssigns.remove(ti);
-				}
-			}
-			
-			System.out.println("probAssigns.size(): " + probAssigns.size());
-			
-			
-			for(int ti = probAssigns.size()-1; ti >= 0 ; --ti){
-				System.out.println("Zugehörige Wahrscheinlichkeiten: " + probAssigns.get(ti).getNumericValue());
-				decision.putComponentAssignments(component, probAssigns.get(ti).getNextStateAssignments());	
-			} 
-//			decision.putComponentAssignments(component, probAssigns.get(0).getNextStateAssignments());
-			
-			
-			
-			sim.doNext(decision);
+		// get the components, which were active
+		actualComponents = dffI.getActualComponent();
+		for(Component actualComponent : actualComponents){
 			
 			// get used Probability
-			EObject prob = decision.getComponentAssignments(sim.getAst().getContent().getComponent().get(0)).eContainer();
+			EObject prob = decision.getComponentAssignments(actualComponent).eContainer();
 			
 			// add Probabilistic Assignments to assign them later to the index of p[]
 			hazardProbAssigns.add((ProbabilisticAssignment) prob);
@@ -284,13 +270,12 @@ private static  EList<ProbabilisticAssignment> outputProbAssignsOfHazard(NuSMVCo
 			Method m = prob.getClass().getMethod("getNumericValue");
 			double probability = ((BigDecimal) m.invoke(prob)).doubleValue();
 			System.out.println("Used Probability: " + probability);
-			System.out.println("current State of the Simulator " + sim.getCurrentState().getNumericStateValues().values().iterator().next());
 		}
-		
-		
-	}*/
-	return hazardProbAssigns;
+
+		dffI.clearComponentList();
+	}
 	
+	return hazardProbAssigns;	
 }
 
 private static double[] startOptimizer(NuSMVCounterExample counterExample) throws ValidationException, SimulatorHistoryToShortException, NoDecisionStrategyException, IncompleteDecisionException, NoSuchMethodException, SecurityException, IllegalAccessException, IllegalArgumentException, InvocationTargetException{
@@ -317,12 +302,17 @@ private static double[] startOptimizer(NuSMVCounterExample counterExample) throw
 		int n = transitionCount;
 		
 		// initialize p, pv and pl
+		// all available props from transition rules
 		double p[] = new double[n];
+		// interconnections between props, i.e., which props are within the same probassignments
 		int pv[] = new int[n];
+		// 1 for probs that can be changed, 0 for non-changeable
 		int pl[] = new int[n];
 		HashMap<ProbabilisticAssignment, Integer> probAssignToIndex = new HashMap<>();
 		
 		int index = 0;
+		int distr = 0;
+		// init p-vectors
 		for(Component component : componentList){
 			EList<Update> updateListOfCompI = component.getContent().getUpdate();
 
@@ -330,7 +320,7 @@ private static double[] startOptimizer(NuSMVCounterExample counterExample) throw
 			for(int i = 0; i < updateListOfCompI.size(); ++i){
 				EList<ProbabilisticAssignment> PAList = updateListOfCompI.get(i).getAssignments().getNondeterministicAssignment().get(0)
 														.getProbabilisticAssignments().getProbabilisticAssignment(); 
-				
+				distr++;
 				for(ProbabilisticAssignment pa : PAList){
 					
 					// if more then 1 probabilities are in the list, they are allowed to be changed -> 1
@@ -342,7 +332,7 @@ private static double[] startOptimizer(NuSMVCounterExample counterExample) throw
 					}
 					
 					// each Transition gets a new distribution
-					pv[index] = i+1;
+					pv[index] = distr;
 					
 					// save the index of every ProbabilisticAssignment (for pt)
 					probAssignToIndex.put(pa, index);
