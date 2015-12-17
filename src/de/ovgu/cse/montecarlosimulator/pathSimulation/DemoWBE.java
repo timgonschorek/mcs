@@ -1,5 +1,7 @@
 package de.ovgu.cse.montecarlosimulator.pathSimulation;
 
+import de.ovgu.cse.montecarlosimulator.ImportanceSamplingTransitionOptimizer;
+
 
 public class DemoWBE {
 

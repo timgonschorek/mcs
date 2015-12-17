@@ -48,21 +48,35 @@ public class DecisionForForwardIteration implements DecisionStrategy{
         for( Component component : activeUpdates.keySet()){
    
             Update curUpdate = activeUpdates.get( component );
+//          component.getContent().getUpdate().get(0).getAssignments().getRelayTarget().
             List<ProbabilisticAssignment> probAssigns = EcoreUtil2.getAllContentsOfType(curUpdate, ProbabilisticAssignment.class);
-            Iterator<ProbabilisticAssignment> iter = probAssigns.iterator();
+           /* Iterator<ProbabilisticAssignment> iter = probAssigns.iterator();
             
-            while(iter.hasNext()){
-            	ProbabilisticAssignment temp = iter.next();
-            	if(temp.isIgnored()){
-            		iter.remove();
+            // prox probAssigns have no probability -> nullpointer exception
+            
+            if(probAssigns.size() > 1){
+            	while(iter.hasNext()){
+            		ProbabilisticAssignment temp = iter.next();
+            		if(temp.isIgnored()){
+            			iter.remove();
+            		}
             	}
             }
-            
+            */
             this.actualComponent.add(component);
-
+            
             EList<Declaration> list = component.getContent().getDeclaration();
-            for(Declaration dec : list){
-            	returnDecision.putComponentAssignments(component, probAssigns.get(choice.get(dec)).getNextStateAssignments());
+            System.out.println("listSize: " + list.size());
+            System.out.println("probAssignsSize: " + probAssigns.size());
+            try{
+            	for(Declaration dec : list)
+            	{
+            		returnDecision.putComponentAssignments(component, probAssigns.get(choice.get(dec)).getNextStateAssignments());
+            	}
+            }
+            catch(IndexOutOfBoundsException e){
+            	System.out.println("decl which throws: " + probAssigns.get(0).getNextStateAssignments().getNextStateAssignment().get(0)
+            			.getNewState().getRef().getName());
             }
             
             

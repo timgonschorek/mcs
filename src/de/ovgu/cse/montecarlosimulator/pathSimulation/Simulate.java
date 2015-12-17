@@ -25,6 +25,7 @@ import org.eclipse.emf.common.util.EList;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.xtext.EcoreUtil2;
 
+import de.ovgu.cse.montecarlosimulator.ImportanceSamplingTransitionOptimizer;
 import de.ovgu.cse.vecs.saml.SamlSystem;
 import de.ovgu.cse.vecs.saml.exceptions.SamlException;
 import de.ovgu.cse.vecs.saml.exceptions.ValidationException;
@@ -60,7 +61,8 @@ public class Simulate {
 	public static void main(String[] args) throws InterruptedException, ExecutionException, SamlException, IOException, IncompleteDecisionException, NoSuchMethodException, SecurityException, IllegalAccessException, IllegalArgumentException, InvocationTargetException, NoDecisionStrategyException, SimulatorHistoryToShortException{
 		
 //        String filePath = "src/test/testfiles/test-dirk.saml";        
-		String filePath = "src/test/testfiles/WhiteBoardExample.saml";
+//		String filePath = "src/test/testfiles/WhiteBoardExample.saml";
+		String filePath = "C:/Users/Matthias/Desktop/vecs-installer-win64/VECS/workspace/saml_elbtunnel/elbtunnel.saml";
 
 		int Pathlength = 10;
 		
@@ -87,6 +89,11 @@ public class Simulate {
 			counterExample = (NuSMVCounterExample) results.get(index);	
 		}
 		SimulatorHistory simHist = counterExample.getHistory();
+		
+		//Ecore liefert alle das 1. nur eine?.. 
+		System.out.println("samlSysem decl size: " + samlSystem.getAst().getContent().getComponent().size());
+		System.out.println("Ecore size: " + EcoreUtil2.getAllContentsOfType(samlSystem.getAst(), Component.class).size());
+		System.out.println("size: " + counterExample.getSamlSystem().getAst().getContent().getComponent().size());
 	/*	
 		Iterator<SimulatorHistoryState> iter = simHist .getKnownStates().iterator();
 		while(iter.hasNext()){
@@ -142,8 +149,9 @@ private static boolean compareStates(SimulatorHistoryState state1, SimulatorHist
 	int choiceValue = 0;
 	
 	// iterates through the declarations of the state and compares it with the other state
+	System.out.println("Reached State -- Wanted State");
 	for(Declaration d : itDec){
-		System.out.println(state1.getNumericStateValues().get(d).intValue() +" "+ state2.getNumericStateValues().get(d).intValue());
+		System.out.println(""+d.getName()+ ": " + state1.getNumericStateValues().get(d).intValue() +" -- "+ state2.getNumericStateValues().get(d).intValue());
 		
 		// if there is no match, another NextStateAssignment has to be choosen in the decision
 		if(!(state1.getNumericStateValues().get(d).intValue() == state2.getNumericStateValues().get(d).intValue())){
@@ -253,7 +261,7 @@ private static  EList<ProbabilisticAssignment> outputProbAssignsOfHazard(NuSMVCo
 		
 		}
 		
-		// resett for next step
+		// reset for next step
 		choice.clear();
 		
 		// get the components, which were active
@@ -287,39 +295,40 @@ private static double[] startOptimizer(NuSMVCounterExample counterExample) throw
 		
 		
 		// get list of all components
-		EList<Component> componentList = counterExample.getSamlSystem().getAst().getContent().getComponent();
+		List<Component> componentList = EcoreUtil2.getAllContentsOfType(counterExample.getSamlSystem().getAst(), Component.class);
 		
 		// get the number of transitions
 		for(Component comp : componentList){
 			EList<Update> updateListOfCompI = comp.getContent().getUpdate();
 			
 			for(Update update : updateListOfCompI){
-
-				transitionCount += update.getAssignments().getNondeterministicAssignment().get(0)
-									.getProbabilisticAssignments().getProbabilisticAssignment().size();
+				// count all probAssigns
+				transitionCount += EcoreUtil2.getAllContentsOfType(update, ProbabilisticAssignment.class).size();
 			}
 		}
-		int n = transitionCount;
 		
+
 		// initialize p, pv and pl
 		// all available props from transition rules
-		double p[] = new double[n];
+		double p[] = new double[transitionCount];
 		// interconnections between props, i.e., which props are within the same probassignments
-		int pv[] = new int[n];
+		int pv[] = new int[transitionCount];
 		// 1 for probs that can be changed, 0 for non-changeable
-		int pl[] = new int[n];
+		int pl[] = new int[transitionCount];
 		HashMap<ProbabilisticAssignment, Integer> probAssignToIndex = new HashMap<>();
 		
 		int index = 0;
 		int distr = 0;
+		
 		// init p-vectors
 		for(Component component : componentList){
 			EList<Update> updateListOfCompI = component.getContent().getUpdate();
 
 			// put values in p, pv and pl
 			for(int i = 0; i < updateListOfCompI.size(); ++i){
-				EList<ProbabilisticAssignment> PAList = updateListOfCompI.get(i).getAssignments().getNondeterministicAssignment().get(0)
-														.getProbabilisticAssignments().getProbabilisticAssignment(); 
+				// get all probAssigns of the Update of one component
+				List<ProbabilisticAssignment> PAList = EcoreUtil2.getAllContentsOfType(updateListOfCompI.get(i), ProbabilisticAssignment.class);
+				
 				distr++;
 				for(ProbabilisticAssignment pa : PAList){
 					
@@ -336,26 +345,31 @@ private static double[] startOptimizer(NuSMVCounterExample counterExample) throw
 					
 					// save the index of every ProbabilisticAssignment (for pt)
 					probAssignToIndex.put(pa, index);
-					p[index++] = pa.getNumericValue().doubleValue();
+					try{
+						p[index] = pa.getNumericValue().doubleValue();
+					}
+					catch(NullPointerException e){
+						p[index] = 1;				// if a proxy probAssign is reached
+					}
+					index++;
 				}
 			}
 		}
-
-		System.out.println("###############");
+		System.out.println("####### pl ########");
 		String test = "";
-		for(int i = 0; i < n; ++i){
+		for(int i = 0; i < transitionCount; ++i){
 			test += pl[i] + " ";
 		}
 		System.out.println(test);
-		System.out.println("###############");
+		System.out.println("####### pv ########");
 		test = "";
-		for(int i = 0; i < n; ++i){
+		for(int i = 0; i < transitionCount; ++i){
 			test += pv[i] + " ";
 		}
 		System.out.println(test);
-		System.out.println("###############");
+		System.out.println("####### p ########");
 		test = "";
-		for(int i = 0; i < n; ++i){
+		for(int i = 0; i < transitionCount; ++i){
 			test += p[i] + " ";
 		}
 		System.out.println(test);
@@ -381,8 +395,8 @@ private static double[] startOptimizer(NuSMVCounterExample counterExample) throw
 		 * deliver smaller new values for the ImportanceSampling
 		 * 
 		 */ 
-		double[] pm = new double[n];
-		for (int i=0; i<n ; i++){
+		double[] pm = new double[transitionCount];
+		for (int i=0; i<transitionCount ; i++){
 			pm[i]=0.0001;
 		}
 		
@@ -400,7 +414,7 @@ private static double[] startOptimizer(NuSMVCounterExample counterExample) throw
 	      				{ 0, 2, 9, 12, 12, 12, 12, 12, 12}};
 		*/
 //		#############################
-		ISTO.Init(n);   	// general dimension for the input and output vectors p, pm, pl, pv and ps
+		ISTO.Init(transitionCount);   	// general dimension for the input and output vectors p, pm, pl, pv and ps
 		
 		ISTO.setP(p);		// vector with all probabilities from the original model
 		ISTO.setPv(pv);		
