@@ -1,5 +1,12 @@
-package de.ovgu.cse.montecarlosimulator;
+package de.ovgu.cse.montecarlosimulator.deprecated;
 
+import de.ovgu.cse.montecarlosimulator.optimizer.ImportanceSamplingTransitionOptimizer;
+
+/**
+ * For test purposes, remove, or change to Unit Test
+ * @author Ben Rabeler
+ */
+@Deprecated
 public class ISTODemo2 {
 
 	public static void main(String[] args) {

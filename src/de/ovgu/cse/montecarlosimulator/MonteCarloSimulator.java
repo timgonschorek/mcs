@@ -1,6 +1,6 @@
 package de.ovgu.cse.montecarlosimulator;
 
-
+import java.math.BigInteger;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -8,9 +8,14 @@ import org.eclipse.xtext.EcoreUtil2;
 
 import de.ovgu.cse.montecarlosimulator.util.SamlFileImportHelper;
 import de.ovgu.cse.vecs.saml.SamlSystem;
+import de.ovgu.cse.vecs.saml.helper.ValueParseHelper;
 import de.ovgu.cse.vecs.saml.saml.Declaration;
-import de.ovgu.cse.vecs.simulator.history.SimulatorHistoryState;
 
+/**
+ * 
+ * @author Ben Rabeler
+ *
+ */
 public class MonteCarloSimulator {
     private String      filePath ="";
     private SamlSystem  samlSystem;
@@ -30,12 +35,12 @@ public class MonteCarloSimulator {
         return 0;
     }
     
-    private Map<Declaration, Integer> getInitiState(){
-        Map<String, Integer> initStates = new HashMap<String, Integer>();
-        for(Declaration decl : EcoreUtil2.getAllContentsOfType( samlSystem.getAst(), Declaration.class) ){
-            initStates.put( decl , (ICalculable)decl.getInit())
+    private Map<Declaration, BigInteger> getInitiState(){
+        Map<Declaration, BigInteger> initStates = new HashMap<>();
+        for(Declaration decl : EcoreUtil2.getAllContentsOfType( samlSystem.getAst(), 
+        		Declaration.class) ){
+            initStates.put(decl, ValueParseHelper.getNumericValue(decl.getInit()).toBigInteger());
         }
-        
-        SimulatorHistoryState initState = new SimulatorHistoryState();
+        return initStates;
     }
 }

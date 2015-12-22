@@ -4,10 +4,8 @@ import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 
-import org.eclipse.xtext.validation.CheckMode;
-
 import de.ovgu.cse.vecs.saml.SamlSystem;
-import de.ovgu.cse.vecs.saml.helper.SamlAstHelper;
+import de.ovgu.cse.vecs.saml.helper.parsing.SamlParseHelper;
 
 public class SamlFileImportHelper {
 
@@ -17,7 +15,7 @@ public class SamlFileImportHelper {
         SamlSystem imported = null;
         try {
             fis = new FileInputStream( path );
-            imported = SamlAstHelper.parseStream(fis, CheckMode.NORMAL_AND_FAST );
+            imported = new SamlParseHelper().parseStream(fis);
  
         } catch (FileNotFoundException e1) {
             e1.printStackTrace();

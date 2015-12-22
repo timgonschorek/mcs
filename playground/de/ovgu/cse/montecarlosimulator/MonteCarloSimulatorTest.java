@@ -5,6 +5,7 @@ import java.math.BigDecimal;
 import org.eclipse.emf.common.util.EList;
 import org.eclipse.xtext.nodemodel.util.NodeModelUtils;
 
+import de.ovgu.cse.montecarlosimulator.util.SamlFileImportHelper;
 import de.ovgu.cse.vecs.saml.SamlSystem;
 import de.ovgu.cse.vecs.saml.exceptions.SamlTransformationException;
 import de.ovgu.cse.vecs.saml.exceptions.ValidationException;
@@ -22,7 +23,7 @@ public class MonteCarloSimulatorTest {
 	public static void main(String[] args) throws ValidationException {
 		String filePath = "testfiles/dirk-test.saml";
 		
-        SamlSystem samlSystem = getSamlSystemFromFile(filePath);
+        SamlSystem samlSystem = SamlFileImportHelper.getSamlSystemFromFile(filePath);
         
         // hole initiale State Machine
         StateMachine stateMachine = samlSystem.getAst();

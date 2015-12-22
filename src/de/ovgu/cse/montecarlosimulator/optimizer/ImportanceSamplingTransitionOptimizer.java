@@ -1,4 +1,4 @@
-package de.ovgu.cse.montecarlosimulator;
+package de.ovgu.cse.montecarlosimulator.optimizer;
 
 /**
  * 

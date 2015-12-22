@@ -5,7 +5,7 @@ package de.ovgu.cse.montecarlosimulator.tests;
 import org.junit.Assert;
 import org.junit.Test;
 
-import de.ovgu.cse.montecarlosimulator.ImportanceSamplingTransitionOptimizer;
+import de.ovgu.cse.montecarlosimulator.optimizer.ImportanceSamplingTransitionOptimizer;
 
 
 public class ISTOtest  extends Assert{

@@ -1,6 +1,7 @@
 package de.ovgu.cse.montecarlosimulator.simulator;
 
 import java.util.LinkedList;
+import java.util.List;
 
 import de.ovgu.cse.montecarlosimulator.model.Path;
 import de.ovgu.cse.vecs.saml.SamlSystem;
@@ -14,12 +15,11 @@ import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistoryState;
 import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistoryToShortException;
 import de.ovgu.cse.vecs.saml.simulator.history.UnknownSimulatorHistoryStateException;
 
-
 public class SamlSimulatorConnector {
     Simulator samlSimulator;
+    
     public SamlSimulatorConnector(SamlSystem samlSystem) throws ValidationException{
         samlSimulator = new InterpretedSimulator(samlSystem);
-        
     }
     
     private void simOneStep() throws NoDecisionStrategyException, IncompleteDecisionException{
@@ -53,11 +53,10 @@ public class SamlSimulatorConnector {
         return history.getCurrentState();
     }
     
-    public LinkedList<Path> getPaths(){
-        LinkedList<Path> pathS = new LinkedList<Path>();
+    public List<Path> getPaths(){
+        LinkedList<Path> pathS = new LinkedList<>();
         SimulatorHistoryState root = getRootState();
         
         return pathS;
-    }
-    
+    }   
 }

@@ -21,7 +21,8 @@ public class MCDecisionStrategy implements DecisionStrategy{
         for( Component component : activeUpdates.keySet() ){
             Update curUpdate = activeUpdates.get( component );
             
-            List<ProbabilisticAssignment> allContentsOfType = EcoreUtil2.getAllContentsOfType(curUpdate, ProbabilisticAssignment.class);
+            List<ProbabilisticAssignment> allContentsOfType = EcoreUtil2.getAllContentsOfType(curUpdate, 
+            		ProbabilisticAssignment.class);
             Iterator<ProbabilisticAssignment> iter = allContentsOfType.iterator();
             
             while(iter.hasNext()){
