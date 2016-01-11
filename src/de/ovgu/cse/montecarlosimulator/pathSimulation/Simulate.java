@@ -24,6 +24,7 @@ import org.eclipse.emf.common.util.BasicEList;
 import org.eclipse.emf.common.util.EList;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.xtext.EcoreUtil2;
+import org.eclipse.xtext.nodemodel.util.NodeModelUtils;
 
 import de.ovgu.cse.montecarlosimulator.ImportanceSamplingTransitionOptimizer;
 import de.ovgu.cse.vecs.saml.SamlSystem;
@@ -90,36 +91,6 @@ public class Simulate {
 		}
 		SimulatorHistory simHist = counterExample.getHistory();
 		
-		//Ecore liefert alle das 1. nur eine?.. 
-		System.out.println("samlSysem decl size: " + samlSystem.getAst().getContent().getComponent().size());
-		System.out.println("Ecore size: " + EcoreUtil2.getAllContentsOfType(samlSystem.getAst(), Component.class).size());
-		System.out.println("size: " + counterExample.getSamlSystem().getAst().getContent().getComponent().size());
-	/*	
-		Iterator<SimulatorHistoryState> iter = simHist .getKnownStates().iterator();
-		while(iter.hasNext()){
-			System.out.println("##");
-			Iterator<BigDecimal> iter2 = iter.next().getNumericStateValues().values().iterator();
-			while(iter2.hasNext()){
-				System.out.println("StateNumber: " + iter2.next());
-			}
-		}
-		
-		
-		iter = simHist .getKnownStates().iterator();	
-		
-		List<SimulatorHistoryState> trace = iter.next().getTrace();
-		for (SimulatorHistoryState state : trace){
-			String values = "";
-			Iterator<Declaration> itDec = state.getNumericStateValues().keySet().iterator();
-	
-			while( itDec.hasNext() ){
-				Declaration d = itDec.next();
-				values += "state= " + d.getName() + " value= " +state.getNumericStateValues().get(d) + " -- ";
-			}
-			values += System.lineSeparator();
-			System.out.println(values);
-		}
-		*/
 		try {
 			
 			double[] ps = startOptimizer(counterExample);
@@ -174,13 +145,12 @@ private static  EList<ProbabilisticAssignment> outputProbAssignsOfHazard(NuSMVCo
 	SimulatorHistory simHist = counterExample.getHistory();
 	InterpretedSimulator sim = new InterpretedSimulator(counterExample.getSamlSystem());
 	sim.setHistory(simHist);
-	
 	// get the length of the hazard path
 	int hazardLength = sim.getHistory().getKnownStates().size();
-	
+	 
 	// get the States of the Hazard path (history did not work as expected)
 	List<SimulatorHistoryState> trace = new LinkedList<SimulatorHistoryState>();
-	for(int i = hazardLength-1; i >= 0; --i){
+	for(int i = hazardLength-2; i >= 0; --i){
 		trace.add(sim.getCurrentState());
 		if(i == 0){
 			break;
@@ -190,13 +160,18 @@ private static  EList<ProbabilisticAssignment> outputProbAssignsOfHazard(NuSMVCo
 	Collections.reverse(trace);
 	
 	// For control: Output Trace
+	int index = 0;
 	String values = "Trace: \n";
 	for (SimulatorHistoryState state : trace){
-		 Set<Declaration> itDec = state.getNumericStateValues().keySet();
+		values = "State "+ index + ": \n";
+		Set<Declaration> itDec = state.getNumericStateValues().keySet();
 		for(Declaration d : itDec){
-			values += "state= " + d.getName() + " value= " +state.getNumericStateValues().get(d) + " -- ";
+			values += "decl= " + d.getName() + " value= " +state.getNumericStateValues().get(d) + " \n ";
 		}
 		values += System.lineSeparator();
+		System.out.println(values);
+		index++;
+		values = "";
 	}
 	System.out.println(values);
 	System.out.println("_________________");
@@ -214,9 +189,9 @@ private static  EList<ProbabilisticAssignment> outputProbAssignsOfHazard(NuSMVCo
 	
 	// For each declaration a prob assign needs to be choosen, the chose needs to fit the next State of the Hazard
 	HashMap<Declaration, Integer> choice = new HashMap<>();
-	
+
 	// iterate through the Hazard path
-	for(int i = 0; i < hazardLength-1; ++i){
+	for(int i = 0; i < hazardLength-2; ++i){
 		
 		// init choice with the Declarations and the default choiceValue
 		Set<Declaration> itDec = sim.getCurrentState().getNumericStateValues().keySet();
@@ -255,7 +230,7 @@ private static  EList<ProbabilisticAssignment> outputProbAssignsOfHazard(NuSMVCo
 			}
 			// match 
 			else{
-				System.out.println("passed");
+				System.out.println("######### passed ######### State: " + i + "#######");
 				break;
 			}
 		
@@ -275,9 +250,15 @@ private static  EList<ProbabilisticAssignment> outputProbAssignsOfHazard(NuSMVCo
 			hazardProbAssigns.add((ProbabilisticAssignment) prob);
 			
 			// just for control - output used probability
-			Method m = prob.getClass().getMethod("getNumericValue");
-			double probability = ((BigDecimal) m.invoke(prob)).doubleValue();
-			System.out.println("Used Probability: " + probability);
+			Method isIgnored = prob.getClass().getMethod("isIgnored");
+			if((boolean) isIgnored.invoke(prob)){
+				System.out.println("Used Probability: " + 1.0);
+			}else{
+				Method m = prob.getClass().getMethod("getNumericValue");
+				double probability = ((BigDecimal) m.invoke(prob)).doubleValue();
+				System.out.println("Used Probability: " + probability);
+			}
+
 		}
 
 		dffI.clearComponentList();
@@ -302,12 +283,23 @@ private static double[] startOptimizer(NuSMVCounterExample counterExample) throw
 			EList<Update> updateListOfCompI = comp.getContent().getUpdate();
 			
 			for(Update update : updateListOfCompI){
-				// count all probAssigns
-				transitionCount += EcoreUtil2.getAllContentsOfType(update, ProbabilisticAssignment.class).size();
+				// count all probAssigns (if they are ignored they only get counted, if they are the only one)
+//				transitionCount += EcoreUtil2.getAllContentsOfType(update, ProbabilisticAssignment.class).size();
+				List<ProbabilisticAssignment> probAssignsOfUpdate = EcoreUtil2.getAllContentsOfType(update, ProbabilisticAssignment.class);
+				if(probAssignsOfUpdate.size() > 1){
+					for(ProbabilisticAssignment pa : probAssignsOfUpdate){
+						if(!pa.isIgnored() && pa.getNumericValue().doubleValue() != 0.0){ //TODO: 0.0 rauslassen?
+							transitionCount++;
+						}
+					}
+				}
+				else{
+					transitionCount++;
+				}
 			}
 		}
 		
-
+System.out.println("Transition Count: " + transitionCount);
 		// initialize p, pv and pl
 		// all available props from transition rules
 		double p[] = new double[transitionCount];
@@ -332,26 +324,61 @@ private static double[] startOptimizer(NuSMVCounterExample counterExample) throw
 				distr++;
 				for(ProbabilisticAssignment pa : PAList){
 					
+					
 					// if more then 1 probabilities are in the list, they are allowed to be changed -> 1
-					if(PAList.size() <= 1){
+					if(PAList.size() == 1){
 						pl[index] = 0;
+						
+						// each Transition gets a new distribution
+						pv[index] = distr;
+						
+						if(pa.isIgnored()){
+							p[index] = 1.0;
+						}
+						else{
+							p[index] = pa.getNumericValue().doubleValue();
+						}
+						
+						// save the index of every ProbabilisticAssignment (for pt)
+						probAssignToIndex.put(pa, index);
+						
+						index++;
+						
 					}
-					else{
+					// except it is ignored
+					else if(!pa.isIgnored()){
+						if(pa.getNumericValue().doubleValue() == 0.0){
+							System.out.println("Has Probs with 0.0: " + NodeModelUtils.getTokenText(NodeModelUtils.getNode(updateListOfCompI.get(i))) + " i: " + i);
+							continue;
+						}
+							
 						pl[index] = 1;
+						
+						// each Transition gets a new distribution
+						pv[index] = distr;
+						
+						// put the probabilities
+						p[index] = pa.getNumericValue().doubleValue();
+						
+						// save the index of every ProbabilisticAssignment (for pt)
+						probAssignToIndex.put(pa, index);
+						
+						index++;
 					}
-					
-					// each Transition gets a new distribution
-					pv[index] = distr;
-					
-					// save the index of every ProbabilisticAssignment (for pt)
-					probAssignToIndex.put(pa, index);
-					try{
+
+/*
+					if((pa.getNextStateAssignments() == null)){
 						p[index] = pa.getNumericValue().doubleValue();
 					}
-					catch(NullPointerException e){
-						p[index] = 1;				// if a proxy probAssign is reached
+					else if(PAList.size() == 1){    // if a proxy probAssign is reached, and it's the only one
+						
+						p[index] = 1;				 
 					}
-					index++;
+					else {							// else
+						p[index] = 0;				
+						pl[index] = 0;
+					} */
+					
 				}
 			}
 		}
@@ -397,7 +424,7 @@ private static double[] startOptimizer(NuSMVCounterExample counterExample) throw
 		 */ 
 		double[] pm = new double[transitionCount];
 		for (int i=0; i<transitionCount ; i++){
-			pm[i]=0.0001;
+			pm[i]=0.000001;								//TODO: needed to be smaler then 4.0E-5
 		}
 		
 		// ValueParseHelper for parsing the expression to the following state number
