@@ -4,6 +4,7 @@ import java.util.LinkedList;
 import java.util.List;
 
 import de.ovgu.cse.montecarlosimulator.model.Path;
+import de.ovgu.cse.montecarlosimulator.simulator.decisionstrategy.MCDecisionStrategy;
 import de.ovgu.cse.vecs.saml.SamlSystem;
 import de.ovgu.cse.vecs.saml.exceptions.ValidationException;
 import de.ovgu.cse.vecs.saml.simulator.InterpretedSimulator;
@@ -20,6 +21,7 @@ public class SamlSimulatorConnector {
     
     public SamlSimulatorConnector(SamlSystem samlSystem) throws ValidationException{
         samlSimulator = new InterpretedSimulator(samlSystem);
+        samlSimulator.setDecisionStrategy(new MCDecisionStrategy());
     }
     
     private void simOneStep() throws NoDecisionStrategyException, IncompleteDecisionException{

@@ -24,6 +24,7 @@ import org.eclipse.emf.ecore.EObject;
 import org.eclipse.xtext.EcoreUtil2;
 
 import de.ovgu.cse.montecarlosimulator.optimizer.ImportanceSamplingTransitionOptimizer;
+import de.ovgu.cse.montecarlosimulator.optimizer.OptimazationResult;
 import de.ovgu.cse.vecs.saml.SamlSystem;
 import de.ovgu.cse.vecs.saml.exceptions.SamlException;
 import de.ovgu.cse.vecs.saml.exceptions.ValidationException;
@@ -48,19 +49,17 @@ import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistory;
 import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistoryState;
 import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistoryToShortException;
 
-
 /**
  * 
  * @author Matthias Schildwaechter
  *
  */
-
 public class Simulate {
 	public static void main(String[] args) throws InterruptedException, ExecutionException, SamlException, IOException, IncompleteDecisionException, NoSuchMethodException, SecurityException, IllegalAccessException, IllegalArgumentException, InvocationTargetException, NoDecisionStrategyException, SimulatorHistoryToShortException{
 		
 //        String filePath = "src/test/testfiles/test-dirk.saml";        
 //		String filePath = "src/test/testfiles/WhiteBoardExample.saml";
-		String filePath = "C:/Users/Matthias/Desktop/vecs-installer-win64/VECS/workspace/saml_elbtunnel/elbtunnel.saml";
+		String filePath = "src/testfiles/WhiteBoardExample.saml";
 
 		int Pathlength = 10;
 		
@@ -120,7 +119,7 @@ public class Simulate {
 		*/
 		try {
 			
-			double[] ps = startOptimizer(counterExample);
+			double[] ps = startOptimizer(counterExample).getProbabilities();
 			
 			for(int i=0;i < ps.length;i++) {
 				System.out.print(Math.round(10000000*(ps[i]))/10000000.0+" ");
@@ -284,7 +283,7 @@ private static  EList<ProbabilisticAssignment> outputProbAssignsOfHazard(NuSMVCo
 	return hazardProbAssigns;	
 }
 
-private static double[] startOptimizer(NuSMVCounterExample counterExample) throws ValidationException, SimulatorHistoryToShortException, NoDecisionStrategyException, IncompleteDecisionException, NoSuchMethodException, SecurityException, IllegalAccessException, IllegalArgumentException, InvocationTargetException{
+private static OptimazationResult startOptimizer(NuSMVCounterExample counterExample) throws ValidationException, SimulatorHistoryToShortException, NoDecisionStrategyException, IncompleteDecisionException, NoSuchMethodException, SecurityException, IllegalAccessException, IllegalArgumentException, InvocationTargetException{
 		
 		ImportanceSamplingTransitionOptimizer ISTO = new ImportanceSamplingTransitionOptimizer();
 		
@@ -318,6 +317,8 @@ private static double[] startOptimizer(NuSMVCounterExample counterExample) throw
 		int index = 0;
 		int distr = 0;
 		
+		List<ProbabilisticAssignment> probassigns = Collections.emptyList();
+		
 		// init p-vectors
 		for(Component component : componentList){
 			EList<Update> updateListOfCompI = component.getContent().getUpdate();
@@ -329,7 +330,7 @@ private static double[] startOptimizer(NuSMVCounterExample counterExample) throw
 				
 				distr++;
 				for(ProbabilisticAssignment pa : PAList){
-					
+					probassigns.addAll(PAList);
 					// if more then 1 probabilities are in the list, they are allowed to be changed -> 1
 					if(PAList.size() <= 1){
 						pl[index] = 0;
@@ -425,10 +426,11 @@ private static double[] startOptimizer(NuSMVCounterExample counterExample) throw
 		ISTO.ExcuteCalculation();
 		
 		System.out.println(ISTO.getLog());
-		return ISTO.getPs();
+		return new OptimazationResult(ISTO.getPs(), probassigns);
 	}
 	
 	//returns abstract syntax tree of .saml
+
 	private static SamlSystem parseToSamlSystem(String filePath){
 		
 		SamlParseHelper parseHelper = (SamlParseHelper) SamlParseHelper.getStandaloneInstance();
@@ -470,7 +472,7 @@ private static double[] startOptimizer(NuSMVCounterExample counterExample) throw
 		String[] options = {"-bmc", "-bmc_length", length};
 		
 		ModelCheckingTool ada = new ModelCheckingTool(
-				new NuXMVAdaptor("C:/Users/Matthias/Desktop/vecs-installer-win64/VECS/lib/nuxmv/nuXmv.exe", options));
+				new NuXMVAdaptor("C:/Users/Ben Rabeler/Documents/Uni/NuSMV/nuXmv.exe", options));
 		
 //		NuSMVAdaptor ada = new NuSMVAdaptor("C:/Users/Matthias/Desktop/vecs-installer-win64/VECS/lib/nusmv/bin/NuSMV.exe", options);
 		

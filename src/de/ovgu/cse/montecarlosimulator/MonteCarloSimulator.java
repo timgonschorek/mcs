@@ -6,6 +6,7 @@ import java.util.Map;
 
 import org.eclipse.xtext.EcoreUtil2;
 
+import de.ovgu.cse.montecarlosimulator.simulator.SamlSimulatorConnector;
 import de.ovgu.cse.montecarlosimulator.util.SamlFileImportHelper;
 import de.ovgu.cse.vecs.saml.SamlSystem;
 import de.ovgu.cse.vecs.saml.helper.ValueParseHelper;
@@ -29,9 +30,11 @@ public class MonteCarloSimulator {
         this.samlSystem = SamlFileImportHelper.getSamlSystemFromFile( filePath );        
     }
     
-    private double simulate(SamlSystem samlSystem){      
-        
-        //hacked return value
+    public double simulate(SamlSystem samlSystem){      
+        return 0;
+    }
+    
+    public double simulate(String filePath){      
         return 0;
     }
     

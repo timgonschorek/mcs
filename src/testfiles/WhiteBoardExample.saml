@@ -1,0 +1,37 @@
+﻿//#! Assert !hasError: Should be fine
+component Lightbulb
+    enum states := [on,off];
+    light: states init states.off;
+
+    Switch.switch = Switch.states.off -> light' = states.off;
+    Switch.switch = Switch.states.on -> light' = states.on;
+endcomponent
+
+failure SwitchFails
+    occurs perdemand Switch.demand_on|Switch.demand_off nondet;
+endfailure
+
+component Switch
+    formula demand_on := (switch = states.off & room.people > 0);
+    formula demand_off := (switch = states.on & room.people = 0);
+    enum states := [on,off];
+    switch: states init states.off;
+
+// with failures
+    demand_on & !SwitchFails -> switch' = states.on;
+    demand_off & !SwitchFails -> switch' = states.off;
+    
+    SwitchFails -> switch' = switch;
+    !demand_off & !demand_on & !SwitchFails -> switch' = switch;    
+endcomponent
+
+component room
+    people: [0..5] init 0;
+
+    people = 0              ->                                choice: people' = people + choice: people' = people + 1;
+    people > 0 & people < 5 -> choice: people' = people - 1 + choice: people' = people + choice: people' = people + 1;
+                 people = 5 -> choice: people' = people - 1 + choice: people' = people;
+endcomponent
+
+//after a ON demand, the switch toggles and one step later the light. Therefore a double AX
+SPEC !EF (Switch.demand_on & (AX (AX (Lightbulb.light = Lightbulb.states.off))));

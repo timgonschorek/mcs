@@ -8,14 +8,12 @@ import de.ovgu.cse.vecs.saml.SamlSystem;
 import de.ovgu.cse.vecs.saml.helper.parsing.SamlParseHelper;
 
 public class SamlFileImportHelper {
-
-    
     public static SamlSystem getSamlSystemFromFile( String path ){
         FileInputStream fis = null;
         SamlSystem imported = null;
         try {
             fis = new FileInputStream( path );
-            imported = new SamlParseHelper().parseStream(fis);
+            imported = new SamlParseHelper().parseURI(path);
  
         } catch (FileNotFoundException e1) {
             e1.printStackTrace();
