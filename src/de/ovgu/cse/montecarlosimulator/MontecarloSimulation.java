@@ -1,17 +1,25 @@
 package de.ovgu.cse.montecarlosimulator;
 
-import java.math.BigInteger;
-import java.util.HashMap;
-import java.util.Map;
-
-import org.eclipse.xtext.EcoreUtil2;
+import java.io.IOException;
+import java.lang.reflect.InvocationTargetException;
+import java.util.concurrent.ExecutionException;
 
 import de.ovgu.cse.montecarlosimulator.optimizer.OptimizationResult;
+import de.ovgu.cse.montecarlosimulator.pathSimulation.HazardPathCalculator;
+import de.ovgu.cse.montecarlosimulator.pathSimulation.OptimizerConnector;
 import de.ovgu.cse.montecarlosimulator.util.SamlFileImportHelper;
 import de.ovgu.cse.vecs.saml.SamlSystem;
+import de.ovgu.cse.vecs.saml.exceptions.SamlException;
 import de.ovgu.cse.vecs.saml.exceptions.ValidationException;
-import de.ovgu.cse.vecs.saml.helper.ValueParseHelper;
-import de.ovgu.cse.vecs.saml.saml.Declaration;
+import de.ovgu.cse.vecs.saml.external.modelchecking.smv.nusmv.structure.NuSMVCounterExample;
+import de.ovgu.cse.vecs.saml.helper.SamlFactoryHelper;
+import de.ovgu.cse.vecs.saml.importer.exc.SamlFabricationException;
+import de.ovgu.cse.vecs.saml.importer.mdw.reference.Reference;
+import de.ovgu.cse.vecs.saml.saml.Expression;
+import de.ovgu.cse.vecs.saml.saml.ProbabilisticAssignment;
+import de.ovgu.cse.vecs.saml.simulator.decision.IncompleteDecisionException;
+import de.ovgu.cse.vecs.saml.simulator.decision.NoDecisionStrategyException;
+import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistoryToShortException;
 
 /**
  * 
@@ -19,23 +27,40 @@ import de.ovgu.cse.vecs.saml.saml.Declaration;
  *
  */
 public class MontecarloSimulation {
-    private final String filePath;
     private SamlSystem samlSystem;
     
     /**
      * 
      * @param filePath
+     * @throws IOException 
+     * @throws SamlException 
+     * @throws ExecutionException 
+     * @throws InterruptedException 
+     * @throws IncompleteDecisionException 
+     * @throws NoDecisionStrategyException 
+     * @throws SimulatorHistoryToShortException 
+     * @throws InvocationTargetException 
+     * @throws IllegalArgumentException 
+     * @throws IllegalAccessException 
+     * @throws SecurityException 
+     * @throws NoSuchMethodException 
      */
-    public MontecarloSimulation(String filePath){
-        this.filePath = filePath;
+    public MontecarloSimulation(String filePath) throws IOException, InterruptedException, 
+    		ExecutionException, SamlException, NoSuchMethodException, SecurityException, IllegalAccessException, IllegalArgumentException, InvocationTargetException, SimulatorHistoryToShortException, NoDecisionStrategyException, IncompleteDecisionException{
         this.samlSystem = SamlFileImportHelper.getSamlSystemFromFile( filePath );
         OptimizationResult result = runOptimizer();
         reviseAST(result);
-        //TODO parse optimization result in simulator
     }
     
-    private OptimizationResult runOptimizer() {
-    	return null;
+    private OptimizationResult runOptimizer() 
+    		throws InterruptedException, ExecutionException, SamlException, 
+    		NoSuchMethodException, SecurityException, IllegalAccessException, IllegalArgumentException, InvocationTargetException, SimulatorHistoryToShortException, NoDecisionStrategyException, IncompleteDecisionException {
+    	samlSystem.getAst().getContent().getComponent().get(0);
+		HazardPathCalculator calculator = new HazardPathCalculator(samlSystem);
+		NuSMVCounterExample counterExample = calculator.getHazardPath();
+    	OptimizerConnector connector = new OptimizerConnector(counterExample);
+		OptimizationResult result = connector.startOptimizer(2);
+		return result;
     }
     
     public SimulationResult run() throws ValidationException {
@@ -44,19 +69,16 @@ public class MontecarloSimulation {
     }
     
     /**
-     * TODO use setProbability function to revise old ast to ast with new probabilities
+     * use setProbability function to revise old ast to ast with new probabilities
      * @param result 
+     * @throws SamlFabricationException 
      */
-    private void reviseAST(OptimizationResult result) {
-    	
-    }
-    
-    private Map<Declaration, BigInteger> getInitiState(){
-        Map<Declaration, BigInteger> initStates = new HashMap<>();
-        for(Declaration decl : EcoreUtil2.getAllContentsOfType( samlSystem.getAst(), 
-        		Declaration.class) ){
-            initStates.put(decl, ValueParseHelper.getNumericValue(decl.getInit()).toBigInteger());
-        }
-        return initStates;
+    private void reviseAST(OptimizationResult result) throws SamlFabricationException {
+    	int i = 0;
+    	for (ProbabilisticAssignment probassign : result.getProbassigns()) {
+    		Reference proRef = new Reference(Double.toString(result.getProbabilities()[i]));
+    		Expression prob = SamlFactoryHelper.createExpression(proRef);
+    		probassign.setProbability(prob);
+    	}
     }
 }
