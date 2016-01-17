@@ -4,11 +4,11 @@ import java.util.List;
 
 import de.ovgu.cse.vecs.saml.saml.ProbabilisticAssignment;
 
-public class OptimazationResult {
+public class OptimizationResult {
 	double[] probabilities;
 	List<ProbabilisticAssignment> probassigns;
 	
-	public OptimazationResult(double[] revisedProbalities, 
+	public OptimizationResult(double[] revisedProbalities, 
 			List<ProbabilisticAssignment> probassigns) {
 		this.probabilities = revisedProbalities;
 		this.probassigns = probassigns;
@@ -28,5 +28,10 @@ public class OptimazationResult {
 
 	public void setProbassigns(List<ProbabilisticAssignment> probassigns) {
 		this.probassigns = probassigns;
+	}
+	
+	@Override
+	public String toString() {
+		return "probassigns: " + probassigns + "\n with probabilities: " + probabilities;
 	}
 }

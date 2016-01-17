@@ -1,9 +1,5 @@
 package de.ovgu.cse.montecarlosimulator.simulator;
 
-import java.util.LinkedList;
-import java.util.List;
-
-import de.ovgu.cse.montecarlosimulator.model.Path;
 import de.ovgu.cse.montecarlosimulator.simulator.decisionstrategy.MCDecisionStrategy;
 import de.ovgu.cse.vecs.saml.SamlSystem;
 import de.ovgu.cse.vecs.saml.exceptions.ValidationException;
@@ -24,11 +20,11 @@ public class SamlSimulatorConnector {
         samlSimulator.setDecisionStrategy(new MCDecisionStrategy());
     }
     
-    private void simOneStep() throws NoDecisionStrategyException, IncompleteDecisionException{
+    public void simOneStep() throws NoDecisionStrategyException, IncompleteDecisionException{
         this.samlSimulator.next();
     }
     
-    private void simNStep(int numberSteps) throws NoDecisionStrategyException, IncompleteDecisionException{
+    public void simNStep(int numberSteps) throws NoDecisionStrategyException, IncompleteDecisionException{
         this.samlSimulator.next( numberSteps );
     }
     
@@ -45,7 +41,7 @@ public class SamlSimulatorConnector {
         return getHistory().getCurrentState();
     }
     
-    private SimulatorHistoryState getRootState(){
+    public SimulatorHistoryState getRootState(){
         SimulatorHistory history = getHistory();
         try {
             history.back();
@@ -54,11 +50,4 @@ public class SamlSimulatorConnector {
         }
         return history.getCurrentState();
     }
-    
-    public List<Path> getPaths(){
-        LinkedList<Path> pathS = new LinkedList<>();
-        SimulatorHistoryState root = getRootState();
-        
-        return pathS;
-    }   
 }

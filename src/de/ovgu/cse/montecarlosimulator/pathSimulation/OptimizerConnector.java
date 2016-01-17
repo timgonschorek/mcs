@@ -16,7 +16,7 @@ import org.eclipse.emf.ecore.EObject;
 import org.eclipse.xtext.EcoreUtil2;
 
 import de.ovgu.cse.montecarlosimulator.optimizer.ImportanceSamplingTransitionOptimizer;
-import de.ovgu.cse.montecarlosimulator.optimizer.OptimazationResult;
+import de.ovgu.cse.montecarlosimulator.optimizer.OptimizationResult;
 import de.ovgu.cse.vecs.saml.exceptions.ValidationException;
 import de.ovgu.cse.vecs.saml.external.modelchecking.smv.nusmv.structure.NuSMVCounterExample;
 import de.ovgu.cse.vecs.saml.saml.Component;
@@ -44,7 +44,7 @@ public class OptimizerConnector {
 	 * - move all the code from Simulate class
 	 * - find a better datastructure for the double-array
 	 */
-	public OptimazationResult startOptimizer() throws ValidationException, SimulatorHistoryToShortException, NoDecisionStrategyException, IncompleteDecisionException, NoSuchMethodException, SecurityException, IllegalAccessException, IllegalArgumentException, InvocationTargetException{
+	public OptimizationResult startOptimizer() throws ValidationException, SimulatorHistoryToShortException, NoDecisionStrategyException, IncompleteDecisionException, NoSuchMethodException, SecurityException, IllegalAccessException, IllegalArgumentException, InvocationTargetException{
 		
 		ImportanceSamplingTransitionOptimizer ISTO = new ImportanceSamplingTransitionOptimizer();
 		
@@ -187,7 +187,7 @@ public class OptimizerConnector {
 		ISTO.ExcuteCalculation();
 		
 		System.out.println(ISTO.getLog());
-		return new OptimazationResult(ISTO.getPs(), probassigns);
+		return new OptimizationResult(ISTO.getPs(), probassigns);
 	}
 
 private static  EList<ProbabilisticAssignment> outputProbAssignsOfHazard(NuSMVCounterExample counterExample) throws ValidationException, SimulatorHistoryToShortException, IncompleteDecisionException, NoSuchMethodException, SecurityException, IllegalAccessException, IllegalArgumentException, InvocationTargetException{
