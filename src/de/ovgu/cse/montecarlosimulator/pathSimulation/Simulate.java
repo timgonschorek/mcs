@@ -22,9 +22,9 @@ import org.eclipse.emf.common.util.BasicEList;
 import org.eclipse.emf.common.util.EList;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.xtext.EcoreUtil2;
+import org.eclipse.xtext.nodemodel.util.NodeModelUtils;
 
 import de.ovgu.cse.montecarlosimulator.optimizer.ImportanceSamplingTransitionOptimizer;
-import de.ovgu.cse.montecarlosimulator.optimizer.OptimazationResult;
 import de.ovgu.cse.vecs.saml.SamlSystem;
 import de.ovgu.cse.vecs.saml.exceptions.SamlException;
 import de.ovgu.cse.vecs.saml.exceptions.ValidationException;
@@ -44,22 +44,23 @@ import de.ovgu.cse.vecs.saml.saml.Update;
 import de.ovgu.cse.vecs.saml.simulator.InterpretedSimulator;
 import de.ovgu.cse.vecs.saml.simulator.decision.Decision;
 import de.ovgu.cse.vecs.saml.simulator.decision.IncompleteDecisionException;
-import de.ovgu.cse.vecs.saml.simulator.decision.NoDecisionStrategyException;
 import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistory;
 import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistoryState;
 import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistoryToShortException;
+
 
 /**
  * 
  * @author Matthias Schildwaechter
  *
  */
+
 public class Simulate {
-	public static void main(String[] args) throws InterruptedException, ExecutionException, SamlException, IOException, IncompleteDecisionException, NoSuchMethodException, SecurityException, IllegalAccessException, IllegalArgumentException, InvocationTargetException, NoDecisionStrategyException, SimulatorHistoryToShortException{
+	public static void main(String[] args) {
 		
-//        String filePath = "src/test/testfiles/test-dirk.saml";        
+//		String filePath = "src/test/testfiles/test-dirk.saml";        
 //		String filePath = "src/test/testfiles/WhiteBoardExample.saml";
-		String filePath = "src/testfiles/WhiteBoardExample.saml";
+		String filePath = "C:/Users/Matthias/Desktop/vecs-installer-win64/VECS/workspace/saml_elbtunnel/elbtunnel.saml";
 
 		int Pathlength = 10;
 		
@@ -82,54 +83,18 @@ public class Simulate {
 		
 		int index = 0;
 		NuSMVCounterExample counterExample = null;
-		if(results.get(index) instanceof NuSMVCounterExample){
+		if(results.get(index) instanceof NuSMVCounterExample)
+		{
 			counterExample = (NuSMVCounterExample) results.get(index);	
 		}
-		SimulatorHistory simHist = counterExample.getHistory();
 		
-		//Ecore liefert alle das 1. nur eine?.. 
-		System.out.println("samlSysem decl size: " + samlSystem.getAst().getContent().getComponent().size());
-		System.out.println("Ecore size: " + EcoreUtil2.getAllContentsOfType(samlSystem.getAst(), Component.class).size());
-		System.out.println("size: " + counterExample.getSamlSystem().getAst().getContent().getComponent().size());
-	/*	
-		Iterator<SimulatorHistoryState> iter = simHist .getKnownStates().iterator();
-		while(iter.hasNext()){
-			System.out.println("##");
-			Iterator<BigDecimal> iter2 = iter.next().getNumericStateValues().values().iterator();
-			while(iter2.hasNext()){
-				System.out.println("StateNumber: " + iter2.next());
-			}
-		}
+		// starts at the "startAt" state, since the elbtunnel model has 2 identical states startAt = 2 for elbtunnel
+		int startAt = 2;
+		double[] ps = startOptimizer(counterExample, startAt);
 		
-		
-		iter = simHist .getKnownStates().iterator();	
-		
-		List<SimulatorHistoryState> trace = iter.next().getTrace();
-		for (SimulatorHistoryState state : trace){
-			String values = "";
-			Iterator<Declaration> itDec = state.getNumericStateValues().keySet().iterator();
-	
-			while( itDec.hasNext() ){
-				Declaration d = itDec.next();
-				values += "state= " + d.getName() + " value= " +state.getNumericStateValues().get(d) + " -- ";
-			}
-			values += System.lineSeparator();
-			System.out.println(values);
-		}
-		*/
-		try {
-			
-			double[] ps = startOptimizer(counterExample).getProbabilities();
-			
-			for(int i=0;i < ps.length;i++) {
-				System.out.print(Math.round(10000000*(ps[i]))/10000000.0+" ");
-				System.out.print("\n");
-			}
-			
-		} catch (SimulatorHistoryToShortException | NoDecisionStrategyException
-				| IncompleteDecisionException e) {
-			// Auto-generated catch block
-			e.printStackTrace();
+		for(int i=0;i < ps.length;i++) {
+			System.out.print(Math.round(10000000*(ps[i]))/10000000.0+" ");
+			System.out.print("\n");
 		}
 		
 		
@@ -138,64 +103,103 @@ public class Simulate {
 	}
 	
 // compares the reached state (from simulator) and the wanted state (Hazard) and sets the wanted adaptions
-private static boolean compareStates(SimulatorHistoryState state1, SimulatorHistoryState state2, HashMap<Declaration, Integer> choice){
+private static boolean compareStates(SimulatorHistoryState state1, SimulatorHistoryState state2, HashMap<Component, Integer> choice){
 	
 	boolean value = true;
-	
-	Set<Declaration> itDec = state1.getNumericStateValues().keySet();
 	int choiceValue = 0;
 	
-	// iterates through the declarations of the state and compares it with the other state
+	// iterates through the components and compares the values of the declarations of the component
 	System.out.println("Reached State -- Wanted State");
-	for(Declaration d : itDec){
-		System.out.println(""+d.getName()+ ": " + state1.getNumericStateValues().get(d).intValue() +" -- "+ state2.getNumericStateValues().get(d).intValue());
+	Set<Component> components = choice.keySet();
+	for(Component co : components)
+	{
+		EList<Declaration> declarations = co.getContent().getDeclaration();
 		
-		// if there is no match, another NextStateAssignment has to be choosen in the decision
-		if(!(state1.getNumericStateValues().get(d).intValue() == state2.getNumericStateValues().get(d).intValue())){
+		for(Declaration d : declarations)
+		{
+			System.out.println(""+d.getName()+ ": " + state1.getNumericStateValues().get(d).intValue() +" -- "+ state2.getNumericStateValues().get(d).intValue());
 			
-			// chose the next one (just for the first failed comparation
-			choiceValue = choice.get(d);
-			choice.replace(d, ++choiceValue);
-			
-			// if one doesn't match, the output is false
-			value = false;
-		}
+			// if there is no match, another NextStateAssignment has to be chosen in the decision
+			if(!(state1.getNumericStateValues().get(d).intValue() == state2.getNumericStateValues().get(d).intValue()))
+			{
+				// chose the next one (just for the first failed comparation
+				choiceValue = choice.get(co);
+				choice.replace(co, ++choiceValue);
+				
+				// if one doesn't match, the output is false
+				value = false;
+				
+				// if there is no match for one decl break
+				break;
+			}
+		}			
 	}
-		
+	
 	return value;
 }
 	
-private static  EList<ProbabilisticAssignment> outputProbAssignsOfHazard(NuSMVCounterExample counterExample) throws ValidationException, SimulatorHistoryToShortException, IncompleteDecisionException, NoSuchMethodException, SecurityException, IllegalAccessException, IllegalArgumentException, InvocationTargetException{
+private static  EList<ProbabilisticAssignment> outputProbAssignsOfHazard(NuSMVCounterExample counterExample, int startAt){
 	
 	// initialize InterpretedSimulator
 	SimulatorHistory simHist = counterExample.getHistory();
-	InterpretedSimulator sim = new InterpretedSimulator(counterExample.getSamlSystem());
+	InterpretedSimulator sim = null;
+	try {
+		sim = new InterpretedSimulator(counterExample.getSamlSystem());
+	} catch (ValidationException e1) {
+		// TODO Auto-generated catch block
+		e1.printStackTrace();
+	}
 	sim.setHistory(simHist);
 	
 	// get the length of the hazard path
 	int hazardLength = sim.getHistory().getKnownStates().size();
-	
+	 
 	// get the States of the Hazard path (history did not work as expected)
 	List<SimulatorHistoryState> trace = new LinkedList<SimulatorHistoryState>();
-	for(int i = hazardLength-1; i >= 0; --i){
+	for(int i = hazardLength-startAt; i >= 0; --i)
+	{
 		trace.add(sim.getCurrentState());
-		if(i == 0){
+		if(i == 0)
+		{
 			break;
 		}
-		sim.back(1);
+		try {
+			sim.back(1);
+		} catch (SimulatorHistoryToShortException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
 	}
 	Collections.reverse(trace);
 	
 	// For control: Output Trace
-	String values = "Trace: \n";
-	for (SimulatorHistoryState state : trace){
-		 Set<Declaration> itDec = state.getNumericStateValues().keySet();
-		for(Declaration d : itDec){
-			values += "state= " + d.getName() + " value= " +state.getNumericStateValues().get(d) + " -- ";
+	int index = 0;
+	String values = "Trace: " + System.lineSeparator();
+	values += "declaration = value" + System.lineSeparator();
+	for (SimulatorHistoryState state : trace)
+	{
+		values += "State "+ index + ":" + System.lineSeparator();
+		Set<Declaration> itDec = state.getNumericStateValues().keySet();
+		for(Declaration d : itDec)
+		{
+			values += d.getName() + " = " +state.getNumericStateValues().get(d) + System.lineSeparator();
 		}
 		values += System.lineSeparator();
+		index++;
 	}
 	System.out.println(values);
+	try 
+	{
+		FileWriter writer = new FileWriter("Trace.txt");
+		writer.write(values);
+		writer.close();
+		
+	} 
+	catch (IOException e) 
+	{
+		// Auto-generated catch block
+		e.printStackTrace();
+	}
 	System.out.println("_________________");
 
 	
@@ -210,24 +214,29 @@ private static  EList<ProbabilisticAssignment> outputProbAssignsOfHazard(NuSMVCo
 	List<Component> actualComponents;
 	
 	// For each declaration a prob assign needs to be choosen, the chose needs to fit the next State of the Hazard
-	HashMap<Declaration, Integer> choice = new HashMap<>();
-	
+	HashMap<Component, Integer> choice = new HashMap<>();
+
 	// iterate through the Hazard path
-	for(int i = 0; i < hazardLength-1; ++i){
+	for(int i = 0; i < hazardLength-startAt; ++i)
+	{
 		
-		// init choice with the Declarations and the default choiceValue
-		Set<Declaration> itDec = sim.getCurrentState().getNumericStateValues().keySet();
-		for(Declaration d : itDec){
-			choice.put(d, 0);
+		// init choice with the Components and the default choiceValue
+		Set<Component> itComp = sim.getActiveUpdates().keySet();
+		System.out.println("size: " + itComp.size());
+		for(Component c : itComp)
+		{
+			choice.put(c, 0);
 		}
 		
 		// as long as the right combination of used probAssigns is not found it continues
-		while(true){
+		while(true)
+		{
 			
-			// control output
+			// control output (choices)
 			String log = "_____ \nChoice: \n";
 			Iterator<Integer> iter = choice.values().iterator();
-			while(iter.hasNext()){
+			while(iter.hasNext())
+			{
 				log += iter.next() + "\n";
 			}
 			log += "_____";
@@ -238,21 +247,31 @@ private static  EList<ProbabilisticAssignment> outputProbAssignsOfHazard(NuSMVCo
 			
 			// make the decision with the actual choice
 			decision = dffI.makeDecision(sim.getActiveUpdates());
-			sim.doNext(decision);
+			try {
+				sim.doNext(decision);
+			} catch (IncompleteDecisionException e) {
+				// TODO Auto-generated catch block
+				e.printStackTrace();
+			}
 
 			// if the reached state is not the one which is in the hazard path, choice will be adapted by compareStates
-			if(!compareStates(sim.getCurrentState(), trace.get(i+1), choice)){
-				
+			if(!compareStates(sim.getCurrentState(), trace.get(i+1), choice))
+			{
 				dffI.clearComponentList();
 				System.out.println("_-_failed_-_");
 				
 				// go back, try with new choices
-				sim.back(1);
-				
+				try {
+					sim.back(1);
+				} catch (SimulatorHistoryToShortException e) {
+					// TODO Auto-generated catch block
+					e.printStackTrace();
+				}
 			}
 			// match 
-			else{
-				System.out.println("passed");
+			else
+			{
+				System.out.println("######### passed ######### State: " + i + " -> " + "next");
 				break;
 			}
 		
@@ -263,18 +282,40 @@ private static  EList<ProbabilisticAssignment> outputProbAssignsOfHazard(NuSMVCo
 		
 		// get the components, which were active
 		actualComponents = dffI.getActualComponent();
-		for(Component actualComponent : actualComponents){
-			
+		for(Component actualComponent : actualComponents)
+		{	
 			// get used Probability
 			EObject prob = decision.getComponentAssignments(actualComponent).eContainer();
 			
 			// add Probabilistic Assignments to assign them later to the index of p[]
 			hazardProbAssigns.add((ProbabilisticAssignment) prob);
 			
-			// just for control - output used probability
-			Method m = prob.getClass().getMethod("getNumericValue");
-			double probability = ((BigDecimal) m.invoke(prob)).doubleValue();
-			System.out.println("Used Probability: " + probability);
+			// just for control - output used probabilities
+			Method isIgnored = null;
+			try {
+				isIgnored = prob.getClass().getMethod("isIgnored");
+			} catch (NoSuchMethodException | SecurityException e) {
+				// TODO Auto-generated catch block
+				e.printStackTrace();
+			}
+			try {
+				if((boolean) isIgnored.invoke(prob))
+				{
+					System.out.println("Used Probability: " + 1.0);
+				}
+				else
+				{
+					Method m = prob.getClass().getMethod("getNumericValue");
+					double probability = ((BigDecimal) m.invoke(prob)).doubleValue();
+					System.out.println("Used Probability: " + probability);
+				}
+			} catch (IllegalAccessException | IllegalArgumentException
+					| InvocationTargetException | NoSuchMethodException
+					| SecurityException e) {
+				// TODO Auto-generated catch block
+				e.printStackTrace();
+			}
+
 		}
 
 		dffI.clearComponentList();
@@ -283,27 +324,42 @@ private static  EList<ProbabilisticAssignment> outputProbAssignsOfHazard(NuSMVCo
 	return hazardProbAssigns;	
 }
 
-private static OptimazationResult startOptimizer(NuSMVCounterExample counterExample) throws ValidationException, SimulatorHistoryToShortException, NoDecisionStrategyException, IncompleteDecisionException, NoSuchMethodException, SecurityException, IllegalAccessException, IllegalArgumentException, InvocationTargetException{
+private static double[] startOptimizer(NuSMVCounterExample counterExample, int startAt){
 		
 		ImportanceSamplingTransitionOptimizer ISTO = new ImportanceSamplingTransitionOptimizer();
 		
 		// get the dimension of the input and output vectors (#States^2)
 		int transitionCount = 0;
-		
-		
+
 		// get list of all components
 		List<Component> componentList = EcoreUtil2.getAllContentsOfType(counterExample.getSamlSystem().getAst(), Component.class);
 		
 		// get the number of transitions
-		for(Component comp : componentList){
+		for(Component comp : componentList)
+		{
 			EList<Update> updateListOfCompI = comp.getContent().getUpdate();
 			
-			for(Update update : updateListOfCompI){
-				// count all probAssigns
-				transitionCount += EcoreUtil2.getAllContentsOfType(update, ProbabilisticAssignment.class).size();
+			for(Update update : updateListOfCompI)
+			{
+				// count all probAssigns (if they are ignored they only get counted, if they are the only one)
+//				transitionCount += EcoreUtil2.getAllContentsOfType(update, ProbabilisticAssignment.class).size();
+				List<ProbabilisticAssignment> probAssignsOfUpdate = EcoreUtil2.getAllContentsOfType(update, ProbabilisticAssignment.class);
+				if(probAssignsOfUpdate.size() > 1)
+				{
+					for(ProbabilisticAssignment pa : probAssignsOfUpdate)
+					{
+						if(!pa.isIgnored() && pa.getNumericValue().doubleValue() != 0.0) //TODO: 0.0 rauslassen?
+						{ 
+							transitionCount++;
+						}
+					}
+				}
+				else
+				{
+					transitionCount++;
+				}
 			}
 		}
-		
 
 		// initialize p, pv and pl
 		// all available props from transition rules
@@ -317,72 +373,103 @@ private static OptimazationResult startOptimizer(NuSMVCounterExample counterExam
 		int index = 0;
 		int distr = 0;
 		
-		List<ProbabilisticAssignment> probassigns = Collections.emptyList();
-		
 		// init p-vectors
-		for(Component component : componentList){
+		for(Component component : componentList)
+		{
 			EList<Update> updateListOfCompI = component.getContent().getUpdate();
 
 			// put values in p, pv and pl
-			for(int i = 0; i < updateListOfCompI.size(); ++i){
+			for(int i = 0; i < updateListOfCompI.size(); ++i)
+			{
 				// get all probAssigns of the Update of one component
 				List<ProbabilisticAssignment> PAList = EcoreUtil2.getAllContentsOfType(updateListOfCompI.get(i), ProbabilisticAssignment.class);
 				
 				distr++;
-				for(ProbabilisticAssignment pa : PAList){
-					probassigns.addAll(PAList);
+				for(ProbabilisticAssignment pa : PAList)
+				{
+					
+					
 					// if more then 1 probabilities are in the list, they are allowed to be changed -> 1
-					if(PAList.size() <= 1){
+					if(PAList.size() == 1)
+					{
 						pl[index] = 0;
+						
+						// each Transition gets a new distribution
+						pv[index] = distr;
+						
+						if(pa.isIgnored())
+						{
+							p[index] = 1.0;
+						}
+						else
+						{
+							p[index] = pa.getNumericValue().doubleValue();
+						}
+						
+						// save the index of every ProbabilisticAssignment (for pt)
+						probAssignToIndex.put(pa, index);
+						
+						index++;
+						
 					}
-					else{
+					// except it is ignored
+					else if(!pa.isIgnored()){
+						if(pa.getNumericValue().doubleValue() == 0.0)
+						{
+							System.out.println("Has Probs with 0.0: " + NodeModelUtils.getTokenText(NodeModelUtils.getNode(updateListOfCompI.get(i))) + " i: " + i);
+							continue;
+						}
+							
 						pl[index] = 1;
-					}
-					
-					// each Transition gets a new distribution
-					pv[index] = distr;
-					
-					// save the index of every ProbabilisticAssignment (for pt)
-					probAssignToIndex.put(pa, index);
-					try{
+						
+						// each Transition gets a new distribution
+						pv[index] = distr;
+						
+						// put the probabilities
 						p[index] = pa.getNumericValue().doubleValue();
+						
+						// save the index of every ProbabilisticAssignment (for pt)
+						probAssignToIndex.put(pa, index);
+						
+						index++;
 					}
-					catch(NullPointerException e){
-						p[index] = 1;				// if a proxy probAssign is reached
-					}
-					index++;
 				}
 			}
 		}
 		System.out.println("####### pl ########");
 		String test = "";
-		for(int i = 0; i < transitionCount; ++i){
+		for(int i = 0; i < transitionCount; ++i)
+		{
 			test += pl[i] + " ";
 		}
 		System.out.println(test);
 		System.out.println("####### pv ########");
 		test = "";
-		for(int i = 0; i < transitionCount; ++i){
+		for(int i = 0; i < transitionCount; ++i)
+		{
 			test += pv[i] + " ";
 		}
 		System.out.println(test);
 		System.out.println("####### p ########");
 		test = "";
-		for(int i = 0; i < transitionCount; ++i){
+		for(int i = 0; i < transitionCount; ++i)
+		{
 			test += p[i] + " ";
 		}
 		System.out.println(test);
 		
-		EList<ProbabilisticAssignment> hazard = outputProbAssignsOfHazard(counterExample);
+		EList<ProbabilisticAssignment> hazard = outputProbAssignsOfHazard(counterExample, startAt);
 		// TODO: mehrere Pfade!
 		int[][] pt = new int[1][hazard.size()];
 		index = 0;
-		for(ProbabilisticAssignment probAssigns : hazard){
+		for(ProbabilisticAssignment probAssigns : hazard)
+		{
 			pt[0][index++] = probAssignToIndex.get(probAssigns);
 		}
 		
 		test = "";
-		for(int i = 0; i < pt[0].length; ++i){
+		for(int i = 0; i < pt[0].length; ++i)
+		{
 			test += pt[0][i] + " ";
 		}
 		System.out.println(test);
@@ -395,23 +482,15 @@ private static OptimazationResult startOptimizer(NuSMVCounterExample counterExam
 		 * 
 		 */ 
 		double[] pm = new double[transitionCount];
-		for (int i=0; i<transitionCount ; i++){
-			pm[i]=0.0001;
+		for (int i=0; i<transitionCount ; i++)
+		{
+			pm[i]=0.000001;								//TODO: needed to be smaler then 4.0E-5
 		}
 		
 		// ValueParseHelper for parsing the expression to the following state number
 //		ValueParseHelper valueParser = new ValueParseHelper();
 
 		
-	
-				
-		
-	/*
-		int[][] pt = {	{ 0, 2, 10, 2, 	10, 2,	10, 2, 	9}, //Start with zero
-	      				{ 0, 2, 10, 2, 	10, 2, 	9, 12, 12},
-	      				{ 0, 2, 10, 2, 	9, 12, 12, 12, 12},
-	      				{ 0, 2, 9, 12, 12, 12, 12, 12, 12}};
-		*/
 //		#############################
 		ISTO.Init(transitionCount);   	// general dimension for the input and output vectors p, pm, pl, pv and ps
 		
@@ -426,20 +505,19 @@ private static OptimazationResult startOptimizer(NuSMVCounterExample counterExam
 		ISTO.ExcuteCalculation();
 		
 		System.out.println(ISTO.getLog());
-		return new OptimazationResult(ISTO.getPs(), probassigns);
+		return ISTO.getPs();
 	}
 	
 	//returns abstract syntax tree of .saml
-
 	private static SamlSystem parseToSamlSystem(String filePath){
-		
 		SamlParseHelper parseHelper = (SamlParseHelper) SamlParseHelper.getStandaloneInstance();
-		try {
-			
+		try 
+		{
 			SamlSystem samlSystem = parseHelper.parseURI((new File(filePath).toURI()).toString());
 			return samlSystem;
-			
-		} catch (IOException e1) {
+		} 
+		catch (IOException e1) 
+		{
 			// Auto-generated catch block
 			e1.printStackTrace();
 		}
@@ -449,14 +527,15 @@ private static OptimazationResult startOptimizer(NuSMVCounterExample counterExam
 	
 	//parses the Saml-System to SMV and writes it to a .smv file
 	private static void translateAccModel(SamlSystem samlSystem){     
-		
         ModificationStack modifierStack = new ModificationStack( samlSystem, true, NuSMVTranslator.class );
-        try {
+        try 
+        {
         	FileWriter writer = new FileWriter("translatedToSMV.smv");
         	modifierStack.performModifications(writer);
         	writer.close();
-        	
-        } catch (IOException | SamlException e) {
+        } 
+        catch (IOException | SamlException e) 
+        {
         	// Auto-generated catch block
         	e.printStackTrace();
         }
@@ -464,33 +543,35 @@ private static OptimazationResult startOptimizer(NuSMVCounterExample counterExam
     }
 	
 	//model check with parameters -> returns the hazard of given length
-	private static String getHazardPath(SamlSystem system, int PathLength) throws InterruptedException, ExecutionException, SamlException{
-
+	private static String getHazardPath(SamlSystem system, int PathLength){
     	//int to string
 		String length = "" + PathLength;
 		
 		String[] options = {"-bmc", "-bmc_length", length};
 		
 		ModelCheckingTool ada = new ModelCheckingTool(
-				new NuXMVAdaptor("C:/Users/Ben Rabeler/Documents/Uni/NuSMV/nuXmv.exe", options));
+				new NuXMVAdaptor("C:/Users/Matthias/Desktop/vecs-installer-win64/VECS/lib/nuxmv/nuXmv.exe", options));
 		
 //		NuSMVAdaptor ada = new NuSMVAdaptor("C:/Users/Matthias/Desktop/vecs-installer-win64/VECS/lib/nusmv/bin/NuSMV.exe", options);
 		
 		Future<TranslationResult> futureResult = ada.performTranslationAndModelCheck(system);
-		String result = futureResult.get().getResult();
-		System.out.println(result);
-		
+		String result = "";
 		try {
+			result = futureResult.get().getResult();
+			System.out.println(result);
 			FileWriter writer = new FileWriter("HazardPath.txt");
 			writer.write(result);
 			writer.close();
-			
+			return result;
+		} catch (SamlException | InterruptedException | ExecutionException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
 		} catch (IOException e) {
-			// Auto-generated catch block
+			// TODO Auto-generated catch block
 			e.printStackTrace();
 		}
 		return result;
-		
+
 	}
 	
 }

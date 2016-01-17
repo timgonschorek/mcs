@@ -9,8 +9,7 @@ Export-Package: de.ovgu.cse.montecarlosimulator,
  de.ovgu.cse.montecarlosimulator.simulator,
  de.ovgu.cse.montecarlosimulator.simulator.decisionstrategy,
  de.ovgu.cse.montecarlosimulator.tests,
- de.ovgu.cse.montecarlosimulator.util,
- testfiles
+ de.ovgu.cse.montecarlosimulator.util
 Require-Bundle: org.eclipse.xtext.generator,
  de.ovgu.cse.vecs.saml,
  org.eclipse.xtext.junit4,
