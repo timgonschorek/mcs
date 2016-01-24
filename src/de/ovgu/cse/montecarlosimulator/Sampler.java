@@ -101,10 +101,11 @@ public class Sampler {
 			SamlLogger.SIMULATOR.info("State:  " + decl.getName() 
 			+ " val: " + stateValue + " prob " + prob);
 			
-			path.addProb(prob);			
+			path.addProb(prob);
 			
 			if (decimal.equals(stateValue)) {
 				path.success();
+				break;
 			}
 		}
 	}

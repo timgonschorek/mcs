@@ -3,8 +3,12 @@ package de.ovgu.cse.montecarlosimulator.model;
 import java.math.BigDecimal;
 
 public class Path {
-	BigDecimal prob = new BigDecimal(1);
+	BigDecimal prob;
 	boolean pathSuccess = false;
+	
+	public Path() {
+		prob = new BigDecimal(1);
+	}
     
     public BigDecimal getProb(){
         return prob;
@@ -15,7 +19,7 @@ public class Path {
     }
     
     public void addProb(BigDecimal multiplicand) {
-    	prob.multiply(multiplicand);
+    	prob = prob.multiply(multiplicand);
     }
     
     public void success() {
