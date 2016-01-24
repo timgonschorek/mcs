@@ -21,11 +21,12 @@ import de.ovgu.cse.vecs.saml.modification.translation.nusmv.NuSMVTranslator;
 
 public class HazardPathCalculator {
 	final SamlSystem samlSystem;
-	final int Pathlength = 10;
+	final int Pathlength;
 	final String nusmvPath = "C:/Users/Ben Rabeler/Documents/Uni/NuSMV/nuXmv.exe";
 	
-	public HazardPathCalculator(SamlSystem system) {
+	public HazardPathCalculator(SamlSystem system, int pathLength) {
 		this.samlSystem = system;
+		this.Pathlength = pathLength;
 	}
 
 	public NuSMVCounterExample getHazardPath() throws InterruptedException, ExecutionException, SamlException {

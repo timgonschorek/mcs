@@ -1,21 +1,29 @@
 package de.ovgu.cse.montecarlosimulator.model;
 
-import java.util.LinkedList;
-
-import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistoryState;
+import java.math.BigDecimal;
 
 public class Path {
-    LinkedList<SimulatorHistoryState> states = new LinkedList<SimulatorHistoryState>();
+	BigDecimal prob = new BigDecimal(1);
+	boolean pathSuccess = false;
     
-    public void addState(SimulatorHistoryState state){
-        this.states.add(state);
+    public BigDecimal getProb(){
+        return prob;
     }
     
-    public LinkedList<SimulatorHistoryState> getStates(){
-        return this.states;
+    public boolean isSuccess() {
+    	return pathSuccess;
     }
     
-    public double getProb(){
-        return 1;
+    public void addProb(BigDecimal multiplicand) {
+    	prob.multiply(multiplicand);
+    }
+    
+    public void success() {
+    	pathSuccess = true;
+    }
+    
+    @Override
+    public String toString() {
+    	return "Prob: " + prob + " success" + pathSuccess; 
     }
 }

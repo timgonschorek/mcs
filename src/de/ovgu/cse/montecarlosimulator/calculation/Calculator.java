@@ -29,14 +29,6 @@ public class Calculator implements Runnable {
 		return 0.0;
 	}
 	
-	/**
-	 * calculate new expections after each simulation run
-	 * @param path
-	 */
-	public void calculatePath(Path path) {
-		
-	}
-	
 	public double getExpectionValue() {
 		return expectionsValue;
 	}
@@ -48,5 +40,14 @@ public class Calculator implements Runnable {
 	@Override
 	public void run() {
 		// TODO Auto-generated method stub
+	}
+
+	/**
+	 * calculate new expections after each simulation run
+	 * @param path
+	 */
+	public void calculatePath(Path path) {
+		// TODO Auto-generated method stub
+		
 	}
 }

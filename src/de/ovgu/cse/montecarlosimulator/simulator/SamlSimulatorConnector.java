@@ -14,10 +14,11 @@ import de.ovgu.cse.vecs.saml.simulator.history.UnknownSimulatorHistoryStateExcep
 
 public class SamlSimulatorConnector {
     Simulator samlSimulator;
+    SamlSystem system;
     
     public SamlSimulatorConnector(SamlSystem samlSystem) throws ValidationException{
-        samlSimulator = new InterpretedSimulator(samlSystem);
-        samlSimulator.setDecisionStrategy(new MCDecisionStrategy());
+    	this.system = samlSystem;
+        reset();
     }
     
     public void simOneStep() throws NoDecisionStrategyException, IncompleteDecisionException{
@@ -30,6 +31,11 @@ public class SamlSimulatorConnector {
     
     private SimulatorHistory getHistory(){
         return samlSimulator.getHistory();
+    }
+    
+    public void reset() throws ValidationException {
+    	samlSimulator = new InterpretedSimulator(this.system);
+    	samlSimulator.setDecisionStrategy(new MCDecisionStrategy());
     }
     
     private void setSimulator( SimulatorHistoryState state ) throws UnknownSimulatorHistoryStateException{
