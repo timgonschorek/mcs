@@ -54,6 +54,7 @@ public class Sampler {
 		Calculator calc = new Calculator(0.95);
 		List<Path> paths = new ArrayList<>();
 		for (int i=0; i<runs; i++) {
+			simulator.reset();
 			SamlLogger.SIMULATOR.info("RUN: " + i);
 			Path path = new Path();
 			List<Comparison> comparisons = SamlAstHelper.collectAllOfType(

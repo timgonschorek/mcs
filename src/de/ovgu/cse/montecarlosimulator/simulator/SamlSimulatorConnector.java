@@ -18,7 +18,9 @@ public class SamlSimulatorConnector {
     
     public SamlSimulatorConnector(SamlSystem samlSystem) throws ValidationException{
     	this.system = samlSystem;
-        reset();
+    	samlSimulator = new InterpretedSimulator(this.system);
+        samlSimulator.setDecisionStrategy(new MCDecisionStrategy());
+        samlSimulator.getCurrentState().setInteractionPoint(true);
     }
     
     public void simOneStep() throws NoDecisionStrategyException, IncompleteDecisionException{
@@ -33,13 +35,13 @@ public class SamlSimulatorConnector {
         return samlSimulator.getHistory();
     }
     
-    public void reset() throws ValidationException {
-    	samlSimulator = new InterpretedSimulator(this.system);
-    	samlSimulator.setDecisionStrategy(new MCDecisionStrategy());
-    }
-    
-    private void setSimulator( SimulatorHistoryState state ) throws UnknownSimulatorHistoryStateException{
-        samlSimulator.backToState( state );
+    public void reset()  {
+    	try {
+    		if (!samlSimulator.getCurrentState().isInteractionPoint())
+    			samlSimulator.backToInteraction();
+		} catch (SimulatorHistoryToShortException e) {
+			e.printStackTrace();
+		}
     }
     
     public SimulatorHistoryState getNextState() throws NoDecisionStrategyException, IncompleteDecisionException{

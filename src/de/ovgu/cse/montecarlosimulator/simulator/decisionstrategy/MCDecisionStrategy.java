@@ -42,8 +42,6 @@ public class MCDecisionStrategy implements DecisionStrategy{
                 currentValue += stepSize;
                 step++;
             }
-           System.out.println(stepSize);
-           System.out.println(step);
            returnDecision.putComponentAssignments(component, filteredContentsOfType.get(step - 1).getNextStateAssignments());
         }
             
