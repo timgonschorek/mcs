@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.lang.reflect.InvocationTargetException;
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.ExecutionException;
 
 import de.ovgu.cse.montecarlosimulator.optimizer.OptimizationResult;
@@ -15,10 +16,7 @@ import de.ovgu.cse.vecs.saml.exceptions.SamlException;
 import de.ovgu.cse.vecs.saml.exceptions.ValidationException;
 import de.ovgu.cse.vecs.saml.external.modelchecking.smv.nusmv.structure.NuSMVCounterExample;
 import de.ovgu.cse.vecs.saml.helper.SamlAstHelper;
-import de.ovgu.cse.vecs.saml.helper.SamlFactoryHelper;
 import de.ovgu.cse.vecs.saml.importer.exc.SamlFabricationException;
-import de.ovgu.cse.vecs.saml.importer.mdw.reference.Reference;
-import de.ovgu.cse.vecs.saml.saml.Expression;
 import de.ovgu.cse.vecs.saml.saml.ProbabilisticAssignment;
 import de.ovgu.cse.vecs.saml.saml.Spec;
 import de.ovgu.cse.vecs.saml.simulator.decision.IncompleteDecisionException;
@@ -65,6 +63,7 @@ public class MontecarloSimulation {
 		HazardPathCalculator calculator = new HazardPathCalculator(samlSystem, 
 				simulationLength);
 		NuSMVCounterExample counterExample = calculator.getHazardPath();
+		samlSystem = counterExample.getSamlSystem();
     	OptimizerConnector connector = new OptimizerConnector(counterExample);
 		OptimizationResult result = connector.startOptimizer(2);
 		return result;
@@ -82,14 +81,12 @@ public class MontecarloSimulation {
      * @throws SamlFabricationException 
      */
     private void reviseAST(OptimizationResult result) throws SamlFabricationException {
-    	int i = 0;
     	List<ProbabilisticAssignment> nextStates = SamlAstHelper.collectAllOfType(
     			samlSystem.getAst(), ProbabilisticAssignment.class);
-    	for (ProbabilisticAssignment probassign : result.getProbassigns()) {
-    		System.out.println(nextStates.contains(probassign));
-    		Reference proRef = new Reference(Double.toString(result.getProbabilities()[i]));
-    		Expression prob = SamlFactoryHelper.createExpression(proRef);
-    		probassign.setProbability(prob);
+    	
+    	for (Map.Entry<ProbabilisticAssignment, Integer>  entry : result.getProbassigns().entrySet()) {
+    		Integer i = entry.getValue();
+    		ProbabilisticAssignment probassign = entry.getKey();
     		probassign.setModifiedProbability(BigDecimal.valueOf(result.getProbabilities()[i]));
     	}
     }

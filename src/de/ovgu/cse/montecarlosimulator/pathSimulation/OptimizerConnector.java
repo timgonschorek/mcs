@@ -5,12 +5,12 @@ import java.io.IOException;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.math.BigDecimal;
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import org.eclipse.emf.common.util.BasicEList;
@@ -57,7 +57,6 @@ public class OptimizerConnector {
 
 		// get list of all components
 		List<Component> componentList = EcoreUtil2.getAllContentsOfType(counterExample.getSamlSystem().getAst(), Component.class);
-		List<ProbabilisticAssignment> probassigns = new ArrayList<>();
 		
 		// get the number of transitions
 		for(Component comp : componentList)
@@ -76,7 +75,6 @@ public class OptimizerConnector {
 						if(!pa.isIgnored() && pa.getNumericValue().doubleValue() != 0.0) //TODO: 0.0 rauslassen?
 						{ 
 							transitionCount++;
-							probassigns.add(pa);
 						}
 					}
 				}
@@ -94,7 +92,7 @@ public class OptimizerConnector {
 		int pv[] = new int[transitionCount];
 		// 1 for probs that can be changed, 0 for non-changeable
 		int pl[] = new int[transitionCount];
-		HashMap<ProbabilisticAssignment, Integer> probAssignToIndex = new HashMap<>();
+		Map<ProbabilisticAssignment, Integer> probAssignToIndex = new HashMap<>();
 		
 		int index = 0;
 		int distr = 0;
@@ -114,7 +112,6 @@ public class OptimizerConnector {
 				distr++;
 				for(ProbabilisticAssignment pa : PAList)
 				{
-					
 					
 					// if more then 1 probabilities are in the list, they are allowed to be changed -> 1
 					if(PAList.size() == 1)
@@ -232,7 +229,7 @@ public class OptimizerConnector {
 		ISTO.ExcuteCalculation();
 		
 		System.out.println(ISTO.getLog());
-		return new OptimizationResult(ISTO.getPs(), probassigns);
+		return new OptimizationResult(ISTO.getPs(), probAssignToIndex);
 	}
 
 private static  EList<ProbabilisticAssignment> outputProbAssignsOfHazard(

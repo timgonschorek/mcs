@@ -10,7 +10,6 @@ import de.ovgu.cse.vecs.saml.simulator.decision.NoDecisionStrategyException;
 import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistory;
 import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistoryState;
 import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistoryToShortException;
-import de.ovgu.cse.vecs.saml.simulator.history.UnknownSimulatorHistoryStateException;
 
 public class SamlSimulatorConnector {
     Simulator samlSimulator;

@@ -1,15 +1,15 @@
 package de.ovgu.cse.montecarlosimulator.optimizer;
 
-import java.util.List;
+import java.util.Map;
 
 import de.ovgu.cse.vecs.saml.saml.ProbabilisticAssignment;
 
 public class OptimizationResult {
 	double[] probabilities;
-	List<ProbabilisticAssignment> probassigns;
+	Map<ProbabilisticAssignment, Integer> probassigns;
 	
 	public OptimizationResult(double[] revisedProbalities, 
-			List<ProbabilisticAssignment> probassigns) {
+			Map<ProbabilisticAssignment, Integer> probassigns) {
 		this.probabilities = revisedProbalities;
 		this.probassigns = probassigns;
 	}
@@ -22,11 +22,11 @@ public class OptimizationResult {
 		this.probabilities = probabilities;
 	}
 
-	public List<ProbabilisticAssignment> getProbassigns() {
+	public Map<ProbabilisticAssignment, Integer> getProbassigns() {
 		return probassigns;
 	}
 
-	public void setProbassigns(List<ProbabilisticAssignment> probassigns) {
+	public void setProbassigns(Map<ProbabilisticAssignment, Integer> probassigns) {
 		this.probassigns = probassigns;
 	}
 	
