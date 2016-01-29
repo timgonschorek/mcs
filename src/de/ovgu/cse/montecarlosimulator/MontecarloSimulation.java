@@ -81,9 +81,6 @@ public class MontecarloSimulation {
      * @throws SamlFabricationException 
      */
     private void reviseAST(OptimizationResult result) throws SamlFabricationException {
-    	List<ProbabilisticAssignment> nextStates = SamlAstHelper.collectAllOfType(
-    			samlSystem.getAst(), ProbabilisticAssignment.class);
-    	
     	for (Map.Entry<ProbabilisticAssignment, Integer>  entry : result.getProbassigns().entrySet()) {
     		Integer i = entry.getValue();
     		ProbabilisticAssignment probassign = entry.getKey();
