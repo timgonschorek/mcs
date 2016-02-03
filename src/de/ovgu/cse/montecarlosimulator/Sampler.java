@@ -68,11 +68,11 @@ public class Sampler {
 	}
 
 	private void logPathResult(Calculator calc, Path path) {
-		calc.calculatePath(path);
+		calc.addPath(path);
 		if (path.isSuccess()) {
-			SamlLogger.SIMULATOR.info("Path found: " + path.getProb());
+			SamlLogger.SIMULATOR.info("Path found: " + path.getOriginalProb());
 		} else {
-			SamlLogger.SIMULATOR.info("Path not found: " + path.getProb());
+			SamlLogger.SIMULATOR.info("Path not found: " + path.getOriginalProb());
 		}
 	}
 
@@ -100,7 +100,8 @@ public class Sampler {
 			SamlLogger.SIMULATOR.info("State:  " + decl.getName() 
 			+ " val: " + stateValue + " prob " + prob);
 			
-			path.addProb(prob);			
+			path.addOriginalProb(prob);
+			path.addModifiedProb(assign.getModifiedProbability());
 			
 			if (decimal.equals(stateValue)) {
 				path.success();
