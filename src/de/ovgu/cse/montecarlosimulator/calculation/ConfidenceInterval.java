@@ -27,12 +27,12 @@ public class ConfidenceInterval {
 	 * @param pre-selected
 	 *            interval
 	 */
-	public ConfidenceInterval(Variance variance, double intervall) {
-		if (variance == null) {
+	public ConfidenceInterval(Variance variance, double interval) {
+		if (variance == null || Math.abs(interval) > 1) {
 			throw new IllegalArgumentException();
 		}
 		NormalDistribution normalDistribution = new NormalDistribution();
-		double ndValue = normalDistribution.inverseCumulativeProbability(0.975);
+		double ndValue = normalDistribution.inverseCumulativeProbability(interval);
 		this.normalDistribution = new BigDecimal(String.valueOf(ndValue));
 		this.variance = variance;
 	}
