@@ -10,7 +10,6 @@ import de.ovgu.cse.vecs.saml.simulator.decision.NoDecisionStrategyException;
 import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistory;
 import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistoryState;
 import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistoryToShortException;
-import de.ovgu.cse.vecs.saml.simulator.history.UnknownSimulatorHistoryStateException;
 
 public class SamlSimulatorConnector {
     Simulator samlSimulator;
@@ -18,7 +17,9 @@ public class SamlSimulatorConnector {
     
     public SamlSimulatorConnector(SamlSystem samlSystem) throws ValidationException{
     	this.system = samlSystem;
-        reset();
+    	samlSimulator = new InterpretedSimulator(this.system);
+        samlSimulator.setDecisionStrategy(new MCDecisionStrategy());
+        samlSimulator.getCurrentState().setInteractionPoint(true);
     }
     
     public void simOneStep() throws NoDecisionStrategyException, IncompleteDecisionException{
@@ -33,13 +34,13 @@ public class SamlSimulatorConnector {
         return samlSimulator.getHistory();
     }
     
-    public void reset() throws ValidationException {
-    	samlSimulator = new InterpretedSimulator(this.system);
-    	samlSimulator.setDecisionStrategy(new MCDecisionStrategy());
-    }
-    
-    private void setSimulator( SimulatorHistoryState state ) throws UnknownSimulatorHistoryStateException{
-        samlSimulator.backToState( state );
+    public void reset()  {
+    	try {
+    		if (!samlSimulator.getCurrentState().isInteractionPoint())
+    			samlSimulator.backToInteraction();
+		} catch (SimulatorHistoryToShortException e) {
+			e.printStackTrace();
+		}
     }
     
     public SimulatorHistoryState getNextState() throws NoDecisionStrategyException, IncompleteDecisionException{

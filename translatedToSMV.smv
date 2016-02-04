@@ -1,0 +1,22 @@
+MODULE __whiteboardExample (  )
+VAR
+wbExState : (0) .. (6);
+ASSIGN
+init ( wbExState ) := 0;
+next ( wbExState ) := case
+wbExState = 0 : {3,1};
+wbExState = 1 : {5,2};
+wbExState = 2 : {3,4};
+wbExState = 3 : 3;
+wbExState = 4 : {2,3};
+wbExState = 5 : {6,1,4};
+wbExState = 6 : 6;
+esac;
+
+MODULE main
+VAR
+whiteboardExample : __whiteboardExample();
+
+
+LTLSPEC !(F (whiteboardExample.wbExState = 6))
+

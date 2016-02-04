@@ -30,7 +30,6 @@ import de.ovgu.cse.vecs.saml.saml.Update;
 import de.ovgu.cse.vecs.saml.simulator.InterpretedSimulator;
 import de.ovgu.cse.vecs.saml.simulator.decision.Decision;
 import de.ovgu.cse.vecs.saml.simulator.decision.IncompleteDecisionException;
-import de.ovgu.cse.vecs.saml.simulator.decision.NoDecisionStrategyException;
 import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistory;
 import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistoryState;
 import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistoryToShortException;
@@ -39,27 +38,141 @@ public class OptimizerConnector {
 	final ImportanceSamplingTransitionOptimizer ISTO = new ImportanceSamplingTransitionOptimizer();
 	final NuSMVCounterExample counterExample;
 	
+	// all available props from transition rules
+	private double p[] = null;
+	// interconnections between props, i.e., which props are within the same probassignments
+	private int pv[] = null;
+	// 1 for probs that can be changed, 0 for non-changeable
+	private int pl[] = null;
+	
+	// list of all components
+	private List<Component> componentList = null;
+	
+	// 
+	private List<ProbabilisticAssignment> probassigns = null;
+	private HashMap<ProbabilisticAssignment, Integer> probAssignToIndex = null;
+	
+	// get the number of transitions
+	private int transitionCount = 0;
+	
+
 	public OptimizerConnector(NuSMVCounterExample counterExample) {
 		this.counterExample = counterExample;
+		componentList = EcoreUtil2.getAllContentsOfType(counterExample.getSamlSystem().getAst(), Component.class);
+		probassigns = new ArrayList<>();
+		probAssignToIndex = new HashMap<>();
+		
+		transitionCount = countTransitions();
+		
+		// initialize p, pv and pl
+		p = new double[transitionCount];
+		pv = new int[transitionCount];
+		pl = new int[transitionCount];
+		
+		// init p-vectors
+		initPvectors();
 	}
 	
+	public HashMap<ProbabilisticAssignment, Integer> getProbAssignToIndex(){
+		if(this.probAssignToIndex == null){
+			throw new IllegalArgumentException("Start Optimizer first!");
+		}
+		return this.probAssignToIndex;
+	}
+	
+	public double[] getP(){
+		return this.p;
+	}
+	
+	public int[] getPv(){
+		return this.pv;
+	}
+	
+	public int[] getPl(){
+		return this.pl;
+	}
+	
+
 	/*
 	 * TODO:
 	 * - move all the code from Simulate class
 	 * - find a better datastructure for the double-array
 	 */
-	public OptimizationResult startOptimizer(int startAt) throws ValidationException, SimulatorHistoryToShortException, NoDecisionStrategyException, IncompleteDecisionException, NoSuchMethodException, SecurityException, IllegalAccessException, IllegalArgumentException, InvocationTargetException{
-
-		ImportanceSamplingTransitionOptimizer ISTO = new ImportanceSamplingTransitionOptimizer();
+	public OptimizationResult startOptimizer(int startAt){
 		
-		// get the dimension of the input and output vectors (#States^2)
+		System.out.println("####### pl ########");
+		String test = "";
+		for(int i = 0; i < transitionCount; ++i)
+		{
+			test += pl[i] + " ";
+		}
+		System.out.println(test);
+		System.out.println("####### pv ########");
+		test = "";
+		for(int i = 0; i < transitionCount; ++i)
+		{
+			test += pv[i] + " ";
+		}
+		System.out.println(test);
+		System.out.println("####### p ########");
+		test = "";
+		for(int i = 0; i < transitionCount; ++i)
+		{
+			test += p[i] + " ";
+		}
+		System.out.println(test);
+		
+		EList<ProbabilisticAssignment> hazard = getProbAssignsOfHazard(startAt);
+		// TODO: mehrere Pfade!
+		int[][] pt = new int[1][hazard.size()];
+		int index = 0;
+		for(ProbabilisticAssignment probAssigns : hazard)
+		{
+			pt[0][index++] = probAssignToIndex.get(probAssigns);
+		}
+		
+		test = "";
+		for(int i = 0; i < pt[0].length; ++i)
+		{
+			test += pt[0][i] + " ";
+		}
+		System.out.println(test);
+		System.out.println("###############");
+		
+		/*
+		 * 
+		 * vector with minimal values. The calculation will not
+		 * deliver smaller new values for the ImportanceSampling
+		 * 
+		 */ 
+		double[] pm = new double[transitionCount];
+		for (int i=0; i<transitionCount ; i++)
+		{
+			pm[i]=0.000001;								//TODO: needed to be smaler then 4.0E-5
+		}
+
+		
+//		#############################
+		ISTO.Init(transitionCount);   	// general dimension for the input and output vectors p, pm, pl, pv and ps
+		
+		ISTO.setP(p);		// vector with all probabilities from the original model
+		ISTO.setPv(pv);		
+		ISTO.setPl(pl);
+		ISTO.setPm(pm);
+		
+		ISTO.setPt(pt);
+		ISTO.setMaxiter(22);
+		ISTO.checkinput();
+		ISTO.ExcuteCalculation();
+		
+		System.out.println(ISTO.getLog());
+		return new OptimizationResult(ISTO.getPs(), probAssignToIndex);
+	}
+	
+	
+	private int countTransitions(){
+		
 		int transitionCount = 0;
-
-		// get list of all components
-		List<Component> componentList = EcoreUtil2.getAllContentsOfType(counterExample.getSamlSystem().getAst(), Component.class);
-		List<ProbabilisticAssignment> probassigns = new ArrayList<>();
-		
-		// get the number of transitions
 		for(Component comp : componentList)
 		{
 			EList<Update> updateListOfCompI = comp.getContent().getUpdate();
@@ -82,26 +195,23 @@ public class OptimizerConnector {
 				}
 				else
 				{
+					probassigns.add(probAssignsOfUpdate.get(0));
 					transitionCount++;
 				}
 			}
 		}
-
-		// initialize p, pv and pl
-		// all available props from transition rules
-		double p[] = new double[transitionCount];
-		// interconnections between props, i.e., which props are within the same probassignments
-		int pv[] = new int[transitionCount];
-		// 1 for probs that can be changed, 0 for non-changeable
-		int pl[] = new int[transitionCount];
-		HashMap<ProbabilisticAssignment, Integer> probAssignToIndex = new HashMap<>();
-		
+		return transitionCount;
+	}
+	/**
+	 * Sets the p vectors:
+	 * P holds the probabilities of every update of the model
+	 * pv holds the distributions of every probability (probabilities of one update are in one distribution)
+	 * pl holds the 
+	 */
+	private void initPvectors(){
 		int index = 0;
 		int distr = 0;
 		
-		
-		
-		// init p-vectors
 		for(Component component : componentList)
 		{
 			EList<Update> updateListOfCompI = component.getContent().getUpdate();
@@ -114,7 +224,6 @@ public class OptimizerConnector {
 				distr++;
 				for(ProbabilisticAssignment pa : PAList)
 				{
-					
 					
 					// if more then 1 probabilities are in the list, they are allowed to be changed -> 1
 					if(PAList.size() == 1)
@@ -143,8 +252,7 @@ public class OptimizerConnector {
 					else if(!pa.isIgnored()){
 						if(pa.getNumericValue().doubleValue() == 0.0)
 						{
-							System.out.println("Has Probs with 0.0: " + NodeModelUtils.getTokenText(NodeModelUtils.getNode(updateListOfCompI.get(i))) + " i: " + i);
-							continue;
+							throw new IllegalArgumentException("Has Probs with 0.0: " + NodeModelUtils.getTokenText(NodeModelUtils.getNode(updateListOfCompI.get(i))) + " i: " + i);
 						}
 							
 						pl[index] = 1;
@@ -163,97 +271,19 @@ public class OptimizerConnector {
 				}
 			}
 		}
-		System.out.println("####### pl ########");
-		String test = "";
-		for(int i = 0; i < transitionCount; ++i)
-		{
-			test += pl[i] + " ";
-		}
-		System.out.println(test);
-		System.out.println("####### pv ########");
-		test = "";
-		for(int i = 0; i < transitionCount; ++i)
-		{
-			test += pv[i] + " ";
-		}
-		System.out.println(test);
-		System.out.println("####### p ########");
-		test = "";
-		for(int i = 0; i < transitionCount; ++i)
-		{
-			test += p[i] + " ";
-		}
-		System.out.println(test);
-		
-		EList<ProbabilisticAssignment> hazard = outputProbAssignsOfHazard(counterExample, startAt);
-		// TODO: mehrere Pfade!
-		int[][] pt = new int[1][hazard.size()];
-		index = 0;
-		for(ProbabilisticAssignment probAssigns : hazard)
-		{
-			pt[0][index++] = probAssignToIndex.get(probAssigns);
-		}
-		
-		test = "";
-		for(int i = 0; i < pt[0].length; ++i)
-		{
-			test += pt[0][i] + " ";
-		}
-		System.out.println(test);
-		System.out.println("###############");
-		
-		/*
-		 * 
-		 * vector with minimal values. The calculation will not
-		 * deliver smaller new values for the ImportanceSampling
-		 * 
-		 */ 
-		double[] pm = new double[transitionCount];
-		for (int i=0; i<transitionCount ; i++)
-		{
-			pm[i]=0.000001;								//TODO: needed to be smaler then 4.0E-5
-		}
-		
-		// ValueParseHelper for parsing the expression to the following state number
-//		ValueParseHelper valueParser = new ValueParseHelper();
-
-		
-//		#############################
-		ISTO.Init(transitionCount);   	// general dimension for the input and output vectors p, pm, pl, pv and ps
-		
-		ISTO.setP(p);		// vector with all probabilities from the original model
-		ISTO.setPv(pv);		
-		ISTO.setPl(pl);
-		ISTO.setPm(pm);
-		
-		ISTO.setPt(pt);
-		ISTO.setMaxiter(22);
-		ISTO.checkinput();
-		ISTO.ExcuteCalculation();
-		
-		System.out.println(ISTO.getLog());
-		return new OptimizationResult(ISTO.getPs(), probassigns);
 	}
-
-private static  EList<ProbabilisticAssignment> outputProbAssignsOfHazard(
-		NuSMVCounterExample counterExample, int startAt) 
-				throws ValidationException, SimulatorHistoryToShortException, IncompleteDecisionException, NoSuchMethodException, SecurityException, IllegalAccessException, IllegalArgumentException, InvocationTargetException{
-	// initialize InterpretedSimulator
-		SimulatorHistory simHist = counterExample.getHistory();
-		InterpretedSimulator sim = null;
-		try {
-			sim = new InterpretedSimulator(counterExample.getSamlSystem());
-		} catch (ValidationException e1) {
-			// TODO Auto-generated catch block
-			e1.printStackTrace();
-		}
-		sim.setHistory(simHist);
+	/**
+	 * The simulator starts at the last position, to get the trace it goes backwards through 
+	 * the states (sim.back(1))
+	 * @param sim
+	 * @param startAt
+	 * @return trace of hazard path
+	 */
+	private List<SimulatorHistoryState> getTrace(InterpretedSimulator sim, int startAt){
 		
-		// get the length of the hazard path
-		int hazardLength = sim.getHistory().getKnownStates().size();
-		 
-		// get the States of the Hazard path (history did not work as expected)
 		List<SimulatorHistoryState> trace = new LinkedList<SimulatorHistoryState>();
+		int hazardLength = sim.getHistory().getKnownStates().size();
+		
 		for(int i = hazardLength-startAt; i >= 0; --i)
 		{
 			trace.add(sim.getCurrentState());
@@ -270,36 +300,65 @@ private static  EList<ProbabilisticAssignment> outputProbAssignsOfHazard(
 		}
 		Collections.reverse(trace);
 		
-		// For control: Output Trace
-		int index = 0;
-		String values = "Trace: " + System.lineSeparator();
-		values += "declaration = value" + System.lineSeparator();
-		for (SimulatorHistoryState state : trace)
-		{
-			values += "State "+ index + ":" + System.lineSeparator();
-			Set<Declaration> itDec = state.getNumericStateValues().keySet();
-			for(Declaration d : itDec)
-			{
-				values += d.getName() + " = " +state.getNumericStateValues().get(d) + System.lineSeparator();
-			}
-			values += System.lineSeparator();
-			index++;
-		}
-		System.out.println(values);
-		try 
-		{
-			FileWriter writer = new FileWriter("Trace.txt");
-			writer.write(values);
-			writer.close();
-			
-		} 
-		catch (IOException e) 
-		{
-			// Auto-generated catch block
-			e.printStackTrace();
-		}
-		System.out.println("_________________");
+		//###############################################################################################
+				// For control: Output Trace
+				int index = 0;
+				String values = "Trace: " + System.lineSeparator();
+				values += "declaration = value" + System.lineSeparator();
+				for (SimulatorHistoryState state : trace)
+				{
+					values += "State "+ index + ":" + System.lineSeparator();
+					Set<Declaration> itDec = state.getNumericStateValues().keySet();
+					for(Declaration d : itDec)
+					{
+						values += d.getName() + " = " +state.getNumericStateValues().get(d) + System.lineSeparator();
+					}
+					values += System.lineSeparator();
+					index++;
+				}
+				System.out.println(values);
+				try 
+				{
+					FileWriter writer = new FileWriter("Trace.txt");
+					writer.write(values);
+					writer.close();
+					
+				} 
+				catch (IOException e) 
+				{
+					// Auto-generated catch block
+					e.printStackTrace();
+				}
+				System.out.println("_________________");
+		//###############################################################################################
+				
+		return trace;
+	}
+	/**
+	 * uses a DecisionStrategy to iterate forward through the trace to get the used probabilities
+	 * {@link #compareStates(SimulatorHistoryState, SimulatorHistoryState, HashMap)} is used 
+	 * for the adjustment of the used NextStateAssignments in the DecisionStrategy and to compare states
+	 * @param startAt
+	 * @return EList of probabilisticAssignment which were used in the hazard path
+	 */
+	private EList<ProbabilisticAssignment> getProbAssignsOfHazard(int startAt){
 
+		// initialize InterpretedSimulator
+		SimulatorHistory simHist = counterExample.getHistory();
+		InterpretedSimulator sim = null;
+		try {
+			sim = new InterpretedSimulator(counterExample.getSamlSystem());
+		} catch (ValidationException e1) {
+			// TODO Auto-generated catch block
+			e1.printStackTrace();
+		}
+		sim.setHistory(simHist);
+		
+		// get the length of the hazard path
+		int hazardLength = sim.getHistory().getKnownStates().size();
+		 
+		// get the States of the Hazard path (history did not work as expected)
+		List<SimulatorHistoryState> trace = getTrace(sim, startAt);
 		
 		// Safe the used ProbAssigns to set them in pt (HashMap <ProbAssign, index>)
 		EList<ProbabilisticAssignment> hazardProbAssigns = new BasicEList<ProbabilisticAssignment>();
@@ -387,7 +446,8 @@ private static  EList<ProbabilisticAssignment> outputProbAssignsOfHazard(
 				
 				// add Probabilistic Assignments to assign them later to the index of p[]
 				hazardProbAssigns.add((ProbabilisticAssignment) prob);
-				
+
+//###############################################################################################
 				// just for control - output used probabilities
 				Method isIgnored = null;
 				try {
@@ -413,6 +473,7 @@ private static  EList<ProbabilisticAssignment> outputProbAssignsOfHazard(
 					// TODO Auto-generated catch block
 					e.printStackTrace();
 				}
+//###############################################################################################
 
 			}
 
@@ -420,41 +481,47 @@ private static  EList<ProbabilisticAssignment> outputProbAssignsOfHazard(
 		}
 		
 		return hazardProbAssigns;	
-}
-
-//compares the reached state (from simulator) and the wanted state (Hazard) and sets the wanted adaptions
-private static boolean compareStates(SimulatorHistoryState state1, SimulatorHistoryState state2, HashMap<Component, Integer> choice){
-	
-	boolean value = true;
-	int choiceValue = 0;
-	
-	// iterates through the components and compares the values of the declarations of the component
-	System.out.println("Reached State -- Wanted State");
-	Set<Component> components = choice.keySet();
-	for(Component co : components)
-	{
-		EList<Declaration> declarations = co.getContent().getDeclaration();
-		
-		for(Declaration d : declarations)
-		{
-			System.out.println(""+d.getName()+ ": " + state1.getNumericStateValues().get(d).intValue() +" -- "+ state2.getNumericStateValues().get(d).intValue());
-			
-			// if there is no match, another NextStateAssignment has to be chosen in the decision
-			if(!(state1.getNumericStateValues().get(d).intValue() == state2.getNumericStateValues().get(d).intValue()))
-			{
-				// chose the next one (just for the first failed comparation
-				choiceValue = choice.get(co);
-				choice.replace(co, ++choiceValue);
-				
-				// if one doesn't match, the output is false
-				value = false;
-				
-				// if there is no match for one decl break
-				break;
-			}
-		}			
 	}
+	/**
+	 * compares the reached state (from simulator) and the wanted state (Hazard) and sets the wanted adaptions 
+	 * adaptions -> which nextStateAssignments are used to get in to the next state
+	 * @param state1
+	 * @param state2
+	 * @param choice
+	 * @return if the declarations of a state have the same values
+	 */
+	private boolean compareStates(SimulatorHistoryState state1, SimulatorHistoryState state2, HashMap<Component, Integer> choice){
 	
-	return value;
-}
+		boolean value = true;
+		int choiceValue = 0;
+	
+		// iterates through the components and compares the values of the declarations of the component
+		System.out.println("Reached State -- Wanted State");
+		Set<Component> components = choice.keySet();
+		for(Component co : components)
+		{
+			EList<Declaration> declarations = co.getContent().getDeclaration();
+		
+			for(Declaration d : declarations)
+			{
+				System.out.println(""+d.getName()+ ": " + state1.getNumericStateValues().get(d).intValue() +" -- "+ state2.getNumericStateValues().get(d).intValue());
+			
+				// if there is no match, another NextStateAssignment has to be chosen in the decision
+				if(!(state1.getNumericStateValues().get(d).intValue() == state2.getNumericStateValues().get(d).intValue()))
+				{
+					// chose the next one (just for the first failed comparation)
+					choiceValue = choice.get(co);
+					choice.replace(co, ++choiceValue);
+					
+					// if one doesn't match, the output is false
+					value = false;
+				
+					// if there is no match for one decl the others won't be looked at
+					break;
+				}
+			}			
+		}
+	
+		return value;
+	}
 }

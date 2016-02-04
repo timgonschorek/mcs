@@ -22,14 +22,14 @@ import de.ovgu.cse.vecs.saml.modification.translation.nusmv.NuSMVTranslator;
 public class HazardPathCalculator {
 	final SamlSystem samlSystem;
 	final int Pathlength;
-	final String nusmvPath = "C:/Users/Ben Rabeler/Documents/Uni/NuSMV/nuXmv.exe";
+	final String nusmvPath = "C:/Users/Matthias/Desktop/vecs-installer-win64/VECS/lib/nuxmv/nuXmv.exe";
 	
 	public HazardPathCalculator(SamlSystem system, int pathLength) {
 		this.samlSystem = system;
 		this.Pathlength = pathLength;
 	}
 
-	public NuSMVCounterExample getHazardPath() throws InterruptedException, ExecutionException, SamlException {
+	public NuSMVCounterExample getHazardPath(){
 		// gen smv file
 		translateAccModel(samlSystem);
 		
@@ -67,7 +67,7 @@ public class HazardPathCalculator {
         }
     }
 	
-	private String getHazardPath(SamlSystem system, int PathLength) throws InterruptedException, ExecutionException, SamlException{
+	private String getHazardPath(SamlSystem system, int PathLength){
 
     	//int to string
 		String length = "" + PathLength;
@@ -80,16 +80,19 @@ public class HazardPathCalculator {
 //		NuSMVAdaptor ada = new NuSMVAdaptor("C:/Users/Matthias/Desktop/vecs-installer-win64/VECS/lib/nusmv/bin/NuSMV.exe", options);
 		
 		Future<TranslationResult> futureResult = ada.performTranslationAndModelCheck(system);
-		String result = futureResult.get().getResult();
-		System.out.println(result);
-		
+		String result = "";
 		try {
+			result = futureResult.get().getResult();
+			System.out.println(result);
 			FileWriter writer = new FileWriter("HazardPath.txt");
 			writer.write(result);
 			writer.close();
-			
+			return result;
+		} catch (SamlException | InterruptedException | ExecutionException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
 		} catch (IOException e) {
-			// Auto-generated catch block
+			// TODO Auto-generated catch block
 			e.printStackTrace();
 		}
 		return result;
