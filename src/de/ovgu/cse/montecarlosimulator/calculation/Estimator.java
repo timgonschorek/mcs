@@ -19,6 +19,13 @@ public class Estimator {
 	public final BigDecimal getSteps() {
 		return steps;
 	}
+	
+	/**
+	 * @see BigDecimal#compareTo(BigDecimal)
+	 */
+	public int compareStep(BigDecimal value) {
+		return steps.compareTo(value);
+	}
 
 	/**
 	 * Adds new path to estimation calculation operations, if given path is a
