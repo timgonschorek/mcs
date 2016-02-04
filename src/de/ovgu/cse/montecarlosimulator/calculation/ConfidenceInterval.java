@@ -1,6 +1,9 @@
 package de.ovgu.cse.montecarlosimulator.calculation;
 
 import java.math.BigDecimal;
+
+import org.apache.commons.math3.distribution.NormalDistribution;
+
 import de.ovgu.cse.montecarlosimulator.model.Path;
 
 /**
@@ -8,11 +11,11 @@ import de.ovgu.cse.montecarlosimulator.model.Path;
  * and a specified interval. Last one is necessary to calculate normal
  * distribution. (Bernoulli distributed)
  * 
- * @author Philipp Bergt TODO: fix normal distribution
+ * @author Philipp Bergt
  */
 public class ConfidenceInterval {
 
-	BigDecimal normalDistribution = new BigDecimal("1.960");
+	final BigDecimal normalDistribution;
 	final Variance variance;
 
 	/**
@@ -28,10 +31,9 @@ public class ConfidenceInterval {
 		if (variance == null) {
 			throw new IllegalArgumentException();
 		}
-		// NormalDistribution normalDistribution = new NormalDistribution();
-		// double ndValue = normalDistribution.cumulativeProbability(intervall);
-		// ndValue = Math.pow(ndValue, -1d);
-		// this.normalDistribution = new BigDecimal(String.valueOf(ndValue));
+		NormalDistribution normalDistribution = new NormalDistribution();
+		double ndValue = normalDistribution.inverseCumulativeProbability(0.975);
+		this.normalDistribution = new BigDecimal(String.valueOf(ndValue));
 		this.variance = variance;
 	}
 
