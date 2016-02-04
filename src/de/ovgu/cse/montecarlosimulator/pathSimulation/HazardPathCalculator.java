@@ -25,7 +25,9 @@ public class HazardPathCalculator {
 	final String nusmvPath = "C:/Users/Matthias/Desktop/vecs-installer-win64/VECS/lib/nuxmv/nuXmv.exe";
 	
 	public HazardPathCalculator(SamlSystem system) {
+	public HazardPathCalculator(SamlSystem system, int pathLength) {
 		this.samlSystem = system;
+		this.Pathlength = pathLength;
 	}
 
 	public NuSMVCounterExample getHazardPath(){

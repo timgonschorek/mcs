@@ -1,52 +1,78 @@
 package de.ovgu.cse.montecarlosimulator.calculation;
 
+import de.ovgu.cse.montecarlosimulator.calculation.exceptions.AlreadyStoppedException;
 import de.ovgu.cse.montecarlosimulator.model.Path;
+import de.ovgu.cse.vecs.saml.helper.SamlLogger;
 
+/**
+ * Represents simple, thread-safe calculator class, which is necessary to check
+ * if simulation fits to desired value.
+ * 
+ * @author Philipp Bergt
+ *
+ */
 public class Calculator implements Runnable {
-	int simulationRuns; //TODO check length
-	double expectionsValue;
-	final double confidenceIntValLength;
-	
-	public Calculator(double confidenceIntValLength) {
-		this.confidenceIntValLength = confidenceIntValLength;
-		expectionsValue = 0.0;
-		simulationRuns = 0;
-	}
-	
+
+	final ExpectedValue expectedValue = new ExpectedValue();
+	final ConfidenceInterval confidenceInterval;
+
+	final Thread thread = new Thread(this);
+	boolean isActive = true;
+
 	/**
-	 * TODO find function to calculate conf interval, create datastructure
-	 * @return
+	 * Constructs and starts new {@code Calculator} based on a pre-selected
+	 * interval.
+	 * 
+	 * @param interval
 	 */
-	public ConfidenceInterval calculateConfidenceInterval() {
-		return null;
+	public Calculator(double intervall) {
+		final Variance variance = new Variance(new Estimator());
+		confidenceInterval = new ConfidenceInterval(variance, intervall);
+		thread.setDaemon(true);
+		thread.start();
 	}
-	
+
 	/**
-	 * TODO calculate expections value
-	 * @return
+	 * Stops execution of calculator, if it's still running. Otherwise throws an
+	 * {@code AlreadyStoppedException}.
+	 * 
+	 * @throws AlreadyStoppedException
 	 */
-	private double calculateExpectationsValue() {
-		return 0.0;
+	public final void stop() throws AlreadyStoppedException {
+		if (!isActive) {
+			throw new AlreadyStoppedException();
+		}
+		isActive = false;
 	}
-	
-	/**
-	 * calculate new expections after each simulation run
-	 * @param path
-	 */
-	public void calculatePath(Path path) {
-		
+
+	public synchronized final ExpectedValue getExpectedValue() {
+		return expectedValue;
 	}
-	
-	public double getExpectionValue() {
-		return expectionsValue;
-	}
-	
-	public int getSimulationRuns() {
-		return simulationRuns;
+
+	public synchronized final ConfidenceInterval getConfidenceInterval() {
+		return confidenceInterval;
 	}
 
 	@Override
 	public void run() {
-		// TODO Auto-generated method stub
+		while (isActive) {
+			try {
+				Thread.sleep(3L);
+			} catch (InterruptedException e) {
+				SamlLogger.SIMULATOR.error(e);
+			}
+		}
+	}
+
+	/**
+	 * Adds new path to {@link ExpectedValue} and {@link ConfidenceInterval}.
+	 * Used to force recalculation of {@code Calculator}.
+	 * 
+	 * @param path
+	 *            current simulation path
+	 */
+	public synchronized void addPath(Path path) {
+		expectedValue.addPath(path);
+		confidenceInterval.addPath(path);
 	}
 }

@@ -1,5 +1,6 @@
 package de.ovgu.cse.montecarlosimulator.simulator.decisionstrategy;
 
+import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -23,15 +24,14 @@ public class MCDecisionStrategy implements DecisionStrategy{
             
             List<ProbabilisticAssignment> allContentsOfType = EcoreUtil2.getAllContentsOfType(curUpdate, 
             		ProbabilisticAssignment.class);
-            Iterator<ProbabilisticAssignment> iter = allContentsOfType.iterator();
+            List<ProbabilisticAssignment> filteredContentsOfType = new ArrayList<>();
             
-            while(iter.hasNext()){
-            	ProbabilisticAssignment temp = iter.next();
-            	if(temp.isIgnored()){
-            		iter.remove();
+            for (ProbabilisticAssignment temp : allContentsOfType) {
+            	if(!temp.isIgnored()){
+            		filteredContentsOfType.add(temp);
             	}
             }
-			int numberProbAssignments = allContentsOfType.size();
+			int numberProbAssignments = filteredContentsOfType.size();
             
             double random = Math.random();
             double stepSize = (double)1/(double)numberProbAssignments;
@@ -44,7 +44,7 @@ public class MCDecisionStrategy implements DecisionStrategy{
             }
            System.out.println(stepSize);
            System.out.println(step);
-           returnDecision.putComponentAssignments(component, allContentsOfType.get(step).getNextStateAssignments());
+           returnDecision.putComponentAssignments(component, filteredContentsOfType.get(step - 1).getNextStateAssignments());
         }
             
         return returnDecision;
