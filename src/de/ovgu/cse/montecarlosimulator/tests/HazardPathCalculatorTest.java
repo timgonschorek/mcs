@@ -1,0 +1,45 @@
+package de.ovgu.cse.montecarlosimulator.tests;
+
+import static org.junit.Assert.*;
+
+import java.io.File;
+
+import org.junit.Before;
+import org.junit.Test;
+
+import de.ovgu.cse.montecarlosimulator.pathSimulation.HazardPathCalculator;
+import de.ovgu.cse.montecarlosimulator.pathSimulation.OptimizerConnector;
+import de.ovgu.cse.montecarlosimulator.optimizer.*;
+import de.ovgu.cse.vecs.saml.SamlSystem;
+import de.ovgu.cse.vecs.saml.external.modelchecking.smv.nusmv.structure.NuSMVCounterExample;
+import de.ovgu.cse.vecs.saml.helper.parsing.IParseHelper;
+import de.ovgu.cse.vecs.saml.helper.parsing.SamlParseHelper;
+import de.ovgu.cse.vecs.saml.saml.StateMachine;
+import de.ovgu.cse.vecs.saml.simulator.InterpretedSimulator;
+
+public class HazardPathCalculatorTest {
+	static String filePath = "src/testfiles/whiteboard.saml";
+
+	protected SamlSystem samlSystem;
+	protected static File file = new File(filePath);
+	protected StateMachine ast;
+	protected InterpretedSimulator simulator;
+	private static IParseHelper parseHelper = SamlParseHelper.getStandaloneInstance();
+	NuSMVCounterExample counterExample;
+	
+	@Before
+	public void startUp() throws Exception {
+		SamlSystem samlSystem = parseHelper.parseURI(file.toURI().toString());
+		samlSystem.getAst().getContent().getComponent().get(0);
+		HazardPathCalculator calculator = new HazardPathCalculator(samlSystem, 10);
+		counterExample = calculator.getHazardPath();
+		assertNotNull(counterExample);
+	}
+	
+	@Test
+	public void testWhiteBoardOptimizerConnector() throws Exception {
+		OptimizerConnector connector = new OptimizerConnector(counterExample);
+		OptimizationResult result = connector.startOptimizer(2);
+		assertEquals(result.getProbabilities().length, result.getProbassigns().size());
+	}
+}

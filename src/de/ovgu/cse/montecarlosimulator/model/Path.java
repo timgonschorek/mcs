@@ -83,4 +83,18 @@ public class Path {
 		return String.format("original prob: %s, modified prob: %s, success: %b", originalProb.toString(),
 				modifiedProb.toString(), success);
 	}
+	BigDecimal prob;
+	boolean pathSuccess = false;
+	
+	public Path() {
+		prob = new BigDecimal(1);
+	}
+    
+    public BigDecimal getProb(){
+        return prob;
+    }
+    
+    public void addProb(BigDecimal multiplicand) {
+    	prob = prob.multiply(multiplicand);
+    }
 }

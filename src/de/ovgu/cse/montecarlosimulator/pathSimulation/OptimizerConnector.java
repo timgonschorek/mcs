@@ -166,7 +166,7 @@ public class OptimizerConnector {
 		ISTO.ExcuteCalculation();
 		
 		System.out.println(ISTO.getLog());
-		return new OptimizationResult(ISTO.getPs(), probassigns);
+		return new OptimizationResult(ISTO.getPs(), probAssignToIndex);
 	}
 	
 	

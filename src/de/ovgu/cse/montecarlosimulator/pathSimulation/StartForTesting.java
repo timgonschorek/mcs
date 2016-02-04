@@ -32,7 +32,7 @@ public class StartForTesting {
 			// TODO Auto-generated catch block
 			e.printStackTrace();
 		}
-		HazardPathCalculator calculator = new HazardPathCalculator(samlSystem);
+		HazardPathCalculator calculator = new HazardPathCalculator(samlSystem, 10);
 		counterExample = calculator.getHazardPath();
 		assertNotNull(counterExample);
 		connector = new OptimizerConnector(counterExample);
