@@ -388,7 +388,6 @@ private static double[] startOptimizer(NuSMVCounterExample counterExample, int s
 				for(ProbabilisticAssignment pa : PAList)
 				{
 					
-					
 					// if more then 1 probabilities are in the list, they are allowed to be changed -> 1
 					if(PAList.size() == 1)
 					{
@@ -467,11 +466,21 @@ private static double[] startOptimizer(NuSMVCounterExample counterExample, int s
 			pt[0][index++] = probAssignToIndex.get(probAssigns);
 		}
 		
+		
 		test = "";
 		for(int i = 0; i < pt[0].length; ++i)
 		{
 			test += pt[0][i] + " ";
 		}
+		System.out.println(test);
+		
+		test = "";
+		for(int i = 0; i < pt[0].length; ++i)
+		{
+			test += pt[0][i] + " -> " + p[pt[0][i]] + " | ";
+		}
+		
+		
 		System.out.println(test);
 		System.out.println("###############");
 		
