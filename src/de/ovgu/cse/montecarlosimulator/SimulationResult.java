@@ -1,17 +1,18 @@
 package de.ovgu.cse.montecarlosimulator;
 
 import de.ovgu.cse.montecarlosimulator.calculation.ConfidenceInterval;
+import de.ovgu.cse.montecarlosimulator.calculation.ExpectedValue;
 
 public class SimulationResult {
-	final double expectationValue;
+	final ExpectedValue expectationValue;
 	final ConfidenceInterval confidenceInt;
 	
-	public SimulationResult(double expectationValue, ConfidenceInterval confidenceInt) {
-		this.expectationValue = expectationValue;
+	public SimulationResult(ExpectedValue expectedValue, ConfidenceInterval confidenceInt) {
+		this.expectationValue = expectedValue;
 		this.confidenceInt = confidenceInt;
 	}
 
-	public double getExpectationValue() {
+	public ExpectedValue getExpectationValue() {
 		return expectationValue;
 	}
 

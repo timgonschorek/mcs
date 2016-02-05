@@ -22,7 +22,7 @@ import de.ovgu.cse.vecs.saml.modification.translation.nusmv.NuSMVTranslator;
 public class HazardPathCalculator {
 	final SamlSystem samlSystem;
 	final int Pathlength;
-	final String nusmvPath = "C:/Users/Matthias/Desktop/vecs-installer-win64/VECS/lib/nuxmv/nuXmv.exe";
+	final String nusmvPath = "C:/Users/Ben Rabeler/Documents/Uni/NuSMV/nuXmv.exe";
 	
 	public HazardPathCalculator(SamlSystem system, int pathLength) {
 		this.samlSystem = system;

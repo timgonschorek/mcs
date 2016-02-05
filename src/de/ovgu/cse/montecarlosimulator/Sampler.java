@@ -51,7 +51,7 @@ public class Sampler {
 	}
 	
 	private SimulationResult getResult(Spec spec) {
-		Calculator calc = new Calculator(0.95);
+		Calculator calc = new Calculator(0.975);
 		List<Path> paths = new ArrayList<>();
 		for (int i=0; i<runs; i++) {
 			simulator.reset();
@@ -65,7 +65,7 @@ public class Sampler {
 				paths.add(path);
 		}
 		System.out.println(paths);
-		return null;
+		return new SimulationResult(calc.getExpectedValue(), calc.getConfidenceInterval());
 	}
 
 	private void logPathResult(Calculator calc, Path path) {
