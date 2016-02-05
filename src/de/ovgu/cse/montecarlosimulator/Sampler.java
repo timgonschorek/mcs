@@ -64,16 +64,19 @@ public class Sampler {
 			if (path.isSuccess())
 				paths.add(path);
 		}
-		System.out.println(paths);
+		SamlLogger.SIMULATOR.info("Found Path" + paths);
+		SamlLogger.SIMULATOR.info("Calc Expected" + calc.getExpectedValue());
+		SamlLogger.SIMULATOR.info("Calc IntVal" + calc.getConfidenceInterval());
+		
 		return new SimulationResult(calc.getExpectedValue(), calc.getConfidenceInterval());
 	}
 
 	private void logPathResult(Calculator calc, Path path) {
 		calc.addPath(path);
 		if (path.isSuccess()) {
-			SamlLogger.SIMULATOR.info("Path found: " + path.getOriginalProb());
+			SamlLogger.SIMULATOR.info("  Path found: " + path.getOriginalProb());
 		} else {
-			SamlLogger.SIMULATOR.info("Path not found: " + path.getOriginalProb());
+			SamlLogger.SIMULATOR.info("  Path not found: " + path.getOriginalProb());
 		}
 	}
 
@@ -98,8 +101,7 @@ public class Sampler {
 					this.getProbAssign(decl, stateValue);
 			BigDecimal prob = ValueParseHelper.getNumericValue(assign.getProbability());
 			
-			SamlLogger.SIMULATOR.info("State:  " + decl.getName() 
-			+ " val: " + stateValue + " prob " + prob);
+			//SamlLogger.SIMULATOR.info("State:  " + decl.getName() + " val: " + stateValue + " prob " + prob);
 			
 			path.addOriginalProb(prob);
 			path.addModifiedProb(assign.getModifiedProbability());

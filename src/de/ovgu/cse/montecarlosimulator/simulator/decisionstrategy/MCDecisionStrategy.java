@@ -2,7 +2,6 @@ package de.ovgu.cse.montecarlosimulator.simulator.decisionstrategy;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 
@@ -33,19 +32,19 @@ public class MCDecisionStrategy implements DecisionStrategy{
             		filteredContentsOfType.add(temp);
             	}
             }
-			int numberProbAssignments = filteredContentsOfType.size();
+			//int numberProbAssignments = filteredContentsOfType.size();
             
             double random = Math.random();
             BigDecimal currentProb = new BigDecimal("0");
             int step = -1;
-            System.out.println("random: " + random + " numberProbAssignmets: " + numberProbAssignments);
+            //SamlLogger.SIMULATOR.info("random: " + random + " numberProbAssignmets: " + numberProbAssignments);
             while(currentProb.doubleValue() < random){
             	BigDecimal proBigDecimal = ValueParseHelper.getNumericValue(
             			filteredContentsOfType.get(step + 1).getProbability());
             	currentProb = currentProb.add(proBigDecimal);
                 step++;
             }
-           returnDecision.putComponentAssignments(component, filteredContentsOfType.get(step).getNextStateAssignments());
+            returnDecision.putComponentAssignments(component, filteredContentsOfType.get(step).getNextStateAssignments());
         }
             
         return returnDecision;
