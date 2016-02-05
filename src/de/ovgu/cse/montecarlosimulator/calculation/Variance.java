@@ -27,18 +27,6 @@ public class Variance {
 	}
 
 	/**
-	 * Adds new hazard path to variance calculation.
-	 * 
-	 * @param path
-	 *            hazard path
-	 * 
-	 * @see Estimator#addPath(Path)
-	 */
-	public void addPath(Path path) {
-		estimator.addPath(path);
-	}
-
-	/**
 	 * Calculates current variance by estimator values.
 	 * 
 	 * @return current variance
@@ -51,7 +39,7 @@ public class Variance {
 		final BigDecimal relationFreq = estimator.relativeFrequency();
 		final BigDecimal valuedProbs = estimator.valuedProbabilites();
 		final BigDecimal euclidean = valuedProbs.subtract(relationFreq.pow(2));
-		return euclidean.divide(steps.subtract(BigDecimal.ONE));
+		return euclidean.divide(steps.subtract(BigDecimal.ONE), Path.PROBABILITY_CONTEXT);
 	}
 
 	/**

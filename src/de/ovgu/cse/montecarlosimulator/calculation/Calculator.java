@@ -75,6 +75,5 @@ public class Calculator implements Runnable {
 	public synchronized void addPath(Path path) {
 		estimator.addPath(path);
 		expectedValue.addPath(path);
-		confidenceInterval.addPath(path);
 	}
 }

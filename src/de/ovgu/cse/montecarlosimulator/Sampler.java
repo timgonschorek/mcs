@@ -64,9 +64,11 @@ public class Sampler {
 			if (path.isSuccess())
 				paths.add(path);
 		}
-		SamlLogger.SIMULATOR.info("Found Path" + paths);
-		SamlLogger.SIMULATOR.info("Calc Expected" + calc.getExpectedValue());
-		SamlLogger.SIMULATOR.info("Calc IntVal" + calc.getConfidenceInterval());
+		SamlLogger.SIMULATOR.info("Found Path " + paths + "size" + paths.size());
+		SamlLogger.SIMULATOR.info("Calc " + calc.getExpectedValue());
+		SamlLogger.SIMULATOR.info("Calc IntVal " + calc.getConfidenceInterval());
+		SamlLogger.SIMULATOR.info("IntVal Length " + calc.getConfidenceInterval().
+				length(calc.getExpectedValue()));
 		
 		return new SimulationResult(calc.getExpectedValue(), calc.getConfidenceInterval());
 	}

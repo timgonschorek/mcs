@@ -34,8 +34,8 @@ public class Estimator {
 	 *            hazard path
 	 */
 	public void addPath(Path path) {
+		steps = steps.add(BigDecimal.ONE);
 		if (path.isSuccess()) {
-			steps = steps.add(BigDecimal.ONE);
 			totalFactors = totalFactors.add(path.fudgeFactor());
 			totalSquaredFactors = totalSquaredFactors.add(path.squaredFudgeFactor());
 		}

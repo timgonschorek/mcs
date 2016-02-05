@@ -52,22 +52,14 @@ public class ConfidenceInterval {
 		final BigDecimal sqrtVariance = variance.sqrtValue();
 		return relationFreq.subtract(normalDistribution.multiply(sqrtVariance));
 	}
-
-	/**
-	 * Adds new hazard path to variance calculation.
-	 * 
-	 * @param path
-	 *            hazard path
-	 * 
-	 * @see Variance#addPath(Path)
-	 */
-	public void addPath(Path path) {
-		variance.addPath(path);
+	
+	public BigDecimal length(ExpectedValue expect) {
+		return max().subtract(expect.getExpectation());
 	}
 	
 	@Override
 	public String toString() {
-		return String.format("max: %s, min: %s", max().toString(), min().toString());
+		return String.format("min: %s, max: %s", min().toString(), max().toString());
 	}
 
 }
