@@ -20,13 +20,13 @@ import de.ovgu.cse.vecs.saml.simulator.decision.IncompleteDecisionException;
 import de.ovgu.cse.vecs.saml.simulator.decision.NoDecisionStrategyException;
 import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistoryToShortException;
 
-public class MonteCarloSimulatorTest {
+public class MonteCarloWhiteboardTest {
     String filePath = "testfiles/dirk-test.saml";
     List<SimulationResult> result;
     
     @Before
     public void startUp() throws NoSuchMethodException, SecurityException, IllegalAccessException, IllegalArgumentException, InvocationTargetException, IOException, InterruptedException, ExecutionException, SamlException, SimulatorHistoryToShortException, NoDecisionStrategyException, IncompleteDecisionException {
-    	MontecarloSimulation mcs = new MontecarloSimulation("src/testfiles/whiteboard.saml", 10);
+    	MontecarloSimulation mcs = new MontecarloSimulation("src/testfiles/whiteboard.saml", 100);
 		result = mcs.run();
     }
     

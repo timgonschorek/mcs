@@ -16,13 +16,14 @@ import de.ovgu.cse.vecs.saml.external.modelchecking.smv.nusmv.structure.NuSMVCou
 import de.ovgu.cse.vecs.saml.external.modelchecking.smv.nusmv.structure.NuSMVResult;
 import de.ovgu.cse.vecs.saml.external.modelchecking.smv.nusmv.structure.ParsedNuSMVOutput;
 import de.ovgu.cse.vecs.saml.external.modelchecking.smv.nuxmv.NuXMVAdaptor;
+import de.ovgu.cse.vecs.saml.helper.ConfigPathHelper;
 import de.ovgu.cse.vecs.saml.helper.modification.ModificationStack;
 import de.ovgu.cse.vecs.saml.modification.translation.nusmv.NuSMVTranslator;
 
 public class HazardPathCalculator {
 	final SamlSystem samlSystem;
 	final int Pathlength;
-	final String nusmvPath = "C:/Users/Ben Rabeler/Documents/Uni/NuSMV/nuXmv.exe";
+	final String nusmvPath = ConfigPathHelper.getNuxmvPath("config.xml");
 	
 	public HazardPathCalculator(SamlSystem system, int pathLength) {
 		this.samlSystem = system;
