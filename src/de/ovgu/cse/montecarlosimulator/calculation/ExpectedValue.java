@@ -43,5 +43,9 @@ public class ExpectedValue {
 	public String toString() {
 		return String.format("expectation: %s", getExpectation().toString());
 	}
+	
+	public Estimator getEstimator() {
+		return estimator;
+	}
 
 }

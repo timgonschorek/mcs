@@ -1,5 +1,6 @@
 package de.ovgu.cse.montecarlosimulator.tests;
 
+import java.io.FileWriter;
 import java.io.IOException;
 import java.lang.reflect.InvocationTargetException;
 import java.util.List;
@@ -28,6 +29,7 @@ public class MonteCarloWhiteboardTest {
     public void startUp() throws NoSuchMethodException, SecurityException, IllegalAccessException, IllegalArgumentException, InvocationTargetException, IOException, InterruptedException, ExecutionException, SamlException, SimulatorHistoryToShortException, NoDecisionStrategyException, IncompleteDecisionException {
     	MontecarloSimulation mcs = new MontecarloSimulation("src/testfiles/whiteboard.saml", 500);
 		result = mcs.run();
+		
     }
     
     @Test

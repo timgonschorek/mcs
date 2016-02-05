@@ -493,8 +493,6 @@ public class OptimizerConnector {
 	private boolean compareStates(SimulatorHistoryState state1, SimulatorHistoryState state2, HashMap<Component, Integer> choice){
 	
 		boolean value = true;
-		int choiceValue = 0;
-	
 		// iterates through the components and compares the values of the declarations of the component
 		System.out.println("Reached State -- Wanted State");
 		Set<Component> components = choice.keySet();
@@ -510,8 +508,8 @@ public class OptimizerConnector {
 				if(!(state1.getNumericStateValues().get(d).intValue() == state2.getNumericStateValues().get(d).intValue()))
 				{
 					// chose the next one (just for the first failed comparation)
-					choiceValue = choice.get(co);
-					choice.replace(co, ++choiceValue);
+
+					choice.put(co, choice.get(co) + 1);
 					
 					// if one doesn't match, the output is false
 					value = false;
