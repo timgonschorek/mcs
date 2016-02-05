@@ -2,8 +2,6 @@ package de.ovgu.cse.montecarlosimulator.calculation;
 
 import java.math.BigDecimal;
 
-import de.ovgu.cse.montecarlosimulator.model.Path;
-
 /**
  * Represents mathematical variance, which is necessary to calculate
  * {@link ConfidenceInterval}.

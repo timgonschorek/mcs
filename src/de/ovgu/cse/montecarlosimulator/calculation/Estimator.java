@@ -1,7 +1,6 @@
 package de.ovgu.cse.montecarlosimulator.calculation;
 
 import java.math.BigDecimal;
-import de.ovgu.cse.montecarlosimulator.model.Path;
 
 /**
  * Represents estimator for hazard paths. In fact it provides functionality is

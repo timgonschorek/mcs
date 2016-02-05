@@ -1,9 +1,7 @@
-package de.ovgu.cse.montecarlosimulator.model;
+package de.ovgu.cse.montecarlosimulator.calculation;
 
 import java.math.BigDecimal;
 import java.math.MathContext;
-
-import de.ovgu.cse.montecarlosimulator.calculation.Estimator;
 
 /**
  * Represents a low-information path of saml ast that is containing
@@ -19,6 +17,10 @@ public class Path {
 	BigDecimal originalProb = BigDecimal.ONE;
 	BigDecimal modifiedProb = BigDecimal.ONE;
 	boolean success;
+
+	public Path() {
+		prob = new BigDecimal(1);
+	}
 
 	public final boolean isSuccess() {
 		return success;
@@ -86,11 +88,7 @@ public class Path {
 	BigDecimal prob;
 	boolean pathSuccess = false;
 	
-	public Path() {
-		prob = new BigDecimal(1);
-	}
-    
-    public BigDecimal getProb(){
+	public BigDecimal getProb(){
         return prob;
     }
     

@@ -2,8 +2,6 @@ package de.ovgu.cse.montecarlosimulator.calculation;
 
 import java.math.BigDecimal;
 
-import de.ovgu.cse.montecarlosimulator.model.Path;
-
 /**
  * Represents mathematical mean of path probabilities. It's used to check
  * montecarlo-simulation quality.

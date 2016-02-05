@@ -1,7 +1,6 @@
 package de.ovgu.cse.montecarlosimulator.calculation;
 
 import de.ovgu.cse.montecarlosimulator.calculation.exceptions.AlreadyStoppedException;
-import de.ovgu.cse.montecarlosimulator.model.Path;
 import de.ovgu.cse.vecs.saml.helper.SamlLogger;
 
 /**
@@ -15,7 +14,8 @@ public class Calculator implements Runnable {
 
 	final ExpectedValue expectedValue;
 	final ConfidenceInterval confidenceInterval;
-
+	final Estimator estimator = new Estimator();
+	
 	final Thread thread = new Thread(this);
 	boolean isActive = true;
 
@@ -26,7 +26,6 @@ public class Calculator implements Runnable {
 	 * @param interval
 	 */
 	public Calculator(double intervall) {
-		final Estimator estimator = new Estimator();
 		final Variance variance = new Variance(estimator);
 		expectedValue = new ExpectedValue(estimator);
 		confidenceInterval = new ConfidenceInterval(variance, intervall);
@@ -74,6 +73,7 @@ public class Calculator implements Runnable {
 	 *            current simulation path
 	 */
 	public synchronized void addPath(Path path) {
+		estimator.addPath(path);
 		expectedValue.addPath(path);
 		confidenceInterval.addPath(path);
 	}

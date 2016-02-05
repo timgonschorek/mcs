@@ -4,8 +4,6 @@ import java.math.BigDecimal;
 
 import org.apache.commons.math3.distribution.NormalDistribution;
 
-import de.ovgu.cse.montecarlosimulator.model.Path;
-
 /**
  * Represents a two-sided confidence interval based on current {@link Variance}
  * and a specified interval. Last one is necessary to calculate normal

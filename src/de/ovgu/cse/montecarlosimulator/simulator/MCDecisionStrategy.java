@@ -1,4 +1,4 @@
-package de.ovgu.cse.montecarlosimulator.simulator.decisionstrategy;
+package de.ovgu.cse.montecarlosimulator.simulator;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -7,7 +7,6 @@ import java.util.Map;
 
 import org.eclipse.xtext.EcoreUtil2;
 
-import de.ovgu.cse.vecs.saml.helper.ValueParseHelper;
 import de.ovgu.cse.vecs.saml.saml.Component;
 import de.ovgu.cse.vecs.saml.saml.ProbabilisticAssignment;
 import de.ovgu.cse.vecs.saml.saml.Update;
@@ -32,15 +31,13 @@ public class MCDecisionStrategy implements DecisionStrategy{
             		filteredContentsOfType.add(temp);
             	}
             }
-			//int numberProbAssignments = filteredContentsOfType.size();
             
             double random = Math.random();
-            BigDecimal currentProb = new BigDecimal("0");
+            BigDecimal currentProb = BigDecimal.ZERO;
             int step = -1;
-            //SamlLogger.SIMULATOR.info("random: " + random + " numberProbAssignmets: " + numberProbAssignments);
+            //SamlLogger.SIMULATOR.info("random: " + random + " filteredContentsOfType.size() " + numberProbAssignments);
             while(currentProb.doubleValue() < random){
-            	BigDecimal proBigDecimal = ValueParseHelper.getNumericValue(
-            			filteredContentsOfType.get(step + 1).getProbability());
+            	BigDecimal proBigDecimal = filteredContentsOfType.get(step + 1).getModifiedProbability();
             	currentProb = currentProb.add(proBigDecimal);
                 step++;
             }
