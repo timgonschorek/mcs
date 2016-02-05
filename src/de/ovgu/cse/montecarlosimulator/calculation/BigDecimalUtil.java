@@ -30,4 +30,8 @@ public class BigDecimalUtil {
 		return g;
 	}
 	
+	public static int compare(BigDecimal o1, BigDecimal o2) {
+		return o1.compareTo(o2);
+	}
+	
 }

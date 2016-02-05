@@ -47,7 +47,7 @@ public class Variance {
 	 */
 	public BigDecimal value() {
 		final BigDecimal steps = estimator.getSteps();
-		if(steps.equals(BigDecimal.ONE)) {
+		if(BigDecimalUtil.compare(estimator.getSteps(), BigDecimal.ONE) <= 0) {
 			return BigDecimal.ZERO;
 		}
 		final BigDecimal relationFreq = estimator.relativeFrequency();

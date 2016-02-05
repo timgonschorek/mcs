@@ -13,7 +13,7 @@ import de.ovgu.cse.vecs.saml.helper.SamlLogger;
  */
 public class Calculator implements Runnable {
 
-	final ExpectedValue expectedValue = new ExpectedValue();
+	final ExpectedValue expectedValue;
 	final ConfidenceInterval confidenceInterval;
 
 	final Thread thread = new Thread(this);
@@ -26,7 +26,9 @@ public class Calculator implements Runnable {
 	 * @param interval
 	 */
 	public Calculator(double intervall) {
-		final Variance variance = new Variance(new Estimator());
+		final Estimator estimator = new Estimator();
+		final Variance variance = new Variance(estimator);
+		expectedValue = new ExpectedValue(estimator);
 		confidenceInterval = new ConfidenceInterval(variance, intervall);
 		thread.setDaemon(true);
 		thread.start();

@@ -13,10 +13,17 @@ import de.ovgu.cse.montecarlosimulator.model.Path;
  */
 public class ExpectedValue {
 
-	private BigDecimal expectation = BigDecimal.ZERO;
+	BigDecimal expectation = BigDecimal.ZERO;
+	final Estimator estimator;
+
+	public ExpectedValue(Estimator estimator) {
+		this.estimator = estimator;
+	}
 
 	public final BigDecimal getExpectation() {
-		return expectation;
+		return (BigDecimalUtil.compare(estimator.getSteps(), BigDecimal.ZERO) == 0) 
+				? BigDecimal.ZERO
+				: expectation.divide(estimator.getSteps(), Path.PROBABILITY_CONTEXT);
 	}
 
 	/**
@@ -27,7 +34,7 @@ public class ExpectedValue {
 	 */
 	public void addPath(Path path) {
 		if (path.isSuccess()) {
-			expectation.add(path.getOriginalProb());
+			expectation.add(path.fudgeFactor());
 		}
 	}
 
