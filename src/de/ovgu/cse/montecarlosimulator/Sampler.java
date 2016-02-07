@@ -55,7 +55,7 @@ public class Sampler {
 		List<Path> paths = new ArrayList<>();
 		for (int i=0; i<runs; i++) {
 			simulator.reset();
-			SamlLogger.SIMULATOR.info("RUN: " + i);
+			//SamlLogger.SIMULATOR.info("RUN: " + i);
 			Path path = new Path();
 			List<Comparison> comparisons = SamlAstHelper.collectAllOfType(
 					spec.getContent(), Comparison.class);
@@ -71,9 +71,9 @@ public class Sampler {
 	private void logPathResult(Calculator calc, Path path) {
 		calc.addPath(path);
 		if (path.isSuccess()) {
-			SamlLogger.SIMULATOR.info("  Path found: " + path.getOriginalProb());
+			//SamlLogger.SIMULATOR.info("  Path found: " + path.getOriginalProb());
 		} else {
-			SamlLogger.SIMULATOR.info("  Path not found: " + path.getOriginalProb());
+			//SamlLogger.SIMULATOR.info("  Path not found: " + path.getOriginalProb());
 		}
 	}
 

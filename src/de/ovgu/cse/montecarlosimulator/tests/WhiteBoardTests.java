@@ -7,12 +7,12 @@ import java.util.List;
 import java.util.concurrent.ExecutionException;
 
 import org.junit.BeforeClass;
-import org.junit.Ignore;
 import org.junit.Test;
 
 import de.ovgu.cse.montecarlosimulator.MontecarloSimulation;
 import de.ovgu.cse.montecarlosimulator.SimulationResult;
 import de.ovgu.cse.vecs.saml.exceptions.SamlException;
+import de.ovgu.cse.vecs.saml.helper.SamlLogger;
 import de.ovgu.cse.vecs.saml.simulator.decision.IncompleteDecisionException;
 import de.ovgu.cse.vecs.saml.simulator.decision.NoDecisionStrategyException;
 import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistoryToShortException;
@@ -32,12 +32,14 @@ public class WhiteBoardTests {
     
     private List<SimulationResult> getResult(String model, int runs) throws NoSuchMethodException, SecurityException, IllegalAccessException, IllegalArgumentException, InvocationTargetException, IOException, InterruptedException, ExecutionException, SamlException, SimulatorHistoryToShortException, NoDecisionStrategyException, IncompleteDecisionException {
     	MontecarloSimulation mcs = new MontecarloSimulation("src/testfiles/" + model, runs);
+    	SamlLogger.SIMULATOR.info("Finished run for " + model + " run " + runs);
 		return mcs.run();
     }
     
-    private void logResults(SimulationResult result, String output) throws IOException {
+    private void logResults(SimulationResult result, String output, long time) throws IOException {
     	FileWriter writer = new FileWriter(output, true);
-		writer.write(System.lineSeparator() +  "===========================================" + System.lineSeparator() +
+		writer.write(System.lineSeparator() +  "===========================================" + System.lineSeparator() 
+		+ "finished in: " + time + System.lineSeparator() + 
     	result.toString() + "===========================================" );
 		writer.close();
     }
@@ -46,8 +48,10 @@ public class WhiteBoardTests {
     public void runUnadjusted() throws NoSuchMethodException, SecurityException, IllegalAccessException, IllegalArgumentException, InvocationTargetException, IOException, InterruptedException, ExecutionException, SamlException, SimulatorHistoryToShortException, NoDecisionStrategyException, IncompleteDecisionException {
     	int[] runs = {10, 100, 1000, 5000, 10000, 25000, 50000, 75000, 100000, 200000, 500000, 7500000, 1000000, 2000000};
     	for (int i=0; i<runs.length; i++) {
+    		long millis = System.currentTimeMillis();
     		result = getResult("whiteboard.saml", runs[i]);
-    		logResults(result.get(0), "mcResultUnadjusted.txt");
+    		long time =  System.currentTimeMillis() - millis;
+    		logResults(result.get(0), "mcResultUnadjusted.txt", time);
     	}
     }
     
@@ -55,8 +59,10 @@ public class WhiteBoardTests {
     public void runAdjusted() throws NoSuchMethodException, SecurityException, IllegalAccessException, IllegalArgumentException, InvocationTargetException, IOException, InterruptedException, ExecutionException, SamlException, SimulatorHistoryToShortException, NoDecisionStrategyException, IncompleteDecisionException {
     	int[] runs = {10, 100, 1000, 5000, 10000, 25000, 50000, 75000, 100000, 200000, 500000, 7500000, 1000000, 2000000};
     	for (int i=0; i<runs.length; i++) {
+    		long millis = System.currentTimeMillis();
     		result = getResult("whiteboard_original.saml", runs[i]);
-    		logResults(result.get(0), "mcResultAdjusted.txt");
+    		long time =  System.currentTimeMillis() - millis;
+    		logResults(result.get(0), "mcResultAdjusted.txt", time);
     	}
     }
     
