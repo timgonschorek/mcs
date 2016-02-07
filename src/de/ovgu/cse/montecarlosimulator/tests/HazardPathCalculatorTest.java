@@ -18,7 +18,7 @@ import de.ovgu.cse.vecs.saml.saml.StateMachine;
 import de.ovgu.cse.vecs.saml.simulator.InterpretedSimulator;
 
 public class HazardPathCalculatorTest {
-	static String filePath = "src/testfiles/whiteboard.saml";
+	static String filePath = "src/testfiles/whiteboard_original.saml";
 
 	protected SamlSystem samlSystem;
 	protected static File file = new File(filePath);

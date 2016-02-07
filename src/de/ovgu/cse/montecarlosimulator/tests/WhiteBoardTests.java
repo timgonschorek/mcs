@@ -46,7 +46,7 @@ public class WhiteBoardTests {
     
     @Test
     public void runUnadjusted() throws NoSuchMethodException, SecurityException, IllegalAccessException, IllegalArgumentException, InvocationTargetException, IOException, InterruptedException, ExecutionException, SamlException, SimulatorHistoryToShortException, NoDecisionStrategyException, IncompleteDecisionException {
-    	int[] runs = {10, 100, 1000, 5000, 10000, 25000, 50000, 75000, 100000, 200000, 500000, 7500000, 1000000, 2000000};
+    	int[] runs = {10, 100, 1000, 5000, 10000, 25000, 50000, 75000, 100000, 200000, 500000, 750000, 1000000};
     	for (int i=0; i<runs.length; i++) {
     		long millis = System.currentTimeMillis();
     		result = getResult("whiteboard.saml", runs[i]);
@@ -57,7 +57,7 @@ public class WhiteBoardTests {
     
     @Test
     public void runAdjusted() throws NoSuchMethodException, SecurityException, IllegalAccessException, IllegalArgumentException, InvocationTargetException, IOException, InterruptedException, ExecutionException, SamlException, SimulatorHistoryToShortException, NoDecisionStrategyException, IncompleteDecisionException {
-    	int[] runs = {10, 100, 1000, 5000, 10000, 25000, 50000, 75000, 100000, 200000, 500000, 7500000, 1000000, 2000000};
+    	int[] runs = {10, 100, 1000, 5000, 10000, 25000, 50000, 75000, 100000, 200000, 500000, 750000, 1000000};
     	for (int i=0; i<runs.length; i++) {
     		long millis = System.currentTimeMillis();
     		result = getResult("whiteboard_original.saml", runs[i]);

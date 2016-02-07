@@ -3,6 +3,7 @@ package de.ovgu.cse.montecarlosimulator.tests;
 //import junit.framework.AssertionFailedError;
 
 import org.junit.Assert;
+import org.junit.Ignore;
 import org.junit.Test;
 
 import de.ovgu.cse.montecarlosimulator.optimizer.ImportanceSamplingTransitionOptimizer;
@@ -76,6 +77,44 @@ public class ISTOtest  extends Assert{
 		
 		// if the test fails it could caused from the real difference between gradient and difference quotient
 		assertArrayEquals(dF,diffQ_dF, 0.000000001);
+	}
+    
+    @Test
+    public void testWhiteboard() {
+    	// compare gradient difference quotient
+		int i,j;
+		
+		int n=13;
+		double[] p = {0.99, 0.01, 0.02, 0.98, 0.5, 0.5, 1.0, 0.5, 0.5, 0.01, 0.495, 0.495, 1.0};
+		
+		double[] pm = new double[n];
+		for (i=0;i<n;i++) 
+			pm[i]=0.01;
+		
+		int[] pl = {1,1,1,1,1,1,0,1,1,1,1,1,0};
+		
+		int[] pv = {1, 1,
+				    2, 2,
+				    3, 3,
+				    4,
+				    5, 5,
+				    6, 6, 6,
+				    7};
+		
+		int[][] pt = {{1,2,9}};
+		
+		double[] ps;
+					
+		ImportanceSamplingTransitionOptimizer ISTO = new ImportanceSamplingTransitionOptimizer();
+		ISTO.Init(n);
+		ISTO.setP(p);
+		ISTO.setPv(pv);
+		ISTO.setPl(pl);
+		ISTO.setPm(pm);
+		ISTO.setPt(pt);
+		ISTO.ExcuteCalculation();
+		ps=ISTO.getPs();
+		System.out.println(ps);
 	}
 	
     @Test
@@ -365,6 +404,7 @@ public class ISTOtest  extends Assert{
 	}
     
     @Test
+    @Ignore
     public void test5() {
     	// test with bigger model and pm[i]=0.001
 		int i;
