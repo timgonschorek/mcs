@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.concurrent.ExecutionException;
 
 import org.junit.BeforeClass;
+import org.junit.Ignore;
 import org.junit.Test;
 
 import de.ovgu.cse.montecarlosimulator.MontecarloSimulation;
@@ -46,7 +47,7 @@ public class WhiteBoardTests {
     
     @Test
     public void runUnadjusted() throws NoSuchMethodException, SecurityException, IllegalAccessException, IllegalArgumentException, InvocationTargetException, IOException, InterruptedException, ExecutionException, SamlException, SimulatorHistoryToShortException, NoDecisionStrategyException, IncompleteDecisionException {
-    	int[] runs = {10, 100, 1000, 5000, 10000, 25000, 50000, 75000, 100000, 200000, 500000, 750000, 1000000};
+    	int[] runs = {10, 100, 1000, 2500, 5000, 7500, 10000, 25000, 50000, 75000, 100000, 250000, 500000, 750000, 1000000};
     	for (int i=0; i<runs.length; i++) {
     		long millis = System.currentTimeMillis();
     		result = getResult("whiteboard.saml", runs[i]);
@@ -57,7 +58,7 @@ public class WhiteBoardTests {
     
     @Test
     public void runAdjusted() throws NoSuchMethodException, SecurityException, IllegalAccessException, IllegalArgumentException, InvocationTargetException, IOException, InterruptedException, ExecutionException, SamlException, SimulatorHistoryToShortException, NoDecisionStrategyException, IncompleteDecisionException {
-    	int[] runs = {10, 100, 1000, 5000, 10000, 25000, 50000, 75000, 100000, 200000, 500000, 750000, 1000000};
+    	int[] runs = {10, 100, 1000, 2500, 5000, 7500, 10000, 25000, 50000, 75000, 100000, 250000, 500000, 750000, 1000000};
     	for (int i=0; i<runs.length; i++) {
     		long millis = System.currentTimeMillis();
     		result = getResult("whiteboard_original.saml", runs[i]);
