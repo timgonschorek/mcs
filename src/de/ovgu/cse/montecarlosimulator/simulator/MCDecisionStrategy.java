@@ -38,8 +38,8 @@ public class MCDecisionStrategy implements DecisionStrategy{
             int step = -1;
             //SamlLogger.SIMULATOR.info("random: " + random + " filteredContentsOfType.size() " + numberProbAssignments);
             while(currentProb.doubleValue() < random){
-            	//BigDecimal proBigDecimal = filteredContentsOfType.get(step + 1).getModifiedProbability();
-            	BigDecimal proBigDecimal = ValueParseHelper.getNumericValue(filteredContentsOfType.get(step + 1).getProbability());
+            	BigDecimal proBigDecimal = filteredContentsOfType.get(step + 1).getModifiedProbability();
+            	//BigDecimal proBigDecimal = ValueParseHelper.getNumericValue(filteredContentsOfType.get(step + 1).getProbability());
             	currentProb = currentProb.add(proBigDecimal);
                 step++;
             }
