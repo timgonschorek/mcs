@@ -38,9 +38,9 @@ public class OptimizerConnector {
 	final ImportanceSamplingTransitionOptimizer ISTO = new ImportanceSamplingTransitionOptimizer();
 	final NuSMVCounterExample counterExample;
 	
-	// all available props from transition rules
+	// all available probabilities from transition rules
 	private double p[] = null;
-	// interconnections between props, i.e., which props are within the same probassignments
+	// interconnections between probabilities, i.e., which props are within the same probAssignments
 	private int pv[] = null;
 	// 1 for probs that can be changed, 0 for non-changeable
 	private int pl[] = null;
@@ -55,7 +55,10 @@ public class OptimizerConnector {
 	// get the number of transitions
 	private int transitionCount = 0;
 	
-
+	/**
+	 * initialize the p vectors 
+	 * @param counterExample
+	 */
 	public OptimizerConnector(NuSMVCounterExample counterExample) {
 		this.counterExample = counterExample;
 		componentList = EcoreUtil2.getAllContentsOfType(counterExample.getSamlSystem().getAst(), Component.class);
@@ -93,10 +96,12 @@ public class OptimizerConnector {
 	}
 	
 
-	/*
-	 * TODO:
-	 * - move all the code from Simulate class
-	 * - find a better datastructure for the double-array
+	/**
+	 * starts the optimizer with the needed parameters, the pm value has to be adjust,
+	 * if the lowest probability is lower then this bound
+	 * @param startAt - if the first two states are identically (Elbtunnel Model) 
+	 * startAt has to be two, else it should be one
+	 * @return a class which contains the optimization result and the the probAssignToIndex Hashmap
 	 */
 	public OptimizationResult startOptimizer(int startAt){
 		
@@ -139,16 +144,14 @@ public class OptimizerConnector {
 		System.out.println(test);
 		System.out.println("###############");
 		
-		/*
-		 * 
-		 * vector with minimal values. The calculation will not
-		 * deliver smaller new values for the ImportanceSampling
-		 * 
-		 */ 
+		
+		// vector with minimal values. The calculation will not
+		// deliver smaller new values for the ImportanceSampling
+
 		double[] pm = new double[transitionCount];
 		for (int i=0; i<transitionCount ; i++)
 		{
-			pm[i]=0.000001;								//TODO: needed to be smaler then 4.0E-5
+			pm[i]=0.000001;
 		}
 
 		
@@ -169,7 +172,11 @@ public class OptimizerConnector {
 		return new OptimizationResult(ISTO.getPs(), probAssignToIndex);
 	}
 	
-	
+	/**
+	 * counts the transitions (number of probabilisticAssignment out of every Update) if there are more then one,
+	 * it is checked, if there is a probAssign with a doubleValue of 0.0 (which the Optimizer can't handle if it's used)
+	 * @return number of transitions
+	 */
 	private int countTransitions(){
 		
 		int transitionCount = 0;
