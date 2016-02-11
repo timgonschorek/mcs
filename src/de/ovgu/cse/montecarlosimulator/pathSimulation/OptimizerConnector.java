@@ -50,6 +50,8 @@ public class OptimizerConnector {
 	
 	// 
 	private List<ProbabilisticAssignment> probassigns = null;
+	
+	// saves the probabilisticAssignments and the corresponding index to the probability in p
 	private HashMap<ProbabilisticAssignment, Integer> probAssignToIndex = null;
 	
 	// get the number of transitions
@@ -58,7 +60,7 @@ public class OptimizerConnector {
 	/**
 	 * initialize the p vectors 
 	 * @param counterExample
-	 */
+	*/
 	public OptimizerConnector(NuSMVCounterExample counterExample) {
 		this.counterExample = counterExample;
 		componentList = EcoreUtil2.getAllContentsOfType(counterExample.getSamlSystem().getAst(), Component.class);
@@ -93,6 +95,14 @@ public class OptimizerConnector {
 	
 	public int[] getPl(){
 		return this.pl;
+	}
+	
+	public List<Component> getComponentList(){
+		return componentList;
+	}
+	
+	public int getTransitionCount(){
+		return transitionCount;
 	}
 	
 
@@ -209,6 +219,7 @@ public class OptimizerConnector {
 		}
 		return transitionCount;
 	}
+	
 	/**
 	 * Sets the p vectors:
 	 * P holds the probabilities of every update of the model
@@ -279,6 +290,7 @@ public class OptimizerConnector {
 			}
 		}
 	}
+	
 	/**
 	 * The simulator starts at the last position, to get the trace it goes backwards through 
 	 * the states (sim.back(1))
@@ -492,9 +504,9 @@ public class OptimizerConnector {
 	/**
 	 * compares the reached state (from simulator) and the wanted state (Hazard) and sets the wanted adaptions 
 	 * adaptions -> which nextStateAssignments are used to get in to the next state
-	 * @param state1
-	 * @param state2
-	 * @param choice
+	 * @param state1 - actual state in the simulator
+	 * @param state2 - wanted state (from the trace)
+	 * @param choice - which nextStateAssignment is choosen at the component (needed to iterate forward through the simulator)
 	 * @return if the declarations of a state have the same values
 	 */
 	private boolean compareStates(SimulatorHistoryState state1, SimulatorHistoryState state2, HashMap<Component, Integer> choice){
@@ -514,8 +526,8 @@ public class OptimizerConnector {
 				// if there is no match, another NextStateAssignment has to be chosen in the decision
 				if(!(state1.getNumericStateValues().get(d).intValue() == state2.getNumericStateValues().get(d).intValue()))
 				{
+					
 					// chose the next one (just for the first failed comparation)
-
 					choice.put(co, choice.get(co) + 1);
 					
 					// if one doesn't match, the output is false

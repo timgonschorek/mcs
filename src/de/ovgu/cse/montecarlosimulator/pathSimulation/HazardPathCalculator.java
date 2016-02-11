@@ -29,7 +29,10 @@ public class HazardPathCalculator {
 		this.samlSystem = system;
 		this.Pathlength = pathLength;
 	}
-
+	/**
+	 * Modelchecks a SamlSystem with Nuxmv
+	 * @return Counterexample of the model - specification 
+	 */
 	public NuSMVCounterExample getHazardPath(){
 		// gen smv file
 		translateAccModel(samlSystem);
