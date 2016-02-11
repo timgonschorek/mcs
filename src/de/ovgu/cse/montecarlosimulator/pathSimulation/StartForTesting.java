@@ -36,7 +36,7 @@ public class StartForTesting {
 		counterExample = calculator.getHazardPath();
 		assertNotNull(counterExample);
 		connector = new OptimizerConnector(counterExample);
-		result = connector.startOptimizer(1);
+		result = connector.startOptimizer();
 		
 		double[] ps = result.getProbabilities();
 		double[] p = connector.getP();

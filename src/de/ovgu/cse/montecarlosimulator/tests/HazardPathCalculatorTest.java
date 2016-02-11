@@ -47,7 +47,7 @@ public class HazardPathCalculatorTest {
 	@Test
 	public void testWhiteBoardOptimizerConnector() throws Exception {
 		OptimizerConnector connector = new OptimizerConnector(counterExample);
-		OptimizationResult result = connector.startOptimizer(1);
+		OptimizationResult result = connector.startOptimizer();
 		assertEquals(result.getProbabilities().length, result.getProbassigns().size());
 	}
 	
@@ -58,7 +58,7 @@ public class HazardPathCalculatorTest {
 	@Test
 	public void testPs() throws Exception {
 		OptimizerConnector connector = new OptimizerConnector(counterExample);
-		OptimizationResult result = connector.startOptimizer(1);
+		OptimizationResult result = connector.startOptimizer();
 		double p[] = connector.getP();
 		double ps[] = result.getProbabilities();
 		boolean flag = false;

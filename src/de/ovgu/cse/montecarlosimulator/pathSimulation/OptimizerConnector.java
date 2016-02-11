@@ -8,6 +8,7 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
@@ -48,6 +49,8 @@ public class OptimizerConnector {
 	// list of all components
 	private List<Component> componentList = null;
 	
+	// For each declaration a prob assign needs to be choosen, the chose needs to fit the next State of the Hazard
+	HashMap<Component, Integer> choice = null;
 	// 
 	private List<ProbabilisticAssignment> probassigns = null;
 	
@@ -66,6 +69,7 @@ public class OptimizerConnector {
 		componentList = EcoreUtil2.getAllContentsOfType(counterExample.getSamlSystem().getAst(), Component.class);
 		probassigns = new ArrayList<>();
 		probAssignToIndex = new HashMap<>();
+		choice = new HashMap<>();
 		
 		transitionCount = countTransitions();
 		
@@ -113,7 +117,7 @@ public class OptimizerConnector {
 	 * startAt has to be two, else it should be one
 	 * @return a class which contains the optimization result and the the probAssignToIndex Hashmap
 	 */
-	public OptimizationResult startOptimizer(int startAt){
+	public OptimizationResult startOptimizer(){
 		
 		System.out.println("####### pl ########");
 		String test = "";
@@ -137,7 +141,7 @@ public class OptimizerConnector {
 		}
 		System.out.println(test);
 		
-		EList<ProbabilisticAssignment> hazard = getProbAssignsOfHazard(startAt);
+		EList<ProbabilisticAssignment> hazard = getProbAssignsOfHazard();
 		// TODO: mehrere Pfade!
 		int[][] pt = new int[1][hazard.size()];
 		int index = 0;
@@ -291,6 +295,7 @@ public class OptimizerConnector {
 		}
 	}
 	
+	
 	/**
 	 * The simulator starts at the last position, to get the trace it goes backwards through 
 	 * the states (sim.back(1))
@@ -298,26 +303,52 @@ public class OptimizerConnector {
 	 * @param startAt
 	 * @return trace of hazard path
 	 */
-	private List<SimulatorHistoryState> getTrace(InterpretedSimulator sim, int startAt){
+	private List<SimulatorHistoryState> getTrace(InterpretedSimulator sim){
+		
+		InterpretedSimulator tempSim = null;
+		try {
+			tempSim = new InterpretedSimulator(counterExample.getSamlSystem());
+		} catch (ValidationException e1) {
+			// TODO Auto-generated catch block
+			e1.printStackTrace();
+		}
+		tempSim.setHistory(counterExample.getHistory());
 		
 		List<SimulatorHistoryState> trace = new LinkedList<SimulatorHistoryState>();
-		int hazardLength = sim.getHistory().getKnownStates().size();
+		int hazardLength = sim.getHistory().getKnownStates().size() - 1;
+
+		choice.clear();
 		
-		for(int i = hazardLength-startAt; i >= 0; --i)
+		for(int i = hazardLength; i >= 0; --i)
 		{
-			trace.add(sim.getCurrentState());
+			trace.add(tempSim.getCurrentState());
 			if(i == 0)
 			{
 				break;
 			}
 			try {
-				sim.back(1);
+				tempSim.back(1);
 			} catch (SimulatorHistoryToShortException e) {
 				// TODO Auto-generated catch block
 				e.printStackTrace();
 			}
 		}
 		Collections.reverse(trace);
+		
+		// check if the first 2 states are identically -> if yes one is removed and the original simulator 
+		// goes back one step less
+		if(compareStates(trace.get(0), trace.get(1))){
+			trace.remove(0);
+			hazardLength -= 1;
+		}
+		
+		try {
+			sim.back(hazardLength);
+		} catch (SimulatorHistoryToShortException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
+		
 		
 		//###############################################################################################
 				// For control: Output Trace
@@ -360,7 +391,7 @@ public class OptimizerConnector {
 	 * @param startAt
 	 * @return EList of probabilisticAssignment which were used in the hazard path
 	 */
-	private EList<ProbabilisticAssignment> getProbAssignsOfHazard(int startAt){
+	private EList<ProbabilisticAssignment> getProbAssignsOfHazard(){
 
 		// initialize InterpretedSimulator
 		SimulatorHistory simHist = counterExample.getHistory();
@@ -373,11 +404,11 @@ public class OptimizerConnector {
 		}
 		sim.setHistory(simHist);
 		
+		// get the States of the Hazard path (history did not work as expected)
+		List<SimulatorHistoryState> trace = getTrace(sim);
+		
 		// get the length of the hazard path
 		int hazardLength = sim.getHistory().getKnownStates().size();
-		 
-		// get the States of the Hazard path (history did not work as expected)
-		List<SimulatorHistoryState> trace = getTrace(sim, startAt);
 		
 		// Safe the used ProbAssigns to set them in pt (HashMap <ProbAssign, index>)
 		EList<ProbabilisticAssignment> hazardProbAssigns = new BasicEList<ProbabilisticAssignment>();
@@ -388,12 +419,9 @@ public class OptimizerConnector {
 		
 		// output of the Decision class
 		List<Component> actualComponents;
-		
-		// For each declaration a prob assign needs to be choosen, the chose needs to fit the next State of the Hazard
-		HashMap<Component, Integer> choice = new HashMap<>();
 
 		// iterate through the Hazard path
-		for(int i = 0; i < hazardLength-startAt; ++i)
+		for(int i = 0; i < hazardLength - 1; ++i)
 		{
 			
 			// init choice with the Components and the default choiceValue
@@ -431,7 +459,7 @@ public class OptimizerConnector {
 				}
 
 				// if the reached state is not the one which is in the hazard path, choice will be adapted by compareStates
-				if(!compareStates(sim.getCurrentState(), trace.get(i+1), choice))
+				if(!compareStates(sim.getCurrentState(), trace.get(i+1)))
 				{
 					dffI.clearComponentList();
 					System.out.println("_-_failed_-_");
@@ -509,7 +537,7 @@ public class OptimizerConnector {
 	 * @param choice - which nextStateAssignment is choosen at the component (needed to iterate forward through the simulator)
 	 * @return if the declarations of a state have the same values
 	 */
-	private boolean compareStates(SimulatorHistoryState state1, SimulatorHistoryState state2, HashMap<Component, Integer> choice){
+	private boolean compareStates(SimulatorHistoryState state1, SimulatorHistoryState state2){
 	
 		boolean value = true;
 		// iterates through the components and compares the values of the declarations of the component
