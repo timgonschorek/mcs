@@ -124,13 +124,13 @@ public class OptimizerConnector {
 		
 		EList<ProbabilisticAssignment> hazard = getProbAssignsOfHazard(startAt);
 		// TODO: mehrere Pfade!
-		int[][] pt = {{1,2,9}};
-		/*int[][] pt = new int[1][hazard.size()];
+		//int[][] pt = {{1,2,9,12,12}, {1,2,10,2,9}};
+		int[][] pt = new int[1][hazard.size()];
 		int index = 0;
 		for(ProbabilisticAssignment probAssigns : hazard)
 		{
 			pt[0][index++] = probAssignToIndex.get(probAssigns);
-		}*/
+		}
 		
 		test = "";
 		for(int i = 0; i < pt[0].length; ++i)

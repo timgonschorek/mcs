@@ -65,7 +65,7 @@ public class MontecarloSimulation {
 		NuSMVCounterExample counterExample = calculator.getHazardPath();
 		samlSystem = counterExample.getSamlSystem();
     	OptimizerConnector connector = new OptimizerConnector(counterExample);
-		OptimizationResult result = connector.startOptimizer(2);
+		OptimizationResult result = connector.startOptimizer(1);
 		return result;
     }
     
