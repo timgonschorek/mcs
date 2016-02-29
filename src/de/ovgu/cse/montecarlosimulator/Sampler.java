@@ -13,7 +13,6 @@ import de.ovgu.cse.vecs.saml.SamlSystem;
 import de.ovgu.cse.vecs.saml.exceptions.SamlException;
 import de.ovgu.cse.vecs.saml.exceptions.ValidationException;
 import de.ovgu.cse.vecs.saml.helper.SamlAstHelper;
-import de.ovgu.cse.vecs.saml.helper.SamlLogger;
 import de.ovgu.cse.vecs.saml.helper.ValueParseHelper;
 import de.ovgu.cse.vecs.saml.saml.Comparison;
 import de.ovgu.cse.vecs.saml.saml.Declaration;
@@ -31,15 +30,16 @@ import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistoryState;
 public class Sampler {
 	final StateMachine system;
 	final SamlSimulatorConnector simulator;
-	final int pathLength = 10;
+	final int pathLength;
 	final int runs;
 	final List<Spec> specs;
 	
-	public Sampler(SamlSystem system, int runs, List<Spec> specs) throws ValidationException {
+	public Sampler(SamlSystem system, int runs, int pathLength, List<Spec> specs) throws ValidationException {
 		simulator = new SamlSimulatorConnector(system);
 		this.runs = runs;
 		this.specs = specs;
 		this.system = system.getAst();
+		this.pathLength = pathLength;
 	}
 	
 	public List<SimulationResult> getResults() {

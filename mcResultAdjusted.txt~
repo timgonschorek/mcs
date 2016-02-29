@@ -1,0 +1,28 @@
+
+===========================================
+finished in: 247
+Found Path []
+ size0
+Calc expectation: 0
+Calc IntVal min: 0E-15, max: 0E-15
+IntVal Length 0E-15
+RUNS 10
+===========================================
+===========================================
+finished in: 914
+Found Path []
+ size0
+Calc expectation: 0
+Calc IntVal min: 0E-15, max: 0E-15
+IntVal Length 0E-15
+RUNS 100
+===========================================
+===========================================
+finished in: 7998
+Found Path []
+ size0
+Calc expectation: 0
+Calc IntVal min: 0E-15, max: 0E-15
+IntVal Length 0E-15
+RUNS 1000
+===========================================

@@ -27,7 +27,7 @@ public class MonteCarloWhiteboardTest {
     
     @Before
     public void startUp() throws NoSuchMethodException, SecurityException, IllegalAccessException, IllegalArgumentException, InvocationTargetException, IOException, InterruptedException, ExecutionException, SamlException, SimulatorHistoryToShortException, NoDecisionStrategyException, IncompleteDecisionException {
-    	MontecarloSimulation mcs = new MontecarloSimulation("src/testfiles/whiteboard.saml", 500);
+    	MontecarloSimulation mcs = new MontecarloSimulation("src/testfiles/whiteboard.saml", 500, 10);
 		result = mcs.run();
 		
     }

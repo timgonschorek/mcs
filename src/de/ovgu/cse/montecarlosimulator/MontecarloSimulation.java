@@ -31,6 +31,7 @@ import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistoryToShortException;
 public class MontecarloSimulation {
     private SamlSystem samlSystem;
     private final int simulationLength;
+    private final int pathLength;
     
     /**
      * 
@@ -48,10 +49,11 @@ public class MontecarloSimulation {
      * @throws SecurityException 
      * @throws NoSuchMethodException 
      */
-    public MontecarloSimulation(String filePath, int simulationLength) throws IOException, InterruptedException, 
+    public MontecarloSimulation(String filePath, int simulationLength, int pathLength) throws IOException, InterruptedException, 
     		ExecutionException, SamlException, NoSuchMethodException, SecurityException, IllegalAccessException, IllegalArgumentException, InvocationTargetException, SimulatorHistoryToShortException, NoDecisionStrategyException, IncompleteDecisionException{
         this.samlSystem = SamlFileImportHelper.getSamlSystemFromFile( filePath );
         this.simulationLength = simulationLength;
+        this.pathLength = pathLength;
         OptimizationResult result = runOptimizer();
         reviseAST(result);
     }
@@ -71,7 +73,7 @@ public class MontecarloSimulation {
     
     public List<SimulationResult> run() throws ValidationException {
     	List<Spec> specs = SamlAstHelper.collectAllOfType(samlSystem.getAst(), Spec.class);
-    	Sampler sampler = new Sampler(samlSystem, simulationLength, specs);
+    	Sampler sampler = new Sampler(samlSystem, simulationLength, pathLength, specs);
     	return sampler.getResults();
     }
     
