@@ -31,12 +31,12 @@ public class SimulationResult {
 	
 	@Override
 	public String toString() {
-    	StringBuffer text = new StringBuffer("Found Path " + getPaths() + "\n size" + getPaths().size() + System.lineSeparator());
+    	StringBuffer text = new StringBuffer("RUNS " + getExpectationValue().getEstimator().getSteps() + System.lineSeparator());
+    	text.append("PATHS " + getPaths().size() + System.lineSeparator());
 		text.append("Calc " + getExpectationValue() + System.lineSeparator());
 		text.append(("Calc IntVal " + getConfidenceInt()) + System.lineSeparator());
 		text.append("IntVal Length " + getConfidenceInt().
 				length(getExpectationValue()) + System.lineSeparator());
-		text.append(("RUNS " + getExpectationValue().getEstimator().getSteps()) + System.lineSeparator());
 		return text.toString();
 	}
 }
