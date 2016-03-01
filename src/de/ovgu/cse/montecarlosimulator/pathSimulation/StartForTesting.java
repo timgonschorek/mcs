@@ -10,10 +10,11 @@ import de.ovgu.cse.vecs.saml.SamlSystem;
 import de.ovgu.cse.vecs.saml.external.modelchecking.smv.nusmv.structure.NuSMVCounterExample;
 import de.ovgu.cse.vecs.saml.helper.parsing.IParseHelper;
 import de.ovgu.cse.vecs.saml.helper.parsing.SamlParseHelper;
+import de.ovgu.cse.vecs.saml.importer.exc.SamlFabricationException;
 
 public class StartForTesting {
 
-	public static void main(String[] args) {
+	public static void main(String[] args) throws SamlFabricationException {
 		// TODO Auto-generated method stub
 		//String filePath = "C:/Users/Matthias/Desktop/vecs-installer-win64/VECS/workspace/saml_elbtunnel/elbtunnel.saml";
 		String filePath = "C:/Users/Matthias/Desktop/vecs-installer-win64/VECS/workspace/vecs-backend/de.ovgu.cse.vecs.saml.tests/models/mcs/whiteboard.saml";
