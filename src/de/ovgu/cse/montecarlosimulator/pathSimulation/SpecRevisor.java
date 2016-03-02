@@ -61,13 +61,11 @@ public class SpecRevisor {
 			}
 		}
 		Spec newCont = counterExample.getSamlSystem().getAst().getSpec().get(0);
-		//PARSE CE String
 		handleHazard(counterExample, newCont.getContent(), stateList);
 		Expression cnf = SamlFactoryHelper.createCNF(stateList);		
 		or.setRight(cnf);
 		
 		samlSystem.getAst().getSpec().get(0).setContent(or);
-		StateMachine sm = samlSystem.getAst();
 		SamlTranslator trans = new SamlTranslator(null);
 		StringBuffer out = new StringBuffer("");
 		
