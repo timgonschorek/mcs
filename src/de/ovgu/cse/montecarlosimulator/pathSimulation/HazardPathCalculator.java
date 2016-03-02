@@ -4,19 +4,13 @@ import java.io.BufferedReader;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.io.StringReader;
-import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map.Entry;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Future;
 
-import org.eclipse.emf.common.util.EList;
-
 import de.ovgu.cse.vecs.saml.SamlSystem;
-import de.ovgu.cse.vecs.saml.exceptions.SamlAstNotAvailable;
 import de.ovgu.cse.vecs.saml.exceptions.SamlException;
-import de.ovgu.cse.vecs.saml.exceptions.SamlTransformationException;
 import de.ovgu.cse.vecs.saml.external.modelchecking.ModelCheckingTool;
 import de.ovgu.cse.vecs.saml.external.modelchecking.TranslationResult;
 import de.ovgu.cse.vecs.saml.external.modelchecking.smv.nusmv.structure.NuSMVCounterExample;
@@ -24,123 +18,56 @@ import de.ovgu.cse.vecs.saml.external.modelchecking.smv.nusmv.structure.NuSMVRes
 import de.ovgu.cse.vecs.saml.external.modelchecking.smv.nusmv.structure.ParsedNuSMVOutput;
 import de.ovgu.cse.vecs.saml.external.modelchecking.smv.nuxmv.NuXMVAdaptor;
 import de.ovgu.cse.vecs.saml.helper.ConfigPathHelper;
-import de.ovgu.cse.vecs.saml.helper.SamlAstHelper;
-import de.ovgu.cse.vecs.saml.helper.SamlFactoryHelper;
+import de.ovgu.cse.vecs.saml.helper.SamlLogger;
 import de.ovgu.cse.vecs.saml.importer.exc.SamlFabricationException;
-import de.ovgu.cse.vecs.saml.modification.translation.saml.SamlTranslator;
-import de.ovgu.cse.vecs.saml.saml.Comparison;
-import de.ovgu.cse.vecs.saml.saml.Declaration;
-import de.ovgu.cse.vecs.saml.saml.Expression;
-import de.ovgu.cse.vecs.saml.saml.NamespaceReference;
-import de.ovgu.cse.vecs.saml.saml.Next;
-import de.ovgu.cse.vecs.saml.saml.Or;
-import de.ovgu.cse.vecs.saml.saml.RelationalOperator;
-import de.ovgu.cse.vecs.saml.saml.SamlFactory;
-import de.ovgu.cse.vecs.saml.saml.StateMachine;
-import de.ovgu.cse.vecs.saml.saml.VariableQualifier;
-import de.ovgu.cse.vecs.saml.saml.VariableReference;
-import de.ovgu.cse.vecs.saml.saml.impl.NumberLiteralImpl;
-import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistoryState;
 
 public class HazardPathCalculator {
 	final SamlSystem samlSystem;
-	final int Pathlength;
+	final int pathLength;
 	final String nusmvPath = ConfigPathHelper.getNuxmvPath("config.xml");
 	
 	public HazardPathCalculator(SamlSystem system, int pathLength) {
 		this.samlSystem = system;
-		this.Pathlength = pathLength;
+		this.pathLength = pathLength;
 	}
 
 	public NuSMVCounterExample getHazardPath() throws SamlFabricationException{
 		List<NuSMVCounterExample> rtn = new ArrayList<>();
 		
+		SamlLogger.SIMULATOR.info("Begin Search For CounterExamples");
 		for (int i=1; i<10; i++) {
-			// use nuxmv and bounded model checking
-			String result = getHazardPath(samlSystem, Pathlength);
-			
-			// output-String to BufferedReader		
-			StringReader sr = new StringReader(result);
-			BufferedReader br = new BufferedReader(sr);
-			
-			// parses the result of the model check to a "NuSMVResult"
-			ParsedNuSMVOutput parsed = new ParsedNuSMVOutput(br, samlSystem);
-			ArrayList<NuSMVResult> results = parsed.getResults();
-			
-			int index = 0;
-			NuSMVCounterExample counterExample = null;
-			if(results.get(index) instanceof NuSMVCounterExample){
-				counterExample = (NuSMVCounterExample) results.get(index);	
+			NuSMVCounterExample counterExample = getCounterExample();
+			if (counterExample == null) {
+				SamlLogger.SIMULATOR.info("No COunterExample Found, Stop Searching for CE");
+				break;
 			}
-			List<Expression> stateList = new ArrayList<>();
-			List<SimulatorHistoryState> trace = counterExample.getHistory().getCurrentState().getTrace();
-			for (int j=0; j<counterExample.getHistory().getKnownStates().size(); j++) {
-				SimulatorHistoryState state = trace.get(j);
-				if (j > 0) {
-					extractState(stateList, j, state);
-				}
-			}
-			
-			extractState(stateList, counterExample.getHistory().getKnownStates().size(), counterExample.getHistory().getCurrentState());
-			
-			Expression cnt = samlSystem.getAst().getSpec().get(0).getContent();
-			Expression cnf = SamlFactoryHelper.createCNF(stateList);
-			Or or = SamlFactory.eINSTANCE.createOr();
-			or.setLeft(cnt);
-			or.setRight(cnf);
-			
-			samlSystem.getAst().getSpec().get(0).setContent(or);
-			StateMachine sm = samlSystem.getAst();
-			SamlTranslator trans = new SamlTranslator(null);
-			StringBuffer out = new StringBuffer("");
-			
-			try {
-				trans.translate(samlSystem.getAst(), out);
-			} catch (SamlTransformationException  | SamlAstNotAvailable | IOException e) {
-				e.printStackTrace();
-			}
-			
+			SpecRevisor.reviseAst(counterExample, samlSystem);
 			rtn.add(counterExample);
 		}
-		
 		
 		return rtn.get(0);
 	}
 
-	private void extractState(List<Expression> stateList, int j, SimulatorHistoryState state)
-			throws SamlFabricationException {
-		Next next = SamlFactory.eINSTANCE.createNext();
-		Next prevNext = next;
-		for (int k=0; k<j-1; k++) {
-			Next newNext = SamlFactory.eINSTANCE.createNext();
-			prevNext.setFormula(newNext);
-			prevNext = newNext;
-		}
+	private NuSMVCounterExample getCounterExample() {
+		// use nuxmv and bounded model checking
+		String result = getHazardPath(samlSystem, pathLength);
 		
-		List<Expression> declerationList = new ArrayList<>();
-		for (Entry<Declaration, BigDecimal> entry : state.getNumericStateValues().entrySet()) {
-			Comparison comp = SamlFactory.eINSTANCE.createComparison();
-			comp.setRelation(RelationalOperator.EQUALS);
-			
-			VariableReference varRef = SamlFactory.eINSTANCE.createVariableReference();
-			varRef.setRef(entry.getKey());
-			
-			VariableQualifier varQual = SamlFactory.eINSTANCE.createVariableQualifier();
-			varQual.setElement(varRef);
-			
-			NamespaceReference nameRef = SamlFactory.eINSTANCE.createNamespaceReference();
-			//nameRef.s
-			EList<NamespaceReference> x = varQual.getNamespace();
-			NumberLiteralImpl number = SamlFactoryHelper.createNumber(entry.getValue());
-			
-			comp.setLeft(varQual);
-			comp.setRight(number);
-			declerationList.add(comp);
-		}
-		Expression declCNF = SamlFactoryHelper.createCNF(declerationList);
-		prevNext.setFormula(declCNF);
+		// output-String to BufferedReader		
+		StringReader sr = new StringReader(result);
+		BufferedReader br = new BufferedReader(sr);
 		
-		stateList.add(next);
+		// parses the result of the model check to a "NuSMVResult"
+		ParsedNuSMVOutput parsed = new ParsedNuSMVOutput(br, samlSystem);
+		ArrayList<NuSMVResult> results = parsed.getResults();
+		
+		int index = 0;
+		NuSMVCounterExample counterExample = null;
+		if(results.get(index) instanceof NuSMVCounterExample){
+			counterExample = (NuSMVCounterExample) results.get(index);	
+		} else { 
+			return null;
+		}
+		return counterExample;
 	}
 	
 	private String getHazardPath(SamlSystem system, int PathLength){
