@@ -25,6 +25,7 @@ import de.ovgu.cse.vecs.saml.saml.Not;
 import de.ovgu.cse.vecs.saml.saml.Or;
 import de.ovgu.cse.vecs.saml.saml.RelationalOperator;
 import de.ovgu.cse.vecs.saml.saml.SamlFactory;
+import de.ovgu.cse.vecs.saml.saml.Spec;
 import de.ovgu.cse.vecs.saml.saml.StateMachine;
 import de.ovgu.cse.vecs.saml.saml.VariableQualifier;
 import de.ovgu.cse.vecs.saml.saml.VariableReference;
@@ -59,8 +60,9 @@ public class SpecRevisor {
 				extractState(stateList, j, state);
 			}
 		}
-		
-		handleHazard(counterExample, cnt, stateList);
+		Spec newCont = counterExample.getSamlSystem().getAst().getSpec().get(0);
+		//PARSE CE String
+		handleHazard(counterExample, newCont.getContent(), stateList);
 		Expression cnf = SamlFactoryHelper.createCNF(stateList);		
 		or.setRight(cnf);
 		
@@ -86,7 +88,6 @@ public class SpecRevisor {
 			Next prevNext = createPrevNext(counterExample.getHistory().getKnownStates().size(), next);
 			if (not.getExpr() instanceof Finally) {
 				Finally finly = (Finally) not.getExpr();
-				//ADD HANDLING FOR COMPS
 				prevNext.setFormula(finly.getFormula());
 			} else {
 				prevNext.setFormula(not);

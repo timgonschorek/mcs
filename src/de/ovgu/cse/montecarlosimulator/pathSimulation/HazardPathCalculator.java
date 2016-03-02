@@ -78,7 +78,7 @@ public class HazardPathCalculator {
 		String[] options = {"-bmc", "-bmc_length", length};
 		
 		ModelCheckingTool ada = new ModelCheckingTool(
-				new NuXMVAdaptor(nusmvPath, options));
+				new NuXMVAdaptor(nusmvPath, options, false));
 				
 		Future<TranslationResult> futureResult = ada.performTranslationAndModelCheck(system);
 		String result = "";
