@@ -44,23 +44,6 @@ public class HazardPathCalculatorTest {
 		assertEquals(result.getProbabilities().length, result.getProbassigns().size());
 	}
 	
-	/**
-	 * checks if there are different values in ps (in comparation with p)
-	 * @throws Exception
-	 */
-	@Test
-	public void testPs() throws Exception {
-		OptimizerConnector connector = new OptimizerConnector(counterExample);
-		OptimizationResult result = connector.startOptimizer(1);
-		double p[] = connector.getP();
-		double ps[] = result.getProbabilities();
-		boolean flag = false;
-		for(int i = 0; i < p.length; ++i){
-			if(p[i] != ps[i])
-				flag = true;
-			
-		}
-		assertTrue(flag);
-	}
+
 	
 }

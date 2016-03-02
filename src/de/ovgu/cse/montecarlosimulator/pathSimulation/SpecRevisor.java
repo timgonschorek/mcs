@@ -1,19 +1,15 @@
 package de.ovgu.cse.montecarlosimulator.pathSimulation;
 
-import java.io.IOException;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map.Entry;
 
 import de.ovgu.cse.vecs.saml.SamlSystem;
-import de.ovgu.cse.vecs.saml.exceptions.SamlAstNotAvailable;
-import de.ovgu.cse.vecs.saml.exceptions.SamlTransformationException;
 import de.ovgu.cse.vecs.saml.external.modelchecking.smv.nusmv.structure.NuSMVCounterExample;
 import de.ovgu.cse.vecs.saml.helper.SamlAstHelper;
 import de.ovgu.cse.vecs.saml.helper.SamlFactoryHelper;
 import de.ovgu.cse.vecs.saml.importer.exc.SamlFabricationException;
-import de.ovgu.cse.vecs.saml.modification.translation.saml.SamlTranslator;
 import de.ovgu.cse.vecs.saml.saml.Comparison;
 import de.ovgu.cse.vecs.saml.saml.Declaration;
 import de.ovgu.cse.vecs.saml.saml.Expression;
@@ -65,15 +61,6 @@ public class SpecRevisor {
 		or.setRight(cnf);
 		
 		samlSystem.getAst().getSpec().get(0).setContent(or);
-		SamlTranslator trans = new SamlTranslator(null);
-		StringBuffer out = new StringBuffer("");
-		
-		try {
-			trans.translate(samlSystem.getAst(), out);
-		} catch (SamlTransformationException  | SamlAstNotAvailable | IOException e) {
-			e.printStackTrace();
-		}
-		
 	}
 
 	private static void handleHazard(NuSMVCounterExample counterExample, Expression cnt,
