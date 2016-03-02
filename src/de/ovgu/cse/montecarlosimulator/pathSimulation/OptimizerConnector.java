@@ -126,9 +126,16 @@ public class OptimizerConnector {
 			test += p[i] + " ";
 		}
 		System.out.println(test);
+		test = "";
+		for(int i = 0; i < transitionCount; ++i)
+		{
+			test += i + "    ";
+		}
+		System.out.println(test);
 		
 		EList<ProbabilisticAssignment> hazard = getProbAssignsOfHazard(startAt);
 		// TODO: mehrere Pfade!
+		//int[][] pt = {{0,3,9,6,16,16,16}, {0,3,10,4,6,16,16}, {0,3,8,11,6,16,16}, {0,2,1,0,3,9,6}};
 		int[][] pt = new int[1][hazard.size()];
 		int index = 0;
 		for(ProbabilisticAssignment probAssigns : hazard)
@@ -141,6 +148,7 @@ public class OptimizerConnector {
 		{
 			test += pt[0][i] + " ";
 		}
+		System.out.println("####### pt ########");
 		System.out.println(test);
 		System.out.println("###############");
 		
@@ -169,6 +177,7 @@ public class OptimizerConnector {
 		ISTO.ExcuteCalculation();
 		
 		System.out.println(ISTO.getLog());
+		
 		return new OptimizationResult(ISTO.getPs(), probAssignToIndex);
 	}
 	

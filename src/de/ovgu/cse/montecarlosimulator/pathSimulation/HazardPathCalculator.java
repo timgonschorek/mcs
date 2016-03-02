@@ -5,6 +5,7 @@ import java.io.FileWriter;
 import java.io.IOException;
 import java.io.StringReader;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Future;
 
@@ -17,25 +18,39 @@ import de.ovgu.cse.vecs.saml.external.modelchecking.smv.nusmv.structure.NuSMVRes
 import de.ovgu.cse.vecs.saml.external.modelchecking.smv.nusmv.structure.ParsedNuSMVOutput;
 import de.ovgu.cse.vecs.saml.external.modelchecking.smv.nuxmv.NuXMVAdaptor;
 import de.ovgu.cse.vecs.saml.helper.ConfigPathHelper;
-import de.ovgu.cse.vecs.saml.helper.modification.ModificationStack;
-import de.ovgu.cse.vecs.saml.modification.translation.nusmv.NuSMVTranslator;
+import de.ovgu.cse.vecs.saml.helper.SamlLogger;
+import de.ovgu.cse.vecs.saml.importer.exc.SamlFabricationException;
 
 public class HazardPathCalculator {
 	final SamlSystem samlSystem;
-	final int Pathlength;
+	final int pathLength;
 	final String nusmvPath = ConfigPathHelper.getNuxmvPath("config.xml");
 	
 	public HazardPathCalculator(SamlSystem system, int pathLength) {
 		this.samlSystem = system;
-		this.Pathlength = pathLength;
+		this.pathLength = pathLength;
 	}
 
-	public NuSMVCounterExample getHazardPath(){
-		// gen smv file
-		translateAccModel(samlSystem);
+	public NuSMVCounterExample getHazardPath() throws SamlFabricationException{
+		List<NuSMVCounterExample> rtn = new ArrayList<>();
 		
+		SamlLogger.SIMULATOR.info("Begin Search For CounterExamples");
+		for (int i=1; i<10; i++) {
+			NuSMVCounterExample counterExample = getCounterExample();
+			if (counterExample == null) {
+				SamlLogger.SIMULATOR.info("No COunterExample Found, Stop Searching for CE");
+				break;
+			}
+			SpecRevisor.reviseAst(counterExample, samlSystem);
+			rtn.add(counterExample);
+		}
+		
+		return rtn.get(0);
+	}
+
+	private NuSMVCounterExample getCounterExample() {
 		// use nuxmv and bounded model checking
-		String result = getHazardPath(samlSystem, Pathlength);
+		String result = getHazardPath(samlSystem, pathLength);
 		
 		// output-String to BufferedReader		
 		StringReader sr = new StringReader(result);
@@ -49,24 +64,11 @@ public class HazardPathCalculator {
 		NuSMVCounterExample counterExample = null;
 		if(results.get(index) instanceof NuSMVCounterExample){
 			counterExample = (NuSMVCounterExample) results.get(index);	
+		} else { 
+			return null;
 		}
-		
 		return counterExample;
 	}
-	
-	//parses the Saml-System to SMV and writes it to a .smv file
-	private void translateAccModel(SamlSystem samlSystem){     
-		
-        ModificationStack modifierStack = new ModificationStack( samlSystem, true, NuSMVTranslator.class );
-        try {
-        	FileWriter writer = new FileWriter("translatedToSMV.smv");
-        	modifierStack.performModifications(writer);
-        	writer.close();
-        } catch (IOException | SamlException e) {
-        	// Auto-generated catch block
-        	e.printStackTrace();
-        }
-    }
 	
 	private String getHazardPath(SamlSystem system, int PathLength){
 
@@ -76,10 +78,8 @@ public class HazardPathCalculator {
 		String[] options = {"-bmc", "-bmc_length", length};
 		
 		ModelCheckingTool ada = new ModelCheckingTool(
-				new NuXMVAdaptor(nusmvPath, options));
-		
-//		NuSMVAdaptor ada = new NuSMVAdaptor("C:/Users/Matthias/Desktop/vecs-installer-win64/VECS/lib/nusmv/bin/NuSMV.exe", options);
-		
+				new NuXMVAdaptor(nusmvPath, options, false));
+				
 		Future<TranslationResult> futureResult = ada.performTranslationAndModelCheck(system);
 		String result = "";
 		try {

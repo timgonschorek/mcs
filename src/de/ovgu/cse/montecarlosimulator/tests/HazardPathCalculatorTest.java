@@ -3,6 +3,7 @@ package de.ovgu.cse.montecarlosimulator.tests;
 import static org.junit.Assert.*;
 
 import java.io.File;
+import java.util.List;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -18,7 +19,7 @@ import de.ovgu.cse.vecs.saml.saml.StateMachine;
 import de.ovgu.cse.vecs.saml.simulator.InterpretedSimulator;
 
 public class HazardPathCalculatorTest {
-	static String filePath = "src/testfiles/whiteboard_original.saml";
+	static String filePath = "src/testfiles/testmodel.saml";
 
 	protected SamlSystem samlSystem;
 	protected static File file = new File(filePath);
@@ -31,7 +32,7 @@ public class HazardPathCalculatorTest {
 	public void startUp() throws Exception {
 		SamlSystem samlSystem = parseHelper.parseURI(file.toURI().toString());
 		samlSystem.getAst().getContent().getComponent().get(0);
-		HazardPathCalculator calculator = new HazardPathCalculator(samlSystem, 10);
+		HazardPathCalculator calculator = new HazardPathCalculator(samlSystem, 50);
 		counterExample = calculator.getHazardPath();
 		assertNotNull(counterExample);
 	}
