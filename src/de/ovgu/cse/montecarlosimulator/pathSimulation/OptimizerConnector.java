@@ -21,6 +21,7 @@ import org.eclipse.xtext.nodemodel.util.NodeModelUtils;
 
 import de.ovgu.cse.montecarlosimulator.optimizer.ImportanceSamplingTransitionOptimizer;
 import de.ovgu.cse.montecarlosimulator.optimizer.OptimizationResult;
+import de.ovgu.cse.montecarlosimulator.util.PathHelper;
 import de.ovgu.cse.vecs.saml.exceptions.ValidationException;
 import de.ovgu.cse.vecs.saml.external.modelchecking.smv.nusmv.structure.NuSMVCounterExample;
 import de.ovgu.cse.vecs.saml.saml.Component;
@@ -36,7 +37,7 @@ import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistoryToShortException;
 
 public class OptimizerConnector {
 	final ImportanceSamplingTransitionOptimizer ISTO = new ImportanceSamplingTransitionOptimizer();
-	final NuSMVCounterExample counterExample;
+	final List<NuSMVCounterExample> counterExample;
 	
 	// all available probabilities from transition rules
 	private double p[] = null;
@@ -59,9 +60,9 @@ public class OptimizerConnector {
 	 * initialize the p vectors 
 	 * @param counterExample
 	 */
-	public OptimizerConnector(NuSMVCounterExample counterExample) {
+	public OptimizerConnector(List<NuSMVCounterExample> counterExample) {
 		this.counterExample = counterExample;
-		componentList = EcoreUtil2.getAllContentsOfType(counterExample.getSamlSystem().getAst(), Component.class);
+		componentList = EcoreUtil2.getAllContentsOfType(counterExample.get(0).getSamlSystem().getAst(), Component.class);
 		probassigns = new ArrayList<>();
 		probAssignToIndex = new HashMap<>();
 		
@@ -132,21 +133,28 @@ public class OptimizerConnector {
 			test += i + "    ";
 		}
 		System.out.println(test);
-		
-		EList<ProbabilisticAssignment> hazard = getProbAssignsOfHazard(startAt);
-		// TODO: mehrere Pfade!
-		//int[][] pt = {{0,3,9,6,16,16,16}, {0,3,10,4,6,16,16}, {0,3,8,11,6,16,16}, {0,2,1,0,3,9,6}};
-		int[][] pt = new int[1][hazard.size()];
-		int index = 0;
-		for(ProbabilisticAssignment probAssigns : hazard)
-		{
-			pt[0][index++] = probAssignToIndex.get(probAssigns);
+
+		int maxHazard = PathHelper.getMaximumHazardPath(counterExample);
+		int[][] pt = new int[counterExample.size()][maxHazard];
+		for (int i=0; i<counterExample.size(); i++) {
+			EList<ProbabilisticAssignment> hazard = getProbAssignsOfHazard(startAt, i);
+			for (int j=0; j<maxHazard; j++) {
+				if (j < hazard.size()) {
+					//TODO not working / errors
+					pt[i][j] = probAssignToIndex.get(hazard.get(j));
+				} else {
+					//TODO find or probability of self transition
+					pt[i][j] = pt[i][j-1];
+				}
+			}
 		}
 		
 		test = "";
-		for(int i = 0; i < pt[0].length; ++i)
-		{
-			test += pt[0][i] + " ";
+		for(int i = 0; i < counterExample.size(); i++) {
+			for (int j = 0; i < maxHazard; j++) {
+				test += pt[i][j] + " ";
+			}
+			test += System.lineSeparator();
 		}
 		System.out.println("####### pt ########");
 		System.out.println(test);
@@ -181,6 +189,8 @@ public class OptimizerConnector {
 		return new OptimizationResult(ISTO.getPs(), probAssignToIndex);
 	}
 	
+	
+
 	/**
 	 * counts the transitions (number of probabilisticAssignment out of every Update) if there are more then one,
 	 * it is checked, if there is a probAssign with a doubleValue of 0.0 (which the Optimizer can't handle if it's used)
@@ -355,15 +365,16 @@ public class OptimizerConnector {
 	 * {@link #compareStates(SimulatorHistoryState, SimulatorHistoryState, HashMap)} is used 
 	 * for the adjustment of the used NextStateAssignments in the DecisionStrategy and to compare states
 	 * @param startAt
+	 * @param index 
 	 * @return EList of probabilisticAssignment which were used in the hazard path
 	 */
-	private EList<ProbabilisticAssignment> getProbAssignsOfHazard(int startAt){
+	private EList<ProbabilisticAssignment> getProbAssignsOfHazard(int startAt, int index){
 
 		// initialize InterpretedSimulator
-		SimulatorHistory simHist = counterExample.getHistory();
+		SimulatorHistory simHist = counterExample.get(index).getHistory();
 		InterpretedSimulator sim = null;
 		try {
-			sim = new InterpretedSimulator(counterExample.getSamlSystem());
+			sim = new InterpretedSimulator(counterExample.get(index).getSamlSystem());
 		} catch (ValidationException e1) {
 			// TODO Auto-generated catch block
 			e1.printStackTrace();

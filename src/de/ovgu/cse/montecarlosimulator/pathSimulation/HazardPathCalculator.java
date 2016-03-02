@@ -31,7 +31,7 @@ public class HazardPathCalculator {
 		this.pathLength = pathLength;
 	}
 
-	public NuSMVCounterExample getHazardPath() throws SamlFabricationException{
+	public List<NuSMVCounterExample> getHazardPath() throws SamlFabricationException{
 		List<NuSMVCounterExample> rtn = new ArrayList<>();
 		
 		SamlLogger.SIMULATOR.info("Begin Search For CounterExamples");
@@ -45,7 +45,7 @@ public class HazardPathCalculator {
 			rtn.add(counterExample);
 		}
 		
-		return rtn.get(0);
+		return rtn;
 	}
 
 	private NuSMVCounterExample getCounterExample() {

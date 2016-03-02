@@ -26,7 +26,6 @@ import de.ovgu.cse.vecs.saml.saml.Or;
 import de.ovgu.cse.vecs.saml.saml.RelationalOperator;
 import de.ovgu.cse.vecs.saml.saml.SamlFactory;
 import de.ovgu.cse.vecs.saml.saml.Spec;
-import de.ovgu.cse.vecs.saml.saml.StateMachine;
 import de.ovgu.cse.vecs.saml.saml.VariableQualifier;
 import de.ovgu.cse.vecs.saml.saml.VariableReference;
 import de.ovgu.cse.vecs.saml.saml.impl.NumberLiteralImpl;

@@ -4,6 +4,7 @@ import static org.junit.Assert.assertNotNull;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.List;
 
 import de.ovgu.cse.montecarlosimulator.optimizer.OptimizationResult;
 import de.ovgu.cse.vecs.saml.SamlSystem;
@@ -21,7 +22,7 @@ public class StartForTesting {
 
 		File file = new File(filePath);
 		IParseHelper parseHelper = SamlParseHelper.getStandaloneInstance();
-		NuSMVCounterExample counterExample;
+		List<NuSMVCounterExample> counterExample;
 		OptimizerConnector connector;
 		OptimizationResult result;
 		
