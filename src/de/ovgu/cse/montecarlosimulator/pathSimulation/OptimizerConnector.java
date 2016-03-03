@@ -11,6 +11,8 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Map;
+import java.util.Map.Entry;
 import java.util.Set;
 
 import org.eclipse.emf.common.util.BasicEList;
@@ -24,6 +26,7 @@ import de.ovgu.cse.montecarlosimulator.optimizer.OptimizationResult;
 import de.ovgu.cse.montecarlosimulator.util.PathHelper;
 import de.ovgu.cse.vecs.saml.exceptions.ValidationException;
 import de.ovgu.cse.vecs.saml.external.modelchecking.smv.nusmv.structure.NuSMVCounterExample;
+import de.ovgu.cse.vecs.saml.helper.SamlLogger;
 import de.ovgu.cse.vecs.saml.saml.Component;
 import de.ovgu.cse.vecs.saml.saml.Declaration;
 import de.ovgu.cse.vecs.saml.saml.ProbabilisticAssignment;
@@ -55,6 +58,9 @@ public class OptimizerConnector {
 	
 	// get the number of transitions
 	private int transitionCount = 0;
+	
+	
+	private int startAt = 0;
 	
 	/**
 	 * initialize the p vectors 
@@ -105,6 +111,8 @@ public class OptimizerConnector {
 	 * @return a class which contains the optimization result and the the probAssignToIndex Hashmap
 	 */
 	public OptimizationResult startOptimizer(int startAt){
+		
+		this.startAt = startAt;
 		
 		System.out.println("####### pl ########");
 		String test = "";
@@ -298,6 +306,7 @@ public class OptimizerConnector {
 			}
 		}
 	}
+	
 	/**
 	 * The simulator starts at the last position, to get the trace it goes backwards through 
 	 * the states (sim.back(1))
@@ -305,59 +314,22 @@ public class OptimizerConnector {
 	 * @param startAt
 	 * @return trace of hazard path
 	 */
-	private List<SimulatorHistoryState> getTrace(InterpretedSimulator sim, int startAt){
-		
-		List<SimulatorHistoryState> trace = new LinkedList<SimulatorHistoryState>();
+	private List<SimulatorHistoryState> getTrace(InterpretedSimulator sim){
+		List<SimulatorHistoryState> trace = new ArrayList<SimulatorHistoryState>();
 		int hazardLength = sim.getHistory().getKnownStates().size();
-		
-		for(int i = hazardLength-startAt; i >= 0; --i)
-		{
+		for(int i = 0; i < hazardLength-startAt; i++)
+		{	
+			HashMap<Declaration, BigDecimal> debug = sim.getCurrentState().getNumericStateValues();
 			trace.add(sim.getCurrentState());
-			if(i == 0)
-			{
-				break;
-			}
 			try {
-				sim.back(1);
+				sim.back();
 			} catch (SimulatorHistoryToShortException e) {
-				// TODO Auto-generated catch block
+				SamlLogger.OPTIMIZE.error("Impossible to step back!");
 				e.printStackTrace();
 			}
 		}
+		trace.add(sim.getCurrentState());
 		Collections.reverse(trace);
-		
-		//###############################################################################################
-				// For control: Output Trace
-				int index = 0;
-				String values = "Trace: " + System.lineSeparator();
-				values += "declaration = value" + System.lineSeparator();
-				for (SimulatorHistoryState state : trace)
-				{
-					values += "State "+ index + ":" + System.lineSeparator();
-					Set<Declaration> itDec = state.getNumericStateValues().keySet();
-					for(Declaration d : itDec)
-					{
-						values += d.getName() + " = " +state.getNumericStateValues().get(d) + System.lineSeparator();
-					}
-					values += System.lineSeparator();
-					index++;
-				}
-				System.out.println(values);
-				try 
-				{
-					FileWriter writer = new FileWriter("Trace.txt");
-					writer.write(values);
-					writer.close();
-					
-				} 
-				catch (IOException e) 
-				{
-					// Auto-generated catch block
-					e.printStackTrace();
-				}
-				System.out.println("_________________");
-		//###############################################################################################
-				
 		return trace;
 	}
 	/**
@@ -380,12 +352,13 @@ public class OptimizerConnector {
 			e1.printStackTrace();
 		}
 		sim.setHistory(simHist);
+		HashMap<Declaration, BigDecimal> debug = simHist.getCurrentState().getNumericStateValues();
 		
 		// get the length of the hazard path
 		int hazardLength = sim.getHistory().getKnownStates().size();
 		 
 		// get the States of the Hazard path (history did not work as expected)
-		List<SimulatorHistoryState> trace = getTrace(sim, startAt);
+		List<SimulatorHistoryState> trace = getTrace(sim);
 		
 		// Safe the used ProbAssigns to set them in pt (HashMap <ProbAssign, index>)
 		EList<ProbabilisticAssignment> hazardProbAssigns = new BasicEList<ProbabilisticAssignment>();
@@ -414,18 +387,7 @@ public class OptimizerConnector {
 			
 			// as long as the right combination of used probAssigns is not found it continues
 			while(true)
-			{
-				
-				// control output (choices)
-				String log = "_____ \nChoice: \n";
-				Iterator<Integer> iter = choice.values().iterator();
-				while(iter.hasNext())
-				{
-					log += iter.next() + "\n";
-				}
-				log += "_____";
-				System.out.println(log);
-				
+			{	
 				// set the actual choice 
 				dffI.setChoice(choice);
 				
@@ -473,40 +435,12 @@ public class OptimizerConnector {
 				
 				// add Probabilistic Assignments to assign them later to the index of p[]
 				hazardProbAssigns.add((ProbabilisticAssignment) prob);
-
-//###############################################################################################
-				// just for control - output used probabilities
-				Method isIgnored = null;
-				try {
-					isIgnored = prob.getClass().getMethod("isIgnored");
-				} catch (NoSuchMethodException | SecurityException e) {
-					// TODO Auto-generated catch block
-					e.printStackTrace();
-				}
-				try {
-					if((boolean) isIgnored.invoke(prob))
-					{
-						System.out.println("Used Probability: " + 1.0);
-					}
-					else
-					{
-						Method m = prob.getClass().getMethod("getNumericValue");
-						double probability = ((BigDecimal) m.invoke(prob)).doubleValue();
-						System.out.println("Used Probability: " + probability);
-					}
-				} catch (IllegalAccessException | IllegalArgumentException
-						| InvocationTargetException | NoSuchMethodException
-						| SecurityException e) {
-					// TODO Auto-generated catch block
-					e.printStackTrace();
-				}
-//###############################################################################################
-
 			}
 
 			dffI.clearComponentList();
 		}
 		
+		System.out.println("test");
 		return hazardProbAssigns;	
 	}
 	/**
