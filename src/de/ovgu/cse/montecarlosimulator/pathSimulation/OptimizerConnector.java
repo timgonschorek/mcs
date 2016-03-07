@@ -1,6 +1,5 @@
 package de.ovgu.cse.montecarlosimulator.pathSimulation;
 
-import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -10,13 +9,12 @@ import java.util.Set;
 import org.eclipse.emf.common.util.BasicEList;
 import org.eclipse.emf.common.util.EList;
 import org.eclipse.emf.ecore.EObject;
-import org.eclipse.xtext.EcoreUtil2;
-import org.eclipse.xtext.nodemodel.util.NodeModelUtils;
 
 import de.ovgu.cse.montecarlosimulator.optimizer.ImportanceSamplingTransitionOptimizer;
 import de.ovgu.cse.montecarlosimulator.optimizer.OptimizationResult;
 import de.ovgu.cse.montecarlosimulator.pathSimulation.simulation.DecisionForForwardIteration;
 import de.ovgu.cse.montecarlosimulator.util.PathHelper;
+import de.ovgu.cse.montecarlosimulator.util.ProbabilityExtractor;
 import de.ovgu.cse.vecs.saml.SamlSystem;
 import de.ovgu.cse.vecs.saml.exceptions.ValidationException;
 import de.ovgu.cse.vecs.saml.external.modelchecking.smv.nusmv.structure.NuSMVCounterExample;
@@ -24,7 +22,6 @@ import de.ovgu.cse.vecs.saml.helper.SamlLogger;
 import de.ovgu.cse.vecs.saml.saml.Component;
 import de.ovgu.cse.vecs.saml.saml.Declaration;
 import de.ovgu.cse.vecs.saml.saml.ProbabilisticAssignment;
-import de.ovgu.cse.vecs.saml.saml.Update;
 import de.ovgu.cse.vecs.saml.simulator.InterpretedSimulator;
 import de.ovgu.cse.vecs.saml.simulator.decision.Decision;
 import de.ovgu.cse.vecs.saml.simulator.decision.IncompleteDecisionException;
@@ -36,26 +33,10 @@ public class OptimizerConnector {
 	final ImportanceSamplingTransitionOptimizer ISTO = new ImportanceSamplingTransitionOptimizer();
 	final List<NuSMVCounterExample> counterExamples;
 	SamlSystem system;
-
-	// all available probabilities from transition rules
-	private double p[] = null;
-	// interconnections between probabilities, i.e., which props are within the
-	// same probAssignments
-	private int pv[] = null;
-	// 1 for probs that can be changed, 0 for non-changeable
-	private int pl[] = null;
-
-	// list of all components
-	private List<Component> componentList = null;
-
-	//
-	private List<ProbabilisticAssignment> probassigns = null;
-	private HashMap<ProbabilisticAssignment, Integer> probAssignToIndex = null;
-
-	// get the number of transitions
-	private int transitionCount = 0;
 	
 	private int startAt = 0;
+	
+	private ProbabilityExtractor e;
 	
 	/**
 	 * initialize the p vectors
@@ -65,39 +46,15 @@ public class OptimizerConnector {
 	public OptimizerConnector(List<NuSMVCounterExample> counterExample) {
 		this.counterExamples = counterExample;
 		system = counterExample.get(0).getSamlSystem();
-		componentList = EcoreUtil2.getAllContentsOfType(system.getAst(),
-				Component.class);
-		probassigns = new ArrayList<>();
-		probAssignToIndex = new HashMap<>();
-
-		transitionCount = countTransitions();
-
-		// initialize p, pv and pl
-		p = new double[transitionCount];
-		pv = new int[transitionCount];
-		pl = new int[transitionCount];
-
-		// init p-vectors
-		initPvectors();
+		e = new ProbabilityExtractor();
+		e.initPvectors(system);
 	}
 
 	public HashMap<ProbabilisticAssignment, Integer> getProbAssignToIndex() {
-		if (this.probAssignToIndex == null) {
+		if (e.probAssignToIndex == null) {
 			throw new IllegalArgumentException("Start Optimizer first!");
 		}
-		return this.probAssignToIndex;
-	}
-
-	public double[] getP() {
-		return this.p;
-	}
-
-	public int[] getPv() {
-		return this.pv;
-	}
-
-	public int[] getPl() {
-		return this.pl;
+		return e.probAssignToIndex;
 	}
 
 	/**
@@ -116,24 +73,24 @@ public class OptimizerConnector {
 
 		SamlLogger.SIMULATOR.info("####### pl ########");
 		String test = "";
-		for (int i = 0; i < transitionCount; ++i) {
-			test += pl[i] + " ";
+		for (int i = 0; i < e.pl().length; ++i) {
+			test += e.pl()[i] + " ";
 		}
 		SamlLogger.SIMULATOR.info(test);
 		SamlLogger.SIMULATOR.info("####### pv ########");
 		test = "";
-		for (int i = 0; i < transitionCount; ++i) {
-			test += pv[i] + " ";
+		for (int i = 0; i < e.pv().length; ++i) {
+			test += e.pv()[i] + " ";
 		}
 		SamlLogger.SIMULATOR.info(test);
 		SamlLogger.SIMULATOR.info("####### p ########");
 		test = "";
-		for (int i = 0; i < transitionCount; ++i) {
-			test += p[i] + " ";
+		for (int i = 0; i < e.p().length; ++i) {
+			test += e.p()[i] + " ";
 		}
 		SamlLogger.SIMULATOR.info(test);
 		test = "";
-		for (int i = 0; i < transitionCount; ++i) {
+		for (int i = 0; i < e.p().length; ++i) {
 			test += i + "    ";
 		}
 		SamlLogger.SIMULATOR.info(test);
@@ -141,20 +98,17 @@ public class OptimizerConnector {
 		int maxHazard = PathHelper.getMaximumHazardPath(counterExamples);
 		int[][] pt = new int[counterExamples.size()][maxHazard];
 		for (int i = 0; i < counterExamples.size(); i++) {
-			probAssignToIndex.clear();
+			e.probAssignToIndex.clear();
 			system = counterExamples.get(i).getSamlSystem();
-			componentList = EcoreUtil2.getAllContentsOfType(system.getAst(),
-					Component.class);
-			initPvectors();
+			e.initPvectors(system);
 			EList<ProbabilisticAssignment> hazard = getProbAssignsOfHazard(startAt, counterExamples.get(i));
 			for (int j = 0; j < maxHazard; j++) {
 				if (j < hazard.size()) {
 					// TODO not working / errors
-					pt[i][j] = probAssignToIndex.get(hazard.get(j));
+					pt[i][j] = e.probAssignToIndex.get(hazard.get(j));
 				} else {
 					// TODO find or probability of self transition
-					int x = pt[i][j - 1];
-					pt[i][j] = p.length - 1;
+					pt[i][j] = e.p().length - 1;
 				}
 			}
 		}
@@ -173,18 +127,18 @@ public class OptimizerConnector {
 		// vector with minimal values. The calculation will not
 		// deliver smaller new values for the ImportanceSampling
 
-		double[] pm = new double[transitionCount];
-		for (int i = 0; i < transitionCount; i++) {
+		double[] pm = new double[e.p().length];
+		for (int i = 0; i < e.p().length; i++) {
 			pm[i] = 0.000001;
 		}
 
 		// #############################
-		ISTO.Init(transitionCount); // general dimension for the input and
+		ISTO.Init(e.p().length); // general dimension for the input and
 									// output vectors p, pm, pl, pv and ps
 
-		ISTO.setP(p); // vector with all probabilities from the original model
-		ISTO.setPv(pv);
-		ISTO.setPl(pl);
+		ISTO.setP(e.p()); // vector with all probabilities from the original model
+		ISTO.setPv(e.pv());
+		ISTO.setPl(e.pl());
 		ISTO.setPm(pm);
 
 		ISTO.setPt(pt);
@@ -194,115 +148,7 @@ public class OptimizerConnector {
 
 		SamlLogger.SIMULATOR.info(ISTO.getLog());
 
-		return new OptimizationResult(ISTO.getPs(), probAssignToIndex);
-	}
-
-	/**
-	 * counts the transitions (number of probabilisticAssignment out of every
-	 * Update) if there are more then one, it is checked, if there is a
-	 * probAssign with a doubleValue of 0.0 (which the Optimizer can't handle if
-	 * it's used)
-	 * 
-	 * @return number of transitions
-	 */
-	private int countTransitions() {
-
-		int transitionCount = 0;
-		for (Component comp : componentList) {
-			EList<Update> updateListOfCompI = comp.getContent().getUpdate();
-
-			for (Update update : updateListOfCompI) {
-				// count all probAssigns (if they are ignored they only get
-				// counted, if they are the only one)
-				// transitionCount += EcoreUtil2.getAllContentsOfType(update,
-				// ProbabilisticAssignment.class).size();
-				List<ProbabilisticAssignment> probAssignsOfUpdate = EcoreUtil2.getAllContentsOfType(update,
-						ProbabilisticAssignment.class);
-				if (probAssignsOfUpdate.size() > 1) {
-					for (ProbabilisticAssignment pa : probAssignsOfUpdate) {
-						if (!pa.isIgnored() && pa.getNumericValue().doubleValue() != 0.0) // TODO:
-																							// 0.0
-																							// rauslassen?
-						{
-							transitionCount++;
-							probassigns.add(pa);
-						}
-					}
-				} else {
-					probassigns.add(probAssignsOfUpdate.get(0));
-					transitionCount++;
-				}
-			}
-		}
-		return transitionCount;
-	}
-
-	/**
-	 * Sets the p vectors: P holds the probabilities of every update of the
-	 * model pv holds the distributions of every probability (probabilities of
-	 * one update are in one distribution) pl holds the
-	 */
-	private void initPvectors() {
-		int index = 0;
-		int distr = 0;
-
-		for (Component component : componentList) {
-			EList<Update> updateListOfCompI = component.getContent().getUpdate();
-
-			// put values in p, pv and pl
-			for (int i = 0; i < updateListOfCompI.size(); ++i) {
-				// get all probAssigns of the Update of one component
-				List<ProbabilisticAssignment> PAList = EcoreUtil2.getAllContentsOfType(updateListOfCompI.get(i),
-						ProbabilisticAssignment.class);
-				distr++;
-				for (ProbabilisticAssignment pa : PAList) {
-
-					// if more then 1 probabilities are in the list, they are
-					// allowed to be changed -> 1
-					if (PAList.size() == 1) {
-						pl[index] = 0;
-
-						// each Transition gets a new distribution
-						pv[index] = distr;
-
-						if (pa.isIgnored()) {
-							p[index] = 1.0;
-						} else {
-							p[index] = pa.getNumericValue().doubleValue();
-						}
-
-						// save the index of every ProbabilisticAssignment (for
-						// pt)
-						probAssignToIndex.put(pa, index);
-
-						index++;
-
-					}
-					// except it is ignored
-					else if (!pa.isIgnored()) {
-						if (pa.getNumericValue().doubleValue() == 0.0) {
-							throw new IllegalArgumentException("Has Probs with 0.0: "
-									+ NodeModelUtils.getTokenText(NodeModelUtils.getNode(updateListOfCompI.get(i)))
-									+ " i: " + i);
-						}
-
-						pl[index] = 1;
-
-						// each Transition gets a new distribution
-						pv[index] = distr;
-
-						// put the probabilities
-						p[index] = pa.getNumericValue().doubleValue();
-
-						// save the index of every ProbabilisticAssignment (for
-						// pt)
-						probAssignToIndex.put(pa, index);
-
-						index++;
-					}
-				}
-			}
-		}
+		return new OptimizationResult(ISTO.getPs(), e.probAssignToIndex);
 	}
 
 	/**
@@ -318,7 +164,6 @@ public class OptimizerConnector {
 		int hazardLength = sim.getHistory().getKnownStates().size();
 		for(int i = 0; i < hazardLength-startAt; i++)
 		{	
-			HashMap<Declaration, BigDecimal> debug = sim.getCurrentState().getNumericStateValues();
 			trace.add(sim.getCurrentState());
 			try {
 				sim.back();
@@ -356,8 +201,6 @@ public class OptimizerConnector {
 		}
 		sim.setHistory(simHist);
 		
-		HashMap<Declaration, BigDecimal> debug = simHist.getCurrentState().getNumericStateValues();
-
 		// get the length of the hazard path
 		int hazardLength = sim.getHistory().getKnownStates().size();
 

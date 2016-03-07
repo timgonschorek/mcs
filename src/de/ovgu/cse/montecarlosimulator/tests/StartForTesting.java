@@ -9,6 +9,7 @@ import java.util.List;
 import de.ovgu.cse.montecarlosimulator.optimizer.OptimizationResult;
 import de.ovgu.cse.montecarlosimulator.pathSimulation.HazardPathCalculator;
 import de.ovgu.cse.montecarlosimulator.pathSimulation.OptimizerConnector;
+import de.ovgu.cse.montecarlosimulator.util.ProbabilityExtractor;
 import de.ovgu.cse.vecs.saml.SamlSystem;
 import de.ovgu.cse.vecs.saml.external.modelchecking.smv.nusmv.structure.NuSMVCounterExample;
 import de.ovgu.cse.vecs.saml.helper.parsing.IParseHelper;
@@ -39,15 +40,11 @@ public class StartForTesting {
 		HazardPathCalculator calculator = new HazardPathCalculator(samlSystem, 10);
 		counterExample = calculator.getHazardPath();
 		assertNotNull(counterExample);
-		connector = new OptimizerConnector(counterExample);
-		result = connector.startOptimizer(1);
+		ProbabilityExtractor extractor = new ProbabilityExtractor();
+		extractor.initPvectors(counterExample.get(0).getSamlSystem());
 		
-		double[] ps = result.getProbabilities();
-		double[] p = connector.getP();
-		for(int i=0;i < ps.length;i++) 
-		{
-			System.out.print(ps[i] + " -- " + p[i] + "\n");
-		}
+		double[] p = extractor.p();
+
 
 
 	}
