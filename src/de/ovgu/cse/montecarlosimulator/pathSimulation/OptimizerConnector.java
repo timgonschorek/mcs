@@ -1,18 +1,10 @@
 package de.ovgu.cse.montecarlosimulator.pathSimulation;
 
-import java.io.FileWriter;
-import java.io.IOException;
-import java.lang.reflect.InvocationTargetException;
-import java.lang.reflect.Method;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
-import java.util.Iterator;
-import java.util.LinkedList;
 import java.util.List;
-import java.util.Map;
-import java.util.Map.Entry;
 import java.util.Set;
 
 import org.eclipse.emf.common.util.BasicEList;
@@ -23,6 +15,7 @@ import org.eclipse.xtext.nodemodel.util.NodeModelUtils;
 
 import de.ovgu.cse.montecarlosimulator.optimizer.ImportanceSamplingTransitionOptimizer;
 import de.ovgu.cse.montecarlosimulator.optimizer.OptimizationResult;
+import de.ovgu.cse.montecarlosimulator.pathSimulation.simulation.DecisionForForwardIteration;
 import de.ovgu.cse.montecarlosimulator.util.PathHelper;
 import de.ovgu.cse.vecs.saml.SamlSystem;
 import de.ovgu.cse.vecs.saml.exceptions.ValidationException;

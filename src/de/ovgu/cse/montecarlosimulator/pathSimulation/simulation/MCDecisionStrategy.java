@@ -1,4 +1,4 @@
-package de.ovgu.cse.montecarlosimulator.simulator;
+package de.ovgu.cse.montecarlosimulator.pathSimulation.simulation;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -7,8 +7,6 @@ import java.util.Map;
 
 import org.eclipse.xtext.EcoreUtil2;
 
-import de.ovgu.cse.vecs.saml.helper.SamlLogger;
-import de.ovgu.cse.vecs.saml.helper.ValueParseHelper;
 import de.ovgu.cse.vecs.saml.saml.Component;
 import de.ovgu.cse.vecs.saml.saml.ProbabilisticAssignment;
 import de.ovgu.cse.vecs.saml.saml.Update;

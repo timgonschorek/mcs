@@ -8,7 +8,7 @@ import org.eclipse.emf.ecore.EObject;
 
 import de.ovgu.cse.montecarlosimulator.calculation.Calculator;
 import de.ovgu.cse.montecarlosimulator.calculation.Path;
-import de.ovgu.cse.montecarlosimulator.simulator.SamlSimulatorConnector;
+import de.ovgu.cse.montecarlosimulator.pathSimulation.simulation.SamlSimulatorConnector;
 import de.ovgu.cse.vecs.saml.SamlSystem;
 import de.ovgu.cse.vecs.saml.exceptions.SamlException;
 import de.ovgu.cse.vecs.saml.exceptions.ValidationException;
@@ -22,7 +22,6 @@ import de.ovgu.cse.vecs.saml.saml.ProbabilisticAssignment;
 import de.ovgu.cse.vecs.saml.saml.Spec;
 import de.ovgu.cse.vecs.saml.saml.StateMachine;
 import de.ovgu.cse.vecs.saml.saml.VariableQualifier;
-import de.ovgu.cse.vecs.saml.saml.VariableReference;
 import de.ovgu.cse.vecs.saml.simulator.decision.IncompleteDecisionException;
 import de.ovgu.cse.vecs.saml.simulator.decision.NoDecisionStrategyException;
 import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistoryState;
@@ -144,11 +143,9 @@ public class Sampler {
 
 	private Declaration getDecleration(Comparison comp) {
 		if (comp.getLeft() instanceof VariableQualifier) {
-			return (Declaration) ((VariableReference) 
-					((VariableQualifier) comp.getLeft()).getElement()).getRef();
+			return (Declaration) ((VariableQualifier) comp.getLeft()).getElement().getRef();
 		} else if (comp.getRight() instanceof VariableQualifier) {
-			return (Declaration) ((VariableReference) 
-					((VariableQualifier) comp.getRight()).getElement()).getRef();
+			return (Declaration) ((VariableQualifier) comp.getRight()).getElement().getRef();
 		}
 		return null;
 	}

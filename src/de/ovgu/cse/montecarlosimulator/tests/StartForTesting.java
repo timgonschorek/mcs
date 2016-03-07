@@ -1,4 +1,4 @@
-package de.ovgu.cse.montecarlosimulator.pathSimulation;
+package de.ovgu.cse.montecarlosimulator.tests;
 
 import static org.junit.Assert.assertNotNull;
 
@@ -7,6 +7,8 @@ import java.io.IOException;
 import java.util.List;
 
 import de.ovgu.cse.montecarlosimulator.optimizer.OptimizationResult;
+import de.ovgu.cse.montecarlosimulator.pathSimulation.HazardPathCalculator;
+import de.ovgu.cse.montecarlosimulator.pathSimulation.OptimizerConnector;
 import de.ovgu.cse.vecs.saml.SamlSystem;
 import de.ovgu.cse.vecs.saml.external.modelchecking.smv.nusmv.structure.NuSMVCounterExample;
 import de.ovgu.cse.vecs.saml.helper.parsing.IParseHelper;

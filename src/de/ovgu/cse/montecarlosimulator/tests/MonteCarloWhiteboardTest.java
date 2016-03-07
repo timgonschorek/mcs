@@ -1,6 +1,5 @@
 package de.ovgu.cse.montecarlosimulator.tests;
 
-import java.io.FileWriter;
 import java.io.IOException;
 import java.lang.reflect.InvocationTargetException;
 import java.util.List;
