@@ -14,7 +14,7 @@ import org.junit.Ignore;
 import org.junit.Test;
 
 import de.ovgu.cse.montecarlosimulator.MontecarloSimulation;
-import de.ovgu.cse.montecarlosimulator.SimulationResult;
+import de.ovgu.cse.montecarlosimulator.simulator.SimulationResult;
 import de.ovgu.cse.vecs.saml.exceptions.SamlException;
 import de.ovgu.cse.vecs.saml.simulator.decision.IncompleteDecisionException;
 import de.ovgu.cse.vecs.saml.simulator.decision.NoDecisionStrategyException;

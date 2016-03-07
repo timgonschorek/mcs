@@ -10,6 +10,8 @@ import java.util.concurrent.ExecutionException;
 import de.ovgu.cse.montecarlosimulator.optimizer.OptimizationResult;
 import de.ovgu.cse.montecarlosimulator.pathSimulation.HazardPathCalculator;
 import de.ovgu.cse.montecarlosimulator.pathSimulation.OptimizerConnector;
+import de.ovgu.cse.montecarlosimulator.simulator.Sampler;
+import de.ovgu.cse.montecarlosimulator.simulator.SimulationResult;
 import de.ovgu.cse.montecarlosimulator.util.SamlFileImportHelper;
 import de.ovgu.cse.vecs.saml.SamlSystem;
 import de.ovgu.cse.vecs.saml.exceptions.SamlException;

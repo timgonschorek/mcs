@@ -1,5 +1,6 @@
 package de.ovgu.cse.montecarlosimulator.pathSimulation.simulation;
 
+import de.ovgu.cse.montecarlosimulator.simulator.MCDecisionStrategy;
 import de.ovgu.cse.vecs.saml.SamlSystem;
 import de.ovgu.cse.vecs.saml.exceptions.ValidationException;
 import de.ovgu.cse.vecs.saml.simulator.InterpretedSimulator;

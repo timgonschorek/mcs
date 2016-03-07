@@ -1,4 +1,4 @@
-package de.ovgu.cse.montecarlosimulator.pathSimulation.simulation;
+package de.ovgu.cse.montecarlosimulator.simulator;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -7,6 +7,7 @@ import java.util.Map;
 
 import org.eclipse.xtext.EcoreUtil2;
 
+import de.ovgu.cse.vecs.saml.helper.ValueParseHelper;
 import de.ovgu.cse.vecs.saml.saml.Component;
 import de.ovgu.cse.vecs.saml.saml.ProbabilisticAssignment;
 import de.ovgu.cse.vecs.saml.saml.Update;
@@ -32,19 +33,29 @@ public class MCDecisionStrategy implements DecisionStrategy{
             	}
             }
             
-            double random = Math.random();
-            BigDecimal currentProb = BigDecimal.ZERO;
-            int step = -1;
-            while(currentProb.doubleValue() < random){
-            	BigDecimal proBigDecimal = filteredContentsOfType.get(step + 1).getModifiedProbability();
-            	//BigDecimal proBigDecimal = ValueParseHelper.getNumericValue(filteredContentsOfType.get(step + 1).getProbability());
-            	currentProb = currentProb.add(proBigDecimal);
-                step++;
-            }
+            int step = selectStep(filteredContentsOfType);
             returnDecision.putComponentAssignments(component, filteredContentsOfType.get(step).getNextStateAssignments());
         }
             
         return returnDecision;
     }
+
+	private int selectStep(List<ProbabilisticAssignment> filteredContentsOfType) {
+		double random = Math.random();
+		BigDecimal currentProb = BigDecimal.ZERO;
+		int step = -1;
+		while(currentProb.doubleValue() < random){
+			BigDecimal proBigDecimal;
+			if (filteredContentsOfType.get(step + 1).getModifiedProbability() == null) {
+				proBigDecimal = filteredContentsOfType.get(step + 1).getModifiedProbability();
+			} else {
+		    	proBigDecimal = ValueParseHelper.getNumericValue(filteredContentsOfType.get(step + 1).getProbability());
+			}
+			
+			currentProb = currentProb.add(proBigDecimal);
+		    step++;
+		}
+		return step;
+	}
 
 }
