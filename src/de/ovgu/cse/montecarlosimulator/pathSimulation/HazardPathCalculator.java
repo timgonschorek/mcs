@@ -13,6 +13,7 @@ import de.ovgu.cse.vecs.saml.exceptions.SamlException;
 import de.ovgu.cse.vecs.saml.external.modelchecking.ModelCheckingTool;
 import de.ovgu.cse.vecs.saml.external.modelchecking.smv.nusmv.structure.NuSMVCounterExample;
 import de.ovgu.cse.vecs.saml.external.modelchecking.smv.nusmv.structure.NuSMVResult;
+import de.ovgu.cse.vecs.saml.external.modelchecking.smv.nusmv.structure.NuSMVTrueResult;
 import de.ovgu.cse.vecs.saml.external.modelchecking.smv.nusmv.structure.ParsedNuSMVOutput;
 import de.ovgu.cse.vecs.saml.external.modelchecking.smv.nuxmv.NuXMVAdaptor;
 import de.ovgu.cse.vecs.saml.helper.ConfigPathHelper;
@@ -60,14 +61,22 @@ public class HazardPathCalculator {
 
 		SamlLogger.SIMULATOR.info("Begin Search For CounterExamples");
 		for (int i = 1; i < 10; i++) {
-			NuSMVCounterExample counterExample = calculateHazardPath();
+			NuSMVCounterExample counterExample = null;
+			try {
+				counterExample = calculateHazardPath();
+			} catch (SamlTrueResultException e) {
+				SamlLogger.SIMULATOR.info("True Result Found");
+			}
+			
 			if (counterExample == null) {
 				SamlLogger.SIMULATOR.info("No CounterExample Found, Stop Searching for CE");
 				break;
 			}
 			SpecRevisor.reviseAst(counterExample, samlSystem);
 			rtn.add(counterExample);
+			SamlLogger.SIMULATOR.info("Counterexample found. Now " + i + " Counterexamples found");
 		}
+		
 
 		return rtn;
 	}
@@ -75,7 +84,7 @@ public class HazardPathCalculator {
 	/**
 	 * @return found hazard path represented as {@link NuSMVCounterExample}
 	 */
-	public NuSMVCounterExample calculateHazardPath() {
+	public NuSMVCounterExample calculateHazardPath() throws SamlTrueResultException {
 		String result = null;
 		try {
 			result = runBMC();
@@ -103,13 +112,16 @@ public class HazardPathCalculator {
 	 *            {@link ParsedNuSMVOutput#getResults()}
 	 * @return TODO: throw exception if counterExample is null
 	 */
-	private NuSMVCounterExample getCounterExample(ArrayList<NuSMVResult> results) {
+	private NuSMVCounterExample getCounterExample(ArrayList<NuSMVResult> results) throws SamlTrueResultException {
 		final Iterator<NuSMVResult> it = results.iterator();
 		NuSMVCounterExample counterExample = null;
 		while (it.hasNext() && counterExample == null) {
 			NuSMVResult currentResult = it.next();
 			if (currentResult instanceof NuSMVCounterExample) {
 				counterExample = (NuSMVCounterExample) currentResult;
+			}
+			if (currentResult instanceof NuSMVTrueResult) {
+				throw new SamlTrueResultException(currentResult);
 			}
 		}
 		return counterExample;
@@ -126,7 +138,7 @@ public class HazardPathCalculator {
 	 */
 	private String runBMC() throws SamlException, InterruptedException, ExecutionException {
 		final String[] options = { "-bmc", "-bmc_length", String.valueOf(pathLength) };
-		final ModelCheckingTool checkingTool = new ModelCheckingTool(new NuXMVAdaptor(nusmvPath, options));
+		final ModelCheckingTool checkingTool = new ModelCheckingTool(new NuXMVAdaptor(nusmvPath, options, false));
 		return checkingTool.performTranslationAndModelCheck(samlSystem).get().getResult();
 	}
 }
