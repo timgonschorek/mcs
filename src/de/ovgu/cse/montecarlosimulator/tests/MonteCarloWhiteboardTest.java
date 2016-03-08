@@ -21,31 +21,36 @@ import de.ovgu.cse.vecs.saml.simulator.decision.NoDecisionStrategyException;
 import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistoryToShortException;
 
 public class MonteCarloWhiteboardTest {
-    String filePath = "testfiles/dirk-test.saml";
-    List<SimulationResult> result;
-    
-    @Before
-    public void startUp() throws NoSuchMethodException, SecurityException, IllegalAccessException, IllegalArgumentException, InvocationTargetException, IOException, InterruptedException, ExecutionException, SamlException, SimulatorHistoryToShortException, NoDecisionStrategyException, IncompleteDecisionException {
-    	MontecarloSimulation mcs = new MontecarloSimulation("src/testfiles/whiteboard.saml", 500, 10);
+	String filePath = "testfiles/dirk-test.saml";
+	List<SimulationResult> result;
+
+	@Before
+	public void startUp() throws NoSuchMethodException, SecurityException, IllegalAccessException,
+			IllegalArgumentException, InvocationTargetException, IOException, InterruptedException, ExecutionException,
+			SamlException, SimulatorHistoryToShortException, NoDecisionStrategyException, IncompleteDecisionException {
+		MontecarloSimulation mcs = new MontecarloSimulation.Builder("src/testfiles/whiteboard.saml")
+														   .setSimulationLength(500)
+														   .setPathLength(10)
+														   .build();
 		result = mcs.run();
-		
-    }
-    
-    @Test
+
+	}
+
+	@Test
 	public void testResultsSize() {
 		assertThat(result.size(), is(1));
 	}
-    
-    //TODO Change Expectation Value To Range After Implementation
-    @Test
-    @Ignore
-    public void testExpectationValue() {
-    	//assertThat(result.get(0).getExpectationValue(), is(1.0));
-    }
-    
-    //TODO add significant test for confidence int val after simulation
-    @Ignore
-    public void testConfidenceIntValue() {
-    	
-    }
+
+	// TODO Change Expectation Value To Range After Implementation
+	@Test
+	@Ignore
+	public void testExpectationValue() {
+		// assertThat(result.get(0).getExpectationValue(), is(1.0));
+	}
+
+	// TODO add significant test for confidence int val after simulation
+	@Ignore
+	public void testConfidenceIntValue() {
+
+	}
 }

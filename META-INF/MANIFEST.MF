@@ -11,5 +11,6 @@ Export-Package: de.ovgu.cse.montecarlosimulator,
 Require-Bundle: org.eclipse.xtext.generator,
  de.ovgu.cse.vecs.saml,
  org.eclipse.xtext.junit4,
- org.junit
+ org.junit,
+ org.apache.commons.cli
 Import-Package: de.ovgu.cse.vecs.saml.ui.internal

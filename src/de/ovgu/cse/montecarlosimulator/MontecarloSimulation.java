@@ -31,64 +31,147 @@ import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistoryToShortException;
  *
  */
 public class MontecarloSimulation {
-    private SamlSystem samlSystem;
-    private final int simulationLength;
-    private final int pathLength;
-    
-    /**
-     * 
-     * @param filePath
-     * @throws IOException 
-     * @throws SamlException 
-     * @throws ExecutionException 
-     * @throws InterruptedException 
-     * @throws IncompleteDecisionException 
-     * @throws NoDecisionStrategyException 
-     * @throws SimulatorHistoryToShortException 
-     * @throws InvocationTargetException 
-     * @throws IllegalArgumentException 
-     * @throws IllegalAccessException 
-     * @throws SecurityException 
-     * @throws NoSuchMethodException 
-     */
-    public MontecarloSimulation(String filePath, int simulationLength, int pathLength) throws IOException, InterruptedException, 
-    		ExecutionException, SamlException, NoSuchMethodException, SecurityException, IllegalAccessException, IllegalArgumentException, InvocationTargetException, SimulatorHistoryToShortException, NoDecisionStrategyException, IncompleteDecisionException{
-        this.samlSystem = SamlFileImportHelper.getSamlSystemFromFile( filePath );
-        this.simulationLength = simulationLength;
-        this.pathLength = pathLength;
-        OptimizationResult result = runOptimizer();
-        reviseAST(result);
-    }
-    
-    private OptimizationResult runOptimizer() 
-    		throws InterruptedException, ExecutionException, SamlException, 
-    		NoSuchMethodException, SecurityException, IllegalAccessException, IllegalArgumentException, InvocationTargetException, SimulatorHistoryToShortException, NoDecisionStrategyException, IncompleteDecisionException {
-    	samlSystem.getAst().getContent().getComponent().get(0);
-		HazardPathCalculator calculator = new HazardPathCalculator(samlSystem, 
-				simulationLength);
+	private SamlSystem samlSystem;
+	private final int simulationLength;
+	private final int pathLength;
+	private final int maxHazardPathAmount;
+
+	/**
+	 * 
+	 * @param filePath
+	 * @throws IOException
+	 * @throws SamlException
+	 * @throws ExecutionException
+	 * @throws InterruptedException
+	 * @throws IncompleteDecisionException
+	 * @throws NoDecisionStrategyException
+	 * @throws SimulatorHistoryToShortException
+	 * @throws InvocationTargetException
+	 * @throws IllegalArgumentException
+	 * @throws IllegalAccessException
+	 * @throws SecurityException
+	 * @throws NoSuchMethodException
+	 */
+	private MontecarloSimulation(String filePath, int simulationLength, int pathLength, boolean optimize,
+			int maxHazardPathAmount)
+			throws IOException, InterruptedException, ExecutionException, SamlException, NoSuchMethodException,
+			SecurityException, IllegalAccessException, IllegalArgumentException, InvocationTargetException,
+			SimulatorHistoryToShortException, NoDecisionStrategyException, IncompleteDecisionException {
+		this.samlSystem = SamlFileImportHelper.getSamlSystemFromFile(filePath);
+		this.simulationLength = simulationLength;
+		this.pathLength = pathLength;
+		this.maxHazardPathAmount = maxHazardPathAmount;
+		if (optimize) {
+			OptimizationResult result = runOptimizer();
+			reviseAST(result);
+		}
+	}
+
+	private OptimizationResult runOptimizer()
+			throws InterruptedException, ExecutionException, SamlException, NoSuchMethodException, SecurityException,
+			IllegalAccessException, IllegalArgumentException, InvocationTargetException,
+			SimulatorHistoryToShortException, NoDecisionStrategyException, IncompleteDecisionException {
+		samlSystem.getAst().getContent().getComponent().get(0);
+		HazardPathCalculator calculator = new HazardPathCalculator(samlSystem, simulationLength, maxHazardPathAmount);
 		List<NuSMVCounterExample> counterExample = calculator.getHazardPath();
 		samlSystem = counterExample.get(0).getSamlSystem();
-    	OptimizerConnector connector = new OptimizerConnector(counterExample);
+		OptimizerConnector connector = new OptimizerConnector(counterExample);
 		OptimizationResult result = connector.startOptimizer(1);
 		return result;
-    }
-    
-    public List<SimulationResult> run() throws ValidationException {
-    	List<Spec> specs = SamlAstHelper.collectAllOfType(samlSystem.getAst(), Spec.class);
-    	Sampler sampler = new Sampler(samlSystem, simulationLength, pathLength, specs);
-    	return sampler.getResults();
-    }
-    
-    /**
-     * use setProbability function to revise old ast to ast with new probabilities
-     * @param result 
-     * @throws SamlFabricationException 
-     */
-    private void reviseAST(OptimizationResult result) throws SamlFabricationException {
-    	for (Map.Entry<ProbabilisticAssignment, Integer>  entry : result.getProbassigns().entrySet()) {
-    		Integer i = entry.getValue();
-    		ProbabilisticAssignment probassign = entry.getKey();
-    		probassign.setModifiedProbability(BigDecimal.valueOf(result.getProbabilities()[i]));
-    	}
-    }
+	}
+
+	public List<SimulationResult> run() throws ValidationException {
+		List<Spec> specs = SamlAstHelper.collectAllOfType(samlSystem.getAst(), Spec.class);
+		Sampler sampler = new Sampler(samlSystem, simulationLength, pathLength, specs);
+		return sampler.getResults();
+	}
+
+	/**
+	 * use setProbability function to revise old ast to ast with new
+	 * probabilities
+	 * 
+	 * @param result
+	 * @throws SamlFabricationException
+	 */
+	private void reviseAST(OptimizationResult result) throws SamlFabricationException {
+		for (Map.Entry<ProbabilisticAssignment, Integer> entry : result.getProbassigns().entrySet()) {
+			Integer i = entry.getValue();
+			ProbabilisticAssignment probassign = entry.getKey();
+			probassign.setModifiedProbability(BigDecimal.valueOf(result.getProbabilities()[i]));
+		}
+	}
+
+	public static final class Builder {
+
+		final String filePath;
+		int simulationLength = 10_000;
+		int pathLength = 20;
+		boolean optimize = true;
+		int maxHazardPathSize = 10;
+
+		public Builder(String filePath) {
+			this.filePath = filePath;
+		}
+
+		/**
+		 * Sets total number of simulation runs. Default value is set to 10.000.
+		 * 
+		 * @param simulationLength
+		 */
+		public Builder setSimulationLength(int simulationLength) {
+			this.simulationLength = simulationLength;
+			return this;
+		}
+
+		/**
+		 * Sets maximum length of hazard path. Default value is set to 20.
+		 * 
+		 * @param pathLength
+		 *            related path length
+		 */
+		public Builder setPathLength(int pathLength) {
+			this.pathLength = pathLength;
+			return this;
+		}
+
+		public Builder setOptimize(boolean optimize) {
+			this.optimize = optimize;
+			return this;
+		}
+
+		/**
+		 * Sets maximum number of hazard paths. Default value is set to 10.
+		 * 
+		 * @param maxHazardPathAmount
+		 *            related size
+		 */
+		public Builder setMaxHazardPathAmount(int maxHazardPathAmount) {
+			this.maxHazardPathSize = maxHazardPathAmount;
+			return this;
+		}
+
+		/**
+		 * Builds new {@link MontecarloSimulation} by pre-specified properties.
+		 * 
+		 * @return {@link MontecarloSimulation}
+		 * @throws IncompleteDecisionException
+		 * @throws NoDecisionStrategyException
+		 * @throws SimulatorHistoryToShortException
+		 * @throws SamlException
+		 * @throws ExecutionException
+		 * @throws InterruptedException
+		 * @throws IOException
+		 * @throws InvocationTargetException
+		 * @throws IllegalArgumentException
+		 * @throws IllegalAccessException
+		 * @throws SecurityException
+		 * @throws NoSuchMethodException
+		 */
+		public MontecarloSimulation build()
+				throws NoSuchMethodException, SecurityException, IllegalAccessException, IllegalArgumentException,
+				InvocationTargetException, IOException, InterruptedException, ExecutionException, SamlException,
+				SimulatorHistoryToShortException, NoDecisionStrategyException, IncompleteDecisionException {
+			return new MontecarloSimulation(filePath, simulationLength, pathLength, optimize, maxHazardPathSize);
+		}
+	}
 }

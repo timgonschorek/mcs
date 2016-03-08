@@ -37,7 +37,7 @@ public class StartForTesting {
 			// TODO Auto-generated catch block
 			e.printStackTrace();
 		}
-		HazardPathCalculator calculator = new HazardPathCalculator(samlSystem, 10);
+		HazardPathCalculator calculator = new HazardPathCalculator(samlSystem, 10, 10);
 		counterExample = calculator.getHazardPath();
 		assertNotNull(counterExample);
 		ProbabilityExtractor extractor = new ProbabilityExtractor();

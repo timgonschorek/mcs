@@ -34,6 +34,7 @@ public class HazardPathCalculator {
 	final SamlSystem samlSystem;
 	final int pathLength;
 	final String nusmvPath = ConfigPathHelper.getNuxmvPath("config.xml");
+	final int maxHazardPathAmount;
 
 	/**
 	 * Constructs new {@link HazardPathCalculator} by current {@link SamlSystem}
@@ -45,9 +46,10 @@ public class HazardPathCalculator {
 	 * @param pathLength
 	 *            max path length for bounded model checking
 	 */
-	public HazardPathCalculator(SamlSystem system, int pathLength) {
+	public HazardPathCalculator(SamlSystem system, int pathLength, int maxHazardPathAmount) {
 		this.samlSystem = system;
 		this.pathLength = pathLength;
+		this.maxHazardPathAmount = maxHazardPathAmount;
 	}
 
 	/**
@@ -60,7 +62,7 @@ public class HazardPathCalculator {
 		List<NuSMVCounterExample> rtn = new ArrayList<>();
 
 		SamlLogger.SIMULATOR.info("Begin Search For CounterExamples");
-		for (int i = 1; i < 10; i++) {
+		for (int i = 1; i < maxHazardPathAmount; i++) {
 			NuSMVCounterExample counterExample = null;
 			try {
 				counterExample = calculateHazardPath();
