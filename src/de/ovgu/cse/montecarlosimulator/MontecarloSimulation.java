@@ -73,7 +73,7 @@ public class MontecarloSimulation {
 			SimulatorHistoryToShortException, NoDecisionStrategyException, IncompleteDecisionException {
 		HazardPathCalculator calculator = new HazardPathCalculator(samlSystem, simulationLength, maxHazardPathAmount);
 		List<NuSMVCounterExample> counterExample = calculator.getHazardPath();
-		samlSystem = counterExample.get(0).getSamlSystem();
+		
 		OptimizerConnector connector = new OptimizerConnector(counterExample, samlSystem);
 		OptimizationResult result = connector.startOptimizer(1);
 		return result;

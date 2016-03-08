@@ -20,7 +20,7 @@ public class MCDecisionStrategy implements DecisionStrategy{
     public Decision makeDecision(Map<Component, Update> activeUpdates){
         Decision returnDecision = new Decision();
         
-        for( Component component : activeUpdates.keySet() ){
+        for(Component component : activeUpdates.keySet() ) {
             Update curUpdate = activeUpdates.get( component );
             
             List<ProbabilisticAssignment> allContentsOfType = EcoreUtil2.getAllContentsOfType(curUpdate, 
@@ -41,12 +41,12 @@ public class MCDecisionStrategy implements DecisionStrategy{
     }
 
 	private int selectStep(List<ProbabilisticAssignment> filteredContentsOfType) {
-		double random = Math.random();
+		double random = Math.random(); //TODO choose another Random Number Generator?!
 		BigDecimal currentProb = BigDecimal.ZERO;
 		int step = -1;
 		while(currentProb.doubleValue() < random){
 			BigDecimal proBigDecimal;
-			if (filteredContentsOfType.get(step + 1).getModifiedProbability() == null) {
+			if (filteredContentsOfType.get(step + 1).getModifiedProbability() != null) {
 				proBigDecimal = filteredContentsOfType.get(step + 1).getModifiedProbability();
 			} else {
 		    	proBigDecimal = ValueParseHelper.getNumericValue(filteredContentsOfType.get(step + 1).getProbability());

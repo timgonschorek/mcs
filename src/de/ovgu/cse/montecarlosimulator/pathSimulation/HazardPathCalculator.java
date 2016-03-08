@@ -31,7 +31,7 @@ import de.ovgu.cse.vecs.saml.importer.exc.SamlFabricationException;
  *         TODO: set {@link #nusmvPath} by {@link PreferenceStore}
  */
 public class HazardPathCalculator {
-	final SamlSystem samlSystem;
+	SamlSystem samlSystem;
 	final int pathLength;
 	final String nusmvPath = ConfigPathHelper.getNuxmvPath("config.xml");
 	final int maxHazardPathAmount;
@@ -74,6 +74,7 @@ public class HazardPathCalculator {
 				SamlLogger.SIMULATOR.info("No CounterExample Found, Stop Searching for CE");
 				break;
 			}
+			samlSystem = counterExample.getSamlSystem();
 			SpecRevisor.reviseAst(counterExample, samlSystem);
 			rtn.add(counterExample);
 			SamlLogger.SIMULATOR.info("Counterexample found. Now " + i + " Counterexamples found");

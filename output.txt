@@ -1,12 +1,12 @@
 
 ===========================================
-finished in: 1370
+finished in: 2091
 path Length: 10
 RUNS 100
-PATHS 0
-Calc expectation: 0
-Calc IntVal min: 0E-15, max: 0E-15
-IntVal Length 0E-15
+PATHS 95
+Calc expectation: 2.427748073335177E-7
+Calc IntVal min: -0.00002966398835854853368603511434586, max: 0.00003014953797321556908603511434586
+IntVal Length 0.00002990676316588205138603511434586
 
 
 ===========================================
