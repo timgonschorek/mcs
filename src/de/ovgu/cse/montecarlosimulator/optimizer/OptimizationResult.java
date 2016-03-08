@@ -2,16 +2,16 @@ package de.ovgu.cse.montecarlosimulator.optimizer;
 
 import java.util.Map;
 
+import de.ovgu.cse.montecarlosimulator.util.AdjustedProbabilitySystemResult;
 import de.ovgu.cse.vecs.saml.saml.ProbabilisticAssignment;
 
-public class OptimizationResult {
+public class OptimizationResult extends AdjustedProbabilitySystemResult{
 	double[] probabilities;
-	Map<ProbabilisticAssignment, Integer> probassigns;
 	
 	public OptimizationResult(double[] revisedProbalities, 
 			Map<ProbabilisticAssignment, Integer> probassigns) {
+		super(probassigns);
 		this.probabilities = revisedProbalities;
-		this.probassigns = probassigns;
 	}
 	
 	public double[] getProbabilities() {
@@ -20,14 +20,6 @@ public class OptimizationResult {
 
 	public void setProbabilities(double[] probabilities) {
 		this.probabilities = probabilities;
-	}
-
-	public Map<ProbabilisticAssignment, Integer> getProbassigns() {
-		return probassigns;
-	}
-
-	public void setProbassigns(Map<ProbabilisticAssignment, Integer> probassigns) {
-		this.probassigns = probassigns;
 	}
 	
 	@Override
