@@ -1,0 +1,12 @@
+
+===========================================
+finished in: 1370
+path Length: 10
+RUNS 100
+PATHS 0
+Calc expectation: 0
+Calc IntVal min: 0E-15, max: 0E-15
+IntVal Length 0E-15
+
+
+===========================================

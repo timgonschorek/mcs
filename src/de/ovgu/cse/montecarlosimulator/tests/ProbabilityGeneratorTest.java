@@ -42,6 +42,7 @@ public class ProbabilityGeneratorTest {
 	@Test
 	public void test() throws Exception {
 		GeneratedProbabilityResult result = generator.calculateResult();
+		//assertThat(result.getProbabilities().size(), is());
 	}
 
 }

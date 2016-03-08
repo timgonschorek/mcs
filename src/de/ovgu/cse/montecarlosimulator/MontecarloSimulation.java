@@ -71,11 +71,10 @@ public class MontecarloSimulation {
 			throws InterruptedException, ExecutionException, SamlException, NoSuchMethodException, SecurityException,
 			IllegalAccessException, IllegalArgumentException, InvocationTargetException,
 			SimulatorHistoryToShortException, NoDecisionStrategyException, IncompleteDecisionException {
-		samlSystem.getAst().getContent().getComponent().get(0);
 		HazardPathCalculator calculator = new HazardPathCalculator(samlSystem, simulationLength, maxHazardPathAmount);
 		List<NuSMVCounterExample> counterExample = calculator.getHazardPath();
 		samlSystem = counterExample.get(0).getSamlSystem();
-		OptimizerConnector connector = new OptimizerConnector(counterExample);
+		OptimizerConnector connector = new OptimizerConnector(counterExample, samlSystem);
 		OptimizationResult result = connector.startOptimizer(1);
 		return result;
 	}
@@ -97,7 +96,8 @@ public class MontecarloSimulation {
 		for (Map.Entry<ProbabilisticAssignment, Integer> entry : result.getProbassigns().entrySet()) {
 			Integer i = entry.getValue();
 			ProbabilisticAssignment probassign = entry.getKey();
-			probassign.setModifiedProbability(BigDecimal.valueOf(result.getProbabilities()[i]));
+			double prob = result.getProbabilities()[i];
+			probassign.setModifiedProbability(BigDecimal.valueOf(prob));
 		}
 	}
 

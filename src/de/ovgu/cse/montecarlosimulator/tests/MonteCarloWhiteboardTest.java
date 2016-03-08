@@ -29,8 +29,9 @@ public class MonteCarloWhiteboardTest {
 			IllegalArgumentException, InvocationTargetException, IOException, InterruptedException, ExecutionException,
 			SamlException, SimulatorHistoryToShortException, NoDecisionStrategyException, IncompleteDecisionException {
 		MontecarloSimulation mcs = new MontecarloSimulation.Builder("src/testfiles/whiteboard.saml")
-														   .setSimulationLength(500)
+														   .setSimulationLength(100)
 														   .setPathLength(10)
+														   .setMaxHazardPathAmount(3)
 														   .build();
 		result = mcs.run();
 

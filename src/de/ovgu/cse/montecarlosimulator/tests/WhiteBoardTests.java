@@ -85,8 +85,7 @@ public class WhiteBoardTests {
 	public void runAdjusted() throws NoSuchMethodException, SecurityException, IllegalAccessException,
 			IllegalArgumentException, InvocationTargetException, IOException, InterruptedException, ExecutionException,
 			SamlException, SimulatorHistoryToShortException, NoDecisionStrategyException, IncompleteDecisionException {
-		int[] runs = { 10, 100, 1000, 2500, 5000, 7500, 10_000, 25_000, 50_000, 75_000, 100_000, 250_000, 500_000,
-				750_000, 1_000_000 };
+		int[] runs = { 10, 100};
 		for (int i = 0; i < runs.length; i++) {
 			long millis = System.currentTimeMillis();
 			result = getResult("testmodel.saml", runs[i], 50);

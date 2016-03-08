@@ -11,6 +11,7 @@ import org.apache.commons.cli.*;
 
 import de.ovgu.cse.montecarlosimulator.simulator.SimulationResult;
 import de.ovgu.cse.vecs.saml.exceptions.SamlException;
+import de.ovgu.cse.vecs.saml.helper.SamlLogger;
 import de.ovgu.cse.vecs.saml.simulator.decision.IncompleteDecisionException;
 import de.ovgu.cse.vecs.saml.simulator.decision.NoDecisionStrategyException;
 import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistoryToShortException;
@@ -67,7 +68,7 @@ public class MonteCarloCMD {
 		}
 		this.maxHPAmount = (cmdLine.getOptionValue(OPTION_HP_LENGTH) == null) ? 10
 				: ((Number) cmdLine.getParsedOptionValue(OPTION_HP_LENGTH)).intValue();
-		this.logFile = cmdLine.getOptionValue(OPTION_FILE, "output.txt");
+		this.logFile = cmdLine.getOptionValue(OPTION_LOG, "output.txt");
 	}
 	
 	private void createLogFile() throws IOException {
@@ -101,6 +102,9 @@ public class MonteCarloCMD {
 						.setPathLength(length).setMaxHazardPathAmount(maxHPAmount).setOptimize(optimize).build();
 				long millis = System.currentTimeMillis();
 				List<SimulationResult> results = mcs.run();
+				for (SimulationResult result : results) {
+					SamlLogger.SIMULATOR.info(result);
+				}
 				long time = System.currentTimeMillis() - millis;
 				logResults(results, time);
 			} catch (NoSuchMethodException | SecurityException | IllegalAccessException | IllegalArgumentException

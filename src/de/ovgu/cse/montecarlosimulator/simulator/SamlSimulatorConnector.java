@@ -14,7 +14,7 @@ public class SamlSimulatorConnector {
     Simulator samlSimulator;
     SamlSystem system;
     
-    public SamlSimulatorConnector(SamlSystem samlSystem) throws ValidationException{
+    public SamlSimulatorConnector(SamlSystem samlSystem) throws ValidationException {
     	this.system = samlSystem;
     	samlSimulator = new InterpretedSimulator(this.system);
         samlSimulator.setDecisionStrategy(new MCDecisionStrategy());

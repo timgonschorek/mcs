@@ -37,23 +37,19 @@ public class OptimizerConnector {
 	
 	private ProbabilityExtractor e;
 	
+	public HashMap<ProbabilisticAssignment, Integer> probAssignToIndex;
+	
 	/**
 	 * initialize the p vectors
 	 * 
 	 * @param counterExample
 	 */
-	public OptimizerConnector(List<NuSMVCounterExample> counterExample) {
+	public OptimizerConnector(List<NuSMVCounterExample> counterExample, SamlSystem system) {
 		this.counterExamples = counterExample;
-		system = counterExample.get(0).getSamlSystem();
+		this.system = system;
 		e = new ProbabilityExtractor();
 		e.initPvectors(system);
-	}
-
-	public HashMap<ProbabilisticAssignment, Integer> getProbAssignToIndex() {
-		if (e.probAssignToIndex == null) {
-			throw new IllegalArgumentException("Start Optimizer first!");
-		}
-		return e.probAssignToIndex;
+		probAssignToIndex = e.probAssignToIndex;
 	}
 
 	/**
@@ -97,9 +93,8 @@ public class OptimizerConnector {
 		int maxHazard = PathHelper.getMaximumHazardPath(counterExamples);
 		int[][] pt = new int[counterExamples.size()][maxHazard];
 		for (int i = 0; i < counterExamples.size(); i++) {
-			e.probAssignToIndex.clear();
-			system = counterExamples.get(i).getSamlSystem();
-			e.initPvectors(system);
+			SamlSystem newSystem = counterExamples.get(i).getSamlSystem();
+			e.initPvectors(newSystem);
 			EList<ProbabilisticAssignment> hazard = getProbAssignsOfHazard(startAt, counterExamples.get(i));
 			for (int j = 0; j < maxHazard; j++) {
 				if (j < hazard.size()) {
@@ -147,7 +142,7 @@ public class OptimizerConnector {
 
 		SamlLogger.SIMULATOR.info(ISTO.getLog());
 
-		return new OptimizationResult(ISTO.getPs(), e.probAssignToIndex);
+		return new OptimizationResult(ISTO.getPs(), probAssignToIndex);
 	}
 
 	/**
