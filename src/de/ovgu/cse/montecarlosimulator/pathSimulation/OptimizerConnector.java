@@ -12,7 +12,6 @@ import org.eclipse.emf.ecore.EObject;
 
 import de.ovgu.cse.montecarlosimulator.optimizer.ImportanceSamplingTransitionOptimizer;
 import de.ovgu.cse.montecarlosimulator.optimizer.OptimizationResult;
-import de.ovgu.cse.montecarlosimulator.pathSimulation.simulation.DecisionForForwardIteration;
 import de.ovgu.cse.montecarlosimulator.util.PathHelper;
 import de.ovgu.cse.montecarlosimulator.util.ProbabilityExtractor;
 import de.ovgu.cse.vecs.saml.SamlSystem;

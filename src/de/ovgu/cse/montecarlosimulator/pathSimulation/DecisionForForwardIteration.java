@@ -1,4 +1,4 @@
-package de.ovgu.cse.montecarlosimulator.pathSimulation.simulation;
+package de.ovgu.cse.montecarlosimulator.pathSimulation;
 
 import java.util.HashMap;
 import java.util.LinkedList;

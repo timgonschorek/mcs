@@ -8,7 +8,6 @@ import org.eclipse.emf.ecore.EObject;
 
 import de.ovgu.cse.montecarlosimulator.calculation.Calculator;
 import de.ovgu.cse.montecarlosimulator.calculation.Path;
-import de.ovgu.cse.montecarlosimulator.pathSimulation.simulation.SamlSimulatorConnector;
 import de.ovgu.cse.vecs.saml.SamlSystem;
 import de.ovgu.cse.vecs.saml.exceptions.SamlException;
 import de.ovgu.cse.vecs.saml.exceptions.ValidationException;
