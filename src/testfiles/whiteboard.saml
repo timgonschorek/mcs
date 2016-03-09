@@ -1,12 +1,12 @@
 component whiteboardExample
 	wbExState: [0..6] init 0;
+	wbExState = 6 -> 1   :(wbExState' = 6);
 	wbExState = 0 -> 0.5:(wbExState' = 3) + 0.5:(wbExState' = 1);
 	wbExState = 1 -> 0.5:(wbExState' = 5) + 0.5:(wbExState' = 2);
 	wbExState = 2 -> 0.5 :(wbExState' = 3) + 0.5 :(wbExState' = 4);
 	wbExState = 3 -> 1   :(wbExState' = 3);
 	wbExState = 4 -> 0.5 :(wbExState' = 2) + 0.5 :(wbExState' = 3);
 	wbExState = 5 -> 0.4:(wbExState' = 6) + 0.4 :(wbExState' = 1) + 0.2 :(wbExState' = 4);
-	wbExState = 6 -> 1   :(wbExState' = 6);
 endcomponent
 
 SPEC !F(whiteboardExample.wbExState = 6);

@@ -19,6 +19,7 @@ import de.ovgu.cse.vecs.saml.external.modelchecking.smv.nuxmv.NuXMVAdaptor;
 import de.ovgu.cse.vecs.saml.helper.ConfigPathHelper;
 import de.ovgu.cse.vecs.saml.helper.SamlLogger;
 import de.ovgu.cse.vecs.saml.importer.exc.SamlFabricationException;
+import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistoryState;
 
 /**
  * Simple calculator class that runs bounded model checking on current
@@ -127,6 +128,8 @@ public class HazardPathCalculator {
 				throw new SamlTrueResultException(currentResult);
 			}
 		}
+		SimulatorHistoryState newLastState = counterExample.getHistory().newState();
+		newLastState.putStateValue(newLastState.getPreviousState().getNumericStateValues());
 		return counterExample;
 	}
 

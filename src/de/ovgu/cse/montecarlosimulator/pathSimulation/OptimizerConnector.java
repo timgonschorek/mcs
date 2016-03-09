@@ -102,7 +102,7 @@ public class OptimizerConnector {
 					pt[i][j] = e.probAssignToIndex.get(hazard.get(j));
 				} else {
 					// TODO find or probability of self transition
-					pt[i][j] = e.p().length - 1;
+					pt[i][j] = pt[i][j-1];
 				}
 			}
 		}
