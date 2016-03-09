@@ -11,6 +11,7 @@ public class GeneratedProbabilityResult extends AdjustedProbabilitySystemResult 
 
 	public GeneratedProbabilityResult(Map<ProbabilisticAssignment, Integer> probassigns, List<Double[]> probabilities) {
 		super(probassigns);
+		this.probabilities = probabilities;
 	}
 	
 	public List<Double[]> getProbabilities() {
