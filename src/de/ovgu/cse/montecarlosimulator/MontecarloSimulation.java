@@ -35,7 +35,8 @@ public class MontecarloSimulation {
 	private final int simulationLength;
 	private final int pathLength;
 	private final int maxHazardPathAmount;
-
+	private final boolean generatedProbRun;
+	
 	/**
 	 * 
 	 * @param filePath
@@ -53,7 +54,7 @@ public class MontecarloSimulation {
 	 * @throws NoSuchMethodException
 	 */
 	private MontecarloSimulation(String filePath, int simulationLength, int pathLength, boolean optimize,
-			int maxHazardPathAmount)
+			int maxHazardPathAmount, boolean adjustedRun)
 			throws IOException, InterruptedException, ExecutionException, SamlException, NoSuchMethodException,
 			SecurityException, IllegalAccessException, IllegalArgumentException, InvocationTargetException,
 			SimulatorHistoryToShortException, NoDecisionStrategyException, IncompleteDecisionException {
@@ -61,7 +62,9 @@ public class MontecarloSimulation {
 		this.simulationLength = simulationLength;
 		this.pathLength = pathLength;
 		this.maxHazardPathAmount = maxHazardPathAmount;
-		if (optimize) {
+		this.generatedProbRun = adjustedRun;
+		
+		if (optimize && !generatedProbRun) {
 			OptimizationResult result = runOptimizer();
 			reviseAST(result);
 		}
@@ -96,13 +99,13 @@ public class MontecarloSimulation {
 		for (Map.Entry<ProbabilisticAssignment, Integer> entry : result.getProbassigns().entrySet()) {
 			Integer i = entry.getValue();
 			ProbabilisticAssignment probassign = entry.getKey();
-			double prob = result.getProbabilities()[i];
+			Double prob = result.getOptimizedProbabilities()[i];
 			probassign.setModifiedProbability(BigDecimal.valueOf(prob));
 		}
 	}
 
 	public static final class Builder {
-
+		boolean generatedProbRun = false;
 		final String filePath;
 		int simulationLength = 10_000;
 		int pathLength = 20;
@@ -138,6 +141,12 @@ public class MontecarloSimulation {
 			this.optimize = optimize;
 			return this;
 		}
+		
+		public Builder setGeneratedProbRun() {
+			this.optimize = false;
+			this.generatedProbRun = true;
+			return this;
+		}
 
 		/**
 		 * Sets maximum number of hazard paths. Default value is set to 10.
@@ -171,7 +180,8 @@ public class MontecarloSimulation {
 				throws NoSuchMethodException, SecurityException, IllegalAccessException, IllegalArgumentException,
 				InvocationTargetException, IOException, InterruptedException, ExecutionException, SamlException,
 				SimulatorHistoryToShortException, NoDecisionStrategyException, IncompleteDecisionException {
-			return new MontecarloSimulation(filePath, simulationLength, pathLength, optimize, maxHazardPathSize);
+			return new MontecarloSimulation(filePath, simulationLength, pathLength, optimize, maxHazardPathSize, 
+					generatedProbRun);
 		}
 	}
 }

@@ -1,10 +1,11 @@
 package de.ovgu.cse.montecarlosimulator.util;
 
+import java.util.List;
 import java.util.Map;
 
 import de.ovgu.cse.vecs.saml.saml.ProbabilisticAssignment;
 
-public class AdjustedProbabilitySystemResult {
+public abstract class AdjustedProbabilitySystemResult {
 	protected Map<ProbabilisticAssignment, Integer> probassigns;
 	
 	public AdjustedProbabilitySystemResult(
@@ -19,4 +20,6 @@ public class AdjustedProbabilitySystemResult {
 	public void setProbassigns(Map<ProbabilisticAssignment, Integer> probassigns) {
 		this.probassigns = probassigns;
 	}
+	
+	public abstract List<Double[]> getProbabilities();
 }

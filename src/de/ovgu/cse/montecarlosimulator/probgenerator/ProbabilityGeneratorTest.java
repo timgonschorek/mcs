@@ -28,6 +28,7 @@ public class ProbabilityGeneratorTest {
 		ProbabilityGenerator generator =
 				new ProbabilityGenerator.builder().setExtractor(extractor, samlSystem).setWidth(0.1).build();
 		GeneratedProbabilityResult res = generator.calculateResult();
+		assertThat(res.getProbabilities().size(), is(966_306));
 	}
 	
 	@Test

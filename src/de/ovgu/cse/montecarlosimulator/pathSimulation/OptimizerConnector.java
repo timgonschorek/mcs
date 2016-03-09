@@ -141,8 +141,18 @@ public class OptimizerConnector {
 		ISTO.ExcuteCalculation();
 
 		SamlLogger.SIMULATOR.info(ISTO.getLog());
+		
+		Double[] ps = getDoubleArray(ISTO.getPs());
 
-		return new OptimizationResult(ISTO.getPs(), probAssignToIndex);
+		return new OptimizationResult(ps, probAssignToIndex);
+	}
+
+	private Double[] getDoubleArray(double[] ps) {
+		Double[] res = new Double[ps.length];
+		for (int i = 0; i < ps.length; i++) {
+			res[i] = ps[i];
+		}
+		return res;
 	}
 
 	/**
