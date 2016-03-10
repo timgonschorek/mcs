@@ -20,14 +20,12 @@ public class StartForTesting {
 
 	public static void main(String[] args) throws SamlFabricationException {
 		// TODO Auto-generated method stub
-		//String filePath = "C:/Users/Matthias/Desktop/vecs-installer-win64/VECS/workspace/saml_elbtunnel/elbtunnel.saml";
-		String filePath = "C:/Users/Matthias/Desktop/vecs-installer-win64/VECS/workspace/vecs-backend/de.ovgu.cse.vecs.saml.tests/models/mcs/whiteboard.saml";
+//		String filePath = "C:/Users/Matthias/Desktop/VECS/workspace/saml_elbtunnel/elbtunnel.saml";
+		String filePath = "src/testfiles/whiteboard_original.saml";
 
 		File file = new File(filePath);
 		IParseHelper parseHelper = SamlParseHelper.getStandaloneInstance();
 		List<NuSMVCounterExample> counterExample;
-		OptimizerConnector connector;
-		OptimizationResult result;
 		
 		// set everything for the WhiteboardExample
 		SamlSystem samlSystem = null;
@@ -37,16 +35,24 @@ public class StartForTesting {
 			// TODO Auto-generated catch block
 			e.printStackTrace();
 		}
-		HazardPathCalculator calculator = new HazardPathCalculator(samlSystem, 10, 10);
+		HazardPathCalculator calculator = new HazardPathCalculator(samlSystem, 20, 6);
 		counterExample = calculator.getHazardPath();
 		assertNotNull(counterExample);
-		ProbabilityExtractor extractor = new ProbabilityExtractor();
-		extractor.initPvectors(counterExample.get(0).getSamlSystem());
 		
-		double[] p = extractor.p();
-
-
-
+		SamlSystem system = counterExample.get(0).getSamlSystem();
+		
+		OptimizerConnector connector = new OptimizerConnector(counterExample, system);
+		ProbabilityExtractor pEx = connector.getExtractor();
+		
+//		OptimizationResult result = connector.startOptimizer();
+		
+		double[] p = pEx.p();
+		
+		for(int i = 0; i < p.length; ++i){
+			System.out.println(p[i]);
+		}
+		
+		System.exit(0);
 	}
 
 }

@@ -28,12 +28,14 @@ public class MonteCarloWhiteboardTest {
 	public void startUp() throws NoSuchMethodException, SecurityException, IllegalAccessException,
 			IllegalArgumentException, InvocationTargetException, IOException, InterruptedException, ExecutionException,
 			SamlException, SimulatorHistoryToShortException, NoDecisionStrategyException, IncompleteDecisionException {
-		MontecarloSimulation mcs = new MontecarloSimulation.Builder("src/testfiles/whiteboard.saml")
+		MontecarloSimulation mcs = new MontecarloSimulation.Builder("src/testfiles/whiteboard_original.saml")
 														   .setSimulationLength(100)
 														   .setPathLength(10)
-														   .setMaxHazardPathAmount(3)
+														   .setMaxHazardPathAmount(10)
 														   .build();
 		result = mcs.run();
+		System.out.println("test");
+		System.out.println(result);
 
 	}
 

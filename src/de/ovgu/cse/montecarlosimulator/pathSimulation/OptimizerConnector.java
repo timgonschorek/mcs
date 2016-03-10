@@ -29,15 +29,16 @@ import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistoryState;
 import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistoryToShortException;
 
 public class OptimizerConnector {
+	
 	final ImportanceSamplingTransitionOptimizer ISTO = new ImportanceSamplingTransitionOptimizer();
 	final List<NuSMVCounterExample> counterExamples;
 	SamlSystem system;
 	
-	private int startAt = 0;
-	
 	private ProbabilityExtractor e;
 	
-	public HashMap<ProbabilisticAssignment, Integer> probAssignToIndex;
+	private HashMap<Component, Integer> choice = new HashMap<>();
+ 
+	private HashMap<ProbabilisticAssignment, Integer> probAssignToIndex;
 	
 	/**
 	 * initialize the p vectors
@@ -49,9 +50,20 @@ public class OptimizerConnector {
 		this.system = system;
 		e = new ProbabilityExtractor();
 		e.initPvectors(system);
-		probAssignToIndex = e.probAssignToIndex;
+		probAssignToIndex = e.getProbAssignToIndex();
 	}
-
+	
+	public HashMap<Component, Integer> getChoice(){
+		return choice;
+	}
+	
+	public HashMap<ProbabilisticAssignment, Integer> getProbAssignToIndex(){
+		return probAssignToIndex;
+	}
+	
+	public ProbabilityExtractor getExtractor(){
+		return e;
+	}
 	/**
 	 * starts the optimizer with the needed parameters, the pm value has to be
 	 * adjust, if the lowest probability is lower then this bound
@@ -62,9 +74,7 @@ public class OptimizerConnector {
 	 * @return a class which contains the optimization result and the the
 	 *         probAssignToIndex Hashmap
 	 */
-	public OptimizationResult startOptimizer(int startAt){
-		
-		this.startAt = startAt;
+	public OptimizationResult startOptimizer(){
 
 		SamlLogger.SIMULATOR.info("####### pl ########");
 		String test = "";
@@ -83,6 +93,7 @@ public class OptimizerConnector {
 		for (int i = 0; i < e.p().length; ++i) {
 			test += e.p()[i] + " ";
 		}
+
 		SamlLogger.SIMULATOR.info(test);
 		test = "";
 		for (int i = 0; i < e.p().length; ++i) {
@@ -95,11 +106,11 @@ public class OptimizerConnector {
 		for (int i = 0; i < counterExamples.size(); i++) {
 			SamlSystem newSystem = counterExamples.get(i).getSamlSystem();
 			e.initPvectors(newSystem);
-			EList<ProbabilisticAssignment> hazard = getProbAssignsOfHazard(startAt, counterExamples.get(i));
+			EList<ProbabilisticAssignment> hazard = getProbAssignsOfHazard(counterExamples.get(i));
 			for (int j = 0; j < maxHazard; j++) {
 				if (j < hazard.size()) {
 					// TODO not working / errors
-					pt[i][j] = e.probAssignToIndex.get(hazard.get(j));
+					pt[i][j] = e.getProbAssignToIndex().get(hazard.get(j));
 				} else {
 					// TODO find or probability of self transition
 					pt[i][j] = pt[i][j-1];
@@ -141,7 +152,6 @@ public class OptimizerConnector {
 		ISTO.ExcuteCalculation();
 
 		SamlLogger.SIMULATOR.info(ISTO.getLog());
-		
 		Double[] ps = getDoubleArray(ISTO.getPs());
 
 		return new OptimizationResult(ps, probAssignToIndex);
@@ -154,21 +164,36 @@ public class OptimizerConnector {
 		}
 		return res;
 	}
-
+	
 	/**
-	 * The simulator starts at the last position, to get the trace it goes
-	 * backwards through the states (sim.back(1))
-	 * 
+	 * The simulator starts at the last position, to get the trace it goes backwards through 
+	 * the states (sim.back(1)) 
+	 * It is checked, if there is a doublicated first state, if yes
+	 * it is removed.
 	 * @param sim
-	 * @param startAt
 	 * @return trace of hazard path
 	 */
 	private List<SimulatorHistoryState> getTrace(InterpretedSimulator sim){
+			
 		List<SimulatorHistoryState> trace = new ArrayList<SimulatorHistoryState>();
 		int hazardLength = sim.getHistory().getKnownStates().size();
-		for(int i = 0; i < hazardLength-startAt; i++)
-		{	
+		
+		SimulatorHistoryState tempState = null;
+		
+		for(int i = hazardLength-1; i >= 0; --i)
+		{
 			trace.add(sim.getCurrentState());
+			System.out.println(sim.getCurrentState());
+			
+			if(i == 1){
+				tempState = sim.getCurrentState();
+			}
+			
+			if(i == 0)
+			{
+				break;
+			}
+
 			try {
 				sim.back();
 			} catch (SimulatorHistoryToShortException e) {
@@ -176,8 +201,24 @@ public class OptimizerConnector {
 				e.printStackTrace();
 			}
 		}
-		trace.add(sim.getCurrentState());
+
 		Collections.reverse(trace);
+		
+		// init choice with the Components and the default choiceValue
+		Set<Component> itComp = sim.getActiveUpdates().keySet();
+		for(Component c : itComp)
+		{
+			choice.put(c, 0);
+		}
+		
+		// check if the first 2 states are identical -> if yes one is removed and the original simulator 
+		// goes back one step less
+		if(compareStates(trace.get(0), tempState)){
+			trace.remove(0);
+		}
+
+		choice.clear();			
+		
 		return trace;
 	}
 
@@ -187,16 +228,23 @@ public class OptimizerConnector {
 	 * {@link #compareStates(SimulatorHistoryState, SimulatorHistoryState, HashMap)}
 	 * is used for the adjustment of the used NextStateAssignments in the
 	 * DecisionStrategy and to compare states
-	 * 
 	 * @param startAt
 	 * @param index
-	 * @return EList of probabilisticAssignment which were used in the hazard
-	 *         path
+	 * @return EList of probabilisticAssignment which were used in the hazardpath
 	 */
-	private EList<ProbabilisticAssignment> getProbAssignsOfHazard(int startAt, 
-			NuSMVCounterExample counterExample) {
+	private EList<ProbabilisticAssignment> getProbAssignsOfHazard(NuSMVCounterExample counterExample) {
 		// initialize InterpretedSimulator
 		SimulatorHistory simHist = counterExample.getHistory();
+		
+		for(SimulatorHistoryState simh : simHist.getKnownStates())
+		{
+			Set<Declaration> itDec = simh.getNumericStateValues().keySet();
+			for(Declaration d : itDec)
+			{
+				System.out.println(d.getName() + " = " +simh.getNumericStateValues().get(d) + System.lineSeparator());
+			}
+		}
+		
 		InterpretedSimulator sim = null;
 		try {
 			sim = new InterpretedSimulator(counterExample.getSamlSystem());
@@ -205,11 +253,24 @@ public class OptimizerConnector {
 		}
 		sim.setHistory(simHist);
 		
-		// get the length of the hazard path
-		int hazardLength = sim.getHistory().getKnownStates().size();
 
 		// get the States of the Hazard path (history did not work as expected)
 		List<SimulatorHistoryState> trace = getTrace(sim);
+		
+		System.out.println("############################");
+		for(SimulatorHistoryState simh : trace)
+		{
+			Set<Declaration> itDec = simh.getNumericStateValues().keySet();
+			for(Declaration d : itDec)
+			{
+				System.out.println(d.getName() + " = " +simh.getNumericStateValues().get(d) + System.lineSeparator());
+			}
+		}
+		System.out.println("############################");
+		
+		// get the length of the hazard path
+		//int hazardLength = sim.getHistory().getKnownStates().size();
+		int hazardLength = trace.size();
 		
 		EList<ProbabilisticAssignment> hazardProbAssigns = new BasicEList<ProbabilisticAssignment>();
 
@@ -220,17 +281,15 @@ public class OptimizerConnector {
 
 		// output of the Decision class
 		List<Component> actualComponents;
-
-		// For each declaration a prob assign needs to be choosen, the chose
-		// needs to fit the next State of the Hazard
-		HashMap<Component, Integer> choice = new HashMap<>();
-
 		// iterate through the Hazard path
-		for (int i = 0; i < hazardLength - startAt; i++) {
+		for(int i = 0; i < hazardLength - 1; ++i)
+		{
+			
 			// init choice with the Components and the default choiceValue
 			Set<Component> itComp = sim.getActiveUpdates().keySet();
 			SamlLogger.SIMULATOR.info("size: " + itComp.size());
-			for (Component c : itComp) {
+			for (Component c : itComp) 
+			{
 				choice.put(c, 0);
 			}
 			
@@ -249,9 +308,10 @@ public class OptimizerConnector {
 					e.printStackTrace();
 				}
 
-				// if the reached state is not the one which is in the hazard
-				// path, choice will be adapted by compareStates
-				if (!compareStates(sim.getCurrentState(), trace.get(i + 1), choice)) {
+				// if the reached state is not the one which is in the hazard path, choice will be adapted by compareStates
+				if(!compareStates(sim.getCurrentState(), trace.get(i+1)))
+				{
+
 					dffI.clearComponentList();
 					SamlLogger.SIMULATOR.info("_-_failed_-_");
 
@@ -285,43 +345,40 @@ public class OptimizerConnector {
 
 			dffI.clearComponentList();
 		}
-
 		return hazardProbAssigns;
-
 	}
 
+
+
 	/**
-	 * compares the reached state (from simulator) and the wanted state (Hazard)
-	 * and sets the wanted adaptions adaptions -> which nextStateAssignments are
-	 * used to get in to the next state
-	 * 
-	 * @param state1
-	 * @param state2
-	 * @param choice
+	 * compares the reached state (from simulator) and the wanted state (Hazard) and sets the wanted adaptions 
+	 * adaptions -> which nextStateAssignments are used to get in to the next state
+	 * @param state1 - actual state in the simulator
+	 * @param state2 - wanted state (from the trace)
+	 * @param choice - which nextStateAssignment is choosen at the component (needed to iterate forward through the simulator)
 	 * @return if the declarations of a state have the same values
 	 */
-	private boolean compareStates(SimulatorHistoryState state1, SimulatorHistoryState state2,
-			HashMap<Component, Integer> choice) {
-
+	private boolean compareStates(SimulatorHistoryState state1, SimulatorHistoryState state2){
 		boolean value = true;
 		// iterates through the components and compares the values of the
 		// declarations of the component
 		SamlLogger.SIMULATOR.info("Reached State -- Wanted State");
 		Set<Component> components = choice.keySet();
-		for (Component co : components) {
+		
+		for(Component co : components)
+		{
+
 			EList<Declaration> declarations = co.getContent().getDeclaration();
-
-			for (Declaration d : declarations) {
-				SamlLogger.SIMULATOR.info("" + d.getName() + ": " + state1.getNumericStateValues().get(d).intValue() + " -- "
-						+ state2.getNumericStateValues().get(d).intValue());
-
-				// if there is no match, another NextStateAssignment has to be
-				// chosen in the decision
-				if (!(state1.getNumericStateValues().get(d).intValue() == state2.getNumericStateValues().get(d)
-						.intValue())) {
-					// chose the next one (just for the first failed
-					// comparation)
-
+		
+			for(Declaration d : declarations)
+			{
+				SamlLogger.SIMULATOR.info(""+d.getName()+ ": " + state1.getNumericStateValues().get(d).intValue() +" -- "+ state2.getNumericStateValues().get(d).intValue());
+			
+				// if there is no match, another NextStateAssignment has to be chosen in the decision
+				if(!(state1.getNumericStateValues().get(d).intValue() == state2.getNumericStateValues().get(d).intValue()))
+				{
+					
+					// chose the next one (just for the first failed comparation)
 					choice.put(co, choice.get(co) + 1);
 
 					// if one doesn't match, the output is false

@@ -85,6 +85,7 @@ public class HazardPathCalculator {
 		return rtn;
 	}
 
+
 	/**
 	 * @return found hazard path represented as {@link NuSMVCounterExample}
 	 */

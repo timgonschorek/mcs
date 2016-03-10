@@ -20,6 +20,7 @@ public class MonteCarloCMD {
 
 	private static final String OPTION_HELP = "h";
 	private static final String OPTION_FILE = "f";
+	private static final String OPTION_ENABLE_GEN = "g";
 	private static final String OPTION_DISABLE_OPT = "d";
 	private static final String OPTION_HP_LENGTH = "l";
 	private static final String OPTION_RUNS = "r";
@@ -34,7 +35,7 @@ public class MonteCarloCMD {
 	String samlFile, logFile;
 	int length, maxHPAmount;
 	double confidence;
-	boolean optimize;
+	boolean optimize, enableGen;
 	List<Integer> runs = new ArrayList<>();
 
 	public MonteCarloCMD(Options options) {
@@ -64,6 +65,7 @@ public class MonteCarloCMD {
 		this.samlFile = cmdLine.getOptionValue(OPTION_FILE);
 		this.length = ((Number) cmdLine.getParsedOptionValue(OPTION_HP_LENGTH)).intValue();
 		this.optimize = Boolean.parseBoolean(cmdLine.getOptionValue(OPTION_DISABLE_OPT, "true"));
+		this.enableGen = Boolean.parseBoolean(cmdLine.getOptionValue(OPTION_ENABLE_GEN, "true"));
 		for (String run : cmdLine.getOptionValues(OPTION_RUNS)) {
 			runs.add(Integer.parseInt(run));
 			System.out.println(Integer.parseInt(run));
@@ -100,8 +102,9 @@ public class MonteCarloCMD {
 		for (int run : runs) {
 			MontecarloSimulation mcs;
 			try {
-				mcs = new MontecarloSimulation.Builder(samlFile).setSimulationLength(run).setPathLength(length)
-						.setMaxHazardPathAmount(maxHPAmount).setOptimize(optimize).build();
+				mcs = new MontecarloSimulation.Builder(samlFile).setSimulationLength(run)
+						.setPathLength(length).setMaxHazardPathAmount(maxHPAmount).setOptimize(optimize)
+						.setGeneratedProbRun(enableGen).build();
 				long millis = System.currentTimeMillis();
 				List<SimulationResult> results = mcs.run();
 				for (SimulationResult result : results) {
@@ -134,6 +137,7 @@ public class MonteCarloCMD {
 		final Option confidence = OptionBuilder.withArgName("c").hasArg().withLongOpt("confidence-quality").isRequired()
 				.withDescription("specifies confidence quality").withType(Number.class).create(OPTION_CONFIDENCE);
 		options.addOption(OPTION_DISABLE_OPT, "disable-optimizer", false, "disables optimizer");
+		options.addOption(OPTION_ENABLE_GEN, "enable-probability-generator", false, "enables probability generator");
 		options.addOption(OPTION_LOG, "log-file", true, "specifies path to log output file");
 		options.addOption(OPTION_HELP, "help", false, "shows all available commands");
 		// options.addOption("s", "enable-slack", false, "enables slack

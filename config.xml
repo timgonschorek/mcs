@@ -1,5 +1,8 @@
 <MontecarloTestConfig>
 	<NuXMVPath>C:\Users\Ben Rabeler\Documents\Uni\NuSMV\nuXmv.exe</NuXMVPath> <!--Ben Windows-->
+
+	<NuXMVPath>C:\Users\Matthias\Desktop\VECS\lib\nuxmv\nuXmv.exe</NuXMVPath> <!--Matthias Windows-->
+
 	<NuXMVPath>C:\Users\Matthias\Desktop\vecs-installer-win64\VECS\lib\nuxmv\nuXmv.exe</NuXMVPath> <!--Matthias Windows-->
 	<NuXMVPath>C:\Users\Philipp\nuxmv\nuXmv.exe</NuXMVPath>
 	<NuXMVPath>/usr/local/bin/nuxmv</NuXMVPath> <!--Standard Unix Path-->
