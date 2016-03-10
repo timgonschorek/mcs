@@ -26,12 +26,14 @@ public class MonteCarloCMD {
 	private static final String OPTION_LOG = "o";
 	private static final String OPTION_SLACK = "s";
 	private static final String OPTION_HP_AMOUNT = "n";
+	private static final String OPTION_CONFIDENCE = "c";
 
 	final CommandLineParser cmdParser = new PosixParser();
 	final Options options;
 
 	String samlFile, logFile;
 	int length, maxHPAmount;
+	double confidence;
 	boolean optimize;
 	List<Integer> runs = new ArrayList<>();
 
@@ -69,23 +71,23 @@ public class MonteCarloCMD {
 		this.maxHPAmount = (cmdLine.getOptionValue(OPTION_HP_LENGTH) == null) ? 10
 				: ((Number) cmdLine.getParsedOptionValue(OPTION_HP_LENGTH)).intValue();
 		this.logFile = cmdLine.getOptionValue(OPTION_LOG, "output.txt");
+		this.confidence = ((Number)cmdLine.getParsedOptionValue(OPTION_CONFIDENCE)).doubleValue();
 	}
-	
+
 	private void createLogFile() throws IOException {
 		FileWriter writer = new FileWriter(logFile);
 		writer.write("");
 		writer.close();
 	}
-	
+
 	private void logResults(List<SimulationResult> results, long time) throws IOException {
 		FileWriter writer = new FileWriter(logFile, true);
-		writer.write(System.lineSeparator() + "===========================================" + System.lineSeparator()
-				+ "finished in: " + time + System.lineSeparator() + "path Length: " + length
-				+ System.lineSeparator());
 		for(SimulationResult result : results) {
-			writer.write(result.toString() + System.lineSeparator());
+			writer.write(String.format("TIME: %d%n", time));
+			writer.write(result.toString());
+			writer.write(String.format("%nENDRESULT %n"));
 		}
-		writer.write(System.lineSeparator() + "===========================================");
+		writer.write(String.format("ENDRUN %n"));
 		writer.close();
 	}
 
@@ -93,13 +95,13 @@ public class MonteCarloCMD {
 		HelpFormatter formatter = new HelpFormatter();
 		formatter.printHelp("help", options);
 	}
-	
+
 	private void simulate() {
-		for(int run : runs) {
+		for (int run : runs) {
 			MontecarloSimulation mcs;
 			try {
-				mcs = new MontecarloSimulation.Builder(samlFile).setSimulationLength(run)
-						.setPathLength(length).setMaxHazardPathAmount(maxHPAmount).setOptimize(optimize).build();
+				mcs = new MontecarloSimulation.Builder(samlFile).setSimulationLength(run).setPathLength(length)
+						.setMaxHazardPathAmount(maxHPAmount).setOptimize(optimize).build();
 				long millis = System.currentTimeMillis();
 				List<SimulationResult> results = mcs.run();
 				for (SimulationResult result : results) {
@@ -129,6 +131,8 @@ public class MonteCarloCMD {
 		final Option maxHPAmount = OptionBuilder.withArgName("n").hasArg()
 				.withDescription("total number of hazard paths").withLongOpt("max-hp-length").withType(Number.class)
 				.create(OPTION_HP_AMOUNT);
+		final Option confidence = OptionBuilder.withArgName("c").hasArg().withLongOpt("confidence-quality").isRequired()
+				.withDescription("specifies confidence quality").withType(Number.class).create(OPTION_CONFIDENCE);
 		options.addOption(OPTION_DISABLE_OPT, "disable-optimizer", false, "disables optimizer");
 		options.addOption(OPTION_LOG, "log-file", true, "specifies path to log output file");
 		options.addOption(OPTION_HELP, "help", false, "shows all available commands");
@@ -138,6 +142,7 @@ public class MonteCarloCMD {
 		options.addOption(length);
 		options.addOption(runs);
 		options.addOption(maxHPAmount);
+		options.addOption(confidence);
 		return options;
 	}
 

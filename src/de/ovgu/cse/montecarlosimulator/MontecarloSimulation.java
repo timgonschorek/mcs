@@ -35,8 +35,9 @@ public class MontecarloSimulation {
 	private final int simulationLength;
 	private final int pathLength;
 	private final int maxHazardPathAmount;
+	private final double confidenceQuality;
 	private final boolean generatedProbRun;
-	
+
 	/**
 	 * 
 	 * @param filePath
@@ -54,7 +55,7 @@ public class MontecarloSimulation {
 	 * @throws NoSuchMethodException
 	 */
 	private MontecarloSimulation(String filePath, int simulationLength, int pathLength, boolean optimize,
-			int maxHazardPathAmount, boolean adjustedRun)
+			int maxHazardPathAmount, double confidenceQuality, boolean adjustedRun)
 			throws IOException, InterruptedException, ExecutionException, SamlException, NoSuchMethodException,
 			SecurityException, IllegalAccessException, IllegalArgumentException, InvocationTargetException,
 			SimulatorHistoryToShortException, NoDecisionStrategyException, IncompleteDecisionException {
@@ -63,7 +64,8 @@ public class MontecarloSimulation {
 		this.pathLength = pathLength;
 		this.maxHazardPathAmount = maxHazardPathAmount;
 		this.generatedProbRun = adjustedRun;
-		
+		this.confidenceQuality = confidenceQuality;
+
 		if (optimize && !generatedProbRun) {
 			OptimizationResult result = runOptimizer();
 			reviseAST(result);
@@ -76,7 +78,7 @@ public class MontecarloSimulation {
 			SimulatorHistoryToShortException, NoDecisionStrategyException, IncompleteDecisionException {
 		HazardPathCalculator calculator = new HazardPathCalculator(samlSystem, simulationLength, maxHazardPathAmount);
 		List<NuSMVCounterExample> counterExample = calculator.getHazardPath();
-		
+
 		OptimizerConnector connector = new OptimizerConnector(counterExample, samlSystem);
 		OptimizationResult result = connector.startOptimizer(1);
 		return result;
@@ -84,7 +86,7 @@ public class MontecarloSimulation {
 
 	public List<SimulationResult> run() throws ValidationException {
 		List<Spec> specs = SamlAstHelper.collectAllOfType(samlSystem.getAst(), Spec.class);
-		Sampler sampler = new Sampler(samlSystem, simulationLength, pathLength, specs);
+		Sampler sampler = new Sampler(samlSystem, simulationLength, pathLength, specs, confidenceQuality);
 		return sampler.getResults();
 	}
 
@@ -111,6 +113,7 @@ public class MontecarloSimulation {
 		int pathLength = 20;
 		boolean optimize = true;
 		int maxHazardPathSize = 10;
+		double confidence = 0.975;
 
 		public Builder(String filePath) {
 			this.filePath = filePath;
@@ -141,7 +144,7 @@ public class MontecarloSimulation {
 			this.optimize = optimize;
 			return this;
 		}
-		
+
 		public Builder setGeneratedProbRun() {
 			this.optimize = false;
 			this.generatedProbRun = true;
@@ -156,6 +159,11 @@ public class MontecarloSimulation {
 		 */
 		public Builder setMaxHazardPathAmount(int maxHazardPathAmount) {
 			this.maxHazardPathSize = maxHazardPathAmount;
+			return this;
+		}
+
+		public Builder setConfidenceQuality(double confidence) {
+			this.confidence = confidence;
 			return this;
 		}
 
@@ -180,8 +188,8 @@ public class MontecarloSimulation {
 				throws NoSuchMethodException, SecurityException, IllegalAccessException, IllegalArgumentException,
 				InvocationTargetException, IOException, InterruptedException, ExecutionException, SamlException,
 				SimulatorHistoryToShortException, NoDecisionStrategyException, IncompleteDecisionException {
-			return new MontecarloSimulation(filePath, simulationLength, pathLength, optimize, maxHazardPathSize, 
-					generatedProbRun);
+			return new MontecarloSimulation(filePath, simulationLength, pathLength, optimize, maxHazardPathSize,
+					confidence, generatedProbRun);
 		}
 	}
 }

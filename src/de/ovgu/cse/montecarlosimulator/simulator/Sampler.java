@@ -34,16 +34,19 @@ public class Sampler {
 	final SamlSimulatorConnector simulator;
 	final int pathLength;
 	final int runs;
+	final double confidenceQuality;
 	final List<Spec> specs;
-	
-	public Sampler(SamlSystem system, int runs, int pathLength, List<Spec> specs) throws ValidationException {
+
+	public Sampler(SamlSystem system, int runs, int pathLength, List<Spec> specs, double confidenceQuality)
+			throws ValidationException {
 		simulator = new SamlSimulatorConnector(system);
 		this.runs = runs;
 		this.specs = specs;
 		this.system = system.getAst();
 		this.pathLength = pathLength;
+		this.confidenceQuality = confidenceQuality;
 	}
-	
+
 	public List<SimulationResult> getResults() {
 		List<SimulationResult> results = new ArrayList<>();
 		for (Spec spec : specs) {
@@ -51,36 +54,37 @@ public class Sampler {
 		}
 		return results;
 	}
-	
+
 	private SimulationResult getResult(Spec spec) {
-		Calculator calc = new Calculator(0.975);
+		Calculator calc = new Calculator(confidenceQuality);
 		List<Path> paths = new ArrayList<>();
-		for (int i=0; i<runs; i++) {
+		for (int i = 0; i < runs; i++) {
 			simulator.reset();
-			//SamlLogger.SIMULATOR.info("RUN: " + i);
+			// SamlLogger.SIMULATOR.info("RUN: " + i);
 			Path path = new Path();
-			List<Comparison> comparisons = SamlAstHelper.collectAllOfType(
-					spec.getContent(), Comparison.class);
+			List<Comparison> comparisons = SamlAstHelper.collectAllOfType(spec.getContent(), Comparison.class);
 			simulatePath(comparisons, path);
 			logPathResult(calc, path);
 			if (path.isSuccess())
 				paths.add(path);
 		}
-		
+
 		return new SimulationResult(calc.getExpectedValue(), calc.getConfidenceInterval(), paths);
 	}
 
 	private void logPathResult(Calculator calc, Path path) {
 		calc.addPath(path);
 		if (path.isSuccess()) {
-			//SamlLogger.SIMULATOR.info("  Path found: " + path.getOriginalProb());
+			// SamlLogger.SIMULATOR.info(" Path found: " +
+			// path.getOriginalProb());
 		} else {
-			//SamlLogger.SIMULATOR.info("  Path not found: " + path.getOriginalProb());
+			// SamlLogger.SIMULATOR.info(" Path not found: " +
+			// path.getOriginalProb());
 		}
 	}
 
 	private void simulatePath(List<Comparison> comparisons, Path path) {
-		for (int i=0; i<pathLength; i++) {
+		for (int i = 0; i < pathLength; i++) {
 			SimulatorHistoryState state;
 			try {
 				state = simulator.getNextState();
@@ -103,15 +107,15 @@ public class Sampler {
 			Declaration decl = getDecleration(comp);
 			BigDecimal decimal = getDecimal(comp);
 			BigDecimal stateValue = state.getNumericValue(decl);
-			ProbabilisticAssignment assign = 
-					this.getProbAssign(decl, stateValue);
+			ProbabilisticAssignment assign = this.getProbAssign(decl, stateValue);
 			BigDecimal prob = ValueParseHelper.getNumericValue(assign.getProbability());
-			
-			//SamlLogger.SIMULATOR.info("State:  " + decl.getName() + " val: " + stateValue + " prob " + prob);
-			
+
+			// SamlLogger.SIMULATOR.info("State: " + decl.getName() + " val: " +
+			// stateValue + " prob " + prob);
+
 			path.addOriginalProb(prob);
 			path.addModifiedProb(assign.getModifiedProbability());
-			
+
 			if (decimal.equals(stateValue)) {
 				path.success();
 				break;
@@ -121,13 +125,12 @@ public class Sampler {
 
 	private ProbabilisticAssignment getProbAssign(Declaration decl, BigDecimal stateValue) {
 		ProbabilisticAssignment assign = null;
-		List<NextStateAssignment> nextStates = SamlAstHelper.collectAllOfType(
-			system.getContent(), NextStateAssignment.class);
-			
+		List<NextStateAssignment> nextStates = SamlAstHelper.collectAllOfType(system.getContent(),
+				NextStateAssignment.class);
+
 		for (NextStateAssignment nextState : nextStates) {
-			if (nextState.getValue() != null 
-				&& ((NumberLiteral) nextState.getValue()).getVal() == stateValue 
-				&& nextState.getNewState().getRef() == decl) {
+			if (nextState.getValue() != null && ((NumberLiteral) nextState.getValue()).getVal() == stateValue
+					&& nextState.getNewState().getRef() == decl) {
 				try {
 					assign = findProbAssign(nextState.eContainer().eContainer());
 				} catch (SamlException e) {
@@ -158,7 +161,7 @@ public class Sampler {
 		}
 		return null;
 	}
-	
+
 	private BigDecimal getDecimal(Comparison comp) {
 		if (comp.getLeft() instanceof VariableQualifier) {
 			return ((NumberLiteral) comp.getRight()).getNumericValue();
