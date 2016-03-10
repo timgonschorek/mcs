@@ -1,33 +1,36 @@
 package de.ovgu.cse.montecarlosimulator.optimizer;
 
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 
+import de.ovgu.cse.montecarlosimulator.util.AdjustedProbabilitySystemResult;
 import de.ovgu.cse.vecs.saml.saml.ProbabilisticAssignment;
+import jdk.nashorn.internal.ir.LiteralNode.ArrayLiteralNode.ArrayUnit;
 
-public class OptimizationResult {
-	double[] probabilities;
-	Map<ProbabilisticAssignment, Integer> probassigns;
+public class OptimizationResult extends AdjustedProbabilitySystemResult{
+	Double[] probabilities;
 	
-	public OptimizationResult(double[] revisedProbalities, 
+	public OptimizationResult(Double[] revisedProbalities, 
 			Map<ProbabilisticAssignment, Integer> probassigns) {
+		super(probassigns);
 		this.probabilities = revisedProbalities;
-		this.probassigns = probassigns;
+	}
+
+	public List<Double[]> getProbabilities() {
+		List<Double[]> res = new ArrayList<>();
+		res.add(probabilities);
+		return new ArrayList<>();
 	}
 	
-	public double[] getProbabilities() {
+	public Double[] getOptimizedProbabilities() {
 		return probabilities;
 	}
 
-	public void setProbabilities(double[] probabilities) {
+	public void setProbabilities(Double[] probabilities) {
 		this.probabilities = probabilities;
-	}
-
-	public Map<ProbabilisticAssignment, Integer> getProbassigns() {
-		return probassigns;
-	}
-
-	public void setProbassigns(Map<ProbabilisticAssignment, Integer> probassigns) {
-		this.probassigns = probassigns;
 	}
 	
 	@Override

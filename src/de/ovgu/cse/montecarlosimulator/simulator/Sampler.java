@@ -1,4 +1,4 @@
-package de.ovgu.cse.montecarlosimulator;
+package de.ovgu.cse.montecarlosimulator.simulator;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -8,13 +8,15 @@ import org.eclipse.emf.ecore.EObject;
 
 import de.ovgu.cse.montecarlosimulator.calculation.Calculator;
 import de.ovgu.cse.montecarlosimulator.calculation.Path;
-import de.ovgu.cse.montecarlosimulator.simulator.SamlSimulatorConnector;
 import de.ovgu.cse.vecs.saml.SamlSystem;
 import de.ovgu.cse.vecs.saml.exceptions.SamlException;
+import de.ovgu.cse.vecs.saml.exceptions.SamlTransformationException;
 import de.ovgu.cse.vecs.saml.exceptions.ValidationException;
 import de.ovgu.cse.vecs.saml.helper.SamlAstHelper;
 import de.ovgu.cse.vecs.saml.helper.SamlLogger;
 import de.ovgu.cse.vecs.saml.helper.ValueParseHelper;
+import de.ovgu.cse.vecs.saml.importer.exc.SamlFabricationException;
+import de.ovgu.cse.vecs.saml.modification.translation.saml.SamlTranslator;
 import de.ovgu.cse.vecs.saml.saml.Comparison;
 import de.ovgu.cse.vecs.saml.saml.Declaration;
 import de.ovgu.cse.vecs.saml.saml.NextStateAssignment;
@@ -23,7 +25,6 @@ import de.ovgu.cse.vecs.saml.saml.ProbabilisticAssignment;
 import de.ovgu.cse.vecs.saml.saml.Spec;
 import de.ovgu.cse.vecs.saml.saml.StateMachine;
 import de.ovgu.cse.vecs.saml.saml.VariableQualifier;
-import de.ovgu.cse.vecs.saml.saml.VariableReference;
 import de.ovgu.cse.vecs.saml.simulator.decision.IncompleteDecisionException;
 import de.ovgu.cse.vecs.saml.simulator.decision.NoDecisionStrategyException;
 import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistoryState;
@@ -31,15 +32,16 @@ import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistoryState;
 public class Sampler {
 	final StateMachine system;
 	final SamlSimulatorConnector simulator;
-	final int pathLength = 10;
+	final int pathLength;
 	final int runs;
 	final List<Spec> specs;
 	
-	public Sampler(SamlSystem system, int runs, List<Spec> specs) throws ValidationException {
+	public Sampler(SamlSystem system, int runs, int pathLength, List<Spec> specs) throws ValidationException {
 		simulator = new SamlSimulatorConnector(system);
 		this.runs = runs;
 		this.specs = specs;
 		this.system = system.getAst();
+		this.pathLength = pathLength;
 	}
 	
 	public List<SimulationResult> getResults() {
@@ -90,6 +92,13 @@ public class Sampler {
 	}
 
 	private void handleComparisons(List<Comparison> comparisons, Path path, SimulatorHistoryState state) {
+		SamlTranslator trans = new SamlTranslator(null);
+		StringBuffer out = new StringBuffer("");
+		try {
+			trans.translate(this.system, out);
+		} catch (SamlTransformationException e) {
+			e.printStackTrace();
+		}
 		for (Comparison comp : comparisons) {
 			Declaration decl = getDecleration(comp);
 			BigDecimal decimal = getDecimal(comp);
@@ -116,7 +125,6 @@ public class Sampler {
 			system.getContent(), NextStateAssignment.class);
 			
 		for (NextStateAssignment nextState : nextStates) {
-				
 			if (nextState.getValue() != null 
 				&& ((NumberLiteral) nextState.getValue()).getVal() == stateValue 
 				&& nextState.getNewState().getRef() == decl) {
@@ -144,11 +152,9 @@ public class Sampler {
 
 	private Declaration getDecleration(Comparison comp) {
 		if (comp.getLeft() instanceof VariableQualifier) {
-			return (Declaration) ((VariableReference) 
-					((VariableQualifier) comp.getLeft()).getElement()).getRef();
+			return (Declaration) ((VariableQualifier) comp.getLeft()).getElement().getRef();
 		} else if (comp.getRight() instanceof VariableQualifier) {
-			return (Declaration) ((VariableReference) 
-					((VariableQualifier) comp.getRight()).getElement()).getRef();
+			return (Declaration) ((VariableQualifier) comp.getRight()).getElement().getRef();
 		}
 		return null;
 	}

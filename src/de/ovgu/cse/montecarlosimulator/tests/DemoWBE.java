@@ -1,8 +1,11 @@
-package de.ovgu.cse.montecarlosimulator.pathSimulation;
+package de.ovgu.cse.montecarlosimulator.tests;
 
 import de.ovgu.cse.montecarlosimulator.optimizer.ImportanceSamplingTransitionOptimizer;
 
-
+/**
+ * TODO please revise whether this class is for any use
+ *
+ */
 public class DemoWBE {
 
 	public static void main(String[] args) {

@@ -24,16 +24,16 @@ public class DecisionForForwardIteration implements DecisionStrategy{
 		choice = new HashMap<Component, Integer>();
 	}
 	
-	void setChoice(HashMap<Component, Integer> choice){
+	public void setChoice(HashMap<Component, Integer> choice){
 		this.choice = choice;
 	}
 	
 	// returns the LAST used componends
-	List<Component> getActualComponent(){
+	public List<Component> getActualComponent(){
 		return actualComponent;
 	}
 	
-	void clearComponentList(){
+	public void clearComponentList(){
 		this.actualComponent.clear();
 	}
 	
