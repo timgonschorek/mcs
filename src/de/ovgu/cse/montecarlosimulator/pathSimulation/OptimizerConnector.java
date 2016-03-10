@@ -8,7 +8,6 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
@@ -189,6 +188,7 @@ public class OptimizerConnector {
 	/**
 	 * counts the transitions (number of probabilisticAssignment out of every Update) if there are more then one,
 	 * it is checked, if there is a probAssign with a doubleValue of 0.0 (which the Optimizer can't handle if it's used)
+	 * In addition it is checked, if there is a "isIgnored", they are only counted, if they are the only ones 
 	 * @return number of transitions
 	 */
 	private int countTransitions(){
@@ -244,11 +244,27 @@ public class OptimizerConnector {
 				// get all probAssigns of the Update of one component
 				List<ProbabilisticAssignment> PAList = EcoreUtil2.getAllContentsOfType(updateListOfCompI.get(i), ProbabilisticAssignment.class);
 				distr++;
-				for(ProbabilisticAssignment pa : PAList)
+
+				// delete the "isIgnored" if it is not the only one
+				List<ProbabilisticAssignment> filteredPAList = new ArrayList<>();
+				if(PAList.size() >= 2){
+					for(ProbabilisticAssignment tempPa : PAList)
+					{
+						if(!tempPa.isIgnored())
+						{
+							filteredPAList.add(tempPa);
+						}
+					}
+				}
+				else{
+					filteredPAList = PAList;
+				}
+				
+				for(ProbabilisticAssignment pa : filteredPAList)
 				{
-					
+				
 					// if more then 1 probabilities are in the list, they are allowed to be changed -> 1
-					if(PAList.size() == 1)
+					if(filteredPAList.size() == 1)
 					{
 						pl[index] = 0;
 						
@@ -271,7 +287,8 @@ public class OptimizerConnector {
 						
 					}
 					// except it is ignored
-					else if(!pa.isIgnored()){
+					else
+					{
 						if(pa.getNumericValue().doubleValue() == 0.0)
 						{
 							throw new IllegalArgumentException("Has Probs with 0.0: " + NodeModelUtils.getTokenText(NodeModelUtils.getNode(updateListOfCompI.get(i))) + " i: " + i);
@@ -298,36 +315,33 @@ public class OptimizerConnector {
 	
 	/**
 	 * The simulator starts at the last position, to get the trace it goes backwards through 
-	 * the states (sim.back(1))
+	 * the states (sim.back(1)) 
+	 * It is checked, if there is a doublicated first state, if yes
+	 * it is removed.
 	 * @param sim
-	 * @param startAt
 	 * @return trace of hazard path
 	 */
 	private List<SimulatorHistoryState> getTrace(InterpretedSimulator sim){
-		
-		InterpretedSimulator tempSim = null;
-		try {
-			tempSim = new InterpretedSimulator(counterExample.getSamlSystem());
-		} catch (ValidationException e1) {
-			// TODO Auto-generated catch block
-			e1.printStackTrace();
-		}
-		tempSim.setHistory(counterExample.getHistory());
-		
+			
 		List<SimulatorHistoryState> trace = new LinkedList<SimulatorHistoryState>();
-		int hazardLength = sim.getHistory().getKnownStates().size() - 1;
-
-		choice.clear();
+		int hazardLength = sim.getHistory().getKnownStates().size();
 		
-		for(int i = hazardLength; i >= 0; --i)
+		SimulatorHistoryState tempState = null;
+		
+		for(int i = hazardLength-1; i >= 0; --i)
 		{
-			trace.add(tempSim.getCurrentState());
+			trace.add(sim.getCurrentState());
+			
+			if(i == 1){
+				tempState = sim.getCurrentState();
+			}
+			
 			if(i == 0)
 			{
 				break;
 			}
 			try {
-				tempSim.back(1);
+				sim.back(1);
 			} catch (SimulatorHistoryToShortException e) {
 				// TODO Auto-generated catch block
 				e.printStackTrace();
@@ -335,20 +349,20 @@ public class OptimizerConnector {
 		}
 		Collections.reverse(trace);
 		
-		// check if the first 2 states are identically -> if yes one is removed and the original simulator 
+		// init choice with the Components and the default choiceValue
+		Set<Component> itComp = sim.getActiveUpdates().keySet();
+		for(Component c : itComp)
+		{
+			choice.put(c, 0);
+		}
+		
+		// check if the first 2 states are identical -> if yes one is removed and the original simulator 
 		// goes back one step less
-		if(compareStates(trace.get(0), trace.get(1))){
+		if(compareStates(trace.get(0), tempState)){
 			trace.remove(0);
-			hazardLength -= 1;
 		}
-		
-		try {
-			sim.back(hazardLength);
-		} catch (SimulatorHistoryToShortException e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
-		}
-		
+
+		choice.clear();
 		
 		//###############################################################################################
 				// For control: Output Trace
@@ -384,6 +398,7 @@ public class OptimizerConnector {
 				
 		return trace;
 	}
+	
 	/**
 	 * uses a DecisionStrategy to iterate forward through the trace to get the used probabilities
 	 * {@link #compareStates(SimulatorHistoryState, SimulatorHistoryState, HashMap)} is used 
@@ -395,6 +410,15 @@ public class OptimizerConnector {
 
 		// initialize InterpretedSimulator
 		SimulatorHistory simHist = counterExample.getHistory();
+		
+		for(SimulatorHistoryState simh : simHist.getKnownStates()){
+			Set<Declaration> itDec = simh.getNumericStateValues().keySet();
+			for(Declaration d : itDec)
+			{
+				System.out.println(d.getName() + " = " +simh.getNumericStateValues().get(d) + System.lineSeparator());
+			}
+		}
+		
 		InterpretedSimulator sim = null;
 		try {
 			sim = new InterpretedSimulator(counterExample.getSamlSystem());
@@ -408,7 +432,8 @@ public class OptimizerConnector {
 		List<SimulatorHistoryState> trace = getTrace(sim);
 		
 		// get the length of the hazard path
-		int hazardLength = sim.getHistory().getKnownStates().size();
+		//int hazardLength = sim.getHistory().getKnownStates().size();
+		int hazardLength = trace.size();
 		
 		// Safe the used ProbAssigns to set them in pt (HashMap <ProbAssign, index>)
 		EList<ProbabilisticAssignment> hazardProbAssigns = new BasicEList<ProbabilisticAssignment>();
@@ -543,8 +568,10 @@ public class OptimizerConnector {
 		// iterates through the components and compares the values of the declarations of the component
 		System.out.println("Reached State -- Wanted State");
 		Set<Component> components = choice.keySet();
+		
 		for(Component co : components)
 		{
+
 			EList<Declaration> declarations = co.getContent().getDeclaration();
 		
 			for(Declaration d : declarations)

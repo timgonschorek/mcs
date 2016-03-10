@@ -29,6 +29,7 @@ public class HazardPathCalculator {
 		this.samlSystem = system;
 		this.Pathlength = pathLength;
 	}
+	
 	/**
 	 * Modelchecks a SamlSystem with Nuxmv
 	 * @return Counterexample of the model - specification 
@@ -78,8 +79,8 @@ public class HazardPathCalculator {
 		
 		String[] options = {"-bmc", "-bmc_length", length};
 		
-		ModelCheckingTool ada = new ModelCheckingTool(
-				new NuXMVAdaptor(nusmvPath, options));
+		ModelCheckingTool ada = new ModelCheckingTool(new NuXMVAdaptor(nusmvPath, options));
+		
 		
 //		NuSMVAdaptor ada = new NuSMVAdaptor("C:/Users/Matthias/Desktop/vecs-installer-win64/VECS/lib/nusmv/bin/NuSMV.exe", options);
 		
@@ -88,9 +89,12 @@ public class HazardPathCalculator {
 		try {
 			result = futureResult.get().getResult();
 			System.out.println(result);
+			
+			// output the counter example to file
 			FileWriter writer = new FileWriter("HazardPath.txt");
 			writer.write(result);
 			writer.close();
+			
 			return result;
 		} catch (SamlException | InterruptedException | ExecutionException e) {
 			// TODO Auto-generated catch block

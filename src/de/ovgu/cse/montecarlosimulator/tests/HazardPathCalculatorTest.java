@@ -26,7 +26,8 @@ import de.ovgu.cse.vecs.saml.saml.Update;
 import de.ovgu.cse.vecs.saml.simulator.InterpretedSimulator;
 
 public class HazardPathCalculatorTest {
-	static String filePath = "src/testfiles/whiteboard_original.saml";
+//	static String filePath = "src/testfiles/whiteboard_original.saml";
+	static String filePath = "C:/Users/Matthias/Desktop/VECS/workspace/saml_elbtunnel/elbtunnel.saml";
 
 	protected SamlSystem samlSystem;
 	protected static File file = new File(filePath);
@@ -65,7 +66,6 @@ public class HazardPathCalculatorTest {
 		for(int i = 0; i < p.length; ++i){
 			if(p[i] != ps[i])
 				flag = true;
-			
 		}
 		assertTrue(flag);
 	}
@@ -108,12 +108,12 @@ public class HazardPathCalculatorTest {
 	@Test
 	public void testPl() throws Exception {
 		OptimizerConnector connector = new OptimizerConnector(counterExample);
-		int[] pt = connector.getPl();
+		int[] pl = connector.getPl();
 		double[] p = connector.getP();
 		
 		for(int i = 0; i < p.length; ++i){
-			assertTrue(p[i] == 1.0 && pt[i] == 0);
-			assertTrue(p[i] < 1.0 && pt[i] == 1);
+			assertFalse(p[i] == 1.0 && pl[i] == 1);
+			assertFalse(p[i] < 1.0 && pl[i] == 0);
 		}
 	}
 	
@@ -133,6 +133,30 @@ public class HazardPathCalculatorTest {
 		}
 		int transitionCount = connector.getTransitionCount();
 		assertTrue(count >= transitionCount);
+	}
+	
+	/**
+	 * checks if the probabilities of one distribution sum up to nearly 1
+	 * @throws Exception
+	 */
+	@Test
+	public void testPhasPv() throws Exception {
+		OptimizerConnector connector = new OptimizerConnector(counterExample);
+		double p[] = connector.getP();
+		int pv[] = connector.getPv();
+		double check = 0;
+		int temp = pv[0];
+		for(int i = 0; i < p.length; ++i){
+			
+			if(pv[i] != temp){
+				assertTrue(check > 0.9999999);
+				check = 0;
+				temp = pv[i];
+			}
+			check += p[i];
+			temp = pv[i];
+
+		}
 	}
 	
 }

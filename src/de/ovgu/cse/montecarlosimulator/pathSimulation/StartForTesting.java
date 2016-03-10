@@ -15,8 +15,8 @@ public class StartForTesting {
 
 	public static void main(String[] args) {
 		// TODO Auto-generated method stub
-		//String filePath = "C:/Users/Matthias/Desktop/vecs-installer-win64/VECS/workspace/saml_elbtunnel/elbtunnel.saml";
-		String filePath = "C:/Users/Matthias/Desktop/vecs-installer-win64/VECS/workspace/vecs-backend/de.ovgu.cse.vecs.saml.tests/models/mcs/whiteboard.saml";
+		String filePath = "C:/Users/Matthias/Desktop/VECS/workspace/saml_elbtunnel/elbtunnel.saml";
+//		String filePath = "src/testfiles/whiteboard_original.saml";
 
 		File file = new File(filePath);
 		IParseHelper parseHelper = SamlParseHelper.getStandaloneInstance();
@@ -44,7 +44,6 @@ public class StartForTesting {
 		{
 			System.out.print(ps[i] + " -- " + p[i] + "\n");
 		}
-
 
 	}
 
