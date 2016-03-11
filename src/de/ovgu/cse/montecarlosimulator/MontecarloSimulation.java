@@ -105,12 +105,14 @@ public class MontecarloSimulation {
 		GeneratedProbabilityResult result = gen.calculateResult();
 		List<SimulationResult> results = new ArrayList<>();
 		
+		int i = 0;
 		for (Double[] probs : result.getProbabilities()) {
 			reviseAST(ex.getProbAssignToIndex(), probs);
 			Sampler sampler = makeSampler();
 			List<SimulationResult> simRes = sampler.getResults();
 			for (SimulationResult simr : simRes) {
-				SamlLogger.SIMULATOR.info(simr);
+				i++;
+				SamlLogger.SIMULATOR.info(simr + System.lineSeparator() + "result nr: " + i);
 			}
 			results.addAll(simRes);
 		}
