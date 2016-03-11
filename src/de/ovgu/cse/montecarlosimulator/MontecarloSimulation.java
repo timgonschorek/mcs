@@ -69,7 +69,7 @@ public class MontecarloSimulation {
 		this.maxHazardPathAmount = maxHazardPathAmount;
 		this.generatedProbRun = adjustedRun;
 		
-		if (optimize && !generatedProbRun) {
+		if (optimize) {
 			OptimizationResult result = runOptimizer();
 			reviseAST(result);
 		}
