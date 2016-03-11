@@ -28,7 +28,7 @@ public class Calculator implements Runnable {
 	public Calculator(double intervall) {
 		final Variance variance = new Variance(estimator);
 		expectedValue = new ExpectedValue(estimator);
-		confidenceInterval = new ConfidenceInterval(variance, intervall);
+		confidenceInterval = new ConfidenceInterval(variance, intervall, estimator);
 		thread.setDaemon(true);
 		thread.start();
 	}

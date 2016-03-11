@@ -15,6 +15,7 @@ public class ConfidenceInterval {
 
 	final BigDecimal normalDistribution;
 	final Variance variance;
+	final Estimator estimator;
 
 	/**
 	 * Constructs new instance of {@link ConfidenceInterval} based on
@@ -25,7 +26,7 @@ public class ConfidenceInterval {
 	 * @param pre-selected
 	 *            interval
 	 */
-	public ConfidenceInterval(Variance variance, double interval) {
+	public ConfidenceInterval(Variance variance, double interval, Estimator estimator) {
 		if (variance == null || Math.abs(interval) > 1) {
 			throw new IllegalArgumentException();
 		}
@@ -33,6 +34,7 @@ public class ConfidenceInterval {
 		double ndValue = normalDistribution.inverseCumulativeProbability(interval);
 		this.normalDistribution = new BigDecimal(String.valueOf(ndValue));
 		this.variance = variance;
+		this.estimator = estimator;
 	}
 
 	/**
@@ -41,7 +43,8 @@ public class ConfidenceInterval {
 	public BigDecimal max() {
 		final BigDecimal relationFreq = variance.relativeFrequency();
 		final BigDecimal sqrtVariance = variance.sqrtValue();
-		return relationFreq.add(normalDistribution.multiply(sqrtVariance));
+		return relationFreq.add(normalDistribution.multiply(sqrtVariance).divide(getSquaredRuns(), 
+				Path.PROBABILITY_CONTEXT));
 	}
 
 	/**
@@ -50,11 +53,17 @@ public class ConfidenceInterval {
 	public BigDecimal min() {
 		final BigDecimal relationFreq = variance.relativeFrequency();
 		final BigDecimal sqrtVariance = variance.sqrtValue();
-		return relationFreq.subtract(normalDistribution.multiply(sqrtVariance));
+		
+		return relationFreq.subtract(normalDistribution.multiply(sqrtVariance).divide(getSquaredRuns(), 
+				Path.PROBABILITY_CONTEXT));
 	}
 	
 	public BigDecimal length(ExpectedValue expect) {
 		return max().subtract(expect.getExpectation());
+	}
+	
+	public BigDecimal getSquaredRuns() {
+		return BigDecimalUtil.sqrt(estimator.getSteps(), Path.PROBABILITY_CONTEXT);
 	}
 	
 	@Override
