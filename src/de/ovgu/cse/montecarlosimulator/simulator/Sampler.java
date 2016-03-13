@@ -8,14 +8,13 @@ import org.eclipse.emf.ecore.EObject;
 
 import de.ovgu.cse.montecarlosimulator.calculation.Calculator;
 import de.ovgu.cse.montecarlosimulator.calculation.Path;
+import de.ovgu.cse.montecarlosimulator.calculation.exceptions.AlreadyStoppedException;
 import de.ovgu.cse.vecs.saml.SamlSystem;
 import de.ovgu.cse.vecs.saml.exceptions.SamlException;
 import de.ovgu.cse.vecs.saml.exceptions.SamlTransformationException;
 import de.ovgu.cse.vecs.saml.exceptions.ValidationException;
 import de.ovgu.cse.vecs.saml.helper.SamlAstHelper;
-import de.ovgu.cse.vecs.saml.helper.SamlLogger;
 import de.ovgu.cse.vecs.saml.helper.ValueParseHelper;
-import de.ovgu.cse.vecs.saml.importer.exc.SamlFabricationException;
 import de.ovgu.cse.vecs.saml.modification.translation.saml.SamlTranslator;
 import de.ovgu.cse.vecs.saml.saml.Comparison;
 import de.ovgu.cse.vecs.saml.saml.Declaration;
@@ -68,8 +67,13 @@ public class Sampler {
 			if (path.isSuccess())
 				paths.add(path);
 		}
-
-		return new SimulationResult(calc.getExpectedValue(), calc.getConfidenceInterval(), paths);
+		SimulationResult result = new SimulationResult(calc.getExpectedValue(), calc.getConfidenceInterval(), paths.size());
+		try {
+			calc.stop();
+		} catch (AlreadyStoppedException e) {
+			e.printStackTrace();
+		}
+		return result;
 	}
 
 	private void logPathResult(Calculator calc, Path path) {
