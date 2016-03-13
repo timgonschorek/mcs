@@ -104,7 +104,7 @@ public class MonteCarloCMD {
 			try {
 				mcs = new MontecarloSimulation.Builder(samlFile).setSimulationLength(run)
 						.setPathLength(length).setMaxHazardPathAmount(maxHPAmount).setOptimize(optimize)
-						.setGeneratedProbRun(enableGen).build();
+						.setGeneratedProbRun(enableGen).setConfidenceQuality(confidence).build();
 				long millis = System.currentTimeMillis();
 				List<SimulationResult> results = mcs.run();
 				for (SimulationResult result : results) {
