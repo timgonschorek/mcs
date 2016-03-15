@@ -109,10 +109,8 @@ public class OptimizerConnector {
 			EList<ProbabilisticAssignment> hazard = getProbAssignsOfHazard(counterExamples.get(i));
 			for (int j = 0; j < maxHazard; j++) {
 				if (j < hazard.size()) {
-					// TODO not working / errors
 					pt[i][j] = e.getProbAssignToIndex().get(hazard.get(j));
 				} else {
-					// TODO find or probability of self transition
 					pt[i][j] = pt[i][j-1];
 				}
 			}

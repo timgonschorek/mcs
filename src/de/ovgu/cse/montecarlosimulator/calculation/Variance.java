@@ -48,7 +48,6 @@ public class Variance {
 	 * @return square root of current variance
 	 */
 	public BigDecimal sqrtValue() {
-		System.out.println(value());
 		return BigDecimalUtil.sqrt(value(), Path.PROBABILITY_CONTEXT);
 	}
 
