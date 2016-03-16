@@ -41,8 +41,8 @@ public class HazardPathCalculatorTest {
 	
 	public HazardPathCalculatorTest() throws IOException, SamlFabricationException {
 		SamlSystem samlSystem = parseHelper.parseURI(file.toURI().toString());
-		samlSystem.getAst().getContent().getComponent().get(0);
-		HazardPathCalculator calculator = new HazardPathCalculator(samlSystem, 10, 2);
+
+		HazardPathCalculator calculator = new HazardPathCalculator(samlSystem, 20, 2);
 		counterExample = calculator.getHazardPath();
 		assertNotNull(counterExample);
 	}

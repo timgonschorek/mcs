@@ -100,7 +100,8 @@ public class OptimizerConnector {
 			test += i + "    ";
 		}
 		SamlLogger.SIMULATOR.info(test);
-
+		//TODO:
+//############################################## vermute den Fehler hier! 
 		int maxHazard = PathHelper.getMaximumHazardPath(counterExamples);
 		int[][] pt = new int[counterExamples.size()][maxHazard];
 		for (int i = 0; i < counterExamples.size(); i++) {
@@ -201,7 +202,7 @@ public class OptimizerConnector {
 				e.printStackTrace();
 			}
 		}
-
+		
 		Collections.reverse(trace);
 		
 		// init choice with the Components and the default choiceValue
@@ -216,7 +217,6 @@ public class OptimizerConnector {
 		if(compareStates(trace.get(0), tempState)){
 			trace.remove(0);
 		}
-
 		choice.clear();			
 		
 		return trace;
@@ -236,14 +236,14 @@ public class OptimizerConnector {
 		// initialize InterpretedSimulator
 		SimulatorHistory simHist = counterExample.getHistory();
 		
-		for(SimulatorHistoryState simh : simHist.getKnownStates())
-		{
-			Set<Declaration> itDec = simh.getNumericStateValues().keySet();
-			for(Declaration d : itDec)
-			{
-				System.out.println(d.getName() + " = " +simh.getNumericStateValues().get(d) + System.lineSeparator());
-			}
-		}
+//		for(SimulatorHistoryState simh : simHist.getKnownStates())
+//		{
+//			Set<Declaration> itDec = simh.getNumericStateValues().keySet();
+//			for(Declaration d : itDec)
+//			{
+//				System.out.println(d.getName() + " = " +simh.getNumericStateValues().get(d) + System.lineSeparator());
+//			}
+//		}
 		
 		InterpretedSimulator sim = null;
 		try {
@@ -263,8 +263,9 @@ public class OptimizerConnector {
 			Set<Declaration> itDec = simh.getNumericStateValues().keySet();
 			for(Declaration d : itDec)
 			{
-				System.out.println(d.getName() + " = " +simh.getNumericStateValues().get(d) + System.lineSeparator());
+				System.out.println(d.getName() + " = " +simh.getNumericStateValues().get(d));
 			}
+			System.out.println(System.lineSeparator());
 		}
 		System.out.println("############################");
 		
@@ -362,7 +363,7 @@ public class OptimizerConnector {
 		boolean value = true;
 		// iterates through the components and compares the values of the
 		// declarations of the component
-		SamlLogger.SIMULATOR.info("Reached State -- Wanted State");
+//		SamlLogger.SIMULATOR.info("Reached State -- Wanted State");
 		Set<Component> components = choice.keySet();
 		
 		for(Component co : components)
@@ -372,7 +373,7 @@ public class OptimizerConnector {
 		
 			for(Declaration d : declarations)
 			{
-				SamlLogger.SIMULATOR.info(""+d.getName()+ ": " + state1.getNumericStateValues().get(d).intValue() +" -- "+ state2.getNumericStateValues().get(d).intValue());
+//				SamlLogger.SIMULATOR.info(""+d.getName()+ ": " + state1.getNumericStateValues().get(d).intValue() +" -- "+ state2.getNumericStateValues().get(d).intValue());
 			
 				// if there is no match, another NextStateAssignment has to be chosen in the decision
 				if(!(state1.getNumericStateValues().get(d).intValue() == state2.getNumericStateValues().get(d).intValue()))

@@ -20,8 +20,8 @@ public class StartForTesting {
 
 	public static void main(String[] args) throws SamlFabricationException {
 		// TODO Auto-generated method stub
-//		String filePath = "C:/Users/Matthias/Desktop/VECS/workspace/saml_elbtunnel/elbtunnel.saml";
-		String filePath = "src/testfiles/whiteboard_original.saml";
+		String filePath = "C:/Users/Matthias/Desktop/VECS/workspace/saml_elbtunnel/elbtunnel.saml";
+//		String filePath = "src/testfiles/whiteboard_original.saml";
 
 		File file = new File(filePath);
 		IParseHelper parseHelper = SamlParseHelper.getStandaloneInstance();
@@ -35,7 +35,7 @@ public class StartForTesting {
 			// TODO Auto-generated catch block
 			e.printStackTrace();
 		}
-		HazardPathCalculator calculator = new HazardPathCalculator(samlSystem, 20, 6);
+		HazardPathCalculator calculator = new HazardPathCalculator(samlSystem, 20, 2);
 		counterExample = calculator.getHazardPath();
 		assertNotNull(counterExample);
 		
@@ -44,12 +44,13 @@ public class StartForTesting {
 		OptimizerConnector connector = new OptimizerConnector(counterExample, system);
 		ProbabilityExtractor pEx = connector.getExtractor();
 		
-//		OptimizationResult result = connector.startOptimizer();
+		OptimizationResult result = connector.startOptimizer();
 		
 		double[] p = pEx.p();
+		Double[] ps = result.getOptimizedProbabilities();
 		
 		for(int i = 0; i < p.length; ++i){
-			System.out.println(p[i]);
+			System.out.println(p[i] + " -- " + ps[i]);
 		}
 		
 		System.exit(0);
