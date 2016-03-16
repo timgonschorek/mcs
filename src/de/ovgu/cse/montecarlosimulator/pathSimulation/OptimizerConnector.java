@@ -6,7 +6,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Set;
 
-import org.eclipse.emf.common.util.BasicEList;
 import org.eclipse.emf.common.util.EList;
 import org.eclipse.emf.ecore.EObject;
 
@@ -100,20 +99,17 @@ public class OptimizerConnector {
 			test += i + "    ";
 		}
 		SamlLogger.SIMULATOR.info(test);
-		//TODO:
-//############################################## vermute den Fehler hier! 
+
 		int maxHazard = PathHelper.getMaximumHazardPath(counterExamples);
 		int[][] pt = new int[counterExamples.size()][maxHazard];
 		for (int i = 0; i < counterExamples.size(); i++) {
 			SamlSystem newSystem = counterExamples.get(i).getSamlSystem();
 			e.initPvectors(newSystem);
-			EList<ProbabilisticAssignment> hazard = getProbAssignsOfHazard(counterExamples.get(i));
+			List<ProbabilisticAssignment> hazard = getProbAssignsOfHazard(counterExamples.get(i));
 			for (int j = 0; j < maxHazard; j++) {
 				if (j < hazard.size()) {
-					// TODO not working / errors
 					pt[i][j] = e.getProbAssignToIndex().get(hazard.get(j));
 				} else {
-					// TODO find or probability of self transition
 					pt[i][j] = pt[i][j-1];
 				}
 			}
@@ -184,7 +180,6 @@ public class OptimizerConnector {
 		for(int i = hazardLength-1; i >= 0; --i)
 		{
 			trace.add(sim.getCurrentState());
-			System.out.println(sim.getCurrentState());
 			
 			if(i == 1){
 				tempState = sim.getCurrentState();
@@ -218,7 +213,6 @@ public class OptimizerConnector {
 			trace.remove(0);
 		}
 		choice.clear();			
-		
 		return trace;
 	}
 
@@ -232,19 +226,10 @@ public class OptimizerConnector {
 	 * @param index
 	 * @return EList of probabilisticAssignment which were used in the hazardpath
 	 */
-	private EList<ProbabilisticAssignment> getProbAssignsOfHazard(NuSMVCounterExample counterExample) {
+	private List<ProbabilisticAssignment> getProbAssignsOfHazard(NuSMVCounterExample counterExample) {
 		// initialize InterpretedSimulator
 		SimulatorHistory simHist = counterExample.getHistory();
-		
-//		for(SimulatorHistoryState simh : simHist.getKnownStates())
-//		{
-//			Set<Declaration> itDec = simh.getNumericStateValues().keySet();
-//			for(Declaration d : itDec)
-//			{
-//				System.out.println(d.getName() + " = " +simh.getNumericStateValues().get(d) + System.lineSeparator());
-//			}
-//		}
-		
+				
 		InterpretedSimulator sim = null;
 		try {
 			sim = new InterpretedSimulator(counterExample.getSamlSystem());
@@ -273,7 +258,7 @@ public class OptimizerConnector {
 		//int hazardLength = sim.getHistory().getKnownStates().size();
 		int hazardLength = trace.size();
 		
-		EList<ProbabilisticAssignment> hazardProbAssigns = new BasicEList<ProbabilisticAssignment>();
+		List<ProbabilisticAssignment> hazardProbAssigns = new ArrayList<ProbabilisticAssignment>();
 
 		// set decision to execute the forward iteration through the hazard path
 		// and get the used probabilities
@@ -360,7 +345,6 @@ public class OptimizerConnector {
 	 * @return if the declarations of a state have the same values
 	 */
 	private boolean compareStates(SimulatorHistoryState state1, SimulatorHistoryState state2){
-		boolean value = true;
 		// iterates through the components and compares the values of the
 		// declarations of the component
 //		SamlLogger.SIMULATOR.info("Reached State -- Wanted State");
@@ -376,22 +360,18 @@ public class OptimizerConnector {
 //				SamlLogger.SIMULATOR.info(""+d.getName()+ ": " + state1.getNumericStateValues().get(d).intValue() +" -- "+ state2.getNumericStateValues().get(d).intValue());
 			
 				// if there is no match, another NextStateAssignment has to be chosen in the decision
-				if(!(state1.getNumericStateValues().get(d).intValue() == state2.getNumericStateValues().get(d).intValue()))
+				if(!(state1.getNumericValue(d).equals(state2.getNumericValue(d))))
 				{
 					
 					// chose the next one (just for the first failed comparation)
 					choice.put(co, choice.get(co) + 1);
 
 					// if one doesn't match, the output is false
-					value = false;
-
-					// if there is no match for one decl the others won't be
-					// looked at
-					break;
+					return false;
 				}
 			}
 		}
 
-		return value;
+		return true;
 	}
 }

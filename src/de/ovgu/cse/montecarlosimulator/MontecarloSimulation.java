@@ -3,6 +3,7 @@ package de.ovgu.cse.montecarlosimulator;
 import java.io.IOException;
 import java.lang.reflect.InvocationTargetException;
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ExecutionException;
@@ -10,14 +11,18 @@ import java.util.concurrent.ExecutionException;
 import de.ovgu.cse.montecarlosimulator.optimizer.OptimizationResult;
 import de.ovgu.cse.montecarlosimulator.pathSimulation.HazardPathCalculator;
 import de.ovgu.cse.montecarlosimulator.pathSimulation.OptimizerConnector;
+import de.ovgu.cse.montecarlosimulator.probgenerator.GeneratedProbabilityResult;
+import de.ovgu.cse.montecarlosimulator.probgenerator.ProbabilityGenerator;
 import de.ovgu.cse.montecarlosimulator.simulator.Sampler;
 import de.ovgu.cse.montecarlosimulator.simulator.SimulationResult;
+import de.ovgu.cse.montecarlosimulator.util.ProbabilityExtractor;
 import de.ovgu.cse.montecarlosimulator.util.SamlFileImportHelper;
 import de.ovgu.cse.vecs.saml.SamlSystem;
 import de.ovgu.cse.vecs.saml.exceptions.SamlException;
 import de.ovgu.cse.vecs.saml.exceptions.ValidationException;
 import de.ovgu.cse.vecs.saml.external.modelchecking.smv.nusmv.structure.NuSMVCounterExample;
 import de.ovgu.cse.vecs.saml.helper.SamlAstHelper;
+import de.ovgu.cse.vecs.saml.helper.SamlLogger;
 import de.ovgu.cse.vecs.saml.importer.exc.SamlFabricationException;
 import de.ovgu.cse.vecs.saml.saml.ProbabilisticAssignment;
 import de.ovgu.cse.vecs.saml.saml.Spec;
@@ -35,8 +40,9 @@ public class MontecarloSimulation {
 	private final int simulationLength;
 	private final int pathLength;
 	private final int maxHazardPathAmount;
+	private final double confidenceQuality;
 	private final boolean generatedProbRun;
-	
+
 	/**
 	 * 
 	 * @param filePath
@@ -54,7 +60,7 @@ public class MontecarloSimulation {
 	 * @throws NoSuchMethodException
 	 */
 	private MontecarloSimulation(String filePath, int simulationLength, int pathLength, boolean optimize,
-			int maxHazardPathAmount, boolean adjustedRun)
+			int maxHazardPathAmount, double confidenceQuality, boolean adjustedRun)
 			throws IOException, InterruptedException, ExecutionException, SamlException, NoSuchMethodException,
 			SecurityException, IllegalAccessException, IllegalArgumentException, InvocationTargetException,
 			SimulatorHistoryToShortException, NoDecisionStrategyException, IncompleteDecisionException {
@@ -63,8 +69,9 @@ public class MontecarloSimulation {
 		this.pathLength = pathLength;
 		this.maxHazardPathAmount = maxHazardPathAmount;
 		this.generatedProbRun = adjustedRun;
-		
-		if (optimize && !generatedProbRun) {
+		this.confidenceQuality = confidenceQuality;
+
+		if (optimize) {
 			OptimizationResult result = runOptimizer();
 			reviseAST(result);
 		}
@@ -76,16 +83,46 @@ public class MontecarloSimulation {
 			SimulatorHistoryToShortException, NoDecisionStrategyException, IncompleteDecisionException {
 		HazardPathCalculator calculator = new HazardPathCalculator(samlSystem, simulationLength, maxHazardPathAmount);
 		List<NuSMVCounterExample> counterExample = calculator.getHazardPath();
-		
+
 		OptimizerConnector connector = new OptimizerConnector(counterExample, samlSystem);
 		OptimizationResult result = connector.startOptimizer();
 		return result;
 	}
 
-	public List<SimulationResult> run() throws ValidationException {
+	public List<SimulationResult> run() throws ValidationException, SamlFabricationException {
+		if (generatedProbRun) {
+			return generateRun();
+		} else {
+			Sampler sampler = makeSampler();
+			return sampler.getResults();
+		}
+	}
+
+	private List<SimulationResult> generateRun() throws SamlFabricationException, ValidationException {
+		ProbabilityExtractor ex = new ProbabilityExtractor();
+		ex.initPvectors(samlSystem);
+		ProbabilityGenerator gen = new ProbabilityGenerator(ex.pv(), null, 0.1, null);
+		GeneratedProbabilityResult result = gen.calculateResult();
+		List<SimulationResult> results = new ArrayList<>();
+		
+		int i = 0;
+		for (Double[] probs : result.getProbabilities()) {
+			reviseAST(ex.getProbAssignToIndex(), probs);
+			Sampler sampler = makeSampler();
+			List<SimulationResult> simRes = sampler.getResults();
+			for (SimulationResult simr : simRes) {
+				i++;
+				SamlLogger.SIMULATOR.info(simr + System.lineSeparator() + "result nr: " + i);
+			}
+			results.addAll(simRes);
+		}
+		
+		return results;
+	}
+
+	private Sampler makeSampler() throws ValidationException {
 		List<Spec> specs = SamlAstHelper.collectAllOfType(samlSystem.getAst(), Spec.class);
-		Sampler sampler = new Sampler(samlSystem, simulationLength, pathLength, specs);
-		return sampler.getResults();
+		return new Sampler(samlSystem, simulationLength, pathLength, specs, confidenceQuality);
 	}
 
 	/**
@@ -96,10 +133,21 @@ public class MontecarloSimulation {
 	 * @throws SamlFabricationException
 	 */
 	private void reviseAST(OptimizationResult result) throws SamlFabricationException {
-		for (Map.Entry<ProbabilisticAssignment, Integer> entry : result.getProbassigns().entrySet()) {
+		reviseAST(result.getProbassigns(), result.getOptimizedProbabilities());
+	}
+	
+	/**
+	 * use setProbability function to revise old ast to ast with new
+	 * probabilities
+	 * 
+	 * @param result
+	 * @throws SamlFabricationException
+	 */
+	private void reviseAST(Map<ProbabilisticAssignment, Integer> probassigns, Double[] probs) throws SamlFabricationException {
+		for (Map.Entry<ProbabilisticAssignment, Integer> entry : probassigns.entrySet()) {
 			Integer i = entry.getValue();
 			ProbabilisticAssignment probassign = entry.getKey();
-			Double prob = result.getOptimizedProbabilities()[i];
+			Double prob = probs[i];
 			probassign.setModifiedProbability(BigDecimal.valueOf(prob));
 		}
 	}
@@ -111,6 +159,7 @@ public class MontecarloSimulation {
 		int pathLength = 20;
 		boolean optimize = true;
 		int maxHazardPathSize = 10;
+		double confidence = 0.975;
 
 		public Builder(String filePath) {
 			this.filePath = filePath;
@@ -142,9 +191,8 @@ public class MontecarloSimulation {
 			return this;
 		}
 		
-		public Builder setGeneratedProbRun() {
-			this.optimize = false;
-			this.generatedProbRun = true;
+		public Builder setGeneratedProbRun(boolean enableGen) {
+			this.generatedProbRun = enableGen;
 			return this;
 		}
 
@@ -156,6 +204,11 @@ public class MontecarloSimulation {
 		 */
 		public Builder setMaxHazardPathAmount(int maxHazardPathAmount) {
 			this.maxHazardPathSize = maxHazardPathAmount;
+			return this;
+		}
+
+		public Builder setConfidenceQuality(double confidence) {
+			this.confidence = confidence;
 			return this;
 		}
 
@@ -180,8 +233,8 @@ public class MontecarloSimulation {
 				throws NoSuchMethodException, SecurityException, IllegalAccessException, IllegalArgumentException,
 				InvocationTargetException, IOException, InterruptedException, ExecutionException, SamlException,
 				SimulatorHistoryToShortException, NoDecisionStrategyException, IncompleteDecisionException {
-			return new MontecarloSimulation(filePath, simulationLength, pathLength, optimize, maxHazardPathSize, 
-					generatedProbRun);
+			return new MontecarloSimulation(filePath, simulationLength, pathLength, optimize, maxHazardPathSize,
+					confidence, generatedProbRun);
 		}
 	}
 }

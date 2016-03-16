@@ -88,7 +88,7 @@ public class ProbabilityGenerator {
 
 		public ProbabilityGenerator build() {
 			extractor.initPvectors(system);
-			return new ProbabilityGenerator(extractor.pv(), extractor.probAssignToIndex, width, system);
+			return new ProbabilityGenerator(extractor.pv(), extractor.getProbAssignToIndex(), width, system);
 		}
 
 	}
