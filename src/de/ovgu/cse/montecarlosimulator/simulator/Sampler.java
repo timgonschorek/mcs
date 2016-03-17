@@ -14,6 +14,7 @@ import de.ovgu.cse.vecs.saml.exceptions.SamlException;
 import de.ovgu.cse.vecs.saml.exceptions.SamlTransformationException;
 import de.ovgu.cse.vecs.saml.exceptions.ValidationException;
 import de.ovgu.cse.vecs.saml.helper.SamlAstHelper;
+import de.ovgu.cse.vecs.saml.helper.SamlLogger;
 import de.ovgu.cse.vecs.saml.helper.ValueParseHelper;
 import de.ovgu.cse.vecs.saml.modification.translation.saml.SamlTranslator;
 import de.ovgu.cse.vecs.saml.saml.Comparison;
@@ -66,6 +67,9 @@ public class Sampler {
 			logPathResult(calc, path);
 			if (path.isSuccess())
 				paths.add(path);
+			if (i % 1000 == 0) {
+				SamlLogger.SIMULATOR.info("Finished " + i + " runs");
+			}
 		}
 		SimulationResult result = new SimulationResult(calc.getExpectedValue(), calc.getConfidenceInterval(), paths.size());
 		try {
