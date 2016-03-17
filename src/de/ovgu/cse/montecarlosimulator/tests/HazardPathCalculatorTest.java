@@ -15,6 +15,7 @@ import org.junit.Test;
 
 import de.ovgu.cse.montecarlosimulator.pathSimulation.HazardPathCalculator;
 import de.ovgu.cse.montecarlosimulator.pathSimulation.OptimizerConnector;
+import de.ovgu.cse.montecarlosimulator.util.MCConfigPathHelper;
 import de.ovgu.cse.montecarlosimulator.util.ProbabilityExtractor;
 import de.ovgu.cse.montecarlosimulator.optimizer.*;
 import de.ovgu.cse.vecs.saml.SamlSystem;
@@ -29,8 +30,13 @@ import de.ovgu.cse.vecs.saml.saml.Update;
 import de.ovgu.cse.vecs.saml.simulator.InterpretedSimulator;
 
 public class HazardPathCalculatorTest {
+	final String elbtunnel = MCConfigPathHelper.getElbtunnelPath("config.xml");
+	final String ffb = MCConfigPathHelper.getFFBPath("config.xml");
+	
 	static String filePath = "src/testfiles/whiteboard_original.saml";
-//	static String filePath = "C:/Users/Matthias/Desktop/VECS/workspace/saml_elbtunnel/elbtunnel.saml";
+	
+//	static String filePath = ffb;
+//	static String filePath = elbtunnel;
 
 	protected SamlSystem samlSystem;
 	protected static File file = new File(filePath);
@@ -40,8 +46,8 @@ public class HazardPathCalculatorTest {
 	List<NuSMVCounterExample> counterExample;
 	
 	public HazardPathCalculatorTest() throws IOException, SamlFabricationException {
+		
 		SamlSystem samlSystem = parseHelper.parseURI(file.toURI().toString());
-
 		HazardPathCalculator calculator = new HazardPathCalculator(samlSystem, 20, 2);
 		counterExample = calculator.getHazardPath();
 		assertNotNull(counterExample);

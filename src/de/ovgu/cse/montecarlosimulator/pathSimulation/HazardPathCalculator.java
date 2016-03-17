@@ -19,7 +19,6 @@ import de.ovgu.cse.vecs.saml.external.modelchecking.smv.nuxmv.NuXMVAdaptor;
 import de.ovgu.cse.vecs.saml.helper.ConfigPathHelper;
 import de.ovgu.cse.vecs.saml.helper.SamlLogger;
 import de.ovgu.cse.vecs.saml.importer.exc.SamlFabricationException;
-import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistoryState;
 
 /**
  * Simple calculator class that runs bounded model checking on current
@@ -76,6 +75,8 @@ public class HazardPathCalculator {
 				break;
 			}
 			samlSystem = counterExample.getSamlSystem();
+			
+			
 			SpecRevisor.reviseAst(counterExample, samlSystem);
 			rtn.add(counterExample);
 			SamlLogger.SIMULATOR.info("Counterexample found. Now " + i + " Counterexamples found");
@@ -129,8 +130,8 @@ public class HazardPathCalculator {
 				throw new SamlTrueResultException(currentResult);
 			}
 		}
-		SimulatorHistoryState newLastState = counterExample.getHistory().newState();
-		newLastState.putStateValue(newLastState.getPreviousState().getNumericStateValues());
+//		SimulatorHistoryState newLastState = counterExample.getHistory().newState();
+//		newLastState.putStateValue(newLastState.getPreviousState().getNumericStateValues());
 		return counterExample;
 	}
 
@@ -146,6 +147,8 @@ public class HazardPathCalculator {
 	private String runBMC() throws SamlException, InterruptedException, ExecutionException {
 		final String[] options = { "-bmc", "-bmc_length", String.valueOf(pathLength) };
 		final ModelCheckingTool checkingTool = new ModelCheckingTool(new NuXMVAdaptor(nusmvPath, options, false));
-		return checkingTool.performTranslationAndModelCheck(samlSystem).get().getResult();
+		String result = checkingTool.performTranslationAndModelCheck(samlSystem).get().getResult();
+		System.out.println(result);
+		return result;
 	}
 }

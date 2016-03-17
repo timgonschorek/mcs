@@ -45,8 +45,9 @@ public class DecisionForForwardIteration implements DecisionStrategy {
 			Component component = entry.getKey();
 
 			actualComponent.add(component);
-			List<ProbabilisticAssignment> probAssigns = filterValidAssignments(EcoreUtil2.getAllContentsOfType(curUpdate,
-					ProbabilisticAssignment.class));
+			List<ProbabilisticAssignment> allProbAssignments = EcoreUtil2.getAllContentsOfType(curUpdate, ProbabilisticAssignment.class);
+			List<ProbabilisticAssignment> probAssigns = filterValidAssignments(allProbAssignments);
+//			List<ProbabilisticAssignment> probAssigns = allProbAssignments;
 			returnDecision.putComponentAssignments(component,
 					probAssigns.get(choice.get(component)).getNextStateAssignments());
 		}
@@ -65,7 +66,7 @@ public class DecisionForForwardIteration implements DecisionStrategy {
 	private List<ProbabilisticAssignment> filterValidAssignments(List<ProbabilisticAssignment> allProbAssignments) {
 		List<ProbabilisticAssignment> validAssignments = new ArrayList<>();
 		for(ProbabilisticAssignment probAssignment : allProbAssignments) {
-			if(probAssignment.getProbability() != null) {
+			if(probAssignment.getNextStateAssignments().getNextStateAssignment().size() > 0) {
 				validAssignments.add(probAssignment);
 			}
 		}

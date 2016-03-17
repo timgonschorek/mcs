@@ -1,9 +1,11 @@
 package de.ovgu.cse.montecarlosimulator.pathSimulation;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map.Entry;
 import java.util.Set;
 
 import org.eclipse.emf.common.util.EList;
@@ -23,7 +25,6 @@ import de.ovgu.cse.vecs.saml.saml.ProbabilisticAssignment;
 import de.ovgu.cse.vecs.saml.simulator.InterpretedSimulator;
 import de.ovgu.cse.vecs.saml.simulator.decision.Decision;
 import de.ovgu.cse.vecs.saml.simulator.decision.IncompleteDecisionException;
-import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistory;
 import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistoryState;
 import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistoryToShortException;
 
@@ -145,6 +146,7 @@ public class OptimizerConnector {
 
 		ISTO.setPt(pt);
 		ISTO.setMaxiter(22);
+		ISTO.setepsF(1e-200);
 		ISTO.checkinput();
 		ISTO.ExcuteCalculation();
 
@@ -227,16 +229,15 @@ public class OptimizerConnector {
 	 * @return EList of probabilisticAssignment which were used in the hazardpath
 	 */
 	private List<ProbabilisticAssignment> getProbAssignsOfHazard(NuSMVCounterExample counterExample) {
-		// initialize InterpretedSimulator
-		SimulatorHistory simHist = counterExample.getHistory();
-				
+		
+		// initialize InterpretedSimulator				
 		InterpretedSimulator sim = null;
 		try {
 			sim = new InterpretedSimulator(counterExample.getSamlSystem());
 		} catch (ValidationException e1) {
 			e1.printStackTrace();
 		}
-		sim.setHistory(simHist);
+		sim.setHistory(counterExample.getHistory());
 		
 
 		// get the States of the Hazard path (history did not work as expected)
@@ -245,10 +246,9 @@ public class OptimizerConnector {
 		System.out.println("############################");
 		for(SimulatorHistoryState simh : trace)
 		{
-			Set<Declaration> itDec = simh.getNumericStateValues().keySet();
-			for(Declaration d : itDec)
+			for(Entry<Declaration, BigDecimal> d : simh.getNumericStateValues().entrySet())
 			{
-				System.out.println(d.getName() + " = " +simh.getNumericStateValues().get(d));
+				System.out.println(d.getKey().getName() + " = " + d.getValue());
 			}
 			System.out.println(System.lineSeparator());
 		}
@@ -273,7 +273,6 @@ public class OptimizerConnector {
 			
 			// init choice with the Components and the default choiceValue
 			Set<Component> itComp = sim.getActiveUpdates().keySet();
-			SamlLogger.SIMULATOR.info("size: " + itComp.size());
 			for (Component c : itComp) 
 			{
 				choice.put(c, 0);
@@ -297,9 +296,9 @@ public class OptimizerConnector {
 				// if the reached state is not the one which is in the hazard path, choice will be adapted by compareStates
 				if(!compareStates(sim.getCurrentState(), trace.get(i+1)))
 				{
-
+					
 					dffI.clearComponentList();
-					SamlLogger.SIMULATOR.info("_-_failed_-_");
+					SamlLogger.SIMULATOR.info("####_-_failed_-_####");
 
 					// go back, try with new choices
 					try {
@@ -348,6 +347,7 @@ public class OptimizerConnector {
 		// iterates through the components and compares the values of the
 		// declarations of the component
 //		SamlLogger.SIMULATOR.info("Reached State -- Wanted State");
+		boolean value = true;
 		Set<Component> components = choice.keySet();
 		
 		for(Component co : components)
@@ -357,21 +357,23 @@ public class OptimizerConnector {
 		
 			for(Declaration d : declarations)
 			{
-//				SamlLogger.SIMULATOR.info(""+d.getName()+ ": " + state1.getNumericStateValues().get(d).intValue() +" -- "+ state2.getNumericStateValues().get(d).intValue());
 			
 				// if there is no match, another NextStateAssignment has to be chosen in the decision
 				if(!(state1.getNumericValue(d).equals(state2.getNumericValue(d))))
 				{
+					// output the wrong 
+					SamlLogger.SIMULATOR.info(""+d.getName()+ ": " + state1.getNumericStateValues().get(d).intValue() +" -- "+ state2.getNumericStateValues().get(d).intValue());
 					
-					// chose the next one (just for the first failed comparation)
+					// chose the next one
 					choice.put(co, choice.get(co) + 1);
 
 					// if one doesn't match, the output is false
-					return false;
+					value = false;
+					break;
 				}
 			}
 		}
 
-		return true;
+		return value;
 	}
 }
