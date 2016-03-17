@@ -11,6 +11,7 @@ import java.util.Set;
 
 import org.eclipse.emf.common.util.EList;
 import org.eclipse.xtext.EcoreUtil2;
+import org.junit.BeforeClass;
 import org.junit.Test;
 
 import de.ovgu.cse.montecarlosimulator.pathSimulation.HazardPathCalculator;
@@ -30,26 +31,26 @@ import de.ovgu.cse.vecs.saml.saml.Update;
 import de.ovgu.cse.vecs.saml.simulator.InterpretedSimulator;
 
 public class HazardPathCalculatorTest {
-	final String elbtunnel = MCConfigPathHelper.getElbtunnelPath("config.xml");
-	final String ffb = MCConfigPathHelper.getFFBPath("config.xml");
+	final static String elbtunnel = MCConfigPathHelper.getElbtunnelPath("config.xml");
+	final static String ffb = MCConfigPathHelper.getFFBPath("config.xml");
 	
-	static String filePath = "src/testfiles/whiteboard_original.saml";
+//	static String filePath = "src/testfiles/whiteboard_original.saml";
 	
-//	static String filePath = ffb;
-//	static String filePath = elbtunnel;
+	static String filePath = ffb;
+	//static String filePath = elbtunnel;
 
-	protected SamlSystem samlSystem;
+	protected static SamlSystem samlSystem;
 	protected static File file = new File(filePath);
 	protected StateMachine ast;
 	protected InterpretedSimulator simulator;
 	private static IParseHelper parseHelper = SamlParseHelper.getStandaloneInstance();
-	List<NuSMVCounterExample> counterExample;
+	static List<NuSMVCounterExample> counterExample;
 	
-	public HazardPathCalculatorTest() throws IOException, SamlFabricationException {
-		
-		SamlSystem samlSystem = parseHelper.parseURI(file.toURI().toString());
-		HazardPathCalculator calculator = new HazardPathCalculator(samlSystem, 20, 2);
+	@BeforeClass
+	public static void setUp() throws SamlFabricationException, IOException {
+		HazardPathCalculator calculator = new HazardPathCalculator(parseHelper.parseURI(file.toURI().toString()), 100, 2);
 		counterExample = calculator.getHazardPath();
+		samlSystem = counterExample.get(0).getSamlSystem();
 		assertNotNull(counterExample);
 	}
 	
