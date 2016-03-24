@@ -22,7 +22,7 @@ public class OptimizationResult extends AdjustedProbabilitySystemResult{
 	public List<Double[]> getProbabilities() {
 		List<Double[]> res = new ArrayList<>();
 		res.add(probabilities);
-		return new ArrayList<>();
+		return res;
 	}
 	
 	public Double[] getOptimizedProbabilities() {

@@ -40,14 +40,12 @@ public class StartForTesting {
 			// TODO Auto-generated catch block
 			e.printStackTrace();
 		}
-		HazardPathCalculator calculator = new HazardPathCalculator(samlSystem, 20, 2);
+		HazardPathCalculator calculator = new HazardPathCalculator(samlSystem, 100, 2);
 		
 		System.out.println("CounterExample: \n");
 		
 		counterExample = calculator.getHazardPath();
 		assertNotNull(counterExample);
-		
-
 		
 		SamlSystem system = counterExample.get(0).getSamlSystem();
 		
