@@ -5,30 +5,23 @@ import static org.junit.Assert.assertNotNull;
 import java.io.File;
 import java.io.IOException;
 
-import org.junit.Before;
 import org.junit.BeforeClass;
 
 import de.ovgu.cse.montecarlosimulator.pathSimulation.HazardPathCalculator;
 import de.ovgu.cse.montecarlosimulator.pathSimulation.OptimizerConnector;
-import de.ovgu.cse.montecarlosimulator.util.MCConfigPathHelper;
 import de.ovgu.cse.vecs.saml.importer.exc.SamlFabricationException;
 
-
-public class testConnectorElbtunnel extends HazardPathCalculatorTest{
+public class ConnectorWhiteboardTest extends HazardPathCalculatorTest{
 	
-	final static String elbtunnel = MCConfigPathHelper.getElbtunnelPath("config.xml");
+	static String filePath = "src/testfiles/whiteboard_original.saml";
 	
 	@BeforeClass
-	public static void setFilePath(){
-		file = new File(elbtunnel);
-	}
-	
-	@Before
-	public void setUp(){
+	public static void setUp(){
+		file = new File(filePath);
 		
 		HazardPathCalculator calculator;
 		try {
-			calculator = new HazardPathCalculator(parseHelper.parseURI(file.toURI().toString()), 100, 2);
+			calculator = new HazardPathCalculator(parseHelper.parseURI(file.toURI().toString()), 20, 11);
 			counterExample = calculator.getHazardPath();
 		} catch (IOException e) {
 			// TODO Auto-generated catch block
@@ -45,5 +38,4 @@ public class testConnectorElbtunnel extends HazardPathCalculatorTest{
 		samlSystem = counterExample.get(0).getSamlSystem();
 		assertNotNull(counterExample);
 	}
-	
 }

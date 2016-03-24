@@ -5,7 +5,6 @@ import static org.junit.Assert.assertNotNull;
 import java.io.File;
 import java.io.IOException;
 
-import org.junit.Before;
 import org.junit.BeforeClass;
 
 import de.ovgu.cse.montecarlosimulator.pathSimulation.HazardPathCalculator;
@@ -13,16 +12,12 @@ import de.ovgu.cse.montecarlosimulator.pathSimulation.OptimizerConnector;
 import de.ovgu.cse.montecarlosimulator.util.MCConfigPathHelper;
 import de.ovgu.cse.vecs.saml.importer.exc.SamlFabricationException;
 
-public class testConnectorFFB extends HazardPathCalculatorTest{
+public class ConnectorFFBTest extends HazardPathCalculatorTest{
 	final static String ffb = MCConfigPathHelper.getFFBPath("config.xml");
 	
 	@BeforeClass
-	public static void setFilePath(){
+	public static void setUp(){
 		file = new File(ffb);
-	}
-	
-	@Before
-	public void setUp(){
 		
 		HazardPathCalculator calculator;
 		try {
