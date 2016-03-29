@@ -101,15 +101,15 @@ public class OptimizerConnector {
 
 		int maxHazard = PathHelper.getMaximumHazardPath(counterExamples);
 		int[][] pt = new int[counterExamples.size()][maxHazard];
-		for (int i = 0; i < counterExamples.size(); i++) {
-			SamlSystem newSystem = counterExamples.get(i).getSamlSystem();
+		for (int counterExampleIndex = 0; counterExampleIndex < counterExamples.size(); counterExampleIndex++) {
+			SamlSystem newSystem = counterExamples.get(counterExampleIndex).getSamlSystem();
 			e.initPvectors(newSystem);
-			List<ProbabilisticAssignment> hazard = getProbAssignsOfHazard(counterExamples.get(i));
-			for (int j = 0; j < maxHazard; j++) {
-				if (j < hazard.size()) {
-					pt[i][j] = e.getProbAssignToIndex().get(hazard.get(j));
+			List<ProbabilisticAssignment> hazard = getProbAssignsOfHazard(counterExamples.get(counterExampleIndex));
+			for (int stateIndex = 0; stateIndex < maxHazard; stateIndex++) {
+				if (stateIndex < hazard.size()) {
+					pt[counterExampleIndex][stateIndex] = e.getProbAssignToIndex().get(hazard.get(stateIndex));
 				} else {
-					pt[i][j] = pt[i][j-1];
+					pt[counterExampleIndex][stateIndex] = pt[counterExampleIndex][stateIndex-1];
 				}
 			}
 		}

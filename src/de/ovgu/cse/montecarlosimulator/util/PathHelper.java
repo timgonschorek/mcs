@@ -13,6 +13,6 @@ public class PathHelper {
 				max = states;
 			}
 		}
-		return max;
+		return max - 1;
 	}
 }
