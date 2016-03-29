@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
@@ -17,6 +18,7 @@ import de.ovgu.cse.montecarlosimulator.util.SamlUtil;
 import de.ovgu.cse.vecs.saml.exceptions.ValidationException;
 import de.ovgu.cse.vecs.saml.external.modelchecking.smv.nusmv.structure.NuSMVCounterExample;
 import de.ovgu.cse.vecs.saml.helper.SamlAstHelper;
+import de.ovgu.cse.vecs.saml.helper.SamlLogger;
 import de.ovgu.cse.vecs.saml.saml.Component;
 import de.ovgu.cse.vecs.saml.saml.Declaration;
 import de.ovgu.cse.vecs.saml.saml.ProbabilisticAssignment;
@@ -41,9 +43,10 @@ import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistoryToShortException;
  * OptimizerConnector
  * 
  * @author Philipp Bergt
+ * @param <X>
  *
  */
-public class ProbAssignmentCalculator {
+public class ProbAssignmentCalculator<X> {
 
 	final NuSMVCounterExample counterExample;
 	final Simulator simulator;
@@ -70,11 +73,12 @@ public class ProbAssignmentCalculator {
 	 * @return assignments keyed to simulation step
 	 */
 	public Multimap<Integer, ProbabilisticAssignment> calculate() {
-		final List<SimulatorHistoryState> states = getAllStates(counterExample.getHistory());
+		final List<SimulatorHistoryState> hazardPath = getAllStates(counterExample.getHistory());
 		// skip first state
-		for (int i = 1; i < states.size(); i++) {
+		for (int i = 1; i < hazardPath.size(); i++) {
 			try {
-				if (!simulateToState(states.get(i))) {
+				SimulatorHistoryState desiredState = hazardPath.get(i);
+				if (!simulateToState(desiredState)) {
 					throw new RuntimeException();
 				}
 			} catch (NoDecisionStrategyException 
@@ -91,6 +95,7 @@ public class ProbAssignmentCalculator {
 	/**
 	 * Simulates back and forth until specified {@link SimulatorHistoryState} is
 	 * found.
+	 * @param <V>
 	 * 
 	 * @param simulator
 	 * @param desiredState
@@ -99,13 +104,16 @@ public class ProbAssignmentCalculator {
 	 * @throws IncompleteDecisionException
 	 * @throws SimulatorHistoryToShortException
 	 */
-	private boolean simulateToState(SimulatorHistoryState desiredState)
+	private <V> boolean simulateToState(SimulatorHistoryState desiredState)
 			throws NoDecisionStrategyException, IncompleteDecisionException, SimulatorHistoryToShortException {
 		if (simulate(desiredState)) {
 			return true;
 		}
+		simulator.back();
 		// skip one step because of decision init
 		for (int i = 1; i < getMaxAssignmentSize(simulator.getActiveUpdates().values()); i++) {
+			SamlLogger.ALL.info("i: " + i + " to max: " + getMaxAssignmentSize(simulator.getActiveUpdates().values()));
+			HashMap<Declaration, BigDecimal> map = desiredState.getNumericStateValues();
 			if (simulate(desiredState)) {
 				return true;
 			}
@@ -128,6 +136,7 @@ public class ProbAssignmentCalculator {
 	private boolean simulate(SimulatorHistoryState desiredState)
 			throws NoDecisionStrategyException, IncompleteDecisionException {
 		simulator.next();
+		SamlLogger.ALL.info("Trace: " + simulator.getCurrentState().getTrace());
 		return hasReached(desiredState);
 	}
 

@@ -27,7 +27,8 @@ public class DecisionForwardIteration implements DecisionStrategy {
 		}
 		final Decision decision = new Decision();
 		for (Entry<Component, Update> entry : activeUpdates.entrySet()) {
-			NextStateAssignments nextAssignments = selectedAssignments.get(entry.getValue()).getNextStateAssignments();
+			ProbabilisticAssignment assign = selectedAssignments.get(entry.getKey());
+			NextStateAssignments nextAssignments = assign.getNextStateAssignments();
 			decision.putComponentAssignments(entry.getKey(), nextAssignments);
 		}
 		return decision;
@@ -42,9 +43,7 @@ public class DecisionForwardIteration implements DecisionStrategy {
 	 */
 	private void initFirstAssignments(Collection<Update> updates) {
 		for (Update update : updates) {
-			List<ProbabilisticAssignment> probs = EcoreUtil2.getAllContentsOfType(update,
-					ProbabilisticAssignment.class);
-			ProbabilisticAssignment firstAssign = SamlUtil.filterAssignments(probs).get(0);
+			ProbabilisticAssignment firstAssign = SamlUtil.getFilteredProbs(update).get(0);
 			Component component = (Component) update.eContainer().eContainer();
 			selectedAssignments.put(component, firstAssign);
 		}

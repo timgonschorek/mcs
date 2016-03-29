@@ -21,7 +21,7 @@ public class ConnectorWhiteboardTest extends HazardPathCalculatorTest{
 		
 		HazardPathCalculator calculator;
 		try {
-			calculator = new HazardPathCalculator(parseHelper.parseURI(file.toURI().toString()), 20, 11);
+			calculator = new HazardPathCalculator(parseHelper.parseURI(file.toURI().toString()), 20, 5);
 			counterExample = calculator.getHazardPath();
 		} catch (IOException e) {
 			// TODO Auto-generated catch block
