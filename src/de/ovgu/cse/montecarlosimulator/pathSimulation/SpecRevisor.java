@@ -49,7 +49,6 @@ public class SpecRevisor {
 		
 		List<Expression> stateList = new ArrayList<>();
 		List<SimulatorHistoryState> trace = counterExample.getHistory().getCurrentState().getTrace();
-		System.out.println("size: " + counterExample.getHistory().getKnownStates().size());
 		
 		for (int j=0; j<counterExample.getHistory().getKnownStates().size(); j++) {
 			SimulatorHistoryState state = trace.get(j);
@@ -95,7 +94,6 @@ public class SpecRevisor {
 		Expression declCNF = SamlFactoryHelper.createCNF(declerationList);
 		prevNext.setFormula(declCNF);
 		
-		System.out.println("debug");
 		stateList.add(next);
 	}
 

@@ -38,6 +38,9 @@ public class ProbabilityExtractor {
 	private int transitionCount = 0;
 	
 	public int getTransitionCount(){
+		if(transitionCount == 0){
+			throw new IllegalArgumentException("TransitionCount not set!");
+		}
 		return transitionCount;
 	}
 	

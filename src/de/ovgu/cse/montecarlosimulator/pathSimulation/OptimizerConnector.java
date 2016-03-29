@@ -21,6 +21,7 @@ import de.ovgu.cse.vecs.saml.external.modelchecking.smv.nusmv.structure.NuSMVCou
 import de.ovgu.cse.vecs.saml.helper.SamlLogger;
 import de.ovgu.cse.vecs.saml.saml.Component;
 import de.ovgu.cse.vecs.saml.saml.Declaration;
+import de.ovgu.cse.vecs.saml.saml.EnumerationElement;
 import de.ovgu.cse.vecs.saml.saml.ProbabilisticAssignment;
 import de.ovgu.cse.vecs.saml.simulator.InterpretedSimulator;
 import de.ovgu.cse.vecs.saml.simulator.decision.Decision;
@@ -53,9 +54,6 @@ public class OptimizerConnector {
 		probAssignToIndex = e.getProbAssignToIndex();
 	}
 	
-	public HashMap<Component, Integer> getChoice(){
-		return choice;
-	}
 	
 	public HashMap<ProbabilisticAssignment, Integer> getProbAssignToIndex(){
 		return probAssignToIndex;
@@ -204,6 +202,7 @@ public class OptimizerConnector {
 		
 		// init choice with the Components and the default choiceValue
 		Set<Component> itComp = sim.getActiveUpdates().keySet();
+		
 		for(Component c : itComp)
 		{
 			choice.put(c, 0);
@@ -214,7 +213,7 @@ public class OptimizerConnector {
 		if(compareStates(trace.get(0), tempState)){
 			trace.remove(0);
 		}
-		choice.clear();			
+		choice.clear();		
 		return trace;
 	}
 
@@ -346,23 +345,45 @@ public class OptimizerConnector {
 	private boolean compareStates(SimulatorHistoryState state1, SimulatorHistoryState state2){
 		// iterates through the components and compares the values of the
 		// declarations of the component
-//		SamlLogger.SIMULATOR.info("Reached State -- Wanted State");
+		SamlLogger.SIMULATOR.info("Reached State -- Wanted State");
+		
 		boolean value = true;
 		Set<Component> components = choice.keySet();
 		
 		for(Component co : components)
 		{
-
+			
+			// The Init component is not contained in in the state of the simulator
+			if(co.getName().equals("__INITCOMP__")){
+				continue;
+			}
 			EList<Declaration> declarations = co.getContent().getDeclaration();
 		
 			for(Declaration d : declarations)
-			{
-			
+			{	
+								
+				if((state1.getNumericValue(d) == null || state2.getNumericValue(d) == null)){
+//					SamlLogger.SIMULATOR.info("A Numeric Value is null.");
+					// if there is no match, another NextStateAssignment has to be chosen in the decision
+					if(!(state1.getEnumValue(d).equals(state2.getEnumValue(d))))
+					{
+						// output the wrong 
+						SamlLogger.SIMULATOR.info("Fail: "+d.getName()+ ": " + state1.getEnumValue(d) +" -- "+ state2.getEnumValue(d));
+						
+						// chose the next one
+						choice.put(co, choice.get(co) + 1);
+
+						// if one doesn't match, the output is false
+						value = false;
+						break;
+					}
+					
+				}
 				// if there is no match, another NextStateAssignment has to be chosen in the decision
-				if(!(state1.getNumericValue(d).equals(state2.getNumericValue(d))))
+				else if(!(state1.getNumericValue(d).equals(state2.getNumericValue(d))))
 				{
 					// output the wrong 
-					SamlLogger.SIMULATOR.info(""+d.getName()+ ": " + state1.getNumericStateValues().get(d).intValue() +" -- "+ state2.getNumericStateValues().get(d).intValue());
+					SamlLogger.SIMULATOR.info("Fail: "+d.getName()+ ": " + state1.getNumericValue(d) +" -- "+ state2.getNumericValue(d));
 					
 					// chose the next one
 					choice.put(co, choice.get(co) + 1);
