@@ -1,28 +1,25 @@
 package de.ovgu.cse.montecarlosimulator.tests;
 
-import static org.junit.Assert.*;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 import java.io.File;
-
 import java.util.HashMap;
 import java.util.List;
 import java.util.Set;
 
-import org.eclipse.emf.common.util.EList;
-import org.eclipse.xtext.EcoreUtil2;
 import org.junit.Test;
 
+import de.ovgu.cse.montecarlosimulator.optimizer.OptimizationResult;
 import de.ovgu.cse.montecarlosimulator.pathSimulation.OptimizerConnector;
 import de.ovgu.cse.montecarlosimulator.util.ProbabilityExtractor;
-import de.ovgu.cse.montecarlosimulator.optimizer.*;
 import de.ovgu.cse.vecs.saml.SamlSystem;
 import de.ovgu.cse.vecs.saml.external.modelchecking.smv.nusmv.structure.NuSMVCounterExample;
 import de.ovgu.cse.vecs.saml.helper.parsing.IParseHelper;
 import de.ovgu.cse.vecs.saml.helper.parsing.SamlParseHelper;
-import de.ovgu.cse.vecs.saml.saml.Component;
 import de.ovgu.cse.vecs.saml.saml.ProbabilisticAssignment;
 import de.ovgu.cse.vecs.saml.saml.StateMachine;
-import de.ovgu.cse.vecs.saml.saml.Update;
 import de.ovgu.cse.vecs.saml.simulator.InterpretedSimulator;
 
 abstract public class HazardPathCalculatorTest {
@@ -32,7 +29,7 @@ abstract public class HazardPathCalculatorTest {
 	protected StateMachine ast;
 	protected InterpretedSimulator simulator;
 	protected static IParseHelper parseHelper = SamlParseHelper.getStandaloneInstance();
-	List<NuSMVCounterExample> counterExample;
+	static List<NuSMVCounterExample> counterExample;
 	protected static OptimizationResult result;
 	protected static OptimizerConnector connector;
 	protected static ProbabilityExtractor pEx;

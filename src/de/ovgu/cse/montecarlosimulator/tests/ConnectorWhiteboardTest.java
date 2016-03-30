@@ -5,28 +5,23 @@ import static org.junit.Assert.assertNotNull;
 import java.io.File;
 import java.io.IOException;
 
-import org.junit.Before;
 import org.junit.BeforeClass;
 
 import de.ovgu.cse.montecarlosimulator.pathSimulation.HazardPathCalculator;
 import de.ovgu.cse.montecarlosimulator.pathSimulation.OptimizerConnector;
-import de.ovgu.cse.montecarlosimulator.util.MCConfigPathHelper;
 import de.ovgu.cse.vecs.saml.importer.exc.SamlFabricationException;
 
-public class testConnectorFFB extends HazardPathCalculatorTest{
-	final static String ffb = MCConfigPathHelper.getFFBPath("config.xml");
+public class ConnectorWhiteboardTest extends HazardPathCalculatorTest{
+	
+	static String filePath = "src/testfiles/whiteboard_original.saml";
 	
 	@BeforeClass
-	public static void setFilePath(){
-		file = new File(ffb);
-	}
-	
-	@Before
-	public void setUp(){
+	public static void setUp(){
+		file = new File(filePath);
 		
 		HazardPathCalculator calculator;
 		try {
-			calculator = new HazardPathCalculator(parseHelper.parseURI(file.toURI().toString()), 100, 2);
+			calculator = new HazardPathCalculator(parseHelper.parseURI(file.toURI().toString()), 20, 5);
 			counterExample = calculator.getHazardPath();
 		} catch (IOException e) {
 			// TODO Auto-generated catch block
