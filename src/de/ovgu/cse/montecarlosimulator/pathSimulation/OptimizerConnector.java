@@ -1,11 +1,9 @@
 package de.ovgu.cse.montecarlosimulator.pathSimulation;
 
-import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Map.Entry;
 import java.util.Set;
 
 import org.eclipse.emf.common.util.EList;
@@ -21,7 +19,6 @@ import de.ovgu.cse.vecs.saml.external.modelchecking.smv.nusmv.structure.NuSMVCou
 import de.ovgu.cse.vecs.saml.helper.SamlLogger;
 import de.ovgu.cse.vecs.saml.saml.Component;
 import de.ovgu.cse.vecs.saml.saml.Declaration;
-import de.ovgu.cse.vecs.saml.saml.EnumerationElement;
 import de.ovgu.cse.vecs.saml.saml.ProbabilisticAssignment;
 import de.ovgu.cse.vecs.saml.simulator.InterpretedSimulator;
 import de.ovgu.cse.vecs.saml.simulator.decision.Decision;
@@ -206,6 +203,7 @@ public class OptimizerConnector {
 		for(Component c : itComp)
 		{
 			choice.put(c, 0);
+			SamlLogger.SIMULATOR.info("Doubled Init-State removed");
 		}
 		
 		// check if the first 2 states are identical -> if yes one is removed and the original simulator 
@@ -223,7 +221,6 @@ public class OptimizerConnector {
 	 * {@link #compareStates(SimulatorHistoryState, SimulatorHistoryState, HashMap)}
 	 * is used for the adjustment of the used NextStateAssignments in the
 	 * DecisionStrategy and to compare states
-	 * @param startAt
 	 * @param index
 	 * @return EList of probabilisticAssignment which were used in the hazardpath
 	 */
@@ -242,16 +239,16 @@ public class OptimizerConnector {
 		// get the States of the Hazard path (history did not work as expected)
 		List<SimulatorHistoryState> trace = getTrace(sim);
 		
-		System.out.println("############################");
-		for(SimulatorHistoryState simh : trace)
-		{
-			for(Entry<Declaration, BigDecimal> d : simh.getNumericStateValues().entrySet())
-			{
-				System.out.println(d.getKey().getName() + " = " + d.getValue());
-			}
-			System.out.println(System.lineSeparator());
-		}
-		System.out.println("############################");
+//		System.out.println("############################");
+//		for(SimulatorHistoryState simh : trace)
+//		{
+//			for(Entry<Declaration, BigDecimal> d : simh.getNumericStateValues().entrySet())
+//			{
+//				System.out.println(d.getKey().getName() + " = " + d.getValue());
+//			}
+//			System.out.println(System.lineSeparator());
+//		}
+//		System.out.println("############################");
 		
 		// get the length of the hazard path
 		//int hazardLength = sim.getHistory().getKnownStates().size();
@@ -345,7 +342,7 @@ public class OptimizerConnector {
 	private boolean compareStates(SimulatorHistoryState state1, SimulatorHistoryState state2){
 		// iterates through the components and compares the values of the
 		// declarations of the component
-		SamlLogger.SIMULATOR.info("Reached State -- Wanted State");
+//		SamlLogger.SIMULATOR.info("Reached State -- Wanted State");
 		
 		boolean value = true;
 		Set<Component> components = choice.keySet();
