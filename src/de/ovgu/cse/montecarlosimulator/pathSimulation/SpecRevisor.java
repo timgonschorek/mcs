@@ -1,15 +1,19 @@
 package de.ovgu.cse.montecarlosimulator.pathSimulation;
 
+import java.io.IOException;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map.Entry;
 
 import de.ovgu.cse.vecs.saml.SamlSystem;
+import de.ovgu.cse.vecs.saml.exceptions.SamlAstNotAvailable;
+import de.ovgu.cse.vecs.saml.exceptions.SamlTransformationException;
 import de.ovgu.cse.vecs.saml.external.modelchecking.smv.nusmv.structure.NuSMVCounterExample;
 import de.ovgu.cse.vecs.saml.helper.SamlAstHelper;
 import de.ovgu.cse.vecs.saml.helper.SamlFactoryHelper;
 import de.ovgu.cse.vecs.saml.importer.exc.SamlFabricationException;
+import de.ovgu.cse.vecs.saml.modification.translation.saml.SamlTranslator;
 import de.ovgu.cse.vecs.saml.saml.Comparison;
 import de.ovgu.cse.vecs.saml.saml.Declaration;
 import de.ovgu.cse.vecs.saml.saml.Expression;
@@ -47,21 +51,46 @@ public class SpecRevisor {
 		Expression cnt = samlSystem.getAst().getSpec().get(0).getContent();
 		or.setLeft(cnt);
 		
-		List<Expression> stateList = new ArrayList<>();
+		
+		
 		List<SimulatorHistoryState> trace = counterExample.getHistory().getCurrentState().getTrace();
 		
-		for (int j=0; j<counterExample.getHistory().getKnownStates().size(); j++) {
-			SimulatorHistoryState state = trace.get(j);
-			if (j > 0) {
-				extractState(stateList, j, state);
-			}
-		}
+		List<Expression> stateList = extractStateList(counterExample, trace);
 		Spec newCont = counterExample.getSamlSystem().getAst().getSpec().get(0);
 		handleHazard(counterExample, newCont.getContent(), stateList);
 		Expression cnf = SamlFactoryHelper.createCNF(stateList);		
 		or.setRight(cnf);
 		
+		
+		
 		samlSystem.getAst().getSpec().get(0).setContent(or);
+		
+		SamlTranslator trans = new SamlTranslator(null);
+		StringBuffer out = new StringBuffer("");
+		try {
+			trans.translate(samlSystem.getAst(), out);
+		} catch (SamlTransformationException | SamlAstNotAvailable | IOException e) {
+			e.printStackTrace();
+		}
+		System.out.println("or: " + out);
+	}
+
+	/**
+	 * @return a list of expressions representing state formulas
+	 * @throws SamlFabricationException
+	 */
+	private static List<Expression> extractStateList(NuSMVCounterExample counterExample,
+			List<SimulatorHistoryState> trace) throws SamlFabricationException {
+		List<Expression> stateList = new ArrayList<>();
+		
+		for (int counterExampleIndex = 0; counterExampleIndex < counterExample.getHistory().getKnownStates().size(); 
+				counterExampleIndex++) {
+			SimulatorHistoryState state = trace.get(counterExampleIndex);
+			if (counterExampleIndex > 0) {
+				extractState(stateList, counterExampleIndex, state);
+			}
+		}
+		return stateList;
 	}
 
 	private static void handleHazard(NuSMVCounterExample counterExample, Expression cnt,

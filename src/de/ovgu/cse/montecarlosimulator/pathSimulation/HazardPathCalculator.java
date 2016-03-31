@@ -74,7 +74,7 @@ public class HazardPathCalculator {
 				SamlLogger.SIMULATOR.info("No CounterExample Found, Stop Searching for CE");
 				break;
 			}
-			samlSystem = counterExample.getSamlSystem();
+			//samlSystem = counterExample.getSamlSystem();
 			
 			
 			SpecRevisor.reviseAst(counterExample, samlSystem);
