@@ -23,7 +23,7 @@ public class ConnectorElbtunnelTest extends HazardPathCalculatorTest{
 		
 		HazardPathCalculator calculator;
 		try {
-			calculator = new HazardPathCalculator(parseHelper.parseURI(file.toURI().toString()), 100, 2);
+			calculator = new HazardPathCalculator(parseHelper.parseURI(file.toURI().toString()), 100, 3);
 			counterExample = calculator.getHazardPath();
 		} catch (IOException e) {
 			// TODO Auto-generated catch block

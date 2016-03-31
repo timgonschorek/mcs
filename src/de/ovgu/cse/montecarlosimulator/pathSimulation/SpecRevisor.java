@@ -51,8 +51,6 @@ public class SpecRevisor {
 		Expression cnt = samlSystem.getAst().getSpec().get(0).getContent();
 		or.setLeft(cnt);
 		
-		
-		
 		List<SimulatorHistoryState> trace = counterExample.getHistory().getCurrentState().getTrace();
 		
 		List<Expression> stateList = extractStateList(counterExample, trace);
@@ -60,8 +58,6 @@ public class SpecRevisor {
 		handleHazard(counterExample, newCont.getContent(), stateList);
 		Expression cnf = SamlFactoryHelper.createCNF(stateList);		
 		or.setRight(cnf);
-		
-		
 		
 		samlSystem.getAst().getSpec().get(0).setContent(or);
 		
