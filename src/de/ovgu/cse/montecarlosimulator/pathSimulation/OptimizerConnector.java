@@ -1,11 +1,9 @@
 package de.ovgu.cse.montecarlosimulator.pathSimulation;
 
-import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Map.Entry;
 import java.util.Set;
 
 import org.eclipse.emf.common.util.EList;
@@ -21,7 +19,6 @@ import de.ovgu.cse.vecs.saml.external.modelchecking.smv.nusmv.structure.NuSMVCou
 import de.ovgu.cse.vecs.saml.helper.SamlLogger;
 import de.ovgu.cse.vecs.saml.saml.Component;
 import de.ovgu.cse.vecs.saml.saml.Declaration;
-import de.ovgu.cse.vecs.saml.saml.EnumerationElement;
 import de.ovgu.cse.vecs.saml.saml.ProbabilisticAssignment;
 import de.ovgu.cse.vecs.saml.simulator.InterpretedSimulator;
 import de.ovgu.cse.vecs.saml.simulator.decision.Decision;
@@ -66,9 +63,6 @@ public class OptimizerConnector {
 	 * starts the optimizer with the needed parameters, the pm value has to be
 	 * adjust, if the lowest probability is lower then this bound
 	 * 
-	 * @param startAt
-	 *            - if the first two states are identically (Elbtunnel Model)
-	 *            startAt has to be two, else it should be one
 	 * @return a class which contains the optimization result and the the
 	 *         probAssignToIndex Hashmap
 	 */
@@ -100,12 +94,13 @@ public class OptimizerConnector {
 		SamlLogger.SIMULATOR.info(test);
 
 		int maxHazard = PathHelper.getMaximumHazardPath(counterExamples);
+		//TODO: statt maxHazard muesste hier die maximale Anzahl an probAssigns von hazard benutzt werden, hazard enthaelt alle genutzten probAssigns
 		int[][] pt = new int[counterExamples.size()][maxHazard];
 		for (int counterExampleIndex = 0; counterExampleIndex < counterExamples.size(); counterExampleIndex++) {
 			SamlSystem newSystem = counterExamples.get(counterExampleIndex).getSamlSystem();
 			e.initPvectors(newSystem);
 			List<ProbabilisticAssignment> hazard = getProbAssignsOfHazard(counterExamples.get(counterExampleIndex));
-			for (int stateIndex = 0; stateIndex < maxHazard; stateIndex++) {
+			for (int stateIndex = 0; stateIndex < hazard.size(); stateIndex++) {
 				if (stateIndex < hazard.size()) {
 					pt[counterExampleIndex][stateIndex] = e.getProbAssignToIndex().get(hazard.get(stateIndex));
 				} else {
@@ -122,6 +117,16 @@ public class OptimizerConnector {
 			test += System.lineSeparator();
 		}
 		SamlLogger.SIMULATOR.info("####### pt ########");
+		SamlLogger.SIMULATOR.info(test);
+		
+		test = "";
+		for (int i = 0; i < counterExamples.size(); i++) {
+			for (int j = 0; j < maxHazard; j++) {
+				test += e.p()[pt[i][j]] + " ";
+			}
+			test += System.lineSeparator();
+		}
+		SamlLogger.SIMULATOR.info("####### pt-prob ########");
 		SamlLogger.SIMULATOR.info(test);
 		SamlLogger.SIMULATOR.info("###############");
 
@@ -242,16 +247,16 @@ public class OptimizerConnector {
 		// get the States of the Hazard path (history did not work as expected)
 		List<SimulatorHistoryState> trace = getTrace(sim);
 		
-		System.out.println("############################");
-		for(SimulatorHistoryState simh : trace)
-		{
-			for(Entry<Declaration, BigDecimal> d : simh.getNumericStateValues().entrySet())
-			{
-				System.out.println(d.getKey().getName() + " = " + d.getValue());
-			}
-			System.out.println(System.lineSeparator());
-		}
-		System.out.println("############################");
+//		System.out.println("############################");
+//		for(SimulatorHistoryState simh : trace)
+//		{
+//			for(Entry<Declaration, BigDecimal> d : simh.getNumericStateValues().entrySet())
+//			{
+//				System.out.println(d.getKey().getName() + " = " + d.getValue());
+//			}
+//			System.out.println(System.lineSeparator());
+//		}
+//		System.out.println("############################");
 		
 		// get the length of the hazard path
 		//int hazardLength = sim.getHistory().getKnownStates().size();
@@ -266,6 +271,7 @@ public class OptimizerConnector {
 
 		// output of the Decision class
 		List<Component> actualComponents;
+		
 		// iterate through the Hazard path
 		for(int i = 0; i < hazardLength - 1; ++i)
 		{
@@ -337,15 +343,15 @@ public class OptimizerConnector {
 	/**
 	 * compares the reached state (from simulator) and the wanted state (Hazard) and sets the wanted adaptions 
 	 * adaptions -> which nextStateAssignments are used to get in to the next state
+	 * choice - which nextStateAssignment is choosen at the component (needed to iterate forward through the simulator)
 	 * @param state1 - actual state in the simulator
-	 * @param state2 - wanted state (from the trace)
-	 * @param choice - which nextStateAssignment is choosen at the component (needed to iterate forward through the simulator)
+	 * @param state2 - wanted state (from the trace) 
 	 * @return if the declarations of a state have the same values
 	 */
 	private boolean compareStates(SimulatorHistoryState state1, SimulatorHistoryState state2){
 		// iterates through the components and compares the values of the
 		// declarations of the component
-		SamlLogger.SIMULATOR.info("Reached State -- Wanted State");
+//		SamlLogger.SIMULATOR.info("Reached State -- Wanted State");
 		
 		boolean value = true;
 		Set<Component> components = choice.keySet();

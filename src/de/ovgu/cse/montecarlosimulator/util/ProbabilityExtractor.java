@@ -9,6 +9,7 @@ import org.eclipse.xtext.EcoreUtil2;
 import org.eclipse.xtext.nodemodel.util.NodeModelUtils;
 
 import de.ovgu.cse.vecs.saml.SamlSystem;
+import de.ovgu.cse.vecs.saml.helper.SamlLogger;
 import de.ovgu.cse.vecs.saml.saml.Component;
 import de.ovgu.cse.vecs.saml.saml.ProbabilisticAssignment;
 import de.ovgu.cse.vecs.saml.saml.Update;
@@ -89,70 +90,56 @@ public class ProbabilityExtractor {
 			{
 				// get all probAssigns of the Update of one component
 				List<ProbabilisticAssignment> PAList = EcoreUtil2.getAllContentsOfType(updateListOfCompI.get(i), ProbabilisticAssignment.class);
-				distr++;
-
-				// delete the "isIgnored" if it is not the only one
 				List<ProbabilisticAssignment> filteredPAList = new ArrayList<>();
-				if(PAList.size() >= 2){
-					for(ProbabilisticAssignment tempPa : PAList)
-					{
-						if(!tempPa.isIgnored())
-						{
-							filteredPAList.add(tempPa);
-						}
+				
+				for(ProbabilisticAssignment pa : PAList){
+					filteredPAList.add(pa);
+				}
+				
+				// remove all probabilisticAssignment, which are contained by another one -> proxy
+				for(ProbabilisticAssignment pa : PAList){
+					List<ProbabilisticAssignment> probAssigns = EcoreUtil2.getAllContentsOfType(pa, ProbabilisticAssignment.class);
+					for(ProbabilisticAssignment probAss : probAssigns){
+						filteredPAList.remove(probAss);
 					}
 				}
-				else{
-					filteredPAList = PAList;
-				}
+				
+				
+				distr++;
 				
 				for(ProbabilisticAssignment pa : filteredPAList)
 				{
+					if(pa.getProbability() != null && pa.getNumericValue().doubleValue() == 0.0)
+					{
+						throw new IllegalArgumentException("Has Probs with 0.0: " + NodeModelUtils.getTokenText(NodeModelUtils.getNode(updateListOfCompI.get(i))) + " i: " + i);
+					}
 				
 					// if more then 1 probabilities are in the list, they are allowed to be changed -> 1
 					if(filteredPAList.size() == 1)
 					{
 						pl[index] = 0;
-						
-						// each Transition gets a new distribution
-						pv[index] = distr;
-						
-						if(pa.isIgnored())
-						{
-							p[index] = 1.0;
-						}
-						else
-						{
-							p[index] = pa.getNumericValue().doubleValue();
-						}
-						
-						// save the index of every ProbabilisticAssignment (for pt)
-						probAssignToIndex.put(pa, index);
-						
-						index++;
-						
 					}
-					// except it is ignored
+					else{
+						pl[index] = 1;
+					}
+						
+					// each Transition gets a new distribution
+					pv[index] = distr;
+						
+					if(pa.getProbability() == null)
+					{
+						p[index] = 1.0;
+					}
 					else
 					{
-						if(pa.getNumericValue().doubleValue() == 0.0)
-						{
-							throw new IllegalArgumentException("Has Probs with 0.0: " + NodeModelUtils.getTokenText(NodeModelUtils.getNode(updateListOfCompI.get(i))) + " i: " + i);
-						}
-							
-						pl[index] = 1;
-						
-						// each Transition gets a new distribution
-						pv[index] = distr;
-						
-						// put the probabilities
 						p[index] = pa.getNumericValue().doubleValue();
-						
-						// save the index of every ProbabilisticAssignment (for pt)
-						probAssignToIndex.put(pa, index);
-						
-						index++;
 					}
+						
+					// save the index of every ProbabilisticAssignment (for pt)
+					probAssignToIndex.put(pa, index);
+						
+					index++;
+					
 				}
 			}
 		}
@@ -168,29 +155,30 @@ public class ProbabilityExtractor {
 	 */
 	private int countTransitions() {
 
-		int transitionCount = 0;
+		List<ProbabilisticAssignment> filteredPAList = new ArrayList<>();
 		for (Component comp : componentList) {
 			EList<Update> updateListOfCompI = comp.getContent().getUpdate();
-
+			
+			// count all probAssigns, except the proxy
 			for (Update update : updateListOfCompI) {
-				// count all probAssigns (if they are ignored they only get
-				// counted, if they are the only one)
-				// transitionCount += EcoreUtil2.getAllContentsOfType(update,
-				// ProbabilisticAssignment.class).size();
+				 
 				List<ProbabilisticAssignment> probAssignsOfUpdate = EcoreUtil2.getAllContentsOfType(update,
 						ProbabilisticAssignment.class);
-				if (probAssignsOfUpdate.size() > 1) {
-					for (ProbabilisticAssignment pa : probAssignsOfUpdate) {
-						if (!pa.isIgnored() && pa.getNumericValue().doubleValue() != 0.0) // TODO: 0.0 rauslassen?
-						{
-							transitionCount++;
-						}
-					}
-				} else {
-					transitionCount++;
+				
+				for(ProbabilisticAssignment pa : probAssignsOfUpdate){
+					filteredPAList.add(pa);
 				}
+
+				for(ProbabilisticAssignment pa : probAssignsOfUpdate){
+					List<ProbabilisticAssignment> probAssigns = EcoreUtil2.getAllContentsOfType(pa, ProbabilisticAssignment.class);
+					for(ProbabilisticAssignment probAss : probAssigns){
+						filteredPAList.remove(probAss);
+					}
+				}
+				
+	
 			}
 		}
-		return transitionCount;
+		return filteredPAList.size();
 	}
 }

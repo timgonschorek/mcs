@@ -24,8 +24,8 @@ public class StartForTesting {
 		final String elbtunnel = MCConfigPathHelper.getElbtunnelPath("config.xml");
 		final String ffb = MCConfigPathHelper.getFFBPath("config.xml");
 		// TODO Auto-generated method stub
-//		String filePath = elbtunnel;
-		String filePath = ffb;
+		String filePath = elbtunnel;
+//		String filePath = ffb;
 //		String filePath = "src/testfiles/whiteboard_original.saml";
 
 		File file = new File(filePath);
