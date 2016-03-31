@@ -59,7 +59,7 @@ public class ISTOtest  extends Assert{
 		ISTO.setPv(pv);
 		ISTO.setPl(pl);
 		ISTO.setPm(pm);
-		ISTO.setPt(pt);
+		//ISTO.setPt(pt);
 		
         // calc gradient
 		dF=ISTO.dFUNCdps(p);
@@ -111,7 +111,7 @@ public class ISTOtest  extends Assert{
 		ISTO.setPv(pv);
 		ISTO.setPl(pl);
 		ISTO.setPm(pm);
-		ISTO.setPt(pt);
+		//ISTO.setPt(pt);
 		ISTO.ExcuteCalculation();
 		ps=ISTO.getPs();
 		System.out.println(ps);
@@ -173,7 +173,7 @@ public class ISTOtest  extends Assert{
 		ISTO.setPv(pv);
 		ISTO.setPl(pl);
 		ISTO.setPm(pm);
-		ISTO.setPt(pt);
+		//ISTO.setPt(pt);
 		ISTO.ExcuteCalculation();
 		ps=ISTO.getPs();
 		
@@ -236,7 +236,7 @@ public class ISTOtest  extends Assert{
 		ISTO.setPv(pv);
 		ISTO.setPl(pl);
 		ISTO.setPm(pm);
-		ISTO.setPt(pt);
+		//ISTO.setPt(pt);
 		ISTO.ExcuteCalculation();
 
 		ps=ISTO.getPs();
@@ -300,7 +300,7 @@ public class ISTOtest  extends Assert{
 		ISTO.setPv(pv);
 		ISTO.setPl(pl);
 		ISTO.setPm(pm);
-		ISTO.setPt(pt);
+		//ISTO.setPt(pt);
 
 		ISTO.ExcuteCalculation();
 		
@@ -395,7 +395,7 @@ public class ISTOtest  extends Assert{
 		ISTO.setPv(pv);
 		ISTO.setPl(pl_p);
 		ISTO.setPm(pm);
-		ISTO.setPt(pt_p);
+		//ISTO.setPt(pt_p);
 		ISTO.ExcuteCalculation();
 
 		ps=ISTO.getPs();
@@ -477,7 +477,7 @@ public class ISTOtest  extends Assert{
 		ISTO.setPv(pv);
 		ISTO.setPl(pl);
 		ISTO.setPm(pm);
-		ISTO.setPt(pt);
+		//ISTO.setPt(pt);
 		ISTO.ExcuteCalculation();
 
 		ps=ISTO.getPs();

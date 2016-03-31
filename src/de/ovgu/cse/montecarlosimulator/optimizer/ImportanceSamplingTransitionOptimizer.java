@@ -1,5 +1,7 @@
 package de.ovgu.cse.montecarlosimulator.optimizer;
 
+import java.util.List;
+
 /**
  * 
  * this class holds all the variables and methods needed to calculate the new
@@ -30,7 +32,7 @@ public class ImportanceSamplingTransitionOptimizer {
 	private double[] pm=null;     // vector with minimal values. The calculation will not
 							      // deliver smaller new values for the ImportanceSampling
 
-	private int[][] pt=null;      // table of indices of those probabilities from p[] or
+	private List<List<Integer>> pt=null;      // table of indices of those probabilities from p[] or
 						          // ps[], which contributed to the total path probability
 						          // Index start with 0
 	                              // the dimensions will extracted from the given array
@@ -101,10 +103,16 @@ public class ImportanceSamplingTransitionOptimizer {
 		this.pm = pm;
 	}
 
-	public void setPt(int[][] pt) {
-     	this.m=pt.length;
-		this.l=pt[0].length;
-		this.pt = pt;
+	public void setPt(List<List<Integer>> new_pt) {
+     	this.m=new_pt.size();
+     	int max = 0;
+     	for (List<Integer> new_list : new_pt) {
+     		if (new_list.size() > max) {
+     			max = new_list.size();
+     		}
+     	}
+		this.l=max;
+		this.pt = new_pt;
 	}
 	
 	public void setPt2(int[][] pt2) {
@@ -188,11 +196,11 @@ public class ImportanceSamplingTransitionOptimizer {
 			throw new IllegalArgumentException("Dimension of pl needs to be equal to n!");		
 		if (this.pm.length != this.n) 
 			throw new IllegalArgumentException("Dimension of pm needs to be equal to n!");		
-		if (this.pt.length != this.m) 
+		if (this.pt.size() != this.m) 
 			throw new IllegalArgumentException("number of path in pt needs to be equal to m!");			
-		for (i = 0; i < this.m; i++)
-			if (this.pt[i].length != this.l)
-				throw new IllegalArgumentException("Length of all paths in pt needs to be l!");
+		//for (i = 0; i < this.m; i++)
+			//if (this.pt[i].length != this.l)
+				//throw new IllegalArgumentException("Length of all paths in pt needs to be l!");
 		
 		if( this.weight!=0.0) {
 		   if (this.pt2.length != this.m2) 
@@ -231,7 +239,7 @@ public class ImportanceSamplingTransitionOptimizer {
 		// pt
 		for(i=0;i<this.m;i++)
 			for(j=0;j<this.l;j++)
-				if((this.pt[i][j]<0) || (this.pt[i][j]>=this.n))
+				if((this.pt.get(i).get(j)<0) || (this.pt.get(i).get(j)>=this.n))
 					throw new IllegalArgumentException("values in pt needs to be in the range 0 to dim probabilityvector -1!");
 		
 		// pt2
@@ -275,8 +283,8 @@ public class ImportanceSamplingTransitionOptimizer {
 			h1 = 1.0;
 			for (j = 0; j < this.l; j++) {  // j goes from 0 to the length of paths minus one ( times the
 											// number of components in the VECS-model)
-				h1 *= this.p[this.pt[i][j]] * this.p[this.pt[i][j]]
-						/ ps[this.pt[i][j]];
+				h1 *= this.p[this.pt.get(i).get(j)] * this.p[this.pt.get(i).get(j)]
+						/ ps[this.pt.get(i).get(j)];
 			}
 			F += h1;
 		}
@@ -307,8 +315,8 @@ public class ImportanceSamplingTransitionOptimizer {
 			S[i] = -1.0;
 			for (j = 0; j < this.l; j++) {   // j goes from 0 to the length of paths minus one ( times the
 											 // number of components in the VECS-model)
-				S[i] *= this.p[this.pt[i][j]] * this.p[this.pt[i][j]]
-						/ (ps[this.pt[i][j]] * ps[this.pt[i][j]]);
+				S[i] *= this.p[this.pt.get(i).get(j)] * this.p[this.pt.get(i).get(j)]
+						/ (ps[this.pt.get(i).get(j)] * ps[this.pt.get(i).get(j)]);
 			}
 		}
 		// calc r
@@ -322,10 +330,10 @@ public class ImportanceSamplingTransitionOptimizer {
 				h = 1.0;
 				for (k = 0; k < this.l; k++) {
 					if (k != j) {
-						h *= ps[this.pt[i][k]];
+						h *= ps[this.pt.get(i).get(k)];
 					}
 				}
-				r[i][this.pt[i][j]] += h;
+				r[i][this.pt.get(i).get(j)] += h;
 
 			}
 		}

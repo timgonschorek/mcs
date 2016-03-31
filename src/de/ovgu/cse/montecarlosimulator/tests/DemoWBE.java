@@ -1,5 +1,7 @@
 package de.ovgu.cse.montecarlosimulator.tests;
 
+import java.util.Arrays;
+
 import de.ovgu.cse.montecarlosimulator.optimizer.ImportanceSamplingTransitionOptimizer;
 
 /**
@@ -61,7 +63,7 @@ public class DemoWBE {
 		//a_ps= (0.01 0.99 0.02 0.98 0.5 0.5 1.0 0.5 0.5 0.01 0.495 0.495 1.0 )
 		
 		
-		int[][] pt = {	{ 0, 2, 10, 2, 	10, 2,	10, 2, 	9}, //Start with zero
+		int[][] pt = {{ 0, 2, 10, 2, 	10, 2,	10, 2, 	9}, //Start with zero
 			      		{ 0, 2, 10, 2, 	10, 2, 	9, 12, 12},
 			      		{ 0, 2, 10, 2, 	9, 12, 12, 12, 12},
 			      		{ 0, 2, 9, 12, 12, 12, 12, 12, 12}};
@@ -96,7 +98,7 @@ public class DemoWBE {
 		ISTO.setPl(pl);
 		ISTO.setPm(pm);
 		
-		ISTO.setPt(pt);
+		//ISTO.setPt(pt);
 		ISTO.setMaxiter(22);
 		
 		ISTO.ExcuteCalculation();

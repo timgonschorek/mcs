@@ -95,24 +95,40 @@ public class OptimizerConnector {
 
 		int maxHazard = PathHelper.getMaximumHazardPath(counterExamples);
 		//TODO: statt maxHazard muesste hier die maximale Anzahl an probAssigns von hazard benutzt werden, hazard enthaelt alle genutzten probAssigns
-		int[][] pt = new int[counterExamples.size()][maxHazard];
+		//int[][] pt = new int[counterExamples.size()][maxHazard];
+		List<List<Integer>> new_pt = new ArrayList<>();
 		for (int counterExampleIndex = 0; counterExampleIndex < counterExamples.size(); counterExampleIndex++) {
 			SamlSystem newSystem = counterExamples.get(counterExampleIndex).getSamlSystem();
 			e.initPvectors(newSystem);
 			List<ProbabilisticAssignment> hazard = getProbAssignsOfHazard(counterExamples.get(counterExampleIndex));
+			List<Integer> pt_row = new ArrayList<>();
 			for (int stateIndex = 0; stateIndex < hazard.size(); stateIndex++) {
-				if (stateIndex < hazard.size()) {
-					pt[counterExampleIndex][stateIndex] = e.getProbAssignToIndex().get(hazard.get(stateIndex));
-				} else {
-					pt[counterExampleIndex][stateIndex] = pt[counterExampleIndex][stateIndex-1];
+				if (e.getProbAssignToIndex().get(hazard.get(stateIndex)) != null)
+					pt_row.add(e.getProbAssignToIndex().get(hazard.get(stateIndex)));
+			}
+			new_pt.add(pt_row);
+		}
+		
+		// refill algorithm, to remove when loop detecting is working
+		int max = 0;
+		for (List<Integer> row : new_pt) {
+			if (row.size() > max) {
+				max = row.size();
+			}
+		}
+		for (List<Integer> row : new_pt) {
+			int rowSize = row.size();
+			for (int i = 0; i < max; i++) {
+				if (i >= rowSize) {
+					row.add(row.get(i - 1));
 				}
 			}
 		}
 
 		test = "";
 		for (int i = 0; i < counterExamples.size(); i++) {
-			for (int j = 0; j < maxHazard; j++) {
-				test += pt[i][j] + " ";
+			for (int j = 0; j < new_pt.get(i).size(); j++) {
+				test += new_pt.get(i).get(j) + " ";
 			}
 			test += System.lineSeparator();
 		}
@@ -121,8 +137,8 @@ public class OptimizerConnector {
 		
 		test = "";
 		for (int i = 0; i < counterExamples.size(); i++) {
-			for (int j = 0; j < maxHazard; j++) {
-				test += e.p()[pt[i][j]] + " ";
+			for (int j = 0; j < new_pt.get(i).size(); j++) {
+				test += e.p()[new_pt.get(i).get(j)] + " ";
 			}
 			test += System.lineSeparator();
 		}
@@ -147,7 +163,7 @@ public class OptimizerConnector {
 		ISTO.setPl(e.pl());
 		ISTO.setPm(pm);
 
-		ISTO.setPt(pt);
+		ISTO.setPt(new_pt);
 		ISTO.setMaxiter(22);
 		ISTO.setepsF(1e-200);
 		ISTO.checkinput();
@@ -262,7 +278,7 @@ public class OptimizerConnector {
 		//int hazardLength = sim.getHistory().getKnownStates().size();
 		int hazardLength = trace.size();
 		
-		List<ProbabilisticAssignment> hazardProbAssigns = new ArrayList<ProbabilisticAssignment>();
+		List<ProbabilisticAssignment> hazardProbAssigns = new ArrayList<>();
 
 		// set decision to execute the forward iteration through the hazard path
 		// and get the used probabilities
@@ -321,8 +337,7 @@ public class OptimizerConnector {
 
 			}
 
-			// reset for next step
-			choice.clear();
+			
 
 			// get the components, which were active
 			actualComponents = dffI.getActualComponent();
@@ -332,7 +347,10 @@ public class OptimizerConnector {
 				
 				hazardProbAssigns.add((ProbabilisticAssignment) prob);
 			}
-
+			
+			// reset for next step
+			choice.clear();
+			
 			dffI.clearComponentList();
 		}
 		return hazardProbAssigns;
