@@ -20,18 +20,18 @@ import de.ovgu.cse.vecs.saml.importer.exc.SamlFabricationException;
 public class StartForTesting {
 
 	public static void main(String[] args) throws SamlFabricationException {
-		
+
 		final String elbtunnel = MCConfigPathHelper.getElbtunnelPath("config.xml");
 		final String ffb = MCConfigPathHelper.getFFBPath("config.xml");
 		// TODO Auto-generated method stub
-//		String filePath = elbtunnel;
+		// String filePath = elbtunnel;
 		String filePath = ffb;
-//		String filePath = "src/testfiles/whiteboard_original.saml";
+		// String filePath = "src/testfiles/whiteboard_original.saml";
 
 		File file = new File(filePath);
 		IParseHelper parseHelper = SamlParseHelper.getStandaloneInstance();
 		List<NuSMVCounterExample> counterExample;
-		
+
 		// set everything for the WhiteboardExample
 		SamlSystem samlSystem = null;
 		try {
@@ -41,26 +41,26 @@ public class StartForTesting {
 			e.printStackTrace();
 		}
 		HazardPathCalculator calculator = new HazardPathCalculator(samlSystem, 100, 2);
-		
+
 		System.out.println("CounterExample: \n");
-		
+
 		counterExample = calculator.getHazardPath();
 		assertNotNull(counterExample);
-		
+
 		SamlSystem system = counterExample.get(0).getSamlSystem();
-		
+
 		OptimizerConnector connector = new OptimizerConnector(counterExample, system);
 		ProbabilityExtractor pEx = connector.getExtractor();
-		
+
 		OptimizationResult result = connector.startOptimizer();
-		
+
 		double[] p = pEx.p();
 		Double[] ps = result.getOptimizedProbabilities();
-		
-		for(int i = 0; i < p.length; ++i){
+
+		for (int i = 0; i < p.length; ++i) {
 			System.out.println(p[i] + " -- " + ps[i]);
 		}
-		
+
 		System.exit(0);
 	}
 

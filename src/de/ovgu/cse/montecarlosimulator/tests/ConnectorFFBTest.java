@@ -12,13 +12,13 @@ import de.ovgu.cse.montecarlosimulator.pathSimulation.OptimizerConnector;
 import de.ovgu.cse.montecarlosimulator.util.MCConfigPathHelper;
 import de.ovgu.cse.vecs.saml.importer.exc.SamlFabricationException;
 
-public class ConnectorFFBTest extends HazardPathCalculatorTest{
+public class ConnectorFFBTest extends HazardPathCalculatorTest {
 	final static String ffb = MCConfigPathHelper.getFFBPath("config.xml");
-	
+
 	@BeforeClass
-	public static void setUp(){
+	public static void setUp() {
 		file = new File(ffb);
-		
+
 		HazardPathCalculator calculator;
 		try {
 			calculator = new HazardPathCalculator(parseHelper.parseURI(file.toURI().toString()), 100, 2);
@@ -30,11 +30,11 @@ public class ConnectorFFBTest extends HazardPathCalculatorTest{
 			// TODO Auto-generated catch block
 			e.printStackTrace();
 		}
-		
+
 		connector = new OptimizerConnector(counterExample, counterExample.get(0).getSamlSystem());
 		result = connector.startOptimizer();
 		pEx = connector.getExtractor();
-		
+
 		samlSystem = counterExample.get(0).getSamlSystem();
 		assertNotNull(counterExample);
 	}

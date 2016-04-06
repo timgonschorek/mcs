@@ -7,21 +7,21 @@ import java.util.Map;
 import de.ovgu.cse.montecarlosimulator.util.AdjustedProbabilitySystemResult;
 import de.ovgu.cse.vecs.saml.saml.ProbabilisticAssignment;
 
-public class OptimizationResult extends AdjustedProbabilitySystemResult{
+public class OptimizationResult extends AdjustedProbabilitySystemResult {
 	Double[] probabilities;
-	
-	public OptimizationResult(Double[] revisedProbalities, 
-			Map<ProbabilisticAssignment, Integer> probassigns) {
+
+	public OptimizationResult(Double[] revisedProbalities, Map<ProbabilisticAssignment, Integer> probassigns) {
 		super(probassigns);
 		this.probabilities = revisedProbalities;
 	}
 
+	@Override
 	public List<Double[]> getProbabilities() {
 		List<Double[]> res = new ArrayList<>();
 		res.add(probabilities);
 		return res;
 	}
-	
+
 	public Double[] getOptimizedProbabilities() {
 		return probabilities;
 	}
@@ -29,7 +29,7 @@ public class OptimizationResult extends AdjustedProbabilitySystemResult{
 	public void setProbabilities(Double[] probabilities) {
 		this.probabilities = probabilities;
 	}
-	
+
 	@Override
 	public String toString() {
 		return "probassigns: " + probassigns + "\n with probabilities: " + probabilities;

@@ -22,8 +22,7 @@ public class ExpectedValue {
 
 	public final BigDecimal getExpectation() {
 		SamlLogger.PRISM.info("Steps: " + estimator.getSteps());
-		return (BigDecimalUtil.compare(estimator.getSteps(), BigDecimal.ZERO) == 0) 
-				? BigDecimal.ZERO
+		return (BigDecimalUtil.compare(estimator.getSteps(), BigDecimal.ZERO) == 0) ? BigDecimal.ZERO
 				: expectation.divide(estimator.getSteps(), Path.PROBABILITY_CONTEXT);
 	}
 
@@ -43,7 +42,7 @@ public class ExpectedValue {
 	public String toString() {
 		return String.format("expectation: %s", getExpectation().toString());
 	}
-	
+
 	public Estimator getEstimator() {
 		return estimator;
 	}

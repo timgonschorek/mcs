@@ -35,10 +35,8 @@ public class WhiteBoardTests {
 			throws NoSuchMethodException, SecurityException, IllegalAccessException, IllegalArgumentException,
 			InvocationTargetException, IOException, InterruptedException, ExecutionException, SamlException,
 			SimulatorHistoryToShortException, NoDecisionStrategyException, IncompleteDecisionException {
-		MontecarloSimulation mcs = new MontecarloSimulation.Builder("src/testfiles/" + model)
-														   .setSimulationLength(runs)
-														   .setPathLength(pathLength)
-														   .build();
+		MontecarloSimulation mcs = new MontecarloSimulation.Builder("src/testfiles/" + model).setSimulationLength(runs)
+				.setPathLength(pathLength).build();
 		SamlLogger.SIMULATOR.info("Finished run for " + model + " run " + runs + " pathLength " + pathLength);
 		return mcs.run();
 	}
@@ -85,7 +83,7 @@ public class WhiteBoardTests {
 	public void runAdjusted() throws NoSuchMethodException, SecurityException, IllegalAccessException,
 			IllegalArgumentException, InvocationTargetException, IOException, InterruptedException, ExecutionException,
 			SamlException, SimulatorHistoryToShortException, NoDecisionStrategyException, IncompleteDecisionException {
-		int[] runs = { 10, 100};
+		int[] runs = { 10, 100 };
 		for (int i = 0; i < runs.length; i++) {
 			long millis = System.currentTimeMillis();
 			result = getResult("testmodel.saml", runs[i], 50);

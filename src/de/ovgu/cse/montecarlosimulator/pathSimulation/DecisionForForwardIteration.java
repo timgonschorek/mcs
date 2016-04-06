@@ -45,31 +45,32 @@ public class DecisionForForwardIteration implements DecisionStrategy {
 			Component component = entry.getKey();
 
 			actualComponent.add(component);
-			List<ProbabilisticAssignment> allProbAssignments = EcoreUtil2.getAllContentsOfType(curUpdate, ProbabilisticAssignment.class);
+			List<ProbabilisticAssignment> allProbAssignments = EcoreUtil2.getAllContentsOfType(curUpdate,
+					ProbabilisticAssignment.class);
 			List<ProbabilisticAssignment> probAssigns = filterValidAssignments(allProbAssignments);
-//			List<ProbabilisticAssignment> probAssigns = allProbAssignments;
+			// List<ProbabilisticAssignment> probAssigns = allProbAssignments;
 			if (probAssigns.get(choice.get(component)) != null) {
 				returnDecision.putComponentAssignments(component,
 						probAssigns.get(choice.get(component)).getNextStateAssignments());
 			}
-			
+
 		}
 		return returnDecision;
 	}
 
 	/**
 	 * For every valid {@link ProbabilisticAssignment}
-	 * {@link EcoreUtil2#getAllContents(java.util.Collection)} returns an invalid
-	 * one. The invalid {@link ProbabilisticAssignment} is specified by a
-	 * probability is set to null.
+	 * {@link EcoreUtil2#getAllContents(java.util.Collection)} returns an
+	 * invalid one. The invalid {@link ProbabilisticAssignment} is specified by
+	 * a probability is set to null.
 	 * 
 	 * @TODO outsource this to an util class & try to generalize
 	 * @return
 	 */
 	private List<ProbabilisticAssignment> filterValidAssignments(List<ProbabilisticAssignment> allProbAssignments) {
 		List<ProbabilisticAssignment> validAssignments = new ArrayList<>();
-		for(ProbabilisticAssignment probAssignment : allProbAssignments) {
-			if(probAssignment.getNextStateAssignments().getNextStateAssignment().size() > 0) {
+		for (ProbabilisticAssignment probAssignment : allProbAssignments) {
+			if (probAssignment.getNextStateAssignments().getNextStateAssignment().size() > 0) {
 				validAssignments.add(probAssignment);
 			}
 		}

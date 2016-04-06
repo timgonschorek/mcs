@@ -18,7 +18,7 @@ public class Estimator {
 	public final BigDecimal getSteps() {
 		return steps;
 	}
-	
+
 	/**
 	 * @see BigDecimal#compareTo(BigDecimal)
 	 */

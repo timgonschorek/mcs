@@ -72,7 +72,7 @@ public class Path {
 	}
 
 	/**
-	 * Squares return value of {@link #fudgeFactor()}}. It's necessary to 
+	 * Squares return value of {@link #fudgeFactor()}}. It's necessary to
 	 * 
 	 * @return squared result of {@link #fudgeFactor()}
 	 */
@@ -85,14 +85,15 @@ public class Path {
 		return String.format("original prob: %s, modified prob: %s, success: %b", originalProb.toString(),
 				modifiedProb.toString(), success);
 	}
+
 	BigDecimal prob;
 	boolean pathSuccess = false;
-	
-	public BigDecimal getProb(){
-        return prob;
-    }
-    
-    public void addProb(BigDecimal multiplicand) {
-    	prob = prob.multiply(multiplicand);
-    }
+
+	public BigDecimal getProb() {
+		return prob;
+	}
+
+	public void addProb(BigDecimal multiplicand) {
+		prob = prob.multiply(multiplicand);
+	}
 }

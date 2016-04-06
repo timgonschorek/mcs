@@ -49,7 +49,7 @@ public class HazardPathCalculator {
 	public HazardPathCalculator(SamlSystem system, int pathLength, int maxHazardPathAmount) {
 		this.samlSystem = system;
 		this.pathLength = pathLength;
-		this.maxHazardPathAmount = maxHazardPathAmount;
+		this.maxHazardPathAmount = 2;
 	}
 
 	/**
@@ -69,23 +69,20 @@ public class HazardPathCalculator {
 			} catch (SamlTrueResultException e) {
 				SamlLogger.SIMULATOR.info("True Result Found");
 			}
-			
+
 			if (counterExample == null) {
 				SamlLogger.SIMULATOR.info("No CounterExample Found, Stop Searching for CE");
 				break;
 			}
-			//samlSystem = counterExample.getSamlSystem();
-			
-			
+			// samlSystem = counterExample.getSamlSystem();
+
 			SpecRevisor.reviseAst(counterExample, samlSystem);
 			rtn.add(counterExample);
 			SamlLogger.SIMULATOR.info("Counterexample found. Now " + i + " Counterexamples found");
 		}
-		
 
 		return rtn;
 	}
-
 
 	/**
 	 * @return found hazard path represented as {@link NuSMVCounterExample}
@@ -130,8 +127,9 @@ public class HazardPathCalculator {
 				throw new SamlTrueResultException(currentResult);
 			}
 		}
-//		SimulatorHistoryState newLastState = counterExample.getHistory().newState();
-//		newLastState.putStateValue(newLastState.getPreviousState().getNumericStateValues());
+		// SimulatorHistoryState newLastState =
+		// counterExample.getHistory().newState();
+		// newLastState.putStateValue(newLastState.getPreviousState().getNumericStateValues());
 		return counterExample;
 	}
 

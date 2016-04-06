@@ -2,11 +2,8 @@ package de.ovgu.cse.montecarlosimulator.pathSimulation;
 
 import java.util.Collection;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
-
-import org.eclipse.xtext.EcoreUtil2;
 
 import de.ovgu.cse.montecarlosimulator.util.SamlUtil;
 import de.ovgu.cse.vecs.saml.saml.Component;

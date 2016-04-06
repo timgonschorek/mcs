@@ -11,12 +11,10 @@ import de.ovgu.cse.montecarlosimulator.calculation.Path;
 import de.ovgu.cse.montecarlosimulator.calculation.exceptions.AlreadyStoppedException;
 import de.ovgu.cse.vecs.saml.SamlSystem;
 import de.ovgu.cse.vecs.saml.exceptions.SamlException;
-import de.ovgu.cse.vecs.saml.exceptions.SamlTransformationException;
 import de.ovgu.cse.vecs.saml.exceptions.ValidationException;
 import de.ovgu.cse.vecs.saml.helper.SamlAstHelper;
 import de.ovgu.cse.vecs.saml.helper.SamlLogger;
 import de.ovgu.cse.vecs.saml.helper.ValueParseHelper;
-import de.ovgu.cse.vecs.saml.modification.translation.saml.SamlTranslator;
 import de.ovgu.cse.vecs.saml.saml.Comparison;
 import de.ovgu.cse.vecs.saml.saml.Declaration;
 import de.ovgu.cse.vecs.saml.saml.NextStateAssignment;
@@ -25,7 +23,6 @@ import de.ovgu.cse.vecs.saml.saml.ProbabilisticAssignment;
 import de.ovgu.cse.vecs.saml.saml.Spec;
 import de.ovgu.cse.vecs.saml.saml.StateMachine;
 import de.ovgu.cse.vecs.saml.saml.VariableQualifier;
-import de.ovgu.cse.vecs.saml.saml.impl.VariableQualifierImpl;
 import de.ovgu.cse.vecs.saml.simulator.decision.IncompleteDecisionException;
 import de.ovgu.cse.vecs.saml.simulator.decision.NoDecisionStrategyException;
 import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistoryState;
@@ -72,7 +69,8 @@ public class Sampler {
 				SamlLogger.SIMULATOR.info("Finished " + i + " runs");
 			}
 		}
-		SimulationResult result = new SimulationResult(calc.getExpectedValue(), calc.getConfidenceInterval(), paths.size());
+		SimulationResult result = new SimulationResult(calc.getExpectedValue(), calc.getConfidenceInterval(),
+				paths.size());
 		try {
 			calc.stop();
 		} catch (AlreadyStoppedException e) {
@@ -105,13 +103,12 @@ public class Sampler {
 	}
 
 	private void handleComparisons(List<Comparison> comparisons, Path path, SimulatorHistoryState state) {
-		//SamlTranslator trans = new SamlTranslator(null);
-		/*StringBuffer out = new StringBuffer("");
-		try {
-			trans.translate(this.system, out);
-		} catch (SamlTransformationException e) {
-			e.printStackTrace();
-		}*/
+		// SamlTranslator trans = new SamlTranslator(null);
+		/*
+		 * StringBuffer out = new StringBuffer(""); try {
+		 * trans.translate(this.system, out); } catch
+		 * (SamlTransformationException e) { e.printStackTrace(); }
+		 */
 		for (Comparison comp : comparisons) {
 			Declaration decl = getDecleration(comp);
 			BigDecimal decimal = getDecimal(comp);
@@ -119,8 +116,7 @@ public class Sampler {
 			ProbabilisticAssignment assign = this.getProbAssign(decl, stateValue);
 			BigDecimal prob = ValueParseHelper.getNumericValue(assign.getProbability());
 
-			 SamlLogger.SIMULATOR.info("State: " + decl.getName() + " val: " +
-					 stateValue + " prob " + prob);
+			SamlLogger.SIMULATOR.info("State: " + decl.getName() + " val: " + stateValue + " prob " + prob);
 
 			path.addOriginalProb(prob);
 			path.addModifiedProb(assign.getModifiedProbability());
@@ -138,7 +134,7 @@ public class Sampler {
 				NextStateAssignment.class);
 
 		for (NextStateAssignment nextState : nextStates) {
-			if (nextState.getValue() != null 
+			if (nextState.getValue() != null
 					&& ValueParseHelper.getNumericValue(nextState.getValue()).equals(stateValue)
 					&& nextState.getNewState().getRef() == decl) {
 				try {
