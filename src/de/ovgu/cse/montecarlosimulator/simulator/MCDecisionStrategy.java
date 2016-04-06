@@ -33,8 +33,8 @@ public class MCDecisionStrategy implements DecisionStrategy{
             	}
             }
             
-            int step = selectStep(filteredContentsOfType);
-            returnDecision.putComponentAssignments(component, filteredContentsOfType.get(step).getNextStateAssignments());
+            int step = selectStep(allContentsOfType);
+            returnDecision.putComponentAssignments(component, allContentsOfType.get(step).getNextStateAssignments());
         }
             
         return returnDecision;
@@ -48,8 +48,11 @@ public class MCDecisionStrategy implements DecisionStrategy{
 			BigDecimal proBigDecimal;
 			if (filteredContentsOfType.get(step + 1).getModifiedProbability() != null) {
 				proBigDecimal = filteredContentsOfType.get(step + 1).getModifiedProbability();
-			} else {
+			} else if (filteredContentsOfType.get(step + 1).getProbability() != null){
 		    	proBigDecimal = ValueParseHelper.getNumericValue(filteredContentsOfType.get(step + 1).getProbability());
+			}
+			else {
+		    	proBigDecimal = new BigDecimal("1.0");
 			}
 			
 			currentProb = currentProb.add(proBigDecimal);

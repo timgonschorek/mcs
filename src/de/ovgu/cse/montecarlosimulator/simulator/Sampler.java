@@ -25,6 +25,7 @@ import de.ovgu.cse.vecs.saml.saml.ProbabilisticAssignment;
 import de.ovgu.cse.vecs.saml.saml.Spec;
 import de.ovgu.cse.vecs.saml.saml.StateMachine;
 import de.ovgu.cse.vecs.saml.saml.VariableQualifier;
+import de.ovgu.cse.vecs.saml.saml.impl.VariableQualifierImpl;
 import de.ovgu.cse.vecs.saml.simulator.decision.IncompleteDecisionException;
 import de.ovgu.cse.vecs.saml.simulator.decision.NoDecisionStrategyException;
 import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistoryState;
@@ -104,13 +105,13 @@ public class Sampler {
 	}
 
 	private void handleComparisons(List<Comparison> comparisons, Path path, SimulatorHistoryState state) {
-		SamlTranslator trans = new SamlTranslator(null);
-		StringBuffer out = new StringBuffer("");
+		//SamlTranslator trans = new SamlTranslator(null);
+		/*StringBuffer out = new StringBuffer("");
 		try {
 			trans.translate(this.system, out);
 		} catch (SamlTransformationException e) {
 			e.printStackTrace();
-		}
+		}*/
 		for (Comparison comp : comparisons) {
 			Declaration decl = getDecleration(comp);
 			BigDecimal decimal = getDecimal(comp);
@@ -118,8 +119,8 @@ public class Sampler {
 			ProbabilisticAssignment assign = this.getProbAssign(decl, stateValue);
 			BigDecimal prob = ValueParseHelper.getNumericValue(assign.getProbability());
 
-			// SamlLogger.SIMULATOR.info("State: " + decl.getName() + " val: " +
-			// stateValue + " prob " + prob);
+			 SamlLogger.SIMULATOR.info("State: " + decl.getName() + " val: " +
+					 stateValue + " prob " + prob);
 
 			path.addOriginalProb(prob);
 			path.addModifiedProb(assign.getModifiedProbability());
@@ -137,7 +138,8 @@ public class Sampler {
 				NextStateAssignment.class);
 
 		for (NextStateAssignment nextState : nextStates) {
-			if (nextState.getValue() != null && ((NumberLiteral) nextState.getValue()).getVal() == stateValue
+			if (nextState.getValue() != null 
+					&& ValueParseHelper.getNumericValue(nextState.getValue()).equals(stateValue)
 					&& nextState.getNewState().getRef() == decl) {
 				try {
 					assign = findProbAssign(nextState.eContainer().eContainer());
