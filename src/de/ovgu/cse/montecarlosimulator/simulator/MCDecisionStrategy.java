@@ -34,6 +34,7 @@ public class MCDecisionStrategy implements DecisionStrategy {
 			}
 
 			int step = selectStep(allContentsOfType);
+			returnDecision.putProbability(filteredContentsOfType.get(step), new BigDecimal("1.0"));
 			returnDecision.putComponentAssignments(component, filteredContentsOfType.get(step).getNextStateAssignments());
 		}
 

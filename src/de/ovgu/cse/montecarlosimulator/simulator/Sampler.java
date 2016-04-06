@@ -3,22 +3,18 @@ package de.ovgu.cse.montecarlosimulator.simulator;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map.Entry;
-
-import org.eclipse.emf.ecore.EObject;
+import java.util.Set;
 
 import de.ovgu.cse.montecarlosimulator.calculation.Calculator;
 import de.ovgu.cse.montecarlosimulator.calculation.Path;
 import de.ovgu.cse.montecarlosimulator.calculation.exceptions.AlreadyStoppedException;
 import de.ovgu.cse.vecs.saml.SamlSystem;
-import de.ovgu.cse.vecs.saml.exceptions.SamlException;
 import de.ovgu.cse.vecs.saml.exceptions.ValidationException;
 import de.ovgu.cse.vecs.saml.helper.SamlAstHelper;
 import de.ovgu.cse.vecs.saml.helper.SamlLogger;
 import de.ovgu.cse.vecs.saml.helper.ValueParseHelper;
 import de.ovgu.cse.vecs.saml.saml.Declaration;
 import de.ovgu.cse.vecs.saml.saml.Finally;
-import de.ovgu.cse.vecs.saml.saml.NextStateAssignment;
 import de.ovgu.cse.vecs.saml.saml.Or;
 import de.ovgu.cse.vecs.saml.saml.ProbabilisticAssignment;
 import de.ovgu.cse.vecs.saml.saml.Spec;
@@ -71,10 +67,7 @@ public class Sampler {
 		List<Path> paths = new ArrayList<>();
 		for (int i = 0; i < runs; i++) {
 			simulator.reset();
-			// SamlLogger.SIMULATOR.info("RUN: " + i);
-			List<VariableQualifier> decls = SamlAstHelper.collectAllOfType(spec, VariableQualifier.class);
-			Declaration decl = (Declaration) decls.get(0).getElement().getRef();
-			System.out.println(decl);
+			SamlLogger.SIMULATOR.info("RUN: " + i);
 			Path path = new Path();
 			simulatePath(spec, path);
 			logPathResult(calc, path);
@@ -121,22 +114,21 @@ public class Sampler {
 	private void handleState(Spec spec, Path path) throws NoDecisionStrategyException, IncompleteDecisionException {
 		Decision decision = simulator.simOneStep();
 		SimulatorHistoryState state = simulator.getHistory().getCurrentState();
-		calculateStateProb(path, state);
+		calculateStateProb(path, state, decision.getProbabilisticAssignments());
 		handleSpec(spec, path, state);
 	}
 
-	private void calculateStateProb(Path path, SimulatorHistoryState state) {
+	private void calculateStateProb(Path path, SimulatorHistoryState state, Set<ProbabilisticAssignment> probAssigns) {
 		BigDecimal probability = new BigDecimal ("1.0");
 		BigDecimal probabilityModified = new BigDecimal ("1.0");
-		for (Entry<Declaration, BigDecimal> decl : state.getNumericStateValues().entrySet()) {
-			ProbabilisticAssignment assign = this.getProbAssign(decl.getKey(), decl.getValue());
+		for (ProbabilisticAssignment assign : probAssigns) {
 			BigDecimal assignProb = ValueParseHelper.getNumericValue(assign.getProbability());
 			probability = probability.multiply(assignProb);
 			if (assign.getModifiedProbability() != null)
 				probabilityModified = probabilityModified.multiply(assign.getModifiedProbability());
 			
-			SamlLogger.SIMULATOR.info("State: " + decl.getKey().getName() + " val: " + decl.getValue() 
-					+ " prob " + assignProb);
+			//SamlLogger.SIMULATOR.info("State: " + decl.getKey().getName() + " val: " + decl.getValue() 
+				//	+ " prob " + assignProb);
 		}
 		
 		path.addOriginalProb(probability);
@@ -149,43 +141,7 @@ public class Sampler {
 		for (Finally fnl : finallies) {
 			if (ValueParseHelper.getBooleanValue(fnl.getFormula())) {
 				path.success();
-				System.out.println("Scuess");
-			} else {
-				List<VariableQualifier> decls = SamlAstHelper.collectAllOfType(spec, VariableQualifier.class);
-				Declaration decl = (Declaration) decls.get(0).getElement().getRef();
-				System.out.println(decl);
-			}
+			} 
 		}
-	}
-
-	private ProbabilisticAssignment getProbAssign(Declaration decl, BigDecimal stateValue) {
-		ProbabilisticAssignment assign = null;
-		List<NextStateAssignment> nextStates = SamlAstHelper.collectAllOfType(system.getContent(),
-				NextStateAssignment.class);
-
-		for (NextStateAssignment nextState : nextStates) {
-			if (nextState.getValue() != null
-					&& ValueParseHelper.getNumericValue(nextState.getValue()).equals(stateValue)
-					&& nextState.getNewState().getRef() == decl) {
-				try {
-					assign = findProbAssign(nextState.eContainer().eContainer());
-				} catch (SamlException e) {
-					e.printStackTrace();
-				}
-			}
-		}
-		return assign;
-	}
-
-	private ProbabilisticAssignment findProbAssign(EObject eContainer) throws SamlException {
-		if (eContainer instanceof ProbabilisticAssignment) {
-			ProbabilisticAssignment probassign = (ProbabilisticAssignment) eContainer;
-			if (probassign.getProbability() != null) {
-				return probassign;
-			}
-		} else if (eContainer.eContainer() == null) {
-			throw new SamlException();
-		}
-		return findProbAssign(eContainer.eContainer());
 	}
 }
