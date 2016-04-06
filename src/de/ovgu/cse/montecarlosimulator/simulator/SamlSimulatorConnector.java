@@ -4,6 +4,7 @@ import de.ovgu.cse.vecs.saml.SamlSystem;
 import de.ovgu.cse.vecs.saml.exceptions.ValidationException;
 import de.ovgu.cse.vecs.saml.simulator.InterpretedSimulator;
 import de.ovgu.cse.vecs.saml.simulator.Simulator;
+import de.ovgu.cse.vecs.saml.simulator.decision.Decision;
 import de.ovgu.cse.vecs.saml.simulator.decision.IncompleteDecisionException;
 import de.ovgu.cse.vecs.saml.simulator.decision.NoDecisionStrategyException;
 import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistory;
@@ -21,15 +22,17 @@ public class SamlSimulatorConnector {
 		samlSimulator.getCurrentState().setInteractionPoint(true);
 	}
 
-	public void simOneStep() throws NoDecisionStrategyException, IncompleteDecisionException {
-		this.samlSimulator.next();
+	public Decision simOneStep() throws NoDecisionStrategyException, IncompleteDecisionException {
+		Decision decision = samlSimulator.getDecisionStrategy().makeDecision(samlSimulator.getActiveUpdates());
+		this.samlSimulator.next(decision);
+		return decision;
 	}
 
 	public void simNStep(int numberSteps) throws NoDecisionStrategyException, IncompleteDecisionException {
 		this.samlSimulator.next(numberSteps);
 	}
 
-	private SimulatorHistory getHistory() {
+	public SimulatorHistory getHistory() {
 		return samlSimulator.getHistory();
 	}
 

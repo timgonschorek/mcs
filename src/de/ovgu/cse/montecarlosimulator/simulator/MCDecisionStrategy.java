@@ -34,7 +34,7 @@ public class MCDecisionStrategy implements DecisionStrategy {
 			}
 
 			int step = selectStep(allContentsOfType);
-			returnDecision.putComponentAssignments(component, allContentsOfType.get(step).getNextStateAssignments());
+			returnDecision.putComponentAssignments(component, filteredContentsOfType.get(step).getNextStateAssignments());
 		}
 
 		return returnDecision;

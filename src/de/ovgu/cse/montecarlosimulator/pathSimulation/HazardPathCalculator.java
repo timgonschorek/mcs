@@ -19,6 +19,8 @@ import de.ovgu.cse.vecs.saml.external.modelchecking.smv.nuxmv.NuXMVAdaptor;
 import de.ovgu.cse.vecs.saml.helper.ConfigPathHelper;
 import de.ovgu.cse.vecs.saml.helper.SamlLogger;
 import de.ovgu.cse.vecs.saml.importer.exc.SamlFabricationException;
+import de.ovgu.cse.vecs.saml.saml.Expression;
+import de.ovgu.cse.vecs.saml.saml.Or;
 
 /**
  * Simple calculator class that runs bounded model checking on current
@@ -80,7 +82,11 @@ public class HazardPathCalculator {
 			rtn.add(counterExample);
 			SamlLogger.SIMULATOR.info("Counterexample found. Now " + i + " Counterexamples found");
 		}
-
+		
+		//reset spec to initial
+		Expression x = rtn.get(0).getSamlSystem().getAst().getSpec().get(0).getContent();
+		//Or or = (Or) rtn.get(0).getSamlSystem().getAst().getSpec().get(0).getContent();
+		//rtn.get(0).getSamlSystem().getAst().getSpec().get(0).setContent(or.getLeft());
 		return rtn;
 	}
 
