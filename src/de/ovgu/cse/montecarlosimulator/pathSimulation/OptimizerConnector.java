@@ -93,10 +93,6 @@ public class OptimizerConnector {
 		}
 		SamlLogger.SIMULATOR.info(test);
 
-		int maxHazard = PathHelper.getMaximumHazardPath(counterExamples);
-		// TODO: statt maxHazard muesste hier die maximale Anzahl an probAssigns
-		// von hazard benutzt werden, hazard enthaelt alle genutzten probAssigns
-		// int[][] pt = new int[counterExamples.size()][maxHazard];
 		List<List<Integer>> new_pt = new ArrayList<>();
 		for (int counterExampleIndex = 0; counterExampleIndex < counterExamples.size(); counterExampleIndex++) {
 			SamlSystem newSystem = counterExamples.get(counterExampleIndex).getSamlSystem();

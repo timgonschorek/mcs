@@ -49,7 +49,7 @@ public class DecisionForForwardIteration implements DecisionStrategy {
 					ProbabilisticAssignment.class);
 			List<ProbabilisticAssignment> probAssigns = filterValidAssignments(allProbAssignments);
 			// List<ProbabilisticAssignment> probAssigns = allProbAssignments;
-			if (probAssigns.get(choice.get(component)) != null) {
+			if (choice.get(component) != null && probAssigns.get(choice.get(component)) != null) {
 				returnDecision.putComponentAssignments(component,
 						probAssigns.get(choice.get(component)).getNextStateAssignments());
 			}

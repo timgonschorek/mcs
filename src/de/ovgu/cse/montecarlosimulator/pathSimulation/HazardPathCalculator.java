@@ -51,7 +51,7 @@ public class HazardPathCalculator {
 	public HazardPathCalculator(SamlSystem system, int pathLength, int maxHazardPathAmount) {
 		this.samlSystem = system;
 		this.pathLength = pathLength;
-		this.maxHazardPathAmount = 2;
+		this.maxHazardPathAmount = maxHazardPathAmount;
 	}
 
 	/**
@@ -83,10 +83,6 @@ public class HazardPathCalculator {
 			SamlLogger.SIMULATOR.info("Counterexample found. Now " + i + " Counterexamples found");
 		}
 		
-		//reset spec to initial
-		Expression x = rtn.get(0).getSamlSystem().getAst().getSpec().get(0).getContent();
-		//Or or = (Or) rtn.get(0).getSamlSystem().getAst().getSpec().get(0).getContent();
-		//rtn.get(0).getSamlSystem().getAst().getSpec().get(0).setContent(or.getLeft());
 		return rtn;
 	}
 

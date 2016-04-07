@@ -11,19 +11,19 @@ import java.math.BigDecimal;
  */
 public class Estimator {
 
-	private BigDecimal steps = BigDecimal.ZERO;
+	private BigDecimal runs = BigDecimal.ZERO;
 	private BigDecimal totalFactors = BigDecimal.ZERO;
 	private BigDecimal totalSquaredFactors = BigDecimal.ZERO;
 
 	public final BigDecimal getSteps() {
-		return steps;
+		return runs;
 	}
 
 	/**
 	 * @see BigDecimal#compareTo(BigDecimal)
 	 */
 	public int compareStep(BigDecimal value) {
-		return steps.compareTo(value);
+		return runs.compareTo(value);
 	}
 
 	/**
@@ -34,7 +34,7 @@ public class Estimator {
 	 *            hazard path
 	 */
 	public void addPath(Path path) {
-		steps = steps.add(BigDecimal.ONE);
+		runs = runs.add(BigDecimal.ONE);
 		if (path.isSuccess()) {
 			totalFactors = totalFactors.add(path.fudgeFactor());
 			totalSquaredFactors = totalSquaredFactors.add(path.squaredFudgeFactor());
@@ -48,7 +48,7 @@ public class Estimator {
 	 * @return current relative frequency
 	 */
 	public BigDecimal relativeFrequency() {
-		return totalFactors.divide(steps, Path.PROBABILITY_CONTEXT);
+		return totalFactors.divide(runs, Path.PROBABILITY_CONTEXT);
 	}
 
 	/**
@@ -58,12 +58,12 @@ public class Estimator {
 	 * @return current valued probabilities
 	 */
 	public BigDecimal valuedProbabilites() {
-		return totalSquaredFactors.divide(steps, Path.PROBABILITY_CONTEXT);
+		return totalSquaredFactors.divide(runs, Path.PROBABILITY_CONTEXT);
 	}
 
 	@Override
 	public String toString() {
-		return String.format("steps: %s, relative frequency: %s, value probabilities: %s", steps.toString(),
+		return String.format("steps: %s, relative frequency: %s, value probabilities: %s", runs.toString(),
 				relativeFrequency().toString(), valuedProbabilites().toString());
 	}
 
