@@ -104,7 +104,7 @@ public class MontecarloSimulation {
 		ProbabilityGenerator gen = new ProbabilityGenerator(ex.pv(), null, 0.1, null);
 		GeneratedProbabilityResult result = gen.calculateResult();
 		List<SimulationResult> results = new ArrayList<>();
-		
+
 		int i = 0;
 		for (Double[] probs : result.getProbabilities()) {
 			reviseAST(ex.getProbAssignToIndex(), probs);
@@ -116,7 +116,7 @@ public class MontecarloSimulation {
 			}
 			results.addAll(simRes);
 		}
-		
+
 		return results;
 	}
 
@@ -135,7 +135,7 @@ public class MontecarloSimulation {
 	private void reviseAST(OptimizationResult result) throws SamlFabricationException {
 		reviseAST(result.getProbassigns(), result.getOptimizedProbabilities());
 	}
-	
+
 	/**
 	 * use setProbability function to revise old ast to ast with new
 	 * probabilities
@@ -143,7 +143,8 @@ public class MontecarloSimulation {
 	 * @param result
 	 * @throws SamlFabricationException
 	 */
-	private void reviseAST(Map<ProbabilisticAssignment, Integer> probassigns, Double[] probs) throws SamlFabricationException {
+	private void reviseAST(Map<ProbabilisticAssignment, Integer> probassigns, Double[] probs)
+			throws SamlFabricationException {
 		for (Map.Entry<ProbabilisticAssignment, Integer> entry : probassigns.entrySet()) {
 			Integer i = entry.getValue();
 			ProbabilisticAssignment probassign = entry.getKey();
@@ -190,7 +191,7 @@ public class MontecarloSimulation {
 			this.optimize = optimize;
 			return this;
 		}
-		
+
 		public Builder setGeneratedProbRun(boolean enableGen) {
 			this.generatedProbRun = enableGen;
 			return this;

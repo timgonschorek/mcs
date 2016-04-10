@@ -7,9 +7,8 @@ import de.ovgu.cse.vecs.saml.saml.ProbabilisticAssignment;
 
 public abstract class AdjustedProbabilitySystemResult {
 	protected Map<ProbabilisticAssignment, Integer> probassigns;
-	
-	public AdjustedProbabilitySystemResult(
-			Map<ProbabilisticAssignment, Integer> probassigns) {
+
+	public AdjustedProbabilitySystemResult(Map<ProbabilisticAssignment, Integer> probassigns) {
 		this.probassigns = probassigns;
 	}
 
@@ -20,6 +19,6 @@ public abstract class AdjustedProbabilitySystemResult {
 	public void setProbassigns(Map<ProbabilisticAssignment, Integer> probassigns) {
 		this.probassigns = probassigns;
 	}
-	
+
 	public abstract List<Double[]> getProbabilities();
 }

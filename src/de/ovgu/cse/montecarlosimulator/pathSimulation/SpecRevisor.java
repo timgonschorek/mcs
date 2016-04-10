@@ -1,15 +1,19 @@
 package de.ovgu.cse.montecarlosimulator.pathSimulation;
 
+import java.io.IOException;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map.Entry;
 
 import de.ovgu.cse.vecs.saml.SamlSystem;
+import de.ovgu.cse.vecs.saml.exceptions.SamlAstNotAvailable;
+import de.ovgu.cse.vecs.saml.exceptions.SamlTransformationException;
 import de.ovgu.cse.vecs.saml.external.modelchecking.smv.nusmv.structure.NuSMVCounterExample;
 import de.ovgu.cse.vecs.saml.helper.SamlAstHelper;
 import de.ovgu.cse.vecs.saml.helper.SamlFactoryHelper;
 import de.ovgu.cse.vecs.saml.importer.exc.SamlFabricationException;
+import de.ovgu.cse.vecs.saml.modification.translation.saml.SamlTranslator;
 import de.ovgu.cse.vecs.saml.saml.Comparison;
 import de.ovgu.cse.vecs.saml.saml.Declaration;
 import de.ovgu.cse.vecs.saml.saml.Expression;
@@ -28,12 +32,13 @@ import de.ovgu.cse.vecs.saml.saml.impl.NumberLiteralImpl;
 import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistoryState;
 
 /**
- * Assume a CounterExample representing a Hazard Path was found. After that the goal is to find another Hazard Path
- * Therefore the found Hazard has to be excluded. Therefore to a existing Specification S the following formula H 
- * is added:
- * !S | H
+ * Assume a CounterExample representing a Hazard Path was found. After that the
+ * goal is to find another Hazard Path Therefore the found Hazard has to be
+ * excluded. Therefore to a existing Specification S the following formula H is
+ * added: !S | H
  * 
- * with a H as a hazard path which has the for a path (h1, h2, .., h_n) the following form:
+ * with a H as a hazard path which has the for a path (h1, h2, .., h_n) the
+ * following form:
  * 
  * H = h1 and h2 and ... and h3
  * 
@@ -42,30 +47,51 @@ import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistoryState;
  */
 public class SpecRevisor {
 
-	public static void reviseAst(NuSMVCounterExample counterExample, SamlSystem samlSystem) throws SamlFabricationException {
+	public static void reviseAst(NuSMVCounterExample counterExample, SamlSystem samlSystem)
+			throws SamlFabricationException {
 		Or or = SamlFactory.eINSTANCE.createOr();
 		Expression cnt = samlSystem.getAst().getSpec().get(0).getContent();
 		or.setLeft(cnt);
-		
-		List<Expression> stateList = new ArrayList<>();
+
 		List<SimulatorHistoryState> trace = counterExample.getHistory().getCurrentState().getTrace();
-		
-		for (int j=0; j<counterExample.getHistory().getKnownStates().size(); j++) {
-			SimulatorHistoryState state = trace.get(j);
-			if (j > 0) {
-				extractState(stateList, j, state);
-			}
-		}
+
+		List<Expression> stateList = extractStateList(counterExample, trace);
 		Spec newCont = counterExample.getSamlSystem().getAst().getSpec().get(0);
 		handleHazard(counterExample, newCont.getContent(), stateList);
-		Expression cnf = SamlFactoryHelper.createCNF(stateList);		
+		Expression cnf = SamlFactoryHelper.createCNF(stateList);
 		or.setRight(cnf);
-		
+
 		samlSystem.getAst().getSpec().get(0).setContent(or);
+
+		SamlTranslator trans = new SamlTranslator(null);
+		StringBuffer out = new StringBuffer("");
+		try {
+			trans.translate(samlSystem.getAst(), out);
+		} catch (SamlTransformationException | SamlAstNotAvailable | IOException e) {
+			e.printStackTrace();
+		}
+		System.out.println("or: " + out);
 	}
 
-	private static void handleHazard(NuSMVCounterExample counterExample, Expression cnt,
-			List<Expression> stateList) {
+	/**
+	 * @return a list of expressions representing state formulas
+	 * @throws SamlFabricationException
+	 */
+	private static List<Expression> extractStateList(NuSMVCounterExample counterExample,
+			List<SimulatorHistoryState> trace) throws SamlFabricationException {
+		List<Expression> stateList = new ArrayList<>();
+
+		for (int counterExampleIndex = 0; counterExampleIndex < counterExample.getHistory().getKnownStates()
+				.size(); counterExampleIndex++) {
+			SimulatorHistoryState state = trace.get(counterExampleIndex);
+			if (counterExampleIndex > 0) {
+				extractState(stateList, counterExampleIndex, state);
+			}
+		}
+		return stateList;
+	}
+
+	private static void handleHazard(NuSMVCounterExample counterExample, Expression cnt, List<Expression> stateList) {
 		List<Not> specs = SamlAstHelper.collectAllOfType(cnt, Not.class);
 
 		for (Not not : specs) {
@@ -77,15 +103,16 @@ public class SpecRevisor {
 			} else {
 				prevNext.setFormula(not);
 			}
-			
+
 			stateList.add(next);
 		}
 	}
 
-	private static void extractState(List<Expression> stateList, int j, SimulatorHistoryState state) throws SamlFabricationException {
+	private static void extractState(List<Expression> stateList, int j, SimulatorHistoryState state)
+			throws SamlFabricationException {
 		Next next = SamlFactory.eINSTANCE.createNext();
 		Next prevNext = createPrevNext(j, next);
-		
+
 		List<Expression> declerationList = new ArrayList<>();
 		for (Entry<Declaration, BigDecimal> entry : state.getNumericStateValues().entrySet()) {
 			Comparison comp = createCompartison(entry.getKey(), entry.getValue());
@@ -93,28 +120,28 @@ public class SpecRevisor {
 		}
 		Expression declCNF = SamlFactoryHelper.createCNF(declerationList);
 		prevNext.setFormula(declCNF);
-		
+
 		stateList.add(next);
 	}
 
 	private static Comparison createCompartison(Declaration decl, BigDecimal number) throws SamlFabricationException {
 		Comparison comp = SamlFactory.eINSTANCE.createComparison();
 		comp.setRelation(RelationalOperator.EQUALS);
-		
+
 		VariableReference varRef = SamlFactory.eINSTANCE.createVariableReference();
 		varRef.setRef(decl);
-		
+
 		VariableQualifier varQual = SamlFactory.eINSTANCE.createVariableQualifier();
 		varQual.setElement(varRef);
-		
+
 		for (Namespace ref : SamlAstHelper.getContainingNamespaces(decl)) {
 			NamespaceReference nameRef = SamlFactory.eINSTANCE.createNamespaceReference();
 			nameRef.setRef(ref);
 			varQual.getNamespace().add(nameRef);
 		}
-		
+
 		NumberLiteralImpl numberLit = SamlFactoryHelper.createNumber(number);
-		
+
 		comp.setLeft(varQual);
 		comp.setRight(numberLit);
 		return comp;
@@ -122,7 +149,7 @@ public class SpecRevisor {
 
 	private static Next createPrevNext(int j, Next next) {
 		Next prevNext = next;
-		for (int k=0; k<j-1; k++) {
+		for (int k = 0; k < j - 1; k++) {
 			Next newNext = SamlFactory.eINSTANCE.createNext();
 			prevNext.setFormula(newNext);
 			prevNext = newNext;

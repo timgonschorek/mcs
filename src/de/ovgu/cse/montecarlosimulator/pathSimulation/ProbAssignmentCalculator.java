@@ -79,9 +79,7 @@ public class ProbAssignmentCalculator<X> {
 				if (!simulateToState(desiredState)) {
 					throw new RuntimeException();
 				}
-			} catch (NoDecisionStrategyException 
-					| IncompleteDecisionException 
-					| SimulatorHistoryToShortException e) {
+			} catch (NoDecisionStrategyException | IncompleteDecisionException | SimulatorHistoryToShortException e) {
 				throw new RuntimeException();
 			}
 			collectSelectedAssignments(i - 1);
@@ -93,6 +91,7 @@ public class ProbAssignmentCalculator<X> {
 	/**
 	 * Simulates back and forth until specified {@link SimulatorHistoryState} is
 	 * found.
+	 * 
 	 * @param <V>
 	 * 
 	 * @param simulator

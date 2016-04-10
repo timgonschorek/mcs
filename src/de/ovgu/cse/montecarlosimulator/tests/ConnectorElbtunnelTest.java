@@ -12,15 +12,14 @@ import de.ovgu.cse.montecarlosimulator.pathSimulation.OptimizerConnector;
 import de.ovgu.cse.montecarlosimulator.util.MCConfigPathHelper;
 import de.ovgu.cse.vecs.saml.importer.exc.SamlFabricationException;
 
+public class ConnectorElbtunnelTest extends HazardPathCalculatorTest {
 
-public class ConnectorElbtunnelTest extends HazardPathCalculatorTest{
-	
 	final static String elbtunnel = MCConfigPathHelper.getElbtunnelPath("config.xml");
 
 	@BeforeClass
-	public static void setUp(){
+	public static void setUp() {
 		file = new File(elbtunnel);
-		
+
 		HazardPathCalculator calculator;
 		try {
 			calculator = new HazardPathCalculator(parseHelper.parseURI(file.toURI().toString()), 100, 2);
@@ -32,13 +31,13 @@ public class ConnectorElbtunnelTest extends HazardPathCalculatorTest{
 			// TODO Auto-generated catch block
 			e.printStackTrace();
 		}
-		
+
 		connector = new OptimizerConnector(counterExample, counterExample.get(0).getSamlSystem());
 		result = connector.startOptimizer();
 		pEx = connector.getExtractor();
-		
+
 		samlSystem = counterExample.get(0).getSamlSystem();
 		assertNotNull(counterExample);
 	}
-	
+
 }

@@ -15,7 +15,7 @@ public class Calculator implements Runnable {
 	final ExpectedValue expectedValue;
 	final ConfidenceInterval confidenceInterval;
 	final Estimator estimator = new Estimator();
-	
+
 	final Thread thread = new Thread(this);
 	boolean isActive = true;
 

@@ -43,8 +43,8 @@ public class ConfidenceInterval {
 	public BigDecimal max() {
 		final BigDecimal relationFreq = variance.relativeFrequency();
 		final BigDecimal sqrtVariance = variance.sqrtValue();
-		return relationFreq.add(normalDistribution.multiply(sqrtVariance).divide(getSquaredRuns(), 
-				Path.PROBABILITY_CONTEXT));
+		return relationFreq
+				.add(normalDistribution.multiply(sqrtVariance).divide(getSquaredRuns(), Path.PROBABILITY_CONTEXT));
 	}
 
 	/**
@@ -53,19 +53,19 @@ public class ConfidenceInterval {
 	public BigDecimal min() {
 		final BigDecimal relationFreq = variance.relativeFrequency();
 		final BigDecimal sqrtVariance = variance.sqrtValue();
-		
-		return relationFreq.subtract(normalDistribution.multiply(sqrtVariance).divide(getSquaredRuns(), 
-				Path.PROBABILITY_CONTEXT));
+
+		return relationFreq
+				.subtract(normalDistribution.multiply(sqrtVariance).divide(getSquaredRuns(), Path.PROBABILITY_CONTEXT));
 	}
-	
+
 	public BigDecimal length(ExpectedValue expect) {
 		return max().subtract(expect.getExpectation());
 	}
-	
+
 	public BigDecimal getSquaredRuns() {
 		return BigDecimalUtil.sqrt(estimator.getSteps(), Path.PROBABILITY_CONTEXT);
 	}
-	
+
 	@Override
 	public String toString() {
 		return String.format("min: %s, max: %s", min().toString(), max().toString());

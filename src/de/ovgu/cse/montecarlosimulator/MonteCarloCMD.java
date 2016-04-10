@@ -70,10 +70,10 @@ public class MonteCarloCMD {
 			runs.add(Integer.parseInt(run));
 			System.out.println(Integer.parseInt(run));
 		}
-		this.maxHPAmount = (cmdLine.getOptionValue(OPTION_HP_LENGTH) == null) ? 10
+		this.maxHPAmount = (cmdLine.getOptionValue(OPTION_HP_LENGTH) == null) ? 100
 				: ((Number) cmdLine.getParsedOptionValue(OPTION_HP_LENGTH)).intValue();
 		this.logFile = cmdLine.getOptionValue(OPTION_LOG, "output.txt");
-		this.confidence = ((Number)cmdLine.getParsedOptionValue(OPTION_CONFIDENCE)).doubleValue();
+		this.confidence = ((Number) cmdLine.getParsedOptionValue(OPTION_CONFIDENCE)).doubleValue();
 	}
 
 	private void createLogFile() throws IOException {
@@ -84,7 +84,7 @@ public class MonteCarloCMD {
 
 	private void logResults(List<SimulationResult> results, long time) throws IOException {
 		FileWriter writer = new FileWriter(logFile, true);
-		for(SimulationResult result : results) {
+		for (SimulationResult result : results) {
 			writer.write(String.format("TIME: %d%n", time));
 			writer.write(result.toString());
 			writer.write(String.format("%nENDRESULT %n"));
@@ -102,9 +102,9 @@ public class MonteCarloCMD {
 		for (int run : runs) {
 			MontecarloSimulation mcs;
 			try {
-				mcs = new MontecarloSimulation.Builder(samlFile).setSimulationLength(run)
-						.setPathLength(length).setMaxHazardPathAmount(maxHPAmount).setOptimize(optimize)
-						.setGeneratedProbRun(enableGen).setConfidenceQuality(confidence).build();
+				mcs = new MontecarloSimulation.Builder(samlFile).setSimulationLength(run).setPathLength(length)
+						.setMaxHazardPathAmount(maxHPAmount).setOptimize(optimize).setGeneratedProbRun(enableGen)
+						.setConfidenceQuality(confidence).build();
 				long millis = System.currentTimeMillis();
 				List<SimulationResult> results = mcs.run();
 				for (SimulationResult result : results) {
@@ -125,17 +125,44 @@ public class MonteCarloCMD {
 	@SuppressWarnings("static-access")
 	private static Options generateOptions() {
 		final Options options = new Options();
-		final Option file = OptionBuilder.withArgName("f").hasArg().withDescription("specifies path to saml file")
-				.isRequired().withLongOpt("file").create(OPTION_FILE);
-		final Option runs = OptionBuilder.withArgName("r").withDescription("number of runs").isRequired().hasArgs()
-				.withLongOpt("runs").create(OPTION_RUNS);
-		final Option length = OptionBuilder.withArgName("l").withDescription("specifies length of hazard path")
-				.isRequired().withType(Number.class).hasArg().withLongOpt("length").create(OPTION_HP_LENGTH);
-		final Option maxHPAmount = OptionBuilder.withArgName("n").hasArg()
-				.withDescription("total number of hazard paths").withLongOpt("max-hp-length").withType(Number.class)
+		OptionBuilder.withArgName("f");
+		OptionBuilder.hasArg();
+		OptionBuilder.withDescription("specifies path to saml file");
+		OptionBuilder
+				.isRequired();
+		OptionBuilder.withLongOpt("file");
+		final Option file = OptionBuilder.create(OPTION_FILE);
+		OptionBuilder.withArgName("r");
+		OptionBuilder.withDescription("number of runs");
+		OptionBuilder.isRequired();
+		OptionBuilder.hasArgs();
+		OptionBuilder
+				.withLongOpt("runs");
+		final Option runs = OptionBuilder.create(OPTION_RUNS);
+		OptionBuilder.withArgName("l");
+		OptionBuilder.withDescription("specifies length of hazard path");
+		OptionBuilder
+				.isRequired();
+		OptionBuilder.withType(Number.class);
+		OptionBuilder.hasArg();
+		OptionBuilder.withLongOpt("length");
+		final Option length = OptionBuilder.create(OPTION_HP_LENGTH);
+		OptionBuilder.withArgName("n");
+		OptionBuilder.hasArg();
+		OptionBuilder
+				.withDescription("total number of hazard paths");
+		OptionBuilder.withLongOpt("max-hp-length");
+		OptionBuilder.withType(Number.class);
+		final Option maxHPAmount = OptionBuilder
 				.create(OPTION_HP_AMOUNT);
-		final Option confidence = OptionBuilder.withArgName("c").hasArg().withLongOpt("confidence-quality").isRequired()
-				.withDescription("specifies confidence quality").withType(Number.class).create(OPTION_CONFIDENCE);
+		OptionBuilder.withArgName("c");
+		OptionBuilder.hasArg();
+		OptionBuilder.withLongOpt("confidence-quality");
+		OptionBuilder.isRequired();
+		OptionBuilder
+				.withDescription("specifies confidence quality");
+		OptionBuilder.withType(Number.class);
+		final Option confidence = OptionBuilder.create(OPTION_CONFIDENCE);
 		options.addOption(OPTION_DISABLE_OPT, "disable-optimizer", false, "disables optimizer");
 		options.addOption(OPTION_ENABLE_GEN, "enable-probability-generator", true, "enables probability generator");
 		options.addOption(OPTION_LOG, "log-file", true, "specifies path to log output file");
