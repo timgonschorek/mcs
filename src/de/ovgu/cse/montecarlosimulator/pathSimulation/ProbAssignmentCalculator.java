@@ -4,7 +4,6 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
@@ -18,7 +17,6 @@ import de.ovgu.cse.montecarlosimulator.util.SamlUtil;
 import de.ovgu.cse.vecs.saml.exceptions.ValidationException;
 import de.ovgu.cse.vecs.saml.external.modelchecking.smv.nusmv.structure.NuSMVCounterExample;
 import de.ovgu.cse.vecs.saml.helper.SamlAstHelper;
-import de.ovgu.cse.vecs.saml.helper.SamlLogger;
 import de.ovgu.cse.vecs.saml.saml.Component;
 import de.ovgu.cse.vecs.saml.saml.Declaration;
 import de.ovgu.cse.vecs.saml.saml.ProbabilisticAssignment;
@@ -94,6 +92,8 @@ public class ProbAssignmentCalculator {
 	 * Simulates back and forth until specified {@link SimulatorHistoryState} is
 	 * found.
 	 * 
+	 * @param <V>
+	 * 
 	 * @param simulator
 	 * @param desiredState
 	 * @return true, if desired {@link SimulatorHistoryState} was reached
@@ -103,14 +103,7 @@ public class ProbAssignmentCalculator {
 	 */
 	private boolean simulateToState(SimulatorHistoryState desiredState)
 			throws NoDecisionStrategyException, IncompleteDecisionException, SimulatorHistoryToShortException {
-		if (simulate(desiredState)) {
-			return true;
-		}
-		simulator.back();
-		// skip one step because of decision init
-		for (int i = 1; i < getMaxAssignmentSize(simulator.getActiveUpdates().values()); i++) {
-			SamlLogger.ALL.info("i: " + i + " to max: " + getMaxAssignmentSize(simulator.getActiveUpdates().values()));
-			HashMap<Declaration, BigDecimal> map = desiredState.getNumericStateValues();
+		for (int i = 0; i < getMaxAssignmentSize(simulator.getActiveUpdates().values()); i++) {
 			if (simulate(desiredState)) {
 				return true;
 			}
@@ -132,9 +125,9 @@ public class ProbAssignmentCalculator {
 	 */
 	private boolean simulate(SimulatorHistoryState desiredState)
 			throws NoDecisionStrategyException, IncompleteDecisionException {
+		final Map<Component, Update> activeUpdates = simulator.getActiveUpdates();
 		simulator.next();
-		SamlLogger.ALL.info("Trace: " + simulator.getCurrentState().getTrace());
-		return hasReached(desiredState);
+		return hasReached(activeUpdates, desiredState);
 	}
 
 	/**
@@ -149,11 +142,10 @@ public class ProbAssignmentCalculator {
 	 * @return true, if {@link Simulator} has reached
 	 *         {@link SimulatorHistoryState}, otherwise false
 	 */
-	private boolean hasReached(SimulatorHistoryState desiredState) {
+	private boolean hasReached(Map<Component, Update> activeUpdates, SimulatorHistoryState desiredState) {
 		final SimulatorHistoryState currentState = simulator.getHistory().getCurrentState();
 		final Multimap<Component, Pair<Declaration, BigDecimal>> declarations = getDeclarationsByState(currentState);
-		final Map<Component, Update> activeUpdates = simulator.getActiveUpdates();
-		final DecisionForwardIteration decisionStrategy = (DecisionForwardIteration) simulator.getDecisionStrategy();
+//		final DecisionForwardIteration decisionStrategy = (DecisionForwardIteration) simulator.getDecisionStrategy();
 		final Map<Component, ProbabilisticAssignment> selectedAssignments = decisionStrategy.getSelectedAssignments();
 		boolean hasReached = true;
 		// checks component assignments and adapts selected assignments of
@@ -161,7 +153,8 @@ public class ProbAssignmentCalculator {
 		for (Component component : declarations.keySet()) {
 			if (!checkComponentState(declarations.get(component), desiredState.getNumericStateValues())) {
 				final List<ProbabilisticAssignment> probs = SamlUtil.getFilteredProbs(activeUpdates.get(component));
-				final int assignmentIndex = probs.indexOf(selectedAssignments.get(component));
+				final ProbabilisticAssignment assign = selectedAssignments.get(component);
+				final int assignmentIndex = probs.indexOf(assign);
 				if ((probs.size() - assignmentIndex) > 1) {
 					selectedAssignments.put(component, probs.get(assignmentIndex + 1));
 				}
@@ -170,7 +163,6 @@ public class ProbAssignmentCalculator {
 		}
 		// sets updated assignments to decision strategy
 		decisionStrategy.setSelectedAssignments(selectedAssignments);
-		simulator.setDecisionStrategy(decisionStrategy);
 		return hasReached;
 	}
 
@@ -188,7 +180,7 @@ public class ProbAssignmentCalculator {
 			Map<Declaration, BigDecimal> desiredValues) {
 		for (Pair<Declaration, BigDecimal> currentValue : currentValues) {
 			final BigDecimal desiredValue = desiredValues.get(currentValue.getKey());
-			if (desiredValue.compareTo(currentValue.getValue()) != 1) {
+			if (desiredValue.compareTo(currentValue.getValue()) != 0) {
 				return false;
 			}
 		}

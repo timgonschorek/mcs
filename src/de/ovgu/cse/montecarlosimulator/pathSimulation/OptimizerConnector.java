@@ -106,7 +106,7 @@ public class OptimizerConnector {
 			e.initPvectors(newSystem);
 			final ProbAssignmentCalculator probCalculator = new ProbAssignmentCalculator(counterExamples.get(counterExampleIndex));
 			final Multimap<Integer, ProbabilisticAssignment> hazard = probCalculator.calculate();
-			final List<ProbabilisticAssignment> probs = (List<ProbabilisticAssignment>) hazard.values();
+			final List<ProbabilisticAssignment> probs = new ArrayList<>(hazard.values());
 			List<Integer> pt_row = new ArrayList<>();
 			for (int stateIndex = 0; stateIndex < probs.size(); stateIndex++) {
 				if (e.getProbAssignToIndex().get(probs.get(stateIndex)) != null)
@@ -186,7 +186,7 @@ public class OptimizerConnector {
 		List<ProbabilisticAssignment> probAssigns = SamlUtil.getFilteredProbs(assign);
 		return probAssigns.indexOf(assign);
 	}
-
+	
 	private Double[] getDoubleArray(double[] ps) {
 		Double[] res = new Double[ps.length];
 		for (int i = 0; i < ps.length; i++) {
