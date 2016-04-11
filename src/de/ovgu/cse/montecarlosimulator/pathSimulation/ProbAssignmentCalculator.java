@@ -44,7 +44,7 @@ import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistoryToShortException;
  * @param <X>
  *
  */
-public class ProbAssignmentCalculator<X> {
+public class ProbAssignmentCalculator {
 
 	final NuSMVCounterExample counterExample;
 	final Simulator simulator;
@@ -101,7 +101,7 @@ public class ProbAssignmentCalculator<X> {
 	 * @throws IncompleteDecisionException
 	 * @throws SimulatorHistoryToShortException
 	 */
-	private <V> boolean simulateToState(SimulatorHistoryState desiredState)
+	private boolean simulateToState(SimulatorHistoryState desiredState)
 			throws NoDecisionStrategyException, IncompleteDecisionException, SimulatorHistoryToShortException {
 		for (int i = 0; i < getMaxAssignmentSize(simulator.getActiveUpdates().values()); i++) {
 			if (simulate(desiredState)) {

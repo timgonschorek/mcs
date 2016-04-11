@@ -1,22 +1,28 @@
 package de.ovgu.cse.montecarlosimulator.pathSimulation;
 
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map.Entry;
 import java.util.Set;
 
 import org.eclipse.emf.common.util.EList;
 import org.eclipse.emf.ecore.EObject;
 
+import com.google.common.collect.Multimap;
+
 import de.ovgu.cse.montecarlosimulator.optimizer.ImportanceSamplingTransitionOptimizer;
 import de.ovgu.cse.montecarlosimulator.optimizer.OptimizationResult;
 import de.ovgu.cse.montecarlosimulator.util.PathHelper;
 import de.ovgu.cse.montecarlosimulator.util.ProbabilityExtractor;
+import de.ovgu.cse.montecarlosimulator.util.SamlUtil;
 import de.ovgu.cse.vecs.saml.SamlSystem;
 import de.ovgu.cse.vecs.saml.exceptions.ValidationException;
 import de.ovgu.cse.vecs.saml.external.modelchecking.smv.nusmv.structure.NuSMVCounterExample;
 import de.ovgu.cse.vecs.saml.helper.SamlLogger;
+
 import de.ovgu.cse.vecs.saml.saml.Component;
 import de.ovgu.cse.vecs.saml.saml.Declaration;
 import de.ovgu.cse.vecs.saml.saml.ProbabilisticAssignment;
@@ -31,6 +37,7 @@ public class OptimizerConnector {
 	final ImportanceSamplingTransitionOptimizer ISTO = new ImportanceSamplingTransitionOptimizer();
 	final List<NuSMVCounterExample> counterExamples;
 	SamlSystem system;
+
 
 	private ProbabilityExtractor e;
 
@@ -97,11 +104,13 @@ public class OptimizerConnector {
 		for (int counterExampleIndex = 0; counterExampleIndex < counterExamples.size(); counterExampleIndex++) {
 			SamlSystem newSystem = counterExamples.get(counterExampleIndex).getSamlSystem();
 			e.initPvectors(newSystem);
-			List<ProbabilisticAssignment> hazard = getProbAssignsOfHazard(counterExamples.get(counterExampleIndex));
+			final ProbAssignmentCalculator probCalculator = new ProbAssignmentCalculator(counterExamples.get(counterExampleIndex));
+			final Multimap<Integer, ProbabilisticAssignment> hazard = probCalculator.calculate();
+			final List<ProbabilisticAssignment> probs = new ArrayList<>(hazard.values());
 			List<Integer> pt_row = new ArrayList<>();
-			for (int stateIndex = 0; stateIndex < hazard.size(); stateIndex++) {
-				if (e.getProbAssignToIndex().get(hazard.get(stateIndex)) != null)
-					pt_row.add(e.getProbAssignToIndex().get(hazard.get(stateIndex)));
+			for (int stateIndex = 0; stateIndex < probs.size(); stateIndex++) {
+				if (e.getProbAssignToIndex().get(probs.get(stateIndex)) != null)
+					pt_row.add(e.getProbAssignToIndex().get(probs.get(stateIndex)));
 			}
 			new_pt.add(pt_row);
 		}
@@ -172,7 +181,12 @@ public class OptimizerConnector {
 
 		return new OptimizationResult(ps, probAssignToIndex);
 	}
-
+	
+	private int getProbAssignIndex(SamlSystem samlSystem, ProbabilisticAssignment assign) {
+		List<ProbabilisticAssignment> probAssigns = SamlUtil.getFilteredProbs(assign);
+		return probAssigns.indexOf(assign);
+	}
+	
 	private Double[] getDoubleArray(double[] ps) {
 		Double[] res = new Double[ps.length];
 		for (int i = 0; i < ps.length; i++) {
