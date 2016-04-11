@@ -5,6 +5,7 @@
 
 	<NuXMVPath>C:\Users\Matthias\Desktop\vecs-installer-win64\VECS\lib\nuxmv\nuXmv.exe</NuXMVPath> <!--Matthias Windows-->
 	<NuXMVPath>C:\Users\Philipp\nuxmv\nuXmv.exe</NuXMVPath>
+	<NuXMVPath>C:\Users\Philipp\nuxmv-1.0.1-win-64\nuXmv.exe</NuXMVPath>
 	<NuXMVPath>/usr/local/bin/nuxmv</NuXMVPath> <!--Standard Unix Path-->
 	<NuXMVPath>/usr/local/share/nuxmv/nuxmv</NuXMVPath> <!-- Philipp Mac OS X-->
 	
