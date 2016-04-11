@@ -19,6 +19,8 @@ import de.ovgu.cse.vecs.saml.external.modelchecking.smv.nuxmv.NuXMVAdaptor;
 import de.ovgu.cse.vecs.saml.helper.ConfigPathHelper;
 import de.ovgu.cse.vecs.saml.helper.SamlLogger;
 import de.ovgu.cse.vecs.saml.importer.exc.SamlFabricationException;
+import de.ovgu.cse.vecs.saml.saml.Expression;
+import de.ovgu.cse.vecs.saml.saml.Or;
 
 /**
  * Simple calculator class that runs bounded model checking on current
@@ -69,23 +71,20 @@ public class HazardPathCalculator {
 			} catch (SamlTrueResultException e) {
 				SamlLogger.SIMULATOR.info("True Result Found");
 			}
-			
+
 			if (counterExample == null) {
 				SamlLogger.SIMULATOR.info("No CounterExample Found, Stop Searching for CE");
 				break;
 			}
-			//samlSystem = counterExample.getSamlSystem();
-			
-			
+			// samlSystem = counterExample.getSamlSystem();
+
 			SpecRevisor.reviseAst(counterExample, samlSystem);
 			rtn.add(counterExample);
 			SamlLogger.SIMULATOR.info("Counterexample found. Now " + i + " Counterexamples found");
 		}
 		
-
 		return rtn;
 	}
-
 
 	/**
 	 * @return found hazard path represented as {@link NuSMVCounterExample}
@@ -130,8 +129,9 @@ public class HazardPathCalculator {
 				throw new SamlTrueResultException(currentResult);
 			}
 		}
-//		SimulatorHistoryState newLastState = counterExample.getHistory().newState();
-//		newLastState.putStateValue(newLastState.getPreviousState().getNumericStateValues());
+		// SimulatorHistoryState newLastState =
+		// counterExample.getHistory().newState();
+		// newLastState.putStateValue(newLastState.getPreviousState().getNumericStateValues());
 		return counterExample;
 	}
 

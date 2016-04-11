@@ -13,16 +13,17 @@ import de.ovgu.cse.vecs.saml.saml.ProbabilisticAssignment;
 
 /**
  * TODO: rename
+ * 
  * @author phillipbergt
  *
  */
 public class SamlUtil {
-	
+
 	/**
 	 * For every valid {@link ProbabilisticAssignment}
-	 * {@link SamlAstHelper#collectAllOfType(de.ovgu.cse.vecs.saml.ISamlNode, Class)} returns an
-	 * invalid one. The invalid {@link ProbabilisticAssignment} is specified by
-	 * a probability is set to null.
+	 * {@link SamlAstHelper#collectAllOfType(de.ovgu.cse.vecs.saml.ISamlNode, Class)}
+	 * returns an invalid one. The invalid {@link ProbabilisticAssignment} is
+	 * specified by a probability is set to null.
 	 * 
 	 * @TODO outsource this to {@link SamlAstHelper}
 	 * @return
@@ -36,13 +37,13 @@ public class SamlUtil {
 		}
 		return filteredAssignments;
 	}
-	
+
 	public static List<ProbabilisticAssignment> getFilteredProbs(ISamlNode node) {
 		return filterAssignments(SamlAstHelper.collectAllOfType(node, ProbabilisticAssignment.class));
 	}
-	
+
 	public static Component getComponent(EObject object) {
-		if(object instanceof Declaration) {
+		if (object instanceof Declaration) {
 			return (Component) object.eContainer().eContainer();
 		}
 		return null;

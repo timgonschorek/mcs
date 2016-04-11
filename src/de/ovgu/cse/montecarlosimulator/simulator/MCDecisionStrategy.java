@@ -14,46 +14,50 @@ import de.ovgu.cse.vecs.saml.saml.Update;
 import de.ovgu.cse.vecs.saml.simulator.decision.Decision;
 import de.ovgu.cse.vecs.saml.simulator.decision.DecisionStrategy;
 
-public class MCDecisionStrategy implements DecisionStrategy{
+public class MCDecisionStrategy implements DecisionStrategy {
 
-    @Override
-    public Decision makeDecision(Map<Component, Update> activeUpdates){
-        Decision returnDecision = new Decision();
-        
-        for(Component component : activeUpdates.keySet() ) {
-            Update curUpdate = activeUpdates.get( component );
-            
-            List<ProbabilisticAssignment> allContentsOfType = EcoreUtil2.getAllContentsOfType(curUpdate, 
-            		ProbabilisticAssignment.class);
-            List<ProbabilisticAssignment> filteredContentsOfType = new ArrayList<>();
-            
-            for (ProbabilisticAssignment temp : allContentsOfType) {
-            	if(!temp.isIgnored()){
-            		filteredContentsOfType.add(temp);
-            	}
-            }
-            
-            int step = selectStep(filteredContentsOfType);
-            returnDecision.putComponentAssignments(component, filteredContentsOfType.get(step).getNextStateAssignments());
-        }
-            
-        return returnDecision;
-    }
+	@Override
+	public Decision makeDecision(Map<Component, Update> activeUpdates) {
+		Decision returnDecision = new Decision();
+
+		for (Component component : activeUpdates.keySet()) {
+			Update curUpdate = activeUpdates.get(component);
+
+			List<ProbabilisticAssignment> allContentsOfType = EcoreUtil2.getAllContentsOfType(curUpdate,
+					ProbabilisticAssignment.class);
+			List<ProbabilisticAssignment> filteredContentsOfType = new ArrayList<>();
+
+			for (ProbabilisticAssignment temp : allContentsOfType) {
+				if (!temp.isIgnored()) {
+					filteredContentsOfType.add(temp);
+				}
+			}
+
+			int step = selectStep(allContentsOfType);
+			returnDecision.putProbability(filteredContentsOfType.get(step), new BigDecimal("1.0"));
+			returnDecision.putComponentAssignments(component, filteredContentsOfType.get(step).getNextStateAssignments());
+		}
+
+		return returnDecision;
+	}
 
 	private int selectStep(List<ProbabilisticAssignment> filteredContentsOfType) {
-		double random = Math.random(); //TODO choose another Random Number Generator?!
+		double random = Math.random(); // TODO choose another Random Number
+										// Generator?!
 		BigDecimal currentProb = BigDecimal.ZERO;
 		int step = -1;
-		while(currentProb.doubleValue() < random){
+		while (currentProb.doubleValue() < random) {
 			BigDecimal proBigDecimal;
 			if (filteredContentsOfType.get(step + 1).getModifiedProbability() != null) {
 				proBigDecimal = filteredContentsOfType.get(step + 1).getModifiedProbability();
+			} else if (filteredContentsOfType.get(step + 1).getProbability() != null) {
+				proBigDecimal = ValueParseHelper.getNumericValue(filteredContentsOfType.get(step + 1).getProbability());
 			} else {
-		    	proBigDecimal = ValueParseHelper.getNumericValue(filteredContentsOfType.get(step + 1).getProbability());
+				proBigDecimal = new BigDecimal("1.0");
 			}
-			
+
 			currentProb = currentProb.add(proBigDecimal);
-		    step++;
+			step++;
 		}
 		return step;
 	}

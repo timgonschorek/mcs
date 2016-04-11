@@ -13,7 +13,8 @@ public class GeneratedProbabilityResult extends AdjustedProbabilitySystemResult 
 		super(probassigns);
 		this.probabilities = probabilities;
 	}
-	
+
+	@Override
 	public List<Double[]> getProbabilities() {
 		return probabilities;
 	}

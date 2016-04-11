@@ -3,28 +3,24 @@ package de.ovgu.cse.montecarlosimulator.simulator;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
-
-import org.eclipse.emf.ecore.EObject;
+import java.util.Set;
 
 import de.ovgu.cse.montecarlosimulator.calculation.Calculator;
 import de.ovgu.cse.montecarlosimulator.calculation.Path;
 import de.ovgu.cse.montecarlosimulator.calculation.exceptions.AlreadyStoppedException;
 import de.ovgu.cse.vecs.saml.SamlSystem;
-import de.ovgu.cse.vecs.saml.exceptions.SamlException;
-import de.ovgu.cse.vecs.saml.exceptions.SamlTransformationException;
 import de.ovgu.cse.vecs.saml.exceptions.ValidationException;
 import de.ovgu.cse.vecs.saml.helper.SamlAstHelper;
 import de.ovgu.cse.vecs.saml.helper.SamlLogger;
 import de.ovgu.cse.vecs.saml.helper.ValueParseHelper;
-import de.ovgu.cse.vecs.saml.modification.translation.saml.SamlTranslator;
-import de.ovgu.cse.vecs.saml.saml.Comparison;
 import de.ovgu.cse.vecs.saml.saml.Declaration;
-import de.ovgu.cse.vecs.saml.saml.NextStateAssignment;
-import de.ovgu.cse.vecs.saml.saml.NumberLiteral;
+import de.ovgu.cse.vecs.saml.saml.Finally;
+import de.ovgu.cse.vecs.saml.saml.Or;
 import de.ovgu.cse.vecs.saml.saml.ProbabilisticAssignment;
 import de.ovgu.cse.vecs.saml.saml.Spec;
 import de.ovgu.cse.vecs.saml.saml.StateMachine;
 import de.ovgu.cse.vecs.saml.saml.VariableQualifier;
+import de.ovgu.cse.vecs.saml.simulator.decision.Decision;
 import de.ovgu.cse.vecs.saml.simulator.decision.IncompleteDecisionException;
 import de.ovgu.cse.vecs.saml.simulator.decision.NoDecisionStrategyException;
 import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistoryState;
@@ -56,14 +52,24 @@ public class Sampler {
 	}
 
 	private SimulationResult getResult(Spec spec) {
+		/*SamlTranslator trans = new SamlTranslator(null);
+		StringBuffer out = new StringBuffer(""); try {
+		trans.translate(this.system, out); } catch
+		(SamlTransformationException e) { e.printStackTrace(); }
+		System.out.println(out);
+		*/
+		if (spec.getContent() instanceof Or) {
+			Or or = (Or) spec.getContent();
+			spec.setContent(or.getLeft());
+		}
+
 		Calculator calc = new Calculator(confidenceQuality);
 		List<Path> paths = new ArrayList<>();
 		for (int i = 0; i < runs; i++) {
 			simulator.reset();
-			// SamlLogger.SIMULATOR.info("RUN: " + i);
+			SamlLogger.SIMULATOR.info("RUN: " + i);
 			Path path = new Path();
-			List<Comparison> comparisons = SamlAstHelper.collectAllOfType(spec.getContent(), Comparison.class);
-			simulatePath(comparisons, path);
+			simulatePath(spec, path);
 			logPathResult(calc, path);
 			if (path.isSuccess())
 				paths.add(path);
@@ -71,7 +77,8 @@ public class Sampler {
 				SamlLogger.SIMULATOR.info("Finished " + i + " runs");
 			}
 		}
-		SimulationResult result = new SimulationResult(calc.getExpectedValue(), calc.getConfidenceInterval(), paths.size());
+		SimulationResult result = new SimulationResult(calc.getExpectedValue(), calc.getConfidenceInterval(),
+				paths.size());
 		try {
 			calc.stop();
 		} catch (AlreadyStoppedException e) {
@@ -91,91 +98,50 @@ public class Sampler {
 		}
 	}
 
-	private void simulatePath(List<Comparison> comparisons, Path path) {
+	private void simulatePath(Spec spec, Path path) {
 		for (int i = 0; i < pathLength; i++) {
-			SimulatorHistoryState state;
 			try {
-				state = simulator.getNextState();
-				handleComparisons(comparisons, path, state);
+				handleState(spec, path);
+				if (path.isSuccess()) {
+					return;
+				}
 			} catch (NoDecisionStrategyException | IncompleteDecisionException e) {
 				e.printStackTrace();
 			}
 		}
 	}
 
-	private void handleComparisons(List<Comparison> comparisons, Path path, SimulatorHistoryState state) {
-		SamlTranslator trans = new SamlTranslator(null);
-		StringBuffer out = new StringBuffer("");
-		try {
-			trans.translate(this.system, out);
-		} catch (SamlTransformationException e) {
-			e.printStackTrace();
+	private void handleState(Spec spec, Path path) throws NoDecisionStrategyException, IncompleteDecisionException {
+		Decision decision = simulator.simOneStep();
+		SimulatorHistoryState state = simulator.getHistory().getCurrentState();
+		calculateStateProb(path, state, decision.getProbabilisticAssignments());
+		handleSpec(spec, path, state);
+	}
+
+	private void calculateStateProb(Path path, SimulatorHistoryState state, Set<ProbabilisticAssignment> probAssigns) {
+		BigDecimal probability = new BigDecimal ("1.0");
+		BigDecimal probabilityModified = new BigDecimal ("1.0");
+		for (ProbabilisticAssignment assign : probAssigns) {
+			BigDecimal assignProb = ValueParseHelper.getNumericValue(assign.getProbability());
+			probability = probability.multiply(assignProb);
+			if (assign.getModifiedProbability() != null)
+				probabilityModified = probabilityModified.multiply(assign.getModifiedProbability());
+			
+			//SamlLogger.SIMULATOR.info("State: " + decl.getKey().getName() + " val: " + decl.getValue() 
+				//	+ " prob " + assignProb);
 		}
-		for (Comparison comp : comparisons) {
-			Declaration decl = getDecleration(comp);
-			BigDecimal decimal = getDecimal(comp);
-			BigDecimal stateValue = state.getNumericValue(decl);
-			ProbabilisticAssignment assign = this.getProbAssign(decl, stateValue);
-			BigDecimal prob = ValueParseHelper.getNumericValue(assign.getProbability());
+		
+		path.addOriginalProb(probability);
+		path.addModifiedProb(probabilityModified);
+	}
 
-			// SamlLogger.SIMULATOR.info("State: " + decl.getName() + " val: " +
-			// stateValue + " prob " + prob);
+	private void handleSpec(Spec spec, Path path, SimulatorHistoryState state) {
+		List<Finally> finallies = SamlAstHelper.collectAllOfType(spec, Finally.class);
 
-			path.addOriginalProb(prob);
-			path.addModifiedProb(assign.getModifiedProbability());
-
-			if (decimal.equals(stateValue)) {
+		for (Finally fnl : finallies) {
+			if (ValueParseHelper.getBooleanValue(fnl.getFormula())) {
 				path.success();
-				break;
-			}
+			} 
 		}
-	}
-
-	private ProbabilisticAssignment getProbAssign(Declaration decl, BigDecimal stateValue) {
-		ProbabilisticAssignment assign = null;
-		List<NextStateAssignment> nextStates = SamlAstHelper.collectAllOfType(system.getContent(),
-				NextStateAssignment.class);
-
-		for (NextStateAssignment nextState : nextStates) {
-			if (nextState.getValue() != null && ((NumberLiteral) nextState.getValue()).getVal() == stateValue
-					&& nextState.getNewState().getRef() == decl) {
-				try {
-					assign = findProbAssign(nextState.eContainer().eContainer());
-				} catch (SamlException e) {
-					e.printStackTrace();
-				}
-			}
-		}
-		return assign;
-	}
-
-	private ProbabilisticAssignment findProbAssign(EObject eContainer) throws SamlException {
-		if (eContainer instanceof ProbabilisticAssignment) {
-			ProbabilisticAssignment probassign = (ProbabilisticAssignment) eContainer;
-			if (probassign.getProbability() != null) {
-				return probassign;
-			}
-		} else if (eContainer.eContainer() == null) {
-			throw new SamlException();
-		}
-		return findProbAssign(eContainer.eContainer());
-	}
-
-	private Declaration getDecleration(Comparison comp) {
-		if (comp.getLeft() instanceof VariableQualifier) {
-			return (Declaration) ((VariableQualifier) comp.getLeft()).getElement().getRef();
-		} else if (comp.getRight() instanceof VariableQualifier) {
-			return (Declaration) ((VariableQualifier) comp.getRight()).getElement().getRef();
-		}
-		return null;
-	}
-
-	private BigDecimal getDecimal(Comparison comp) {
-		if (comp.getLeft() instanceof VariableQualifier) {
-			return ((NumberLiteral) comp.getRight()).getNumericValue();
-		} else if (comp.getRight() instanceof VariableQualifier) {
-			return ((NumberLiteral) comp.getLeft()).getNumericValue();
-		}
-		return null;
 	}
 }
