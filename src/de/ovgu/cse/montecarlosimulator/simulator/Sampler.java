@@ -13,13 +13,11 @@ import de.ovgu.cse.vecs.saml.exceptions.ValidationException;
 import de.ovgu.cse.vecs.saml.helper.SamlAstHelper;
 import de.ovgu.cse.vecs.saml.helper.SamlLogger;
 import de.ovgu.cse.vecs.saml.helper.ValueParseHelper;
-import de.ovgu.cse.vecs.saml.saml.Declaration;
 import de.ovgu.cse.vecs.saml.saml.Finally;
 import de.ovgu.cse.vecs.saml.saml.Or;
 import de.ovgu.cse.vecs.saml.saml.ProbabilisticAssignment;
 import de.ovgu.cse.vecs.saml.saml.Spec;
 import de.ovgu.cse.vecs.saml.saml.StateMachine;
-import de.ovgu.cse.vecs.saml.saml.VariableQualifier;
 import de.ovgu.cse.vecs.saml.simulator.decision.Decision;
 import de.ovgu.cse.vecs.saml.simulator.decision.IncompleteDecisionException;
 import de.ovgu.cse.vecs.saml.simulator.decision.NoDecisionStrategyException;
@@ -67,7 +65,6 @@ public class Sampler {
 		List<Path> paths = new ArrayList<>();
 		for (int i = 0; i < runs; i++) {
 			simulator.reset();
-			SamlLogger.SIMULATOR.info("RUN: " + i);
 			Path path = new Path();
 			simulatePath(spec, path);
 			logPathResult(calc, path);
