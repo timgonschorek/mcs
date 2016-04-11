@@ -70,8 +70,8 @@ public class MonteCarloCMD {
 			runs.add(Integer.parseInt(run));
 			System.out.println(Integer.parseInt(run));
 		}
-		this.maxHPAmount = (cmdLine.getOptionValue(OPTION_HP_LENGTH) == null) ? 100
-				: ((Number) cmdLine.getParsedOptionValue(OPTION_HP_LENGTH)).intValue();
+		this.maxHPAmount = (cmdLine.getOptionValue(OPTION_HP_AMOUNT) == null) ? 100
+				: ((Number) cmdLine.getParsedOptionValue(OPTION_HP_AMOUNT)).intValue();
 		this.logFile = cmdLine.getOptionValue(OPTION_LOG, "output.txt");
 		this.confidence = ((Number) cmdLine.getParsedOptionValue(OPTION_CONFIDENCE)).doubleValue();
 	}
