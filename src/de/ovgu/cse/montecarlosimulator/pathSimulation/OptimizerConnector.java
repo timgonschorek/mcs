@@ -157,7 +157,7 @@ public class OptimizerConnector {
 
 		double[] pm = new double[e.p().length];
 		for (int i = 0; i < e.p().length; i++) {
-			pm[i] = 0.000001;
+			pm[i] = 0.00000001;
 		}
 
 		// #############################
