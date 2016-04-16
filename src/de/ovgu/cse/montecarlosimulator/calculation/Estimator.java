@@ -2,8 +2,6 @@ package de.ovgu.cse.montecarlosimulator.calculation;
 
 import java.math.BigDecimal;
 
-import de.ovgu.cse.vecs.saml.helper.SamlLogger;
-
 /**
  * Represents estimator for hazard paths. In fact it provides functionality is
  * required to calculate {@link Variance} and {@link ConfidenceInterval}.
@@ -14,10 +12,6 @@ import de.ovgu.cse.vecs.saml.helper.SamlLogger;
 public class Estimator {
 
 	private BigDecimal runs = BigDecimal.ZERO;
-	private BigDecimal allFactors = BigDecimal.ZERO;
-	private BigDecimal allSqrtFactors = BigDecimal.ZERO;
-	private BigDecimal successfulFactors = BigDecimal.ZERO;
-	private BigDecimal successfulSqrtFactors = BigDecimal.ZERO;
 	private BigDecimal totalFactors = BigDecimal.ZERO;
 	private BigDecimal totalSquaredFactors = BigDecimal.ZERO;
 
@@ -41,16 +35,10 @@ public class Estimator {
 	 */
 	public void addPath(Path path) {
 		runs = runs.add(BigDecimal.ONE);
-		allFactors = allFactors.add(path.fudgeFactor());
-		allSqrtFactors = allSqrtFactors.add(path.squaredFudgeFactor());
 		if (path.isSuccess()) {
-			successfulFactors = successfulFactors.add(path.fudgeFactor());
-			successfulSqrtFactors = successfulSqrtFactors.add(path.squaredFudgeFactor());
-			System.out.print("successful run");
+			totalFactors = totalFactors.add(path.fudgeFactor());
+			totalSquaredFactors = totalSquaredFactors.add(path.squaredFudgeFactor());
 		}
-		System.out.print(String.format(";%s;%s;", successfulFactors, allFactors));
-		System.out.print(String.format("%s;%s ", successfulSqrtFactors, allSqrtFactors));
-		System.out.print(System.lineSeparator());
 	}
 
 	/**
@@ -60,8 +48,7 @@ public class Estimator {
 	 * @return current relative frequency
 	 */
 	public BigDecimal relativeFrequency() {
-		final BigDecimal relativeFrequency = successfulFactors.divide(allFactors, Path.PROBABILITY_CONTEXT);
-		return relativeFrequency.divide(runs, Path.PROBABILITY_CONTEXT);
+		return totalFactors.divide(runs, Path.PROBABILITY_CONTEXT);
 	}
 
 	/**
@@ -71,8 +58,7 @@ public class Estimator {
 	 * @return current valued probabilities
 	 */
 	public BigDecimal valuedProbabilites() {
-		final BigDecimal valuedProb = successfulSqrtFactors.divide(successfulFactors, Path.PROBABILITY_CONTEXT);
-		return valuedProb.divide(runs, Path.PROBABILITY_CONTEXT);
+		return totalSquaredFactors.divide(runs, Path.PROBABILITY_CONTEXT);
 	}
 
 	@Override
