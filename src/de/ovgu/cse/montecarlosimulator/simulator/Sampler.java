@@ -70,9 +70,10 @@ public class Sampler {
 			logPathResult(calc, path);
 			if (path.isSuccess())
 				paths.add(path);
-			if (i % 1000 == 0) {
-				SamlLogger.SIMULATOR.info("Finished " + i + " runs");
-			}
+			SamlLogger.SIMULATOR.info("Finished " + i + " runs");
+			/*if (i % 1000 == 0) {
+				
+			}*/
 		}
 		SimulationResult result = new SimulationResult(calc.getExpectedValue(), calc.getConfidenceInterval(),
 				paths.size());
@@ -118,15 +119,16 @@ public class Sampler {
 	private void calculateStateProb(Path path, SimulatorHistoryState state, Set<ProbabilisticAssignment> probAssigns) {
 		BigDecimal probability = new BigDecimal ("1.0");
 		BigDecimal probabilityModified = new BigDecimal ("1.0");
+		
 		for (ProbabilisticAssignment assign : probAssigns) {
 			BigDecimal assignProb = ValueParseHelper.getNumericValue(assign.getProbability());
 			probability = probability.multiply(assignProb);
 			if (assign.getModifiedProbability() != null)
 				probabilityModified = probabilityModified.multiply(assign.getModifiedProbability());
-			
-			//SamlLogger.SIMULATOR.info("State: " + decl.getKey().getName() + " val: " + decl.getValue() 
-				//	+ " prob " + assignProb);
 		}
+		
+		System.out.println("State: " + state
+					+ " prob " + probability + " modProb: " + probabilityModified);
 		
 		path.addOriginalProb(probability);
 		path.addModifiedProb(probabilityModified);

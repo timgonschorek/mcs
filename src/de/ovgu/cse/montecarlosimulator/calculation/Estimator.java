@@ -46,11 +46,11 @@ public class Estimator {
 		if (path.isSuccess()) {
 			successfulFactors = successfulFactors.add(path.fudgeFactor());
 			successfulSqrtFactors = successfulSqrtFactors.add(path.squaredFudgeFactor());
-			System.out.println("successful run; ");
+			System.out.print("successful run");
 		}
-		System.out.println(String.format(" (%s/%s); ", successfulFactors, allFactors));
-		System.out.println(String.format(" (%s/%s) ", successfulSqrtFactors, allSqrtFactors));
-		System.out.println(System.lineSeparator());
+		System.out.print(String.format(";%s;%s;", successfulFactors, allFactors));
+		System.out.print(String.format("%s;%s ", successfulSqrtFactors, allSqrtFactors));
+		System.out.print(System.lineSeparator());
 	}
 
 	/**

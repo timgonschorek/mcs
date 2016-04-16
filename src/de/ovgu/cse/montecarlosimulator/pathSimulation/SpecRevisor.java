@@ -70,7 +70,7 @@ public class SpecRevisor {
 		} catch (SamlTransformationException | SamlAstNotAvailable | IOException e) {
 			e.printStackTrace();
 		}
-		System.out.println("or: " + out);
+		//System.out.println("or: " + out);
 	}
 
 	/**
