@@ -14,8 +14,6 @@ import de.ovgu.cse.vecs.saml.helper.SamlLogger;
 public class ExpectedValue {
 
 	BigDecimal expectation = BigDecimal.ZERO;
-	BigDecimal allPaths = BigDecimal.ZERO;
-	BigDecimal successfulPaths = BigDecimal.ZERO; 
 	final Estimator estimator;
 
 	public ExpectedValue(Estimator estimator) {
@@ -24,14 +22,7 @@ public class ExpectedValue {
 
 	public final BigDecimal getExpectation() {
 		SamlLogger.PRISM.info("Steps: " + estimator.getSteps());
-//		return (BigDecimalUtil.compare(estimator.getSteps(), BigDecimal.ZERO) == 0) ? BigDecimal.ZERO
-//				: expectation.divide(estimator.getSteps(), Path.PROBABILITY_CONTEXT);
-		if((BigDecimalUtil.compare(allPaths, BigDecimal.ZERO) == 0)) {
-			return BigDecimal.ZERO;
-		}
-		final BigDecimal expectation = successfulPaths.divide(allPaths, Path.PROBABILITY_CONTEXT);
-		return (BigDecimalUtil.compare(estimator.getSteps(), BigDecimal.ZERO) == 0) ? 
-				BigDecimal.ZERO 
+		return (BigDecimalUtil.compare(estimator.getSteps(), BigDecimal.ZERO) == 0) ? BigDecimal.ZERO
 				: expectation.divide(estimator.getSteps(), Path.PROBABILITY_CONTEXT);
 	}
 
@@ -42,9 +33,8 @@ public class ExpectedValue {
 	 *            simulation path
 	 */
 	public void addPath(Path path) {
-		allPaths = allPaths.add(path.fudgeFactor());
 		if (path.isSuccess()) {
-			successfulPaths = successfulPaths.add(path.fudgeFactor());
+			expectation = expectation.add(path.fudgeFactor());
 		}
 	}
 
