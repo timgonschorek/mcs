@@ -90,11 +90,11 @@ public class Sampler {
 	private void logPathResult(Calculator calc, Path path) {
 		calc.addPath(path);
 		if (path.isSuccess()) {
-			// SamlLogger.SIMULATOR.info(" Path found: " +
-			// path.getOriginalProb());
+			SamlLogger.SIMULATOR.info(" Path found: " +
+			path.getOriginalProb().doubleValue() + " Mod Prob" + path.getModifiedProb().doubleValue());
 		} else {
-			// SamlLogger.SIMULATOR.info(" Path not found: " +
-			// path.getOriginalProb());
+			SamlLogger.SIMULATOR.info(" Path not found: " +
+			path.getOriginalProb().doubleValue() + " Mod Prob" + path.getModifiedProb().doubleValue());
 		}
 	}
 
@@ -128,20 +128,26 @@ public class Sampler {
 			if (assign.getModifiedProbability() != null) {
 				BigDecimal assignModProb = assign.getModifiedProbability();
 				probabilityModified = probabilityModified.multiply(assignModProb);
-				//System.out.println("assignModProb: " + assignModProb.doubleValue());
-				//System.out.println("probabilityModified: " +probabilityModified.doubleValue() );
-				//System.out.println("assignProb: " + assignProb.doubleValue());
-				//System.out.println("probability: " + probability.doubleValue());
-				//System.out.println("");
+				// System.out.println("assignModProb: " +
+				// assignModProb.doubleValue());
+				// System.out.println("probabilityModified: "
+				// +probabilityModified.doubleValue() );
+				// System.out.println("assignProb: " +
+				// assignProb.doubleValue());
+				// System.out.println("probability: " +
+				// probability.doubleValue());
+				// System.out.println("");
 			}
 		}
 
-		//System.out.println(" prob " + probability + " modProb: " + probabilityModified);
-		
+		// System.out.println(" prob " + probability + " modProb: " +
+		// probabilityModified);
+
 		path.addOriginalProb(probability);
 		path.addModifiedProb(probabilityModified);
-		//System.out.println("Path: " + path.getOriginalProb().doubleValue() + " Mod: "+ path.getModifiedProb().doubleValue());
-		//System.out.println("");
+		//System.out.println("Path: " + path.getOriginalProb().doubleValue() +
+		//" Mod: "+ path.getModifiedProb().doubleValue());
+		// System.out.println("");
 	}
 
 	private void handleSpec(Spec spec, Path path, SimulatorHistoryState state) {
