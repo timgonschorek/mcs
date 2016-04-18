@@ -50,12 +50,12 @@ public class Sampler {
 	}
 
 	private SimulationResult getResult(Spec spec) {
-		/*SamlTranslator trans = new SamlTranslator(null);
-		StringBuffer out = new StringBuffer(""); try {
-		trans.translate(this.system, out); } catch
-		(SamlTransformationException e) { e.printStackTrace(); }
-		System.out.println(out);
-		*/
+		/*
+		 * SamlTranslator trans = new SamlTranslator(null); StringBuffer out =
+		 * new StringBuffer(""); try { trans.translate(this.system, out); }
+		 * catch (SamlTransformationException e) { e.printStackTrace(); }
+		 * System.out.println(out);
+		 */
 		if (spec.getContent() instanceof Or) {
 			Or or = (Or) spec.getContent();
 			spec.setContent(or.getLeft());
@@ -71,9 +71,11 @@ public class Sampler {
 			if (path.isSuccess())
 				paths.add(path);
 			SamlLogger.SIMULATOR.info("Finished " + i + " runs");
-			/*if (i % 1000 == 0) {
-				
-			}*/
+			/*
+			 * if (i % 1000 == 0) {
+			 * 
+			 * }
+			 */
 		}
 		SimulationResult result = new SimulationResult(calc.getExpectedValue(), calc.getConfidenceInterval(),
 				paths.size());
@@ -117,21 +119,29 @@ public class Sampler {
 	}
 
 	private void calculateStateProb(Path path, SimulatorHistoryState state, Set<ProbabilisticAssignment> probAssigns) {
-		BigDecimal probability = new BigDecimal ("1.0");
-		BigDecimal probabilityModified = new BigDecimal ("1.0");
-		
+		BigDecimal probability = new BigDecimal("1.0");
+		BigDecimal probabilityModified = new BigDecimal("1.0");
+
 		for (ProbabilisticAssignment assign : probAssigns) {
 			BigDecimal assignProb = ValueParseHelper.getNumericValue(assign.getProbability());
 			probability = probability.multiply(assignProb);
-			if (assign.getModifiedProbability() != null)
-				probabilityModified = probabilityModified.multiply(assign.getModifiedProbability());
+			if (assign.getModifiedProbability() != null) {
+				BigDecimal assignModProb = assign.getModifiedProbability();
+				probabilityModified = probabilityModified.multiply(assignModProb);
+				//System.out.println("assignModProb: " + assignModProb.doubleValue());
+				//System.out.println("probabilityModified: " +probabilityModified.doubleValue() );
+				//System.out.println("assignProb: " + assignProb.doubleValue());
+				//System.out.println("probability: " + probability.doubleValue());
+				//System.out.println("");
+			}
 		}
-		
-		System.out.println("State: " + state
-					+ " prob " + probability + " modProb: " + probabilityModified);
+
+		//System.out.println(" prob " + probability + " modProb: " + probabilityModified);
 		
 		path.addOriginalProb(probability);
 		path.addModifiedProb(probabilityModified);
+		//System.out.println("Path: " + path.getOriginalProb().doubleValue() + " Mod: "+ path.getModifiedProb().doubleValue());
+		//System.out.println("");
 	}
 
 	private void handleSpec(Spec spec, Path path, SimulatorHistoryState state) {
@@ -140,7 +150,7 @@ public class Sampler {
 		for (Finally fnl : finallies) {
 			if (ValueParseHelper.getBooleanValue(fnl.getFormula())) {
 				path.success();
-			} 
+			}
 		}
 	}
 }

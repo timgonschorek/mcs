@@ -33,7 +33,7 @@ public class MCDecisionStrategy implements DecisionStrategy {
 				}
 			}
 
-			int step = selectStep(allContentsOfType);
+			int step = selectStep(filteredContentsOfType);
 			returnDecision.putProbability(filteredContentsOfType.get(step), new BigDecimal("1.0"));
 			returnDecision.putComponentAssignments(component, filteredContentsOfType.get(step).getNextStateAssignments());
 		}
@@ -48,16 +48,29 @@ public class MCDecisionStrategy implements DecisionStrategy {
 		int step = -1;
 		while (currentProb.doubleValue() < random) {
 			BigDecimal proBigDecimal;
+			BigDecimal proBigDecimal1 = null;
+			BigDecimal proBigDecimal2 = null;
 			if (filteredContentsOfType.get(step + 1).getModifiedProbability() != null) {
 				proBigDecimal = filteredContentsOfType.get(step + 1).getModifiedProbability();
+				proBigDecimal2 = filteredContentsOfType.get(step + 1).getModifiedProbability();
 			} else if (filteredContentsOfType.get(step + 1).getProbability() != null) {
 				proBigDecimal = ValueParseHelper.getNumericValue(filteredContentsOfType.get(step + 1).getProbability());
 			} else {
 				proBigDecimal = new BigDecimal("1.0");
 			}
-
+			if (filteredContentsOfType.get(step + 1).getProbability() != null) {
+				proBigDecimal1 = ValueParseHelper.getNumericValue(filteredContentsOfType.get(step + 1).getProbability());
+			}
+			//System.out.println("Step: " + step);
+			//System.out.println("Rand: " + random);
+			//System.out.println("ProbSel: " + proBigDecimal);
+			//System.out.println("Prob: " + proBigDecimal1);
+			//System.out.println("ModProb: " + proBigDecimal2);
+			
 			currentProb = currentProb.add(proBigDecimal);
+			//System.out.println("CurProb: " + currentProb);
 			step++;
+			//System.out.println("");
 		}
 		return step;
 	}

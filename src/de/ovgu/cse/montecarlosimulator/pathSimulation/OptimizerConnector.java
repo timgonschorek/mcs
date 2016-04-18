@@ -90,14 +90,9 @@ public class OptimizerConnector {
 		SamlLogger.SIMULATOR.info("####### p ########");
 		test = "";
 		for (int i = 0; i < e.p().length; ++i) {
-			test += e.p()[i] + " ";
+			test += e.p()[i] + ";";
 		}
 
-		SamlLogger.SIMULATOR.info(test);
-		test = "";
-		for (int i = 0; i < e.p().length; ++i) {
-			test += i + "    ";
-		}
 		SamlLogger.SIMULATOR.info(test);
 
 		List<List<Integer>> new_pt = new ArrayList<>();
@@ -179,6 +174,13 @@ public class OptimizerConnector {
 		SamlLogger.SIMULATOR.info(ISTO.getLog());
 		Double[] ps = getDoubleArray(ISTO.getPs());
 
+		SamlLogger.SIMULATOR.info("new p vals");
+		test = "";
+		for (int i = 0; i < ps.length; ++i) {
+			test += ps[i] + ";";
+		}
+		SamlLogger.SIMULATOR.info(test);
+		
 		return new OptimizationResult(ps, probAssignToIndex);
 	}
 	
