@@ -64,8 +64,8 @@ public class MonteCarloCMD {
 	private void inputToProperties(CommandLine cmdLine) throws ParseException {
 		this.samlFile = cmdLine.getOptionValue(OPTION_FILE);
 		this.length = ((Number) cmdLine.getParsedOptionValue(OPTION_HP_LENGTH)).intValue();
-		this.optimize = Boolean.parseBoolean(cmdLine.getOptionValue(OPTION_DISABLE_OPT, "true"));
-		this.enableGen = Boolean.parseBoolean(cmdLine.getOptionValue(OPTION_ENABLE_GEN, "false"));
+		this.optimize = !cmdLine.hasOption(OPTION_DISABLE_OPT);
+		this.enableGen = cmdLine.hasOption(OPTION_ENABLE_GEN);
 		for (String run : cmdLine.getOptionValues(OPTION_RUNS)) {
 			runs.add(Integer.parseInt(run));
 			System.out.println(Integer.parseInt(run));
@@ -164,7 +164,7 @@ public class MonteCarloCMD {
 		OptionBuilder.withType(Number.class);
 		final Option confidence = OptionBuilder.create(OPTION_CONFIDENCE);
 		options.addOption(OPTION_DISABLE_OPT, "disable-optimizer", false, "disables optimizer");
-		options.addOption(OPTION_ENABLE_GEN, "enable-probability-generator", true, "enables probability generator");
+		options.addOption(OPTION_ENABLE_GEN, "enable-probability-generator", false, "enables probability generator");
 		options.addOption(OPTION_LOG, "log-file", true, "specifies path to log output file");
 		options.addOption(OPTION_HELP, "help", false, "shows all available commands");
 		// options.addOption("s", "enable-slack", false, "enables slack
