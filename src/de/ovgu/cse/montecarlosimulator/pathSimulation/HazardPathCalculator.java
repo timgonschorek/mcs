@@ -82,7 +82,7 @@ public class HazardPathCalculator {
 			rtn.add(counterExample);
 			SamlLogger.SIMULATOR.info("Counterexample found. Now " + i + " Counterexamples found");
 		}
-		
+
 		return rtn;
 	}
 
@@ -148,7 +148,6 @@ public class HazardPathCalculator {
 		final String[] options = { "-bmc", "-bmc_length", String.valueOf(pathLength) };
 		final ModelCheckingTool checkingTool = new ModelCheckingTool(new NuXMVAdaptor(nusmvPath, options, false));
 		String result = checkingTool.performTranslationAndModelCheck(samlSystem).get().getResult();
-		System.out.println(result);
 		return result;
 	}
 }

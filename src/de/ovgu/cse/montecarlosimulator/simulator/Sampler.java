@@ -123,7 +123,7 @@ public class Sampler {
 		BigDecimal probabilityModified = new BigDecimal("1.0");
 
 		for (ProbabilisticAssignment assign : probAssigns) {
-			BigDecimal assignProb = ValueParseHelper.getNumericValue(assign.getProbability());
+			BigDecimal assignProb = ValueParseHelper.getProbabilityValue(assign);
 			probability = probability.multiply(assignProb);
 			if (assign.getModifiedProbability() != null) {
 				BigDecimal assignModProb = assign.getModifiedProbability();

@@ -27,11 +27,25 @@ public class MCDecisionStrategy implements DecisionStrategy {
 					ProbabilisticAssignment.class);
 			List<ProbabilisticAssignment> filteredContentsOfType = new ArrayList<>();
 
-			for (ProbabilisticAssignment temp : allContentsOfType) {
+			for (ProbabilisticAssignment pa : allContentsOfType) {
+				filteredContentsOfType.add(pa);
+			}
+
+			// remove all probabilisticAssignment, which are contained by
+			// another one -> proxy
+			for (ProbabilisticAssignment pa : allContentsOfType) {
+				List<ProbabilisticAssignment> probAssigns = EcoreUtil2.getAllContentsOfType(pa,
+						ProbabilisticAssignment.class);
+				for (ProbabilisticAssignment probAss : probAssigns) {
+					filteredContentsOfType.remove(probAss);
+				}
+			}
+
+			/*for (ProbabilisticAssignment temp : allContentsOfType) {
 				if (!temp.isIgnored()) {
 					filteredContentsOfType.add(temp);
 				}
-			}
+			}*/
 
 			int step = selectStep(filteredContentsOfType);
 			returnDecision.putProbability(filteredContentsOfType.get(step), new BigDecimal("1.0"));

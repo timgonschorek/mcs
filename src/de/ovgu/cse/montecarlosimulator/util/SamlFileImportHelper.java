@@ -18,6 +18,7 @@ public class SamlFileImportHelper {
 		FsamlTranslator trans = new FsamlTranslator(system);
 		StringBuffer transformedSystem = new StringBuffer("");
 		trans.translateTree(transformedSystem);
+		System.out.println(transformedSystem);
 		return parseHelper.parseStringAssumingNoImports(transformedSystem.toString());
 	}
 }
