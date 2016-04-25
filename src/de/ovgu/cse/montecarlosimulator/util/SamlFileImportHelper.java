@@ -4,8 +4,8 @@ import java.io.File;
 import java.io.IOException;
 
 import de.ovgu.cse.vecs.saml.SamlSystem;
-import de.ovgu.cse.vecs.saml.exceptions.SamlTransformationException;
-import de.ovgu.cse.vecs.saml.exceptions.ValidationException;
+import de.ovgu.cse.vecs.saml.exceptions.language.ValidationException;
+import de.ovgu.cse.vecs.saml.exceptions.translation.SamlTransformationException;
 import de.ovgu.cse.vecs.saml.helper.parsing.IParseHelper;
 import de.ovgu.cse.vecs.saml.helper.parsing.SamlParseHelper;
 import de.ovgu.cse.vecs.saml.modification.translation.saml.FsamlTranslator;

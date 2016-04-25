@@ -1,15 +1,15 @@
 package de.ovgu.cse.montecarlosimulator.simulator;
 
 import de.ovgu.cse.vecs.saml.SamlSystem;
-import de.ovgu.cse.vecs.saml.exceptions.ValidationException;
+import de.ovgu.cse.vecs.saml.exceptions.language.ValidationException;
+import de.ovgu.cse.vecs.saml.exceptions.simulator.IncompleteDecisionException;
+import de.ovgu.cse.vecs.saml.exceptions.simulator.NoDecisionStrategyException;
+import de.ovgu.cse.vecs.saml.exceptions.simulator.SimulatorHistoryToShortException;
 import de.ovgu.cse.vecs.saml.simulator.InterpretedSimulator;
 import de.ovgu.cse.vecs.saml.simulator.Simulator;
 import de.ovgu.cse.vecs.saml.simulator.decision.Decision;
-import de.ovgu.cse.vecs.saml.simulator.decision.IncompleteDecisionException;
-import de.ovgu.cse.vecs.saml.simulator.decision.NoDecisionStrategyException;
 import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistory;
 import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistoryState;
-import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistoryToShortException;
 
 public class SamlSimulatorConnector {
 	Simulator samlSimulator;

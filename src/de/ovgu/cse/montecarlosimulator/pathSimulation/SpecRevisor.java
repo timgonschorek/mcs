@@ -7,12 +7,12 @@ import java.util.List;
 import java.util.Map.Entry;
 
 import de.ovgu.cse.vecs.saml.SamlSystem;
-import de.ovgu.cse.vecs.saml.exceptions.SamlAstNotAvailable;
-import de.ovgu.cse.vecs.saml.exceptions.SamlTransformationException;
+import de.ovgu.cse.vecs.saml.exceptions.language.SamlAstNotAvailable;
+import de.ovgu.cse.vecs.saml.exceptions.translation.SamlTransformationException;
+import de.ovgu.cse.vecs.saml.exceptions.uml.SamlFabricationException;
 import de.ovgu.cse.vecs.saml.external.modelchecking.smv.nusmv.structure.NuSMVCounterExample;
 import de.ovgu.cse.vecs.saml.helper.SamlAstHelper;
 import de.ovgu.cse.vecs.saml.helper.SamlFactoryHelper;
-import de.ovgu.cse.vecs.saml.importer.exc.SamlFabricationException;
 import de.ovgu.cse.vecs.saml.modification.translation.saml.SamlTranslator;
 import de.ovgu.cse.vecs.saml.saml.Comparison;
 import de.ovgu.cse.vecs.saml.saml.Declaration;

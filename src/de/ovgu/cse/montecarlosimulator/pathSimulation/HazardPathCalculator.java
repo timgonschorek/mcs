@@ -10,6 +10,7 @@ import java.util.concurrent.ExecutionException;
 
 import de.ovgu.cse.vecs.saml.SamlSystem;
 import de.ovgu.cse.vecs.saml.exceptions.SamlException;
+import de.ovgu.cse.vecs.saml.exceptions.uml.SamlFabricationException;
 import de.ovgu.cse.vecs.saml.external.modelchecking.ModelCheckingTool;
 import de.ovgu.cse.vecs.saml.external.modelchecking.smv.nusmv.structure.NuSMVCounterExample;
 import de.ovgu.cse.vecs.saml.external.modelchecking.smv.nusmv.structure.NuSMVResult;
@@ -18,7 +19,6 @@ import de.ovgu.cse.vecs.saml.external.modelchecking.smv.nusmv.structure.ParsedNu
 import de.ovgu.cse.vecs.saml.external.modelchecking.smv.nuxmv.NuXMVAdaptor;
 import de.ovgu.cse.vecs.saml.helper.ConfigPathHelper;
 import de.ovgu.cse.vecs.saml.helper.SamlLogger;
-import de.ovgu.cse.vecs.saml.importer.exc.SamlFabricationException;
 import de.ovgu.cse.vecs.saml.saml.Expression;
 import de.ovgu.cse.vecs.saml.saml.Or;
 

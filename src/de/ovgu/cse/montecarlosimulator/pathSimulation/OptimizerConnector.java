@@ -19,7 +19,9 @@ import de.ovgu.cse.montecarlosimulator.util.PathHelper;
 import de.ovgu.cse.montecarlosimulator.util.ProbabilityExtractor;
 import de.ovgu.cse.montecarlosimulator.util.SamlUtil;
 import de.ovgu.cse.vecs.saml.SamlSystem;
-import de.ovgu.cse.vecs.saml.exceptions.ValidationException;
+import de.ovgu.cse.vecs.saml.exceptions.language.ValidationException;
+import de.ovgu.cse.vecs.saml.exceptions.simulator.IncompleteDecisionException;
+import de.ovgu.cse.vecs.saml.exceptions.simulator.SimulatorHistoryToShortException;
 import de.ovgu.cse.vecs.saml.external.modelchecking.smv.nusmv.structure.NuSMVCounterExample;
 import de.ovgu.cse.vecs.saml.helper.SamlLogger;
 
@@ -28,9 +30,7 @@ import de.ovgu.cse.vecs.saml.saml.Declaration;
 import de.ovgu.cse.vecs.saml.saml.ProbabilisticAssignment;
 import de.ovgu.cse.vecs.saml.simulator.InterpretedSimulator;
 import de.ovgu.cse.vecs.saml.simulator.decision.Decision;
-import de.ovgu.cse.vecs.saml.simulator.decision.IncompleteDecisionException;
 import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistoryState;
-import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistoryToShortException;
 
 public class OptimizerConnector {
 

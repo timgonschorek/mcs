@@ -19,16 +19,16 @@ import de.ovgu.cse.montecarlosimulator.util.ProbabilityExtractor;
 import de.ovgu.cse.montecarlosimulator.util.SamlFileImportHelper;
 import de.ovgu.cse.vecs.saml.SamlSystem;
 import de.ovgu.cse.vecs.saml.exceptions.SamlException;
-import de.ovgu.cse.vecs.saml.exceptions.ValidationException;
+import de.ovgu.cse.vecs.saml.exceptions.language.ValidationException;
+import de.ovgu.cse.vecs.saml.exceptions.simulator.IncompleteDecisionException;
+import de.ovgu.cse.vecs.saml.exceptions.simulator.NoDecisionStrategyException;
+import de.ovgu.cse.vecs.saml.exceptions.simulator.SimulatorHistoryToShortException;
+import de.ovgu.cse.vecs.saml.exceptions.uml.SamlFabricationException;
 import de.ovgu.cse.vecs.saml.external.modelchecking.smv.nusmv.structure.NuSMVCounterExample;
 import de.ovgu.cse.vecs.saml.helper.SamlAstHelper;
 import de.ovgu.cse.vecs.saml.helper.SamlLogger;
-import de.ovgu.cse.vecs.saml.importer.exc.SamlFabricationException;
 import de.ovgu.cse.vecs.saml.saml.ProbabilisticAssignment;
 import de.ovgu.cse.vecs.saml.saml.Spec;
-import de.ovgu.cse.vecs.saml.simulator.decision.IncompleteDecisionException;
-import de.ovgu.cse.vecs.saml.simulator.decision.NoDecisionStrategyException;
-import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistoryToShortException;
 
 /**
  * 

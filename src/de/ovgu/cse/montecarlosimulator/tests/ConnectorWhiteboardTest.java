@@ -9,7 +9,7 @@ import org.junit.BeforeClass;
 
 import de.ovgu.cse.montecarlosimulator.pathSimulation.HazardPathCalculator;
 import de.ovgu.cse.montecarlosimulator.pathSimulation.OptimizerConnector;
-import de.ovgu.cse.vecs.saml.importer.exc.SamlFabricationException;
+import de.ovgu.cse.vecs.saml.exceptions.uml.SamlFabricationException;
 
 public class ConnectorWhiteboardTest extends HazardPathCalculatorTest {
 

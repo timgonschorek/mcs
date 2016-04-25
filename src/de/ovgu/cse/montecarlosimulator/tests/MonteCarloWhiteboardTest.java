@@ -16,9 +16,9 @@ import org.junit.Test;
 import de.ovgu.cse.montecarlosimulator.MontecarloSimulation;
 import de.ovgu.cse.montecarlosimulator.simulator.SimulationResult;
 import de.ovgu.cse.vecs.saml.exceptions.SamlException;
-import de.ovgu.cse.vecs.saml.simulator.decision.IncompleteDecisionException;
-import de.ovgu.cse.vecs.saml.simulator.decision.NoDecisionStrategyException;
-import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistoryToShortException;
+import de.ovgu.cse.vecs.saml.exceptions.simulator.IncompleteDecisionException;
+import de.ovgu.cse.vecs.saml.exceptions.simulator.NoDecisionStrategyException;
+import de.ovgu.cse.vecs.saml.exceptions.simulator.SimulatorHistoryToShortException;
 
 public class MonteCarloWhiteboardTest {
 	String filePath = "testfiles/dirk-test.saml";
