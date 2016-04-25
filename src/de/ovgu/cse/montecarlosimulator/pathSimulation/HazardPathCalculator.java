@@ -19,8 +19,8 @@ import de.ovgu.cse.vecs.saml.external.modelchecking.smv.nusmv.structure.ParsedNu
 import de.ovgu.cse.vecs.saml.external.modelchecking.smv.nuxmv.NuXMVAdaptor;
 import de.ovgu.cse.vecs.saml.helper.ConfigPathHelper;
 import de.ovgu.cse.vecs.saml.helper.SamlLogger;
-import de.ovgu.cse.vecs.saml.saml.Expression;
-import de.ovgu.cse.vecs.saml.saml.Or;
+import de.ovgu.cse.vecs.saml.helper.modification.ModificationStack;
+import de.ovgu.cse.vecs.saml.modification.translation.saml.FsamlTranslator;
 
 /**
  * Simple calculator class that runs bounded model checking on current
@@ -143,11 +143,17 @@ public class HazardPathCalculator {
 	 * @throws ExecutionException
 	 * @throws InterruptedException
 	 * @throws SamlException
+	 * @throws IOException 
 	 */
-	private String runBMC() throws SamlException, InterruptedException, ExecutionException {
+	private String runBMC() throws SamlException, InterruptedException, ExecutionException, IOException {
 		final String[] options = { "-bmc", "-bmc_length", String.valueOf(pathLength) };
 		final ModelCheckingTool checkingTool = new ModelCheckingTool(new NuXMVAdaptor(nusmvPath, options, false));
-		String result = checkingTool.performTranslationAndModelCheck(samlSystem).get().getResult();
+		ModificationStack stack = new ModificationStack(samlSystem, FsamlTranslator.class);
+		StringBuffer transformedSystem = new StringBuffer();
+		stack.performModifications(transformedSystem);
+		String result = checkingTool.performModelCheck(transformedSystem.toString(), 
+				samlSystem.getAst().getSpec()).get().getResult();
+		//String result = checkingTool.performTranslationAndModelCheck(samlSystem).get().getResult();
 		return result;
 	}
 }

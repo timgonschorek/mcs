@@ -1,11 +1,9 @@
 package de.ovgu.cse.montecarlosimulator.pathSimulation;
 
-
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Map.Entry;
 import java.util.Set;
 
 import org.eclipse.emf.common.util.EList;
@@ -15,7 +13,6 @@ import com.google.common.collect.Multimap;
 
 import de.ovgu.cse.montecarlosimulator.optimizer.ImportanceSamplingTransitionOptimizer;
 import de.ovgu.cse.montecarlosimulator.optimizer.OptimizationResult;
-import de.ovgu.cse.montecarlosimulator.util.PathHelper;
 import de.ovgu.cse.montecarlosimulator.util.ProbabilityExtractor;
 import de.ovgu.cse.montecarlosimulator.util.SamlUtil;
 import de.ovgu.cse.vecs.saml.SamlSystem;
@@ -24,7 +21,6 @@ import de.ovgu.cse.vecs.saml.exceptions.simulator.IncompleteDecisionException;
 import de.ovgu.cse.vecs.saml.exceptions.simulator.SimulatorHistoryToShortException;
 import de.ovgu.cse.vecs.saml.external.modelchecking.smv.nusmv.structure.NuSMVCounterExample;
 import de.ovgu.cse.vecs.saml.helper.SamlLogger;
-
 import de.ovgu.cse.vecs.saml.saml.Component;
 import de.ovgu.cse.vecs.saml.saml.Declaration;
 import de.ovgu.cse.vecs.saml.saml.ProbabilisticAssignment;
@@ -152,7 +148,8 @@ public class OptimizerConnector {
 
 		double[] pm = new double[e.p().length];
 		for (int i = 0; i < e.p().length; i++) {
-			pm[i] = 0.00000001;
+			pm[i] = 0.000000000000001; // airbag
+			//pm[i] = 0.00000001; // elbtunnel
 		}
 
 		// #############################

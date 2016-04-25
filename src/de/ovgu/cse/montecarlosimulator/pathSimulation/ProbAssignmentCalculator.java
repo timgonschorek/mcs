@@ -180,7 +180,7 @@ public class ProbAssignmentCalculator {
 			Map<Declaration, BigDecimal> desiredValues) {
 		for (Pair<Declaration, BigDecimal> currentValue : currentValues) {
 			final BigDecimal desiredValue = desiredValues.get(currentValue.getKey());
-			if (desiredValue.compareTo(currentValue.getValue()) != 0) {
+			if (desiredValue != null && desiredValue.compareTo(currentValue.getValue()) != 0) {
 				return false;
 			}
 		}
