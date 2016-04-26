@@ -18,8 +18,6 @@ import de.ovgu.cse.vecs.saml.saml.Comparison;
 import de.ovgu.cse.vecs.saml.saml.Declaration;
 import de.ovgu.cse.vecs.saml.saml.Expression;
 import de.ovgu.cse.vecs.saml.saml.Finally;
-import de.ovgu.cse.vecs.saml.saml.Namespace;
-import de.ovgu.cse.vecs.saml.saml.NamespaceReference;
 import de.ovgu.cse.vecs.saml.saml.Next;
 import de.ovgu.cse.vecs.saml.saml.Not;
 import de.ovgu.cse.vecs.saml.saml.Or;
@@ -27,7 +25,6 @@ import de.ovgu.cse.vecs.saml.saml.RelationalOperator;
 import de.ovgu.cse.vecs.saml.saml.SamlFactory;
 import de.ovgu.cse.vecs.saml.saml.Spec;
 import de.ovgu.cse.vecs.saml.saml.VariableQualifier;
-import de.ovgu.cse.vecs.saml.saml.VariableReference;
 import de.ovgu.cse.vecs.saml.saml.impl.NumberLiteralImpl;
 import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistoryState;
 
@@ -128,18 +125,7 @@ public class SpecRevisor {
 		Comparison comp = SamlFactory.eINSTANCE.createComparison();
 		comp.setRelation(RelationalOperator.EQUALS);
 
-		VariableReference varRef = SamlFactory.eINSTANCE.createVariableReference();
-		varRef.setRef(decl);
-
-		VariableQualifier varQual = SamlFactory.eINSTANCE.createVariableQualifier();
-		varQual.setElement(varRef);
-
-		for (Namespace ref : SamlAstHelper.getContainingNamespaces(decl)) {
-			NamespaceReference nameRef = SamlFactory.eINSTANCE.createNamespaceReference();
-			nameRef.setRef(ref);
-			varQual.getNamespace().add(nameRef);
-		}
-
+		VariableQualifier varQual = SamlFactoryHelper.getVariableQualifierFromNode(decl);
 		NumberLiteralImpl numberLit = SamlFactoryHelper.createNumber(number);
 
 		comp.setLeft(varQual);
