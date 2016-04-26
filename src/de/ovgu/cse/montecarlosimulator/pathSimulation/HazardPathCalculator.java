@@ -20,6 +20,7 @@ import de.ovgu.cse.vecs.saml.external.modelchecking.smv.nuxmv.NuXMVAdaptor;
 import de.ovgu.cse.vecs.saml.helper.ConfigPathHelper;
 import de.ovgu.cse.vecs.saml.helper.SamlLogger;
 import de.ovgu.cse.vecs.saml.helper.modification.ModificationStack;
+import de.ovgu.cse.vecs.saml.modification.translation.nusmv.NuSMVTranslator;
 import de.ovgu.cse.vecs.saml.modification.translation.saml.FsamlTranslator;
 
 /**
@@ -148,7 +149,7 @@ public class HazardPathCalculator {
 	private String runBMC() throws SamlException, InterruptedException, ExecutionException, IOException {
 		final String[] options = { "-bmc", "-bmc_length", String.valueOf(pathLength) };
 		final ModelCheckingTool checkingTool = new ModelCheckingTool(new NuXMVAdaptor(nusmvPath, options, false));
-		ModificationStack stack = new ModificationStack(samlSystem, FsamlTranslator.class);
+		ModificationStack stack = new ModificationStack(samlSystem, NuSMVTranslator.class);
 		StringBuffer transformedSystem = new StringBuffer();
 		stack.performModifications(transformedSystem);
 		String result = checkingTool.performModelCheck(transformedSystem.toString(), 
