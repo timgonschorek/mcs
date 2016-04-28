@@ -30,8 +30,9 @@ public class Sampler {
 	final int runs;
 	final double confidenceQuality;
 	final List<Spec> specs;
+	boolean logPaths;
 
-	public Sampler(SamlSystem system, int runs, int pathLength, List<Spec> specs, double confidenceQuality)
+	public Sampler(SamlSystem system, int runs, int pathLength, List<Spec> specs, double confidenceQuality, boolean logPaths)
 			throws ValidationException {
 		simulator = new SamlSimulatorConnector(system);
 		this.runs = runs;
@@ -39,6 +40,7 @@ public class Sampler {
 		this.system = system.getAst();
 		this.pathLength = pathLength;
 		this.confidenceQuality = confidenceQuality;
+		this.logPaths = logPaths;
 	}
 
 	public List<SimulationResult> getResults() {
@@ -99,6 +101,7 @@ public class Sampler {
 	}
 
 	private void simulatePath(Spec spec, Path path) {
+		System.out.println(pathLength);
 		for (int i = 0; i < pathLength; i++) {
 			try {
 				handleState(spec, path);
@@ -121,6 +124,8 @@ public class Sampler {
 	private void calculateStateProb(Path path, SimulatorHistoryState state, Set<ProbabilisticAssignment> probAssigns) {
 		BigDecimal probability = new BigDecimal("1.0");
 		BigDecimal probabilityModified = new BigDecimal("1.0");
+		
+		System.out.println(state);
 
 		for (ProbabilisticAssignment assign : probAssigns) {
 			BigDecimal assignProb = ValueParseHelper.getProbabilityValue(assign);
