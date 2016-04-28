@@ -16,9 +16,14 @@ public class SamlFileImportHelper {
 		IParseHelper parseHelper = SamlParseHelper.getStandaloneInstance();
 		SamlSystem system = parseHelper.parseURI(file.toURI().toString());
 		StringBuffer transformedSystem = new StringBuffer("");
-		ModificationStack stack = new ModificationStack(system, FsamlTranslator.class);
-		stack.performModifications(transformedSystem);
+		FsamlTranslator trans = new FsamlTranslator(system);
+		if (trans.isNecessary(null)) {
+			ModificationStack stack = new ModificationStack(system, FsamlTranslator.class);
+			stack.performModifications(transformedSystem);
+			system = parseHelper.parseStringAssumingNoImports(transformedSystem.toString());
+		}
+		
 		System.out.println(transformedSystem);
-		return parseHelper.parseStringAssumingNoImports(transformedSystem.toString());
+		return system;
 	}
 }

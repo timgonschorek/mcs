@@ -8,6 +8,8 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.concurrent.ExecutionException;
 
+import org.eclipse.jface.preference.PreferenceStore;
+
 import de.ovgu.cse.vecs.saml.SamlSystem;
 import de.ovgu.cse.vecs.saml.exceptions.SamlException;
 import de.ovgu.cse.vecs.saml.exceptions.uml.SamlFabricationException;
@@ -21,7 +23,7 @@ import de.ovgu.cse.vecs.saml.helper.ConfigPathHelper;
 import de.ovgu.cse.vecs.saml.helper.SamlLogger;
 import de.ovgu.cse.vecs.saml.helper.modification.ModificationStack;
 import de.ovgu.cse.vecs.saml.modification.translation.nusmv.NuSMVTranslator;
-import de.ovgu.cse.vecs.saml.modification.translation.saml.FsamlTranslator;
+import de.ovgu.cse.vecs.saml.saml.StateMachine;
 
 /**
  * Simple calculator class that runs bounded model checking on current
