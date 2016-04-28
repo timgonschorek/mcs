@@ -2,9 +2,9 @@
 <classpath>
 	<classpathentry kind="src" path="src"/>
 	<classpathentry kind="con" path="org.eclipse.jdt.launching.JRE_CONTAINER"/>
-	<classpathentry combineaccessrules="false" kind="src" path="/de.ovgu.cse.vecs.saml"/>
+	<classpathentry combineaccessrules="false" exported="true" kind="src" path="/de.ovgu.cse.vecs.saml"/>
 	<classpathentry kind="con" path="org.eclipse.pde.core.requiredPlugins"/>
 	<classpathentry kind="lib" path="lib/commons-math3-3.6.jar"/>
-	<classpathentry combineaccessrules="false" kind="src" path="/de.ovgu.cse.vecs.saml.tests"/>
+	<classpathentry combineaccessrules="false" exported="true" kind="src" path="/de.ovgu.cse.vecs.saml.tests"/>
 	<classpathentry kind="output" path="bin"/>
 </classpath>

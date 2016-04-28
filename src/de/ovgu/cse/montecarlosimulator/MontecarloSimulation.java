@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ExecutionException;
 
+import de.ovgu.cse.montecarlosimulator.MontecarloSimulation.Builder;
 import de.ovgu.cse.montecarlosimulator.optimizer.OptimizationResult;
 import de.ovgu.cse.montecarlosimulator.pathSimulation.HazardPathCalculator;
 import de.ovgu.cse.montecarlosimulator.pathSimulation.OptimizerConnector;
@@ -43,6 +44,7 @@ public class MontecarloSimulation {
 	private final int maxHazardPathAmount;
 	private final double confidenceQuality;
 	private final boolean generatedProbRun;
+	private final boolean logPaths;
 
 	/**
 	 * 
@@ -61,16 +63,17 @@ public class MontecarloSimulation {
 	 * @throws NoSuchMethodException
 	 */
 	private MontecarloSimulation(String filePath, int simulationLength, int pathLength, boolean optimize,
-			int maxHazardPathAmount, double confidenceQuality, boolean adjustedRun)
-			throws IOException, InterruptedException, ExecutionException, SamlException, NoSuchMethodException,
-			SecurityException, IllegalAccessException, IllegalArgumentException, InvocationTargetException,
-			SimulatorHistoryToShortException, NoDecisionStrategyException, IncompleteDecisionException {
+			int maxHazardPathAmount, double confidenceQuality, boolean adjustedRun, boolean logPaths)
+					throws IOException, InterruptedException, ExecutionException, SamlException, NoSuchMethodException,
+					SecurityException, IllegalAccessException, IllegalArgumentException, InvocationTargetException,
+					SimulatorHistoryToShortException, NoDecisionStrategyException, IncompleteDecisionException {
 		this.samlSystem = SamlFileImportHelper.getSamlSystemFromFile(filePath);
 		this.simulationLength = simulationLength;
 		this.pathLength = pathLength;
 		this.maxHazardPathAmount = maxHazardPathAmount;
 		this.generatedProbRun = adjustedRun;
 		this.confidenceQuality = confidenceQuality;
+		this.logPaths = logPaths;
 
 		if (optimize) {
 			OptimizationResult result = runOptimizer();
@@ -125,7 +128,7 @@ public class MontecarloSimulation {
 
 	private Sampler makeSampler() throws ValidationException {
 		List<Spec> specs = SamlAstHelper.collectAllOfType(samlSystem.getAst(), Spec.class);
-		return new Sampler(samlSystem, simulationLength, pathLength, specs, confidenceQuality);
+		return new Sampler(samlSystem, simulationLength, pathLength, specs, confidenceQuality, logPaths);
 	}
 
 	/**
@@ -158,6 +161,7 @@ public class MontecarloSimulation {
 
 	public static final class Builder {
 		boolean generatedProbRun = false;
+		boolean pathLogging = false;
 		final String filePath;
 		int simulationLength = 10_000;
 		int pathLength = 20;
@@ -216,6 +220,11 @@ public class MontecarloSimulation {
 			return this;
 		}
 
+		public Builder setPathLogging(boolean paths) {
+			this.pathLogging = paths;
+			return this;
+		}
+
 		/**
 		 * Builds new {@link MontecarloSimulation} by pre-specified properties.
 		 * 
@@ -238,7 +247,8 @@ public class MontecarloSimulation {
 				InvocationTargetException, IOException, InterruptedException, ExecutionException, SamlException,
 				SimulatorHistoryToShortException, NoDecisionStrategyException, IncompleteDecisionException {
 			return new MontecarloSimulation(filePath, simulationLength, pathLength, optimize, maxHazardPathSize,
-					confidence, generatedProbRun);
+					confidence, generatedProbRun, pathLogging);
 		}
+
 	}
 }

@@ -28,6 +28,7 @@ public class MonteCarloCMD {
 	private static final String OPTION_SLACK = "s";
 	private static final String OPTION_HP_AMOUNT = "n";
 	private static final String OPTION_CONFIDENCE = "c";
+	private static final String OPTION_PATHS = "p";
 
 	final CommandLineParser cmdParser = new PosixParser();
 	final Options options;
@@ -35,7 +36,7 @@ public class MonteCarloCMD {
 	String samlFile, logFile;
 	int length, maxHPAmount;
 	double confidence;
-	boolean optimize, enableGen;
+	boolean optimize, enableGen, paths;
 	List<Integer> runs = new ArrayList<>();
 
 	public MonteCarloCMD(Options options) {
@@ -66,6 +67,7 @@ public class MonteCarloCMD {
 		this.length = ((Number) cmdLine.getParsedOptionValue(OPTION_HP_LENGTH)).intValue();
 		this.optimize = !cmdLine.hasOption(OPTION_DISABLE_OPT);
 		this.enableGen = cmdLine.hasOption(OPTION_ENABLE_GEN);
+		this.paths = cmdLine.hasOption(OPTION_PATHS);
 		for (String run : cmdLine.getOptionValues(OPTION_RUNS)) {
 			runs.add(Integer.parseInt(run));
 			System.out.println(Integer.parseInt(run));
@@ -104,6 +106,7 @@ public class MonteCarloCMD {
 			try {
 				mcs = new MontecarloSimulation.Builder(samlFile).setSimulationLength(run).setPathLength(length)
 						.setMaxHazardPathAmount(maxHPAmount).setOptimize(optimize).setGeneratedProbRun(enableGen)
+						.setPathLogging(paths)
 						.setConfidenceQuality(confidence).build();
 				long millis = System.currentTimeMillis();
 				List<SimulationResult> results = mcs.run();
@@ -163,6 +166,7 @@ public class MonteCarloCMD {
 				.withDescription("specifies confidence quality");
 		OptionBuilder.withType(Number.class);
 		final Option confidence = OptionBuilder.create(OPTION_CONFIDENCE);
+		options.addOption(OPTION_PATHS, "show paths", true, "enable path logging");
 		options.addOption(OPTION_DISABLE_OPT, "disable-optimizer", false, "disables optimizer");
 		options.addOption(OPTION_ENABLE_GEN, "enable-probability-generator", false, "enables probability generator");
 		options.addOption(OPTION_LOG, "log-file", true, "specifies path to log output file");
