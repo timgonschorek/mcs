@@ -249,7 +249,10 @@ public class ProbAssignmentCalculator {
 	 * them into {@link #validAssignments}.
 	 */
 	private void collectSelectedAssignments(int step) {
-		decisionStrategy.getSelectedAssignments().forEach((component, prob) -> validAssignments.put(step, prob));
+		for (Entry<Component, ProbabilisticAssignment> selAssign : decisionStrategy.getSelectedAssignments().entrySet()) {
+			validAssignments.put(step, selAssign.getValue());
+		}
+		//decisionStrategy.getSelectedAssignments().forEach((component, prob) -> validAssignments.put(step, prob));
 	}
 
 }

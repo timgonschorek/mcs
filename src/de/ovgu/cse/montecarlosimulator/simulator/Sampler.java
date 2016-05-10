@@ -32,8 +32,8 @@ public class Sampler {
 	final List<Spec> specs;
 	boolean logPaths;
 
-	public Sampler(SamlSystem system, int runs, int pathLength, List<Spec> specs, double confidenceQuality, boolean logPaths)
-			throws ValidationException {
+	public Sampler(SamlSystem system, int runs, int pathLength, List<Spec> specs, double confidenceQuality,
+			boolean logPaths) throws ValidationException {
 		simulator = new SamlSimulatorConnector(system);
 		this.runs = runs;
 		this.specs = specs;
@@ -72,12 +72,13 @@ public class Sampler {
 			logPathResult(calc, path);
 			if (path.isSuccess())
 				paths.add(path);
-			SamlLogger.SIMULATOR.info("Finished " + i + " runs");
-			/*
-			 * if (i % 1000 == 0) {
-			 * 
-			 * }
-			 */
+			if (logPaths)
+				SamlLogger.SIMULATOR.info("Finished " + i + " runs");
+
+			if (!logPaths && i % 250 == 0) {
+				SamlLogger.SIMULATOR.info("Finished " + i + " runs");
+			}
+
 		}
 		SimulationResult result = new SimulationResult(calc.getExpectedValue(), calc.getConfidenceInterval(),
 				paths.size());
@@ -91,17 +92,18 @@ public class Sampler {
 
 	private void logPathResult(Calculator calc, Path path) {
 		calc.addPath(path);
-		if (path.isSuccess()) {
-			SamlLogger.SIMULATOR.info(" Path found: " +
-			path.getOriginalProb().doubleValue() + " Mod Prob" + path.getModifiedProb().doubleValue());
-		} else {
-			SamlLogger.SIMULATOR.info(" Path not found: " +
-			path.getOriginalProb().doubleValue() + " Mod Prob" + path.getModifiedProb().doubleValue());
+		if (logPaths) {
+			if (path.isSuccess()) {
+				SamlLogger.SIMULATOR.info(" Path found: " + path.getOriginalProb().doubleValue() + " Mod Prob"
+						+ path.getModifiedProb().doubleValue());
+			} else {
+				SamlLogger.SIMULATOR.info(" Path not found: " + path.getOriginalProb().doubleValue() + " Mod Prob"
+						+ path.getModifiedProb().doubleValue());
+			}
 		}
 	}
 
 	private void simulatePath(Spec spec, Path path) {
-		System.out.println(pathLength);
 		for (int i = 0; i < pathLength; i++) {
 			try {
 				handleState(spec, path);
@@ -124,8 +126,9 @@ public class Sampler {
 	private void calculateStateProb(Path path, SimulatorHistoryState state, Set<ProbabilisticAssignment> probAssigns) {
 		BigDecimal probability = new BigDecimal("1.0");
 		BigDecimal probabilityModified = new BigDecimal("1.0");
-		
-		System.out.println(state);
+
+		if (logPaths)
+			System.out.println(state);
 
 		for (ProbabilisticAssignment assign : probAssigns) {
 			BigDecimal assignProb = ValueParseHelper.getProbabilityValue(assign);
@@ -150,8 +153,8 @@ public class Sampler {
 
 		path.addOriginalProb(probability);
 		path.addModifiedProb(probabilityModified);
-		//System.out.println("Path: " + path.getOriginalProb().doubleValue() +
-		//" Mod: "+ path.getModifiedProb().doubleValue());
+		// System.out.println("Path: " + path.getOriginalProb().doubleValue() +
+		// " Mod: "+ path.getModifiedProb().doubleValue());
 		// System.out.println("");
 	}
 

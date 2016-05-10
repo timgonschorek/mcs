@@ -8,7 +8,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ExecutionException;
 
-import de.ovgu.cse.montecarlosimulator.MontecarloSimulation.Builder;
 import de.ovgu.cse.montecarlosimulator.optimizer.OptimizationResult;
 import de.ovgu.cse.montecarlosimulator.pathSimulation.HazardPathCalculator;
 import de.ovgu.cse.montecarlosimulator.pathSimulation.OptimizerConnector;
@@ -30,7 +29,6 @@ import de.ovgu.cse.vecs.saml.helper.SamlAstHelper;
 import de.ovgu.cse.vecs.saml.helper.SamlLogger;
 import de.ovgu.cse.vecs.saml.saml.ProbabilisticAssignment;
 import de.ovgu.cse.vecs.saml.saml.Spec;
-import de.ovgu.cse.vecs.saml.saml.StateMachine;
 
 /**
  * 
@@ -85,8 +83,6 @@ public class MontecarloSimulation {
 			throws InterruptedException, ExecutionException, SamlException, NoSuchMethodException, SecurityException,
 			IllegalAccessException, IllegalArgumentException, InvocationTargetException,
 			SimulatorHistoryToShortException, NoDecisionStrategyException, IncompleteDecisionException {
-		System.out.println("");
-		StateMachine sm = samlSystem.getAst();
 		HazardPathCalculator calculator = new HazardPathCalculator(samlSystem, simulationLength, maxHazardPathAmount);
 		List<NuSMVCounterExample> counterExample = calculator.getHazardPath();
 

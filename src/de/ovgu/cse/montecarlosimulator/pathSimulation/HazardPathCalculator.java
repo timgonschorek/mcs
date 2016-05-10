@@ -23,7 +23,6 @@ import de.ovgu.cse.vecs.saml.helper.ConfigPathHelper;
 import de.ovgu.cse.vecs.saml.helper.SamlLogger;
 import de.ovgu.cse.vecs.saml.helper.modification.ModificationStack;
 import de.ovgu.cse.vecs.saml.modification.translation.nusmv.NuSMVTranslator;
-import de.ovgu.cse.vecs.saml.saml.StateMachine;
 
 /**
  * Simple calculator class that runs bounded model checking on current
