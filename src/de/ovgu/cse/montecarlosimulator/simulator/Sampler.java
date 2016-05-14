@@ -111,7 +111,7 @@ public class Sampler {
 					return;
 				}
 			} catch (NoDecisionStrategyException | IncompleteDecisionException e) {
-				e.printStackTrace();
+				throw new RuntimeException(e);
 			}
 		}
 	}

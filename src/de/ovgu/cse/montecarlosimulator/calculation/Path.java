@@ -16,11 +16,8 @@ public class Path {
 
 	BigDecimal originalProb = BigDecimal.ONE;
 	BigDecimal modifiedProb = BigDecimal.ONE;
-	boolean success;
 
-	public Path() {
-		prob = new BigDecimal(1);
-	}
+	boolean success;
 
 	public final boolean isSuccess() {
 		return success;
@@ -86,14 +83,4 @@ public class Path {
 				modifiedProb.toString(), success);
 	}
 
-	BigDecimal prob;
-	boolean pathSuccess = false;
-
-	public BigDecimal getProb() {
-		return prob;
-	}
-
-	public void addProb(BigDecimal multiplicand) {
-		prob = prob.multiply(multiplicand);
-	}
 }

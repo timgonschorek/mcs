@@ -181,11 +181,6 @@ public class OptimizerConnector {
 		return new OptimizationResult(ps, probAssignToIndex);
 	}
 	
-	private int getProbAssignIndex(SamlSystem samlSystem, ProbabilisticAssignment assign) {
-		List<ProbabilisticAssignment> probAssigns = SamlUtil.getFilteredProbs(assign);
-		return probAssigns.indexOf(assign);
-	}
-	
 	private Double[] getDoubleArray(double[] ps) {
 		Double[] res = new Double[ps.length];
 		for (int i = 0; i < ps.length; i++) {

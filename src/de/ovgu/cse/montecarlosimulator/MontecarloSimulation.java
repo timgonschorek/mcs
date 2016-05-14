@@ -8,6 +8,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ExecutionException;
 
+import org.apache.log4j.Logger;
+
 import de.ovgu.cse.montecarlosimulator.optimizer.OptimizationResult;
 import de.ovgu.cse.montecarlosimulator.pathSimulation.HazardPathCalculator;
 import de.ovgu.cse.montecarlosimulator.pathSimulation.OptimizerConnector;
@@ -84,9 +86,10 @@ public class MontecarloSimulation {
 			IllegalAccessException, IllegalArgumentException, InvocationTargetException,
 			SimulatorHistoryToShortException, NoDecisionStrategyException, IncompleteDecisionException {
 		HazardPathCalculator calculator = new HazardPathCalculator(samlSystem, simulationLength, maxHazardPathAmount);
-		List<NuSMVCounterExample> counterExample = calculator.getHazardPath();
+		List<NuSMVCounterExample> counterExamples = calculator.getHazardPath();
 
-		OptimizerConnector connector = new OptimizerConnector(counterExample, samlSystem);
+		OptimizerConnector connector = new OptimizerConnector(counterExamples, samlSystem);
+		counterExamples = null;
 		OptimizationResult result = connector.startOptimizer();
 		return result;
 	}
