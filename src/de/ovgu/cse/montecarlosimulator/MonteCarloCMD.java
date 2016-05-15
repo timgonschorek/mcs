@@ -29,6 +29,7 @@ public class MonteCarloCMD {
 	private static final String OPTION_HP_AMOUNT = "n";
 	private static final String OPTION_CONFIDENCE = "c";
 	private static final String OPTION_PATHS = "p";
+	private static final String OPTION_HAZARD = "z";
 
 	final CommandLineParser cmdParser = new PosixParser();
 	final Options options;
@@ -38,6 +39,7 @@ public class MonteCarloCMD {
 	double confidence;
 	boolean optimize, enableGen, paths;
 	List<Integer> runs = new ArrayList<>();
+	List<List<Integer>> hazards;
 
 	public MonteCarloCMD(Options options) {
 		this.options = options;
@@ -76,6 +78,12 @@ public class MonteCarloCMD {
 				: ((Number) cmdLine.getParsedOptionValue(OPTION_HP_AMOUNT)).intValue();
 		this.logFile = cmdLine.getOptionValue(OPTION_LOG, "output.txt");
 		this.confidence = ((Number) cmdLine.getParsedOptionValue(OPTION_CONFIDENCE)).doubleValue();
+		if(cmdLine.hasOption(OPTION_HAZARD)) {
+			hazards = new ArrayList<>();
+			for(String hazard : cmdLine.getOptionValues(OPTION_HAZARD)) {
+				hazards.add(parseHazard(hazard));
+			}
+		}
 	}
 
 	private void createLogFile() throws IOException {
@@ -166,6 +174,8 @@ public class MonteCarloCMD {
 				.withDescription("specifies confidence quality");
 		OptionBuilder.withType(Number.class);
 		final Option confidence = OptionBuilder.create(OPTION_CONFIDENCE);
+		final Option hazardPath = OptionBuilder.hasOptionalArgs()
+				.withArgName("z").withDescription("hazard paths").create(OPTION_HAZARD);
 		options.addOption(OPTION_PATHS, "show paths", true, "enable path logging");
 		options.addOption(OPTION_DISABLE_OPT, "disable-optimizer", false, "disables optimizer");
 		options.addOption(OPTION_ENABLE_GEN, "enable-probability-generator", false, "enables probability generator");
@@ -178,7 +188,16 @@ public class MonteCarloCMD {
 		options.addOption(runs);
 		options.addOption(maxHPAmount);
 		options.addOption(confidence);
+		options.addOption(hazardPath);
 		return options;
+	}
+	
+	private List<Integer> parseHazard(String data) {
+		List<Integer> hazardList = new ArrayList<>();
+		for(String prob : data.split(",")) {
+			hazardList.add(Integer.parseInt(prob.trim()));
+		}
+		return hazardList;
 	}
 
 	public static void main(String[] args) {
