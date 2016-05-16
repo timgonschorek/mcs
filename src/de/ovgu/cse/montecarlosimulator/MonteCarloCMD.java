@@ -1,5 +1,9 @@
 package de.ovgu.cse.montecarlosimulator;
 
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileNotFoundException;
+import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.lang.reflect.InvocationTargetException;
@@ -79,10 +83,7 @@ public class MonteCarloCMD {
 		this.logFile = cmdLine.getOptionValue(OPTION_LOG, "output.txt");
 		this.confidence = ((Number) cmdLine.getParsedOptionValue(OPTION_CONFIDENCE)).doubleValue();
 		if(cmdLine.hasOption(OPTION_HAZARD)) {
-			hazards = new ArrayList<>();
-			for(String hazard : cmdLine.getOptionValues(OPTION_HAZARD)) {
-				hazards.add(parseHazard(hazard));
-			}
+			hazards = collectHazards(cmdLine.getOptionValue(OPTION_HAZARD));
 		}
 	}
 
@@ -127,7 +128,6 @@ public class MonteCarloCMD {
 					| InvocationTargetException | IOException | InterruptedException | ExecutionException
 					| SamlException | SimulatorHistoryToShortException | NoDecisionStrategyException
 					| IncompleteDecisionException e) {
-				// TODO Auto-generated catch block
 				e.printStackTrace();
 			}
 		}
@@ -174,12 +174,11 @@ public class MonteCarloCMD {
 				.withDescription("specifies confidence quality");
 		OptionBuilder.withType(Number.class);
 		final Option confidence = OptionBuilder.create(OPTION_CONFIDENCE);
-		final Option hazardPath = OptionBuilder.hasOptionalArgs()
-				.withArgName("z").withDescription("hazard paths").create(OPTION_HAZARD);
 		options.addOption(OPTION_PATHS, "show paths", true, "enable path logging");
 		options.addOption(OPTION_DISABLE_OPT, "disable-optimizer", false, "disables optimizer");
 		options.addOption(OPTION_ENABLE_GEN, "enable-probability-generator", false, "enables probability generator");
 		options.addOption(OPTION_LOG, "log-file", true, "specifies path to log output file");
+		options.addOption(OPTION_HAZARD, "hazard", false, "specifies file containing hazards");
 		options.addOption(OPTION_HELP, "help", false, "shows all available commands");
 		// options.addOption("s", "enable-slack", false, "enables slack
 		// output");
@@ -188,16 +187,30 @@ public class MonteCarloCMD {
 		options.addOption(runs);
 		options.addOption(maxHPAmount);
 		options.addOption(confidence);
-		options.addOption(hazardPath);
 		return options;
 	}
 	
-	private List<Integer> parseHazard(String data) {
-		List<Integer> hazardList = new ArrayList<>();
-		for(String prob : data.split(",")) {
-			hazardList.add(Integer.parseInt(prob.trim()));
+	private List<List<Integer>> collectHazards(String filePath) {
+		final List<List<Integer>> hazards = new ArrayList<>();
+		try(BufferedReader reader = 
+				new BufferedReader(
+						new FileReader(new File(filePath)))) {
+			for(String line; (line = reader.readLine()) != null; ) {
+				hazards.add(parseHazard(line));
+			}
+		} catch (IOException e) {
+			e.printStackTrace();
+			throw new RuntimeException("Unable to collect hazards from file!");
 		}
-		return hazardList;
+		return hazards;
+	}
+	
+	private List<Integer> parseHazard(String line) {
+		final List<Integer> hazard = new ArrayList<>();
+		for(String prob : line.split(" ")) {
+			hazard.add(Integer.parseInt(prob));
+		}
+		return hazard;
 	}
 
 	public static void main(String[] args) {
