@@ -178,7 +178,7 @@ public class MonteCarloCMD {
 		options.addOption(OPTION_DISABLE_OPT, "disable-optimizer", false, "disables optimizer");
 		options.addOption(OPTION_ENABLE_GEN, "enable-probability-generator", false, "enables probability generator");
 		options.addOption(OPTION_LOG, "log-file", true, "specifies path to log output file");
-		options.addOption(OPTION_HAZARD, "hazard", false, "specifies file containing hazards");
+		options.addOption(OPTION_HAZARD, "hazard", true, "specifies file containing hazards");
 		options.addOption(OPTION_HELP, "help", false, "shows all available commands");
 		// options.addOption("s", "enable-slack", false, "enables slack
 		// output");
