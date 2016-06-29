@@ -24,147 +24,152 @@ import de.ovgu.cse.vecs.saml.simulator.decision.Decision;
 import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistoryState;
 
 public class Sampler {
-	final StateMachine system;
-	final SamlSimulatorConnector simulator;
-	final int pathLength;
-	final int runs;
-	final double confidenceQuality;
-	final List<Spec> specs;
-	boolean logPaths;
+    final StateMachine           system;
+    final SamlSimulatorConnector simulator;
+    final int                    pathLength;
+    final int                    runs;
+    final double                 confidenceQuality;
+    final List<Spec>             specs;
+    boolean                      logPaths;
 
-	public Sampler(SamlSystem system, int runs, int pathLength, List<Spec> specs, double confidenceQuality,
-			boolean logPaths) throws ValidationException {
-		simulator = new SamlSimulatorConnector(system);
-		this.runs = runs;
-		this.specs = specs;
-		this.system = system.getAst();
-		this.pathLength = pathLength;
-		this.confidenceQuality = confidenceQuality;
-		this.logPaths = logPaths;
-	}
+    public Sampler(SamlSystem system, int runs, int pathLength, List<Spec> specs, double confidenceQuality,
+            boolean logPaths) throws ValidationException {
+        simulator = new SamlSimulatorConnector(system);
+        this.runs = runs;
+        this.specs = specs;
+        this.system = system.getAst();
+        this.pathLength = pathLength;
+        this.confidenceQuality = confidenceQuality;
+        this.logPaths = logPaths;
+    }
 
-	public List<SimulationResult> getResults() {
-		List<SimulationResult> results = new ArrayList<>();
-		for (Spec spec : specs) {
-			results.add(this.getResult(spec));
-		}
-		return results;
-	}
+    public List<SimulationResult> getResults() {
+        List<SimulationResult> results = new ArrayList<>();
+        for (Spec spec : specs) {
+            results.add(this.getResult(spec));
+        }
+        return results;
+    }
 
-	private SimulationResult getResult(Spec spec) {
-		/*
-		 * SamlTranslator trans = new SamlTranslator(null); StringBuffer out =
-		 * new StringBuffer(""); try { trans.translate(this.system, out); }
-		 * catch (SamlTransformationException e) { e.printStackTrace(); }
-		 * System.out.println(out);
-		 */
-		if (spec.getContent() instanceof Or) {
-			Or or = (Or) spec.getContent();
-			spec.setContent(or.getLeft());
-		}
+    private SimulationResult getResult(Spec spec) {
+        /*
+         * SamlTranslator trans = new SamlTranslator(null); StringBuffer out =
+         * new StringBuffer(""); try { trans.translate(this.system, out); }
+         * catch (SamlTransformationException e) { e.printStackTrace(); }
+         * System.out.println(out);
+         */
+        if (spec.getContent() instanceof Or) {
+            Or or = (Or) spec.getContent();
+            spec.setContent(or.getLeft());
+        }
 
-		Calculator calc = new Calculator(confidenceQuality);
-		List<Path> paths = new ArrayList<>();
-		for (int i = 0; i < runs; i++) {
-			simulator.reset();
-			Path path = new Path();
-			simulatePath(spec, path);
-			logPathResult(calc, path);
-			if (path.isSuccess())
-				paths.add(path);
-			if (logPaths)
-				SamlLogger.SIMULATOR.info("Finished " + i + " runs");
+        Calculator calc = new Calculator(confidenceQuality);
+        List<Path> paths = new ArrayList<>();
+        for (int i = 0; i < runs; i++) {
+            simulator.reset();
+            Path path = new Path();
+            simulatePath(spec, path);
+            logPathResult(calc, path);
+            if (path.isSuccess())
+                paths.add(path);
+            if (logPaths)
+                SamlLogger.SIMULATOR.info("Finished " + i + " runs");
 
-			if (!logPaths && i % 250 == 0) {
-				SamlLogger.SIMULATOR.info("Finished " + i + " runs");
-			}
+            if (!logPaths && i % 200 == 0) {
+                SamlLogger.SIMULATOR.info("Finished " + i + " runs");
+            }
 
-		}
-		SimulationResult result = new SimulationResult(calc.getExpectedValue(), calc.getConfidenceInterval(),
-				paths.size());
-		try {
-			calc.stop();
-		} catch (AlreadyStoppedException e) {
-			e.printStackTrace();
-		}
-		return result;
-	}
+        }
+        SimulationResult result = new SimulationResult(calc.getExpectedValue(), calc.getConfidenceInterval(),
+                paths.size(), calc.getVariance());
+        try {
+            calc.stop();
+        } catch (AlreadyStoppedException e) {
+            e.printStackTrace();
+        }
+        return result;
+    }
 
-	private void logPathResult(Calculator calc, Path path) {
-		calc.addPath(path);
-		if (logPaths) {
-			if (path.isSuccess()) {
-				SamlLogger.SIMULATOR.info(" Path found: " + path.getOriginalProb().doubleValue() + " Mod Prob"
-						+ path.getModifiedProb().doubleValue());
-			} else {
-				SamlLogger.SIMULATOR.info(" Path not found: " + path.getOriginalProb().doubleValue() + " Mod Prob"
-						+ path.getModifiedProb().doubleValue());
-			}
-		}
-	}
+    private void logPathResult(Calculator calc, Path path) {
+        calc.addPath(path);
+        if (logPaths) {
+            if (path.isSuccess()) {
+                SamlLogger.SIMULATOR.info(" Path found: " + path.getOriginalProb().doubleValue() + " Mod Prob"
+                        + path.getModifiedProb().doubleValue());
+                if (path.getOriginalProb().doubleValue() < 1.0E-15) {
+                    System.out.println("");
+                }
 
-	private void simulatePath(Spec spec, Path path) {
-		for (int i = 0; i < pathLength; i++) {
-			try {
-				handleState(spec, path);
-				if (path.isSuccess()) {
-					return;
-				}
-			} catch (NoDecisionStrategyException | IncompleteDecisionException e) {
-				throw new RuntimeException(e);
-			}
-		}
-	}
+            } else {
+                SamlLogger.SIMULATOR.info(" Path not found: " + path.getOriginalProb().doubleValue() + " Mod Prob"
+                        + path.getModifiedProb().doubleValue());
+            }
+        }
+    }
 
-	private void handleState(Spec spec, Path path) throws NoDecisionStrategyException, IncompleteDecisionException {
-		Decision decision = simulator.simOneStep();
-		SimulatorHistoryState state = simulator.getHistory().getCurrentState();
-		calculateStateProb(path, state, decision.getProbabilisticAssignments());
-		handleSpec(spec, path, state);
-	}
+    private void simulatePath(Spec spec, Path path) {
+        for (int i = 0; i < pathLength; i++) {
+            try {
+                handleState(spec, path);
+                if (path.isSuccess()) {
+                    return;
+                }
+            } catch (NoDecisionStrategyException | IncompleteDecisionException e) {
+                throw new RuntimeException(e);
+            }
+        }
+    }
 
-	private void calculateStateProb(Path path, SimulatorHistoryState state, Set<ProbabilisticAssignment> probAssigns) {
-		BigDecimal probability = new BigDecimal("1.0");
-		BigDecimal probabilityModified = new BigDecimal("1.0");
+    private void handleState(Spec spec, Path path) throws NoDecisionStrategyException, IncompleteDecisionException {
+        Decision decision = simulator.simOneStep();
+        SimulatorHistoryState state = simulator.getHistory().getCurrentState();
+        handleSpec(spec, path, state);
+        if (!path.isSuccess())
+            calculateStateProb(path, state, decision.getProbabilisticAssignments());
+    }
 
-		if (logPaths)
-			System.out.println(state);
+    private void calculateStateProb(Path path, SimulatorHistoryState state, Set<ProbabilisticAssignment> probAssigns) {
+        BigDecimal probability = BigDecimal.ONE;
+        BigDecimal probabilityModified = BigDecimal.ONE;
 
-		for (ProbabilisticAssignment assign : probAssigns) {
-			BigDecimal assignProb = ValueParseHelper.getProbabilityValue(assign);
-			probability = probability.multiply(assignProb);
-			if (assign.getModifiedProbability() != null) {
-				BigDecimal assignModProb = assign.getModifiedProbability();
-				probabilityModified = probabilityModified.multiply(assignModProb);
-				// System.out.println("assignModProb: " +
-				// assignModProb.doubleValue());
-				// System.out.println("probabilityModified: "
-				// +probabilityModified.doubleValue() );
-				// System.out.println("assignProb: " +
-				// assignProb.doubleValue());
-				// System.out.println("probability: " +
-				// probability.doubleValue());
-				// System.out.println("");
-			}
-		}
+        if (logPaths)
+            System.out.println(state);
 
-		// System.out.println(" prob " + probability + " modProb: " +
-		// probabilityModified);
+        for (ProbabilisticAssignment assign : probAssigns) {
+            BigDecimal assignProb = ValueParseHelper.getProbabilityValue(assign);
+            probability = probability.multiply(assignProb);
+            if (assign.getModifiedProbability() != null) {
+                BigDecimal assignModProb = assign.getModifiedProbability();
+                probabilityModified = probabilityModified.multiply(assignModProb);
+                // System.out.println("assignModProb: " +
+                // assignModProb.doubleValue());
+                // System.out.println("probabilityModified: "
+                // +probabilityModified.doubleValue() );
+                // System.out.println("assignProb: " +
+                // assignProb.doubleValue());
+                // System.out.println("probability: " +
+                // probability.doubleValue());
+                // System.out.println("");
+            }
+        }
 
-		path.addOriginalProb(probability);
-		path.addModifiedProb(probabilityModified);
-		// System.out.println("Path: " + path.getOriginalProb().doubleValue() +
-		// " Mod: "+ path.getModifiedProb().doubleValue());
-		// System.out.println("");
-	}
+        System.out.println(" prob " + probability + " modProb: " + probabilityModified);
 
-	private void handleSpec(Spec spec, Path path, SimulatorHistoryState state) {
-		List<Finally> finallies = SamlAstHelper.collectAllOfType(spec, Finally.class);
+        path.addOriginalProb(probability);
+        path.addModifiedProb(probabilityModified);
+        // System.out.println("Path: " + path.getOriginalProb().doubleValue() +
+        // " Mod: "+ path.getModifiedProb().doubleValue());
+        // System.out.println("");
+    }
 
-		for (Finally fnl : finallies) {
-			if (ValueParseHelper.getBooleanValue(fnl.getFormula())) {
-				path.success();
-			}
-		}
-	}
+    private void handleSpec(Spec spec, Path path, SimulatorHistoryState state) {
+        List<Finally> finallies = SamlAstHelper.collectAllOfType(spec, Finally.class);
+
+        for (Finally fnl : finallies) {
+            boolean fmlVal = ValueParseHelper.getBooleanValue(fnl.getFormula());
+            if (fmlVal) {
+                path.success();
+            }
+        }
+    }
 }

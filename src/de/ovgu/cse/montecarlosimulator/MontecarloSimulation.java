@@ -8,8 +8,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ExecutionException;
 
-import org.apache.log4j.Logger;
-
 import de.ovgu.cse.montecarlosimulator.optimizer.OptimizationResult;
 import de.ovgu.cse.montecarlosimulator.pathSimulation.HazardPathCalculator;
 import de.ovgu.cse.montecarlosimulator.pathSimulation.OptimizerConnector;
@@ -64,7 +62,7 @@ public class MontecarloSimulation {
 	 * @throws NoSuchMethodException
 	 */
 	private MontecarloSimulation(String filePath, int simulationLength, int pathLength, boolean optimize,
-			int maxHazardPathAmount, double confidenceQuality, boolean adjustedRun, boolean logPaths, 
+			int maxHazardPathAmount, double confidenceQuality, boolean adjustedRun, boolean logPaths,
 			List<List<Integer>> hazards)
 					throws IOException, InterruptedException, ExecutionException, SamlException, NoSuchMethodException,
 					SecurityException, IllegalAccessException, IllegalArgumentException, InvocationTargetException,
@@ -89,8 +87,9 @@ public class MontecarloSimulation {
 			IllegalAccessException, IllegalArgumentException, InvocationTargetException,
 			SimulatorHistoryToShortException, NoDecisionStrategyException, IncompleteDecisionException {
 		OptimizerConnector connector;
-		if(hazards == null) {
-			HazardPathCalculator calculator = new HazardPathCalculator(samlSystem, simulationLength, maxHazardPathAmount);
+		if (hazards == null) {
+			HazardPathCalculator calculator = new HazardPathCalculator(samlSystem, simulationLength,
+					maxHazardPathAmount);
 			List<NuSMVCounterExample> counterExamples = calculator.getHazardPath();
 			connector = new OptimizerConnector(counterExamples, samlSystem);
 			counterExamples = null;
@@ -231,7 +230,7 @@ public class MontecarloSimulation {
 			this.pathLogging = paths;
 			return this;
 		}
-		
+
 		public Builder setHazardPaths(List<List<Integer>> hazards) {
 			this.hazards = hazards;
 			return this;

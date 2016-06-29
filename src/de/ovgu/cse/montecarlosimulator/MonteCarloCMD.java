@@ -2,7 +2,6 @@ package de.ovgu.cse.montecarlosimulator;
 
 import java.io.BufferedReader;
 import java.io.File;
-import java.io.FileNotFoundException;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
@@ -116,6 +115,7 @@ public class MonteCarloCMD {
 				mcs = new MontecarloSimulation.Builder(samlFile).setSimulationLength(run).setPathLength(length)
 						.setMaxHazardPathAmount(maxHPAmount).setOptimize(optimize).setGeneratedProbRun(enableGen)
 						.setPathLogging(paths)
+						.setHazardPaths(hazards)
 						.setConfidenceQuality(confidence).build();
 				long millis = System.currentTimeMillis();
 				List<SimulationResult> results = mcs.run();

@@ -35,127 +35,128 @@ import de.ovgu.cse.vecs.saml.modification.translation.nusmv.NuSMVTranslator;
  *         TODO: set {@link #nusmvPath} by {@link PreferenceStore}
  */
 public class HazardPathCalculator {
-	SamlSystem samlSystem;
-	final int pathLength;
-	final String nusmvPath = ConfigPathHelper.getNuxmvPath("config.xml");
-	final int maxHazardPathAmount;
+    SamlSystem   samlSystem;
+    final int    pathLength;
+    final String nusmvPath = ConfigPathHelper.getNuxmvPath("config.xml");
+    final int    maxHazardPathAmount;
 
-	/**
-	 * Constructs new {@link HazardPathCalculator} by current {@link SamlSystem}
-	 * and max path length.
-	 * 
-	 * @param system
-	 *            current saml system, which is consisting of a valid model and
-	 *            ltl
-	 * @param pathLength
-	 *            max path length for bounded model checking
-	 */
-	public HazardPathCalculator(SamlSystem system, int pathLength, int maxHazardPathAmount) {
-		this.samlSystem = system;
-		this.pathLength = pathLength;
-		this.maxHazardPathAmount = maxHazardPathAmount;
-	}
+    /**
+     * Constructs new {@link HazardPathCalculator} by current {@link SamlSystem}
+     * and max path length.
+     * 
+     * @param system
+     *            current saml system, which is consisting of a valid model and
+     *            ltl
+     * @param pathLength
+     *            max path length for bounded model checking
+     */
+    public HazardPathCalculator(SamlSystem system, int pathLength, int maxHazardPathAmount) {
+        this.samlSystem = system;
+        this.pathLength = pathLength;
+        this.maxHazardPathAmount = maxHazardPathAmount;
+    }
 
-	/**
-	 * Tries to find ten at most hazard paths.
-	 * 
-	 * @return hazard path represented as {@link NuSMVCounterExample}
-	 * @throws SamlFabricationException
-	 */
-	public List<NuSMVCounterExample> getHazardPath() throws SamlFabricationException {
-		List<NuSMVCounterExample> rtn = new ArrayList<>();
+    /**
+     * Tries to find ten at most hazard paths.
+     * 
+     * @return hazard path represented as {@link NuSMVCounterExample}
+     * @throws SamlFabricationException
+     */
+    public List<NuSMVCounterExample> getHazardPath() throws SamlFabricationException {
+        List<NuSMVCounterExample> rtn = new ArrayList<>();
 
-		SamlLogger.SIMULATOR.info("Begin Search For CounterExamples");
-		for (int i = 1; i < maxHazardPathAmount; i++) {
-			NuSMVCounterExample counterExample = null;
-			try {
-				counterExample = calculateHazardPath();
-			} catch (SamlTrueResultException e) {
-				SamlLogger.SIMULATOR.info("True Result Found");
-			}
+        SamlLogger.SIMULATOR.info("Begin Search For CounterExamples");
+        for (int i = 1; i < maxHazardPathAmount; i++) {
+            NuSMVCounterExample counterExample = null;
+            try {
+                counterExample = calculateHazardPath();
+            } catch (SamlTrueResultException e) {
+                SamlLogger.SIMULATOR.info("True Result Found");
+            }
 
-			if (counterExample == null) {
-				SamlLogger.SIMULATOR.info("No CounterExample Found, Stop Searching for CE");
-				break;
-			}
-			// samlSystem = counterExample.getSamlSystem();
+            if (counterExample == null) {
+                SamlLogger.SIMULATOR.info("No CounterExample Found, Stop Searching for CE");
+                break;
+            }
+            samlSystem = counterExample.getSamlSystem();
 
-			SpecRevisor.reviseAst(counterExample, samlSystem);
-			rtn.add(counterExample);
-			SamlLogger.SIMULATOR.info("Counterexample found. Now " + i + " Counterexamples found");
-		}
+            SpecRevisor.reviseAst(counterExample, samlSystem);
+            rtn.add(counterExample);
+            SamlLogger.SIMULATOR.info("Counterexample found. Now " + i + " Counterexamples found");
+        }
 
-		return rtn;
-	}
+        return rtn;
+    }
 
-	/**
-	 * @return found hazard path represented as {@link NuSMVCounterExample}
-	 */
-	public NuSMVCounterExample calculateHazardPath() throws SamlTrueResultException {
-		String result = null;
-		try {
-			result = runBMC();
-		} catch (Exception ex) {
-			SamlLogger.NUSMV.error("Unable to perform model check!", ex);
-			throw new RuntimeException(ex);
-		}
-		ParsedNuSMVOutput parsed;
-		ArrayList<NuSMVResult> parsedResults = new ArrayList<>();
-		try (BufferedReader br = new BufferedReader(new StringReader(result))) {
-			parsed = new ParsedNuSMVOutput(br, samlSystem);
-			parsedResults = parsed.getResults();
-		} catch (IOException ex) {
-			SamlLogger.NUSMV.error("Couldn't close stream!", ex);
-		}
-		return getCounterExample(parsedResults);
-	}
+    /**
+     * @return found hazard path represented as {@link NuSMVCounterExample}
+     */
+    public NuSMVCounterExample calculateHazardPath() throws SamlTrueResultException {
+        String result = null;
+        try {
+            result = runBMC();
+        } catch (Exception ex) {
+            SamlLogger.NUSMV.error("Unable to perform model check!", ex);
+            throw new RuntimeException(ex);
+        }
+        ParsedNuSMVOutput parsed;
+        ArrayList<NuSMVResult> parsedResults = new ArrayList<>();
+        try (BufferedReader br = new BufferedReader(new StringReader(result))) {
+            parsed = new ParsedNuSMVOutput(br, samlSystem);
+            parsedResults = parsed.getResults();
+        } catch (IOException ex) {
+            SamlLogger.NUSMV.error("Couldn't close stream!", ex);
+        }
+        return getCounterExample(parsedResults);
+    }
 
-	/**
-	 * Finds and returns first occurrence of {@link NuSMVCounterExample} in
-	 * results.
-	 * 
-	 * @param results
-	 *            list of results retrieved by
-	 *            {@link ParsedNuSMVOutput#getResults()}
-	 * @return TODO: throw exception if counterExample is null
-	 */
-	private NuSMVCounterExample getCounterExample(ArrayList<NuSMVResult> results) throws SamlTrueResultException {
-		final Iterator<NuSMVResult> it = results.iterator();
-		NuSMVCounterExample counterExample = null;
-		while (it.hasNext() && counterExample == null) {
-			NuSMVResult currentResult = it.next();
-			if (currentResult instanceof NuSMVCounterExample) {
-				counterExample = (NuSMVCounterExample) currentResult;
-			}
-			if (currentResult instanceof NuSMVTrueResult) {
-				throw new SamlTrueResultException(currentResult);
-			}
-		}
-		// SimulatorHistoryState newLastState =
-		// counterExample.getHistory().newState();
-		// newLastState.putStateValue(newLastState.getPreviousState().getNumericStateValues());
-		return counterExample;
-	}
+    /**
+     * Finds and returns first occurrence of {@link NuSMVCounterExample} in
+     * results.
+     * 
+     * @param results
+     *            list of results retrieved by
+     *            {@link ParsedNuSMVOutput#getResults()}
+     * @return TODO: throw exception if counterExample is null
+     */
+    private NuSMVCounterExample getCounterExample(ArrayList<NuSMVResult> results) throws SamlTrueResultException {
+        final Iterator<NuSMVResult> it = results.iterator();
+        NuSMVCounterExample counterExample = null;
+        while (it.hasNext() && counterExample == null) {
+            NuSMVResult currentResult = it.next();
+            if (currentResult instanceof NuSMVCounterExample) {
+                counterExample = (NuSMVCounterExample) currentResult;
+            }
+            if (currentResult instanceof NuSMVTrueResult) {
+                throw new SamlTrueResultException(currentResult);
+            }
+        }
+        // SimulatorHistoryState newLastState =
+        // counterExample.getHistory().newState();
+        // newLastState.putStateValue(newLastState.getPreviousState().getNumericStateValues());
+        return counterExample;
+    }
 
-	/**
-	 * Calls NuXMV to run bounded model checking on
-	 * {@link HazardPathCalculator#samlSystem} and returns its output.
-	 * 
-	 * @return NuXMV console output
-	 * @throws ExecutionException
-	 * @throws InterruptedException
-	 * @throws SamlException
-	 * @throws IOException 
-	 */
-	private String runBMC() throws SamlException, InterruptedException, ExecutionException, IOException {
-		final String[] options = { "-bmc", "-bmc_length", String.valueOf(pathLength) };
-		final ModelCheckingTool checkingTool = new ModelCheckingTool(new NuXMVAdaptor(nusmvPath, options, false));
-		ModificationStack stack = new ModificationStack(samlSystem, NuSMVTranslator.class);
-		StringBuffer transformedSystem = new StringBuffer();
-		stack.performModifications(transformedSystem);
-		String result = checkingTool.performModelCheck(transformedSystem.toString(), 
-				samlSystem.getAst().getSpec()).get().getResult();
-		//String result = checkingTool.performTranslationAndModelCheck(samlSystem).get().getResult();
-		return result;
-	}
+    /**
+     * Calls NuXMV to run bounded model checking on
+     * {@link HazardPathCalculator#samlSystem} and returns its output.
+     * 
+     * @return NuXMV console output
+     * @throws ExecutionException
+     * @throws InterruptedException
+     * @throws SamlException
+     * @throws IOException
+     */
+    private String runBMC() throws SamlException, InterruptedException, ExecutionException, IOException {
+        final String[] options = { "-bmc", "-bmc_length", String.valueOf(pathLength) };
+        final ModelCheckingTool checkingTool = new ModelCheckingTool(new NuXMVAdaptor(nusmvPath, options, false));
+        ModificationStack stack = new ModificationStack(samlSystem, NuSMVTranslator.class);
+        StringBuffer transformedSystem = new StringBuffer();
+        stack.performModifications(transformedSystem);
+        String result = checkingTool.performModelCheck(transformedSystem.toString(), samlSystem.getAst().getSpec())
+                .get().getResult();
+        // String result =
+        // checkingTool.performTranslationAndModelCheck(samlSystem).get().getResult();
+        return result;
+    }
 }

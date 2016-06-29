@@ -2,16 +2,20 @@ package de.ovgu.cse.montecarlosimulator.simulator;
 
 import de.ovgu.cse.montecarlosimulator.calculation.ConfidenceInterval;
 import de.ovgu.cse.montecarlosimulator.calculation.ExpectedValue;
+import de.ovgu.cse.montecarlosimulator.calculation.Variance;
 
 public class SimulationResult {
 	final ExpectedValue expectationValue;
 	final ConfidenceInterval confidenceInt;
+	final Variance variance;
 	int sucessfulPaths;
 
-	public SimulationResult(ExpectedValue expectedValue, ConfidenceInterval confidenceInt, int paths) {
+	public SimulationResult(ExpectedValue expectedValue, ConfidenceInterval confidenceInt, int paths,
+			Variance variance) {
 		this.expectationValue = expectedValue;
 		this.confidenceInt = confidenceInt;
 		this.sucessfulPaths = paths;
+		this.variance = variance;
 	}
 
 	public ExpectedValue getExpectationValue() {
@@ -31,6 +35,7 @@ public class SimulationResult {
 		StringBuffer text = new StringBuffer(String.format("RUNS: %s%n", expectationValue.getEstimator().getSteps()));
 		text.append(String.format("PATHS: %d%n", getPaths()));
 		text.append(String.format("ExpectationValue: %s%n", getExpectationValue()));
+		text.append(String.format("Variance: %s%n", this.variance));
 		text.append(String.format("ConfidenceInterval: %s%n", getConfidenceInt()));
 		text.append(String.format("IntervalLength: %s", getConfidenceInt().length(getExpectationValue())));
 		return text.toString();

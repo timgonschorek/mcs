@@ -8,7 +8,7 @@ import java.util.Map.Entry;
 
 import de.ovgu.cse.vecs.saml.SamlSystem;
 import de.ovgu.cse.vecs.saml.exceptions.language.SamlAstNotAvailable;
-import de.ovgu.cse.vecs.saml.exceptions.translation.SamlTransformationException;
+import de.ovgu.cse.vecs.saml.exceptions.modification.SamlTransformationException;
 import de.ovgu.cse.vecs.saml.exceptions.uml.SamlFabricationException;
 import de.ovgu.cse.vecs.saml.external.modelchecking.smv.nusmv.structure.NuSMVCounterExample;
 import de.ovgu.cse.vecs.saml.helper.SamlAstHelper;
@@ -67,7 +67,7 @@ public class SpecRevisor {
 		} catch (SamlTransformationException | SamlAstNotAvailable | IOException e) {
 			e.printStackTrace();
 		}
-		//System.out.println("or: " + out);
+		System.out.println("or: " + out);
 	}
 
 	/**
@@ -125,7 +125,7 @@ public class SpecRevisor {
 		Comparison comp = SamlFactory.eINSTANCE.createComparison();
 		comp.setRelation(RelationalOperator.EQUALS);
 
-		VariableQualifier varQual = SamlFactoryHelper.getVariableQualifierFromNode(decl);
+		VariableQualifier varQual = SamlFactoryHelper.getVariableQualifierFromNode(decl, false);
 		NumberLiteralImpl numberLit = SamlFactoryHelper.createNumber(number);
 
 		comp.setLeft(varQual);

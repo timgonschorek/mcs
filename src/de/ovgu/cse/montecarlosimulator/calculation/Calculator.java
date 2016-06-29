@@ -15,6 +15,7 @@ public class Calculator implements Runnable {
 	final ExpectedValue expectedValue;
 	final ConfidenceInterval confidenceInterval;
 	final Estimator estimator = new Estimator();
+	final Variance variance;
 
 	final Thread thread = new Thread(this);
 	boolean isActive = true;
@@ -26,7 +27,7 @@ public class Calculator implements Runnable {
 	 * @param interval
 	 */
 	public Calculator(double intervall) {
-		final Variance variance = new Variance(estimator);
+		this.variance = new Variance(estimator);
 		expectedValue = new ExpectedValue(estimator);
 		confidenceInterval = new ConfidenceInterval(variance, intervall, estimator);
 		thread.setDaemon(true);
@@ -75,5 +76,9 @@ public class Calculator implements Runnable {
 	public synchronized void addPath(Path path) {
 		estimator.addPath(path);
 		expectedValue.addPath(path);
+	}
+
+	public Variance getVariance() {
+		return this.variance;
 	}
 }
