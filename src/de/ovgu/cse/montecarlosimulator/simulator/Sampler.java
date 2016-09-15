@@ -152,8 +152,8 @@ public class Sampler {
                 // System.out.println("");
             }
         }
-
-        System.out.println(" prob " + probability + " modProb: " + probabilityModified);
+        if (logPaths)
+            System.out.println(" prob " + probability + " modProb: " + probabilityModified);
 
         path.addOriginalProb(probability);
         path.addModifiedProb(probabilityModified);

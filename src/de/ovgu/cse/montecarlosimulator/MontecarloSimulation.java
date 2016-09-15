@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.lang.reflect.InvocationTargetException;
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ExecutionException;
@@ -36,230 +37,248 @@ import de.ovgu.cse.vecs.saml.saml.Spec;
  *
  */
 public class MontecarloSimulation {
-	private SamlSystem samlSystem;
-	private final int simulationLength;
-	private final int pathLength;
-	private final int maxHazardPathAmount;
-	private final double confidenceQuality;
-	private final boolean generatedProbRun;
-	private final boolean logPaths;
-	private final List<List<Integer>> hazards;
+    private SamlSystem                samlSystem;
+    private final int                 simulationLength;
+    private final int                 pathLength;
+    private final int                 maxHazardPathAmount;
+    private final double              confidenceQuality;
+    private final boolean             generatedProbRun;
+    private final boolean             logPaths;
+    private final List<List<Integer>> hazards;
+    private final Double[]            modifiedProbabilities;
 
-	/**
-	 * 
-	 * @param filePath
-	 * @throws IOException
-	 * @throws SamlException
-	 * @throws ExecutionException
-	 * @throws InterruptedException
-	 * @throws IncompleteDecisionException
-	 * @throws NoDecisionStrategyException
-	 * @throws SimulatorHistoryToShortException
-	 * @throws InvocationTargetException
-	 * @throws IllegalArgumentException
-	 * @throws IllegalAccessException
-	 * @throws SecurityException
-	 * @throws NoSuchMethodException
-	 */
-	private MontecarloSimulation(String filePath, int simulationLength, int pathLength, boolean optimize,
-			int maxHazardPathAmount, double confidenceQuality, boolean adjustedRun, boolean logPaths,
-			List<List<Integer>> hazards)
-					throws IOException, InterruptedException, ExecutionException, SamlException, NoSuchMethodException,
-					SecurityException, IllegalAccessException, IllegalArgumentException, InvocationTargetException,
-					SimulatorHistoryToShortException, NoDecisionStrategyException, IncompleteDecisionException {
-		this.samlSystem = SamlFileImportHelper.getSamlSystemFromFile(filePath);
-		this.simulationLength = simulationLength;
-		this.pathLength = pathLength;
-		this.maxHazardPathAmount = maxHazardPathAmount;
-		this.generatedProbRun = adjustedRun;
-		this.confidenceQuality = confidenceQuality;
-		this.logPaths = logPaths;
-		this.hazards = hazards;
+    /**
+     * 
+     * @param filePath
+     * @throws IOException
+     * @throws SamlException
+     * @throws ExecutionException
+     * @throws InterruptedException
+     * @throws IncompleteDecisionException
+     * @throws NoDecisionStrategyException
+     * @throws SimulatorHistoryToShortException
+     * @throws InvocationTargetException
+     * @throws IllegalArgumentException
+     * @throws IllegalAccessException
+     * @throws SecurityException
+     * @throws NoSuchMethodException
+     */
+    private MontecarloSimulation(String filePath, int simulationLength, int pathLength, boolean optimize,
+            int maxHazardPathAmount, double confidenceQuality, boolean adjustedRun, boolean logPaths,
+            List<List<Integer>> hazards, Double[] modifiedProbabilities)
+            throws IOException, InterruptedException, ExecutionException, SamlException, NoSuchMethodException,
+            SecurityException, IllegalAccessException, IllegalArgumentException, InvocationTargetException,
+            SimulatorHistoryToShortException, NoDecisionStrategyException, IncompleteDecisionException {
+        this.samlSystem = SamlFileImportHelper.getSamlSystemFromFile(filePath);
+        this.simulationLength = simulationLength;
+        this.pathLength = pathLength;
+        this.maxHazardPathAmount = maxHazardPathAmount;
+        this.generatedProbRun = adjustedRun;
+        this.confidenceQuality = confidenceQuality;
+        this.logPaths = logPaths;
+        this.hazards = hazards;
+        this.modifiedProbabilities = modifiedProbabilities;
 
-		if (optimize) {
-			OptimizationResult result = runOptimizer();
-			reviseAST(result);
-		}
-	}
+        if (optimize && !isModifiedProbabilityRun(modifiedProbabilities)) {
+            OptimizationResult result = runOptimizer();
+            reviseAST(result);
+        } else if (isModifiedProbabilityRun(modifiedProbabilities)) {
+            ProbabilityExtractor e = new ProbabilityExtractor();
+            e.initPvectors(samlSystem);
+            HashMap<ProbabilisticAssignment, Integer> probAssignToIndex = e.getProbAssignToIndex();
+            OptimizationResult result = new OptimizationResult(modifiedProbabilities, probAssignToIndex);
+            reviseAST(result);
+        }
+    }
 
-	private OptimizationResult runOptimizer()
-			throws InterruptedException, ExecutionException, SamlException, NoSuchMethodException, SecurityException,
-			IllegalAccessException, IllegalArgumentException, InvocationTargetException,
-			SimulatorHistoryToShortException, NoDecisionStrategyException, IncompleteDecisionException {
-		OptimizerConnector connector;
-		if (hazards == null) {
-			HazardPathCalculator calculator = new HazardPathCalculator(samlSystem, simulationLength,
-					maxHazardPathAmount);
-			List<NuSMVCounterExample> counterExamples = calculator.getHazardPath();
-			connector = new OptimizerConnector(counterExamples, samlSystem);
-			counterExamples = null;
-		} else {
-			connector = new OptimizerConnector(samlSystem, hazards);
-		}
-		OptimizationResult result = connector.startOptimizer();
-		return result;
-	}
+    private boolean isModifiedProbabilityRun(Double[] modifiedProbabilities) {
+        return modifiedProbabilities != null && modifiedProbabilities.length > 0;
+    }
 
-	public List<SimulationResult> run() throws ValidationException, SamlFabricationException {
-		if (generatedProbRun) {
-			return generateRun();
-		} else {
-			Sampler sampler = makeSampler();
-			return sampler.getResults();
-		}
-	}
+    private OptimizationResult runOptimizer()
+            throws InterruptedException, ExecutionException, SamlException, NoSuchMethodException, SecurityException,
+            IllegalAccessException, IllegalArgumentException, InvocationTargetException,
+            SimulatorHistoryToShortException, NoDecisionStrategyException, IncompleteDecisionException {
+        OptimizerConnector connector;
+        if (hazards == null) {
+            HazardPathCalculator calculator = new HazardPathCalculator(samlSystem, simulationLength,
+                    maxHazardPathAmount);
+            List<NuSMVCounterExample> counterExamples = calculator.getHazardPath();
+            connector = new OptimizerConnector(counterExamples, samlSystem);
+            counterExamples = null;
+        } else {
+            connector = new OptimizerConnector(samlSystem, hazards);
+        }
+        OptimizationResult result = connector.startOptimizer();
+        return result;
+    }
 
-	private List<SimulationResult> generateRun() throws SamlFabricationException, ValidationException {
-		ProbabilityExtractor ex = new ProbabilityExtractor();
-		ex.initPvectors(samlSystem);
-		ProbabilityGenerator gen = new ProbabilityGenerator(ex.pv(), null, 0.1, null);
-		GeneratedProbabilityResult result = gen.calculateResult();
-		List<SimulationResult> results = new ArrayList<>();
+    public List<SimulationResult> run() throws ValidationException, SamlFabricationException {
+        if (generatedProbRun) {
+            return generateRun();
+        } else {
+            Sampler sampler = makeSampler();
+            return sampler.getResults();
+        }
+    }
 
-		int i = 0;
-		for (Double[] probs : result.getProbabilities()) {
-			reviseAST(ex.getProbAssignToIndex(), probs);
-			Sampler sampler = makeSampler();
-			List<SimulationResult> simRes = sampler.getResults();
-			for (SimulationResult simr : simRes) {
-				i++;
-				SamlLogger.SIMULATOR.info(simr + System.lineSeparator() + "result nr: " + i);
-			}
-			results.addAll(simRes);
-		}
+    private List<SimulationResult> generateRun() throws SamlFabricationException, ValidationException {
+        ProbabilityExtractor ex = new ProbabilityExtractor();
+        ex.initPvectors(samlSystem);
+        ProbabilityGenerator gen = new ProbabilityGenerator(ex.pv(), null, 0.1, null);
+        GeneratedProbabilityResult result = gen.calculateResult();
+        List<SimulationResult> results = new ArrayList<>();
 
-		return results;
-	}
+        int i = 0;
+        for (Double[] probs : result.getProbabilities()) {
+            reviseAST(ex.getProbAssignToIndex(), probs);
+            Sampler sampler = makeSampler();
+            List<SimulationResult> simRes = sampler.getResults();
+            for (SimulationResult simr : simRes) {
+                i++;
+                SamlLogger.SIMULATOR.info(simr + System.lineSeparator() + "result nr: " + i);
+            }
+            results.addAll(simRes);
+        }
 
-	private Sampler makeSampler() throws ValidationException {
-		List<Spec> specs = SamlAstHelper.collectAllOfType(samlSystem.getAst(), Spec.class);
-		return new Sampler(samlSystem, simulationLength, pathLength, specs, confidenceQuality, logPaths);
-	}
+        return results;
+    }
 
-	/**
-	 * use setProbability function to revise old ast to ast with new
-	 * probabilities
-	 * 
-	 * @param result
-	 * @throws SamlFabricationException
-	 */
-	private void reviseAST(OptimizationResult result) throws SamlFabricationException {
-		reviseAST(result.getProbassigns(), result.getOptimizedProbabilities());
-	}
+    private Sampler makeSampler() throws ValidationException {
+        List<Spec> specs = SamlAstHelper.collectAllOfType(samlSystem.getAst(), Spec.class);
+        return new Sampler(samlSystem, simulationLength, pathLength, specs, confidenceQuality, logPaths);
+    }
 
-	/**
-	 * use setProbability function to revise old ast to ast with new
-	 * probabilities
-	 * 
-	 * @param result
-	 * @throws SamlFabricationException
-	 */
-	private void reviseAST(Map<ProbabilisticAssignment, Integer> probassigns, Double[] probs)
-			throws SamlFabricationException {
-		for (Map.Entry<ProbabilisticAssignment, Integer> entry : probassigns.entrySet()) {
-			Integer i = entry.getValue();
-			ProbabilisticAssignment probassign = entry.getKey();
-			Double prob = probs[i];
-			probassign.setModifiedProbability(BigDecimal.valueOf(prob));
-		}
-	}
+    /**
+     * use setProbability function to revise old ast to ast with new
+     * probabilities
+     * 
+     * @param result
+     * @throws SamlFabricationException
+     */
+    private void reviseAST(OptimizationResult result) throws SamlFabricationException {
+        reviseAST(result.getProbassigns(), result.getOptimizedProbabilities());
+    }
 
-	public static final class Builder {
-		boolean generatedProbRun = false;
-		boolean pathLogging = false;
-		final String filePath;
-		int simulationLength = 10_000;
-		int pathLength = 20;
-		boolean optimize = true;
-		int maxHazardPathSize = 10;
-		double confidence = 0.975;
-		List<List<Integer>> hazards;
+    /**
+     * use setProbability function to revise old ast to ast with new
+     * probabilities
+     * 
+     * @param result
+     * @throws SamlFabricationException
+     */
+    private void reviseAST(Map<ProbabilisticAssignment, Integer> probassigns, Double[] probs)
+            throws SamlFabricationException {
+        for (Map.Entry<ProbabilisticAssignment, Integer> entry : probassigns.entrySet()) {
+            Integer i = entry.getValue();
+            ProbabilisticAssignment probassign = entry.getKey();
+            Double prob = probs[i];
+            probassign.setModifiedProbability(BigDecimal.valueOf(prob));
+        }
+    }
 
-		public Builder(String filePath) {
-			this.filePath = filePath;
-		}
+    public static final class Builder {
+        boolean             generatedProbRun  = false;
+        boolean             pathLogging       = false;
+        final String        filePath;
+        int                 simulationLength  = 10_000;
+        int                 pathLength        = 20;
+        boolean             optimize          = true;
+        int                 maxHazardPathSize = 10;
+        double              confidence        = 0.975;
+        List<List<Integer>> hazards;
+        Double[]            modifiedProbabilities;
 
-		/**
-		 * Sets total number of simulation runs. Default value is set to 10.000.
-		 * 
-		 * @param simulationLength
-		 */
-		public Builder setSimulationLength(int simulationLength) {
-			this.simulationLength = simulationLength;
-			return this;
-		}
+        public Builder(String filePath) {
+            this.filePath = filePath;
+        }
 
-		/**
-		 * Sets maximum length of hazard path. Default value is set to 20.
-		 * 
-		 * @param pathLength
-		 *            related path length
-		 */
-		public Builder setPathLength(int pathLength) {
-			this.pathLength = pathLength;
-			return this;
-		}
+        /**
+         * Sets total number of simulation runs. Default value is set to 10.000.
+         * 
+         * @param simulationLength
+         */
+        public Builder setSimulationLength(int simulationLength) {
+            this.simulationLength = simulationLength;
+            return this;
+        }
 
-		public Builder setOptimize(boolean optimize) {
-			this.optimize = optimize;
-			return this;
-		}
+        /**
+         * Sets maximum length of hazard path. Default value is set to 20.
+         * 
+         * @param pathLength
+         *            related path length
+         */
+        public Builder setPathLength(int pathLength) {
+            this.pathLength = pathLength;
+            return this;
+        }
 
-		public Builder setGeneratedProbRun(boolean enableGen) {
-			this.generatedProbRun = enableGen;
-			return this;
-		}
+        public Builder setOptimize(boolean optimize) {
+            this.optimize = optimize;
+            return this;
+        }
 
-		/**
-		 * Sets maximum number of hazard paths. Default value is set to 10.
-		 * 
-		 * @param maxHazardPathAmount
-		 *            related size
-		 */
-		public Builder setMaxHazardPathAmount(int maxHazardPathAmount) {
-			this.maxHazardPathSize = maxHazardPathAmount;
-			return this;
-		}
+        public Builder setGeneratedProbRun(boolean enableGen) {
+            this.generatedProbRun = enableGen;
+            return this;
+        }
 
-		public Builder setConfidenceQuality(double confidence) {
-			this.confidence = confidence;
-			return this;
-		}
+        /**
+         * Sets maximum number of hazard paths. Default value is set to 10.
+         * 
+         * @param maxHazardPathAmount
+         *            related size
+         */
+        public Builder setMaxHazardPathAmount(int maxHazardPathAmount) {
+            this.maxHazardPathSize = maxHazardPathAmount;
+            return this;
+        }
 
-		public Builder setPathLogging(boolean paths) {
-			this.pathLogging = paths;
-			return this;
-		}
+        public Builder setConfidenceQuality(double confidence) {
+            this.confidence = confidence;
+            return this;
+        }
 
-		public Builder setHazardPaths(List<List<Integer>> hazards) {
-			this.hazards = hazards;
-			return this;
-		}
+        public Builder setPathLogging(boolean paths) {
+            this.pathLogging = paths;
+            return this;
+        }
 
-		/**
-		 * Builds new {@link MontecarloSimulation} by pre-specified properties.
-		 * 
-		 * @return {@link MontecarloSimulation}
-		 * @throws IncompleteDecisionException
-		 * @throws NoDecisionStrategyException
-		 * @throws SimulatorHistoryToShortException
-		 * @throws SamlException
-		 * @throws ExecutionException
-		 * @throws InterruptedException
-		 * @throws IOException
-		 * @throws InvocationTargetException
-		 * @throws IllegalArgumentException
-		 * @throws IllegalAccessException
-		 * @throws SecurityException
-		 * @throws NoSuchMethodException
-		 */
-		public MontecarloSimulation build()
-				throws NoSuchMethodException, SecurityException, IllegalAccessException, IllegalArgumentException,
-				InvocationTargetException, IOException, InterruptedException, ExecutionException, SamlException,
-				SimulatorHistoryToShortException, NoDecisionStrategyException, IncompleteDecisionException {
-			return new MontecarloSimulation(filePath, simulationLength, pathLength, optimize, maxHazardPathSize,
-					confidence, generatedProbRun, pathLogging, hazards);
-		}
+        public Builder setHazardPaths(List<List<Integer>> hazards) {
+            this.hazards = hazards;
+            return this;
+        }
 
-	}
+        public Builder setModifiedProbabilities(Double[] modifiedProbabilities) {
+            this.modifiedProbabilities = modifiedProbabilities;
+            return this;
+        }
+
+        /**
+         * Builds new {@link MontecarloSimulation} by pre-specified properties.
+         * 
+         * @return {@link MontecarloSimulation}
+         * @throws IncompleteDecisionException
+         * @throws NoDecisionStrategyException
+         * @throws SimulatorHistoryToShortException
+         * @throws SamlException
+         * @throws ExecutionException
+         * @throws InterruptedException
+         * @throws IOException
+         * @throws InvocationTargetException
+         * @throws IllegalArgumentException
+         * @throws IllegalAccessException
+         * @throws SecurityException
+         * @throws NoSuchMethodException
+         */
+        public MontecarloSimulation build()
+                throws NoSuchMethodException, SecurityException, IllegalAccessException, IllegalArgumentException,
+                InvocationTargetException, IOException, InterruptedException, ExecutionException, SamlException,
+                SimulatorHistoryToShortException, NoDecisionStrategyException, IncompleteDecisionException {
+            return new MontecarloSimulation(filePath, simulationLength, pathLength, optimize, maxHazardPathSize,
+                    confidence, generatedProbRun, pathLogging, hazards, modifiedProbabilities);
+        }
+
+    }
 }
