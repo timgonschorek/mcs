@@ -20,12 +20,12 @@ import de.ovgu.cse.vecs.saml.saml.Expression;
 import de.ovgu.cse.vecs.saml.saml.Finally;
 import de.ovgu.cse.vecs.saml.saml.Next;
 import de.ovgu.cse.vecs.saml.saml.Not;
+import de.ovgu.cse.vecs.saml.saml.NumberLiteral;
 import de.ovgu.cse.vecs.saml.saml.Or;
 import de.ovgu.cse.vecs.saml.saml.RelationalOperator;
 import de.ovgu.cse.vecs.saml.saml.SamlFactory;
 import de.ovgu.cse.vecs.saml.saml.Spec;
 import de.ovgu.cse.vecs.saml.saml.VariableQualifier;
-import de.ovgu.cse.vecs.saml.saml.impl.NumberLiteralImpl;
 import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistoryState;
 
 /**
@@ -125,8 +125,8 @@ public class SpecRevisor {
         Comparison comp = SamlFactory.eINSTANCE.createComparison();
         comp.setRelation(RelationalOperator.EQUALS);
 
-        VariableQualifier varQual = SamlFactoryHelper.getVariableQualifierFromNode(decl);
-        NumberLiteralImpl numberLit = SamlFactoryHelper.createNumber(number);
+        VariableQualifier varQual = SamlFactoryHelper.createVarQualifierWithNamespace(decl);
+        NumberLiteral numberLit = SamlFactoryHelper.createNumber(number);
 
         comp.setLeft(varQual);
         comp.setRight(numberLit);
