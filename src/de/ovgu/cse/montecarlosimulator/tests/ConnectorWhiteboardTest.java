@@ -7,9 +7,9 @@ import java.io.IOException;
 
 import org.junit.BeforeClass;
 
-import de.ovgu.cse.montecarlosimulator.pathSimulation.HazardPathCalculator;
-import de.ovgu.cse.montecarlosimulator.pathSimulation.OptimizerConnector;
+import de.ovgu.cse.montecarlosimulator.OptimizerConnector;
 import de.ovgu.cse.vecs.saml.exceptions.uml.SamlFabricationException;
+import de.ovgu.cse.vecs.saml.external.HazardPathCalculator;
 
 public class ConnectorWhiteboardTest extends HazardPathCalculatorTest {
 

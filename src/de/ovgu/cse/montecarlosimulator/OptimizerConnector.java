@@ -1,0 +1,188 @@
+package de.ovgu.cse.montecarlosimulator;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+
+import com.google.common.collect.Multimap;
+
+import de.ovgu.cse.montecarlosimulator.optimizer.ImportanceSamplingTransitionOptimizer;
+import de.ovgu.cse.montecarlosimulator.optimizer.OptimizationResult;
+import de.ovgu.cse.montecarlosimulator.util.ProbabilityExtractor;
+import de.ovgu.cse.vecs.saml.SamlSystem;
+import de.ovgu.cse.vecs.saml.external.ProbAssignmentCalculator;
+import de.ovgu.cse.vecs.saml.external.modelchecking.smv.nusmv.structure.NuSMVCounterExample;
+import de.ovgu.cse.vecs.saml.helper.SamlLogger;
+import de.ovgu.cse.vecs.saml.saml.Component;
+import de.ovgu.cse.vecs.saml.saml.ProbabilisticAssignment;
+
+public class OptimizerConnector {
+
+    final ImportanceSamplingTransitionOptimizer       ISTO   = new ImportanceSamplingTransitionOptimizer();
+    List<List<Integer>>                               pt;
+    SamlSystem                                        system;
+
+    private ProbabilityExtractor                      e;
+
+    private HashMap<Component, Integer>               choice = new HashMap<>();
+
+    private HashMap<ProbabilisticAssignment, Integer> probAssignToIndex;
+
+    public OptimizerConnector(SamlSystem system, List<List<Integer>> pt) {
+        this.system = system;
+        e = new ProbabilityExtractor();
+        e.initPvectors(system);
+        probAssignToIndex = e.getProbAssignToIndex();
+        this.pt = pt;
+    }
+
+    /**
+     * initialize the p vectors
+     * 
+     * @param counterExample
+     */
+    public OptimizerConnector(List<NuSMVCounterExample> counterExamples, SamlSystem system) {
+        this(system, null);
+        this.pt = createPtByCounterExamples(counterExamples);
+    }
+
+    public HashMap<ProbabilisticAssignment, Integer> getProbAssignToIndex() {
+        return probAssignToIndex;
+    }
+
+    public ProbabilityExtractor getExtractor() {
+        return e;
+    }
+
+    /**
+     * starts the optimizer with the needed parameters, the pm value has to be
+     * adjust, if the lowest probability is lower then this bound
+     * 
+     * @return a class which contains the optimization result and the the
+     *         probAssignToIndex Hashmap
+     */
+    public OptimizationResult startOptimizer() {
+
+        SamlLogger.SIMULATOR.info("####### pl ########");
+        String test = "";
+        for (int i = 0; i < e.pl().length; ++i) {
+            test += e.pl()[i] + " ";
+        }
+        SamlLogger.SIMULATOR.info(test);
+        SamlLogger.SIMULATOR.info("####### pv ########");
+        test = "";
+        for (int i = 0; i < e.pv().length; ++i) {
+            test += e.pv()[i] + " ";
+        }
+        SamlLogger.SIMULATOR.info(test);
+        SamlLogger.SIMULATOR.info("####### p ########");
+        test = "";
+        for (int i = 0; i < e.p().length; ++i) {
+            test += e.p()[i] + ";";
+        }
+
+        SamlLogger.SIMULATOR.info(test);
+
+        // refill algorithm, to remove when loop detecting is working
+        int max = 0;
+        for (List<Integer> row : pt) {
+            if (row.size() > max) {
+                max = row.size();
+            }
+        }
+        for (List<Integer> row : pt) {
+            int rowSize = row.size();
+            for (int i = 0; i < max; i++) {
+                if (i >= rowSize) {
+                    row.add(row.get(i - 1));
+                }
+            }
+        }
+
+        test = "";
+        for (int i = 0; i < pt.size(); i++) {
+            for (int j = 0; j < pt.get(i).size(); j++) {
+                test += pt.get(i).get(j) + " ";
+            }
+            test += System.lineSeparator();
+        }
+        SamlLogger.SIMULATOR.info("####### pt ########");
+        SamlLogger.SIMULATOR.info(test);
+
+        test = "";
+        for (int i = 0; i < pt.size(); i++) {
+            for (int j = 0; j < pt.get(i).size(); j++) {
+                test += e.p()[pt.get(i).get(j)] + " ";
+            }
+            test += System.lineSeparator();
+        }
+        SamlLogger.SIMULATOR.info("####### pt-prob ########");
+        SamlLogger.SIMULATOR.info(test);
+        SamlLogger.SIMULATOR.info("###############");
+
+        // vector with minimal values. The calculation will not
+        // deliver smaller new values for the ImportanceSampling
+
+        double[] pm = new double[e.p().length];
+        for (int i = 0; i < e.p().length; i++) {
+            pm[i] = 0.000000000000001; // airbag
+            // pm[i] = 0.00000001; // elbtunnel
+        }
+
+        // #############################
+        ISTO.Init(e.p().length); // general dimension for the input and
+                                 // output vectors p, pm, pl, pv and ps
+
+        ISTO.setP(e.p()); // vector with all probabilities from the original
+                          // model
+        ISTO.setPv(e.pv());
+        ISTO.setPl(e.pl());
+        ISTO.setPm(pm);
+
+        ISTO.setPt(pt);
+        ISTO.setMaxiter(22);
+        ISTO.setepsF(1e-200);
+        ISTO.checkinput();
+        ISTO.ExcuteCalculation();
+
+        SamlLogger.SIMULATOR.info(ISTO.getLog());
+        Double[] ps = getDoubleArray(ISTO.getPs());
+
+        SamlLogger.SIMULATOR.info("new p vals");
+        test = "";
+        for (int i = 0; i < ps.length; ++i) {
+            test += ps[i] + ";";
+        }
+        SamlLogger.SIMULATOR.info(test);
+
+        return new OptimizationResult(ps, probAssignToIndex, pt);
+    }
+
+    private Double[] getDoubleArray(double[] ps) {
+        Double[] res = new Double[ps.length];
+        for (int i = 0; i < ps.length; i++) {
+            res[i] = ps[i];
+        }
+        return res;
+    }
+
+    private List<List<Integer>> createPtByCounterExamples(List<NuSMVCounterExample> counterExamples) {
+        List<List<Integer>> new_pt = new ArrayList<>();
+
+        for (int counterExampleIndex = 0; counterExampleIndex < counterExamples.size(); counterExampleIndex++) {
+            SamlSystem newSystem = counterExamples.get(counterExampleIndex).getSamlSystem();
+            e.initPvectors(newSystem);
+            final ProbAssignmentCalculator probCalculator = new ProbAssignmentCalculator(
+                    counterExamples.get(counterExampleIndex));
+            final Multimap<Integer, ProbabilisticAssignment> hazard = probCalculator.calculate();
+            final List<ProbabilisticAssignment> probs = new ArrayList<>(hazard.values());
+            List<Integer> pt_row = new ArrayList<>();
+            for (int stateIndex = 0; stateIndex < probs.size(); stateIndex++) {
+                if (e.getProbAssignToIndex().get(probs.get(stateIndex)) != null)
+                    pt_row.add(e.getProbAssignToIndex().get(probs.get(stateIndex)));
+            }
+            new_pt.add(pt_row);
+        }
+        return new_pt;
+    }
+}
