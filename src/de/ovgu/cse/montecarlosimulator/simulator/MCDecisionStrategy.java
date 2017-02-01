@@ -42,9 +42,9 @@ public class MCDecisionStrategy implements DecisionStrategy {
             }
 
             int step = selectStep(filteredContentsOfType);
-            returnDecision.putProbability(filteredContentsOfType.get(step), new BigDecimal("1.0"));
-            returnDecision.putComponentAssignments(component,
-                    filteredContentsOfType.get(step).getNextStateAssignments());
+            ProbabilisticAssignment pa = filteredContentsOfType.get(step);
+            returnDecision.putProbability(pa, pa.getModifiedProbability());
+            returnDecision.putComponentAssignments(component, pa.getNextStateAssignments());
         }
 
         return returnDecision;
@@ -58,13 +58,17 @@ public class MCDecisionStrategy implements DecisionStrategy {
         while (currentProb.doubleValue() < random) {
             BigDecimal proBigDecimal;
 
-            if (filteredContentsOfType.get(step + 1).getModifiedProbability() != null) { // Optimized
-                                                                                         // P
-                proBigDecimal = filteredContentsOfType.get(step + 1).getModifiedProbability();
-            } else if (filteredContentsOfType.get(step + 1).getProbability() != null) { // Not
-                                                                                        // Optimized
-                                                                                        // P
-                proBigDecimal = ValueParseHelper.getNumericValue(filteredContentsOfType.get(step + 1).getProbability());
+            if (filteredContentsOfType.get(step + 1)
+                    .getModifiedProbability() != null) { // Optimized
+                                                         // P
+                proBigDecimal = filteredContentsOfType.get(step + 1)
+                        .getModifiedProbability();
+            } else if (filteredContentsOfType.get(step + 1)
+                    .getProbability() != null) { // Not
+                                                 // Optimized
+                                                 // P
+                proBigDecimal = ValueParseHelper.getNumericValue(filteredContentsOfType.get(step + 1)
+                        .getProbability());
             } else { // No P Set
                 proBigDecimal = BigDecimal.ONE;
             }
