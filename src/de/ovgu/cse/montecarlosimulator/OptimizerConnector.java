@@ -101,8 +101,10 @@ public class OptimizerConnector {
 
         test = "";
         for (int i = 0; i < pt.size(); i++) {
-            for (int j = 0; j < pt.get(i).size(); j++) {
-                test += pt.get(i).get(j) + " ";
+            for (int j = 0; j < pt.get(i)
+                    .size(); j++) {
+                test += pt.get(i)
+                        .get(j) + " ";
             }
             test += System.lineSeparator();
         }
@@ -111,8 +113,10 @@ public class OptimizerConnector {
 
         test = "";
         for (int i = 0; i < pt.size(); i++) {
-            for (int j = 0; j < pt.get(i).size(); j++) {
-                test += e.p()[pt.get(i).get(j)] + " ";
+            for (int j = 0; j < pt.get(i)
+                    .size(); j++) {
+                test += e.p()[pt.get(i)
+                        .get(j)] + " ";
             }
             test += System.lineSeparator();
         }
@@ -170,16 +174,19 @@ public class OptimizerConnector {
         List<List<Integer>> new_pt = new ArrayList<>();
 
         for (int counterExampleIndex = 0; counterExampleIndex < counterExamples.size(); counterExampleIndex++) {
-            SamlSystem newSystem = counterExamples.get(counterExampleIndex).getSamlSystem();
+            NuSMVCounterExample counterexample = counterExamples.get(counterExampleIndex);
+            SamlSystem newSystem = counterexample.getSamlSystem();
             e.initPvectors(newSystem);
-            final ProbAssignmentCalculator probCalculator = new ProbAssignmentCalculator(
-                    counterExamples.get(counterExampleIndex));
+            final ProbAssignmentCalculator probCalculator = new ProbAssignmentCalculator(counterexample.getHistory(),
+                    counterexample.getSamlSystem());
             final Multimap<Integer, ProbabilisticAssignment> hazard = probCalculator.calculate();
             final List<ProbabilisticAssignment> probs = new ArrayList<>(hazard.values());
             List<Integer> pt_row = new ArrayList<>();
             for (int stateIndex = 0; stateIndex < probs.size(); stateIndex++) {
-                if (e.getProbAssignToIndex().get(probs.get(stateIndex)) != null)
-                    pt_row.add(e.getProbAssignToIndex().get(probs.get(stateIndex)));
+                if (e.getProbAssignToIndex()
+                        .get(probs.get(stateIndex)) != null)
+                    pt_row.add(e.getProbAssignToIndex()
+                            .get(probs.get(stateIndex)));
             }
             new_pt.add(pt_row);
         }
