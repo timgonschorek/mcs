@@ -94,15 +94,20 @@ public class Sampler {
         calc.addPath(path);
         if (logPaths) {
             if (path.isSuccess()) {
-                SamlLogger.SIMULATOR.info(" Path found: " + path.getOriginalProb().doubleValue() + " Mod Prob"
-                        + path.getModifiedProb().doubleValue());
-                if (path.getOriginalProb().doubleValue() < 1.0E-15) {
+                SamlLogger.SIMULATOR.info(" Path found: " + path.getOriginalProb()
+                        .doubleValue() + " Mod Prob"
+                        + path.getModifiedProb()
+                                .doubleValue());
+                if (path.getOriginalProb()
+                        .doubleValue() < 1.0E-15) {
                     System.out.println("");
                 }
 
             } else {
-                SamlLogger.SIMULATOR.info(" Path not found: " + path.getOriginalProb().doubleValue() + " Mod Prob"
-                        + path.getModifiedProb().doubleValue());
+                SamlLogger.SIMULATOR.info(" Path not found: " + path.getOriginalProb()
+                        .doubleValue() + " Mod Prob"
+                        + path.getModifiedProb()
+                                .doubleValue());
             }
         }
     }
@@ -122,10 +127,11 @@ public class Sampler {
 
     private void handleState(Spec spec, Path path) throws NoDecisionStrategyException, IncompleteDecisionException {
         Decision decision = simulator.simOneStep();
-        SimulatorHistoryState state = simulator.getHistory().getCurrentState();
+        SimulatorHistoryState state = simulator.getHistory()
+                .getCurrentState();
         handleSpec(spec, path, state);
-        if (!path.isSuccess())
-            calculateStateProb(path, state, decision.getProbabilisticAssignments());
+        // if (!path.isSuccess())
+        calculateStateProb(path, state, decision.getProbabilisticAssignments());
     }
 
     private void calculateStateProb(Path path, SimulatorHistoryState state, Set<ProbabilisticAssignment> probAssigns) {

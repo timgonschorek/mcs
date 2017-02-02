@@ -11,8 +11,8 @@ import java.util.Set;
 
 import org.junit.Test;
 
+import de.ovgu.cse.montecarlosimulator.OptimizerConnector;
 import de.ovgu.cse.montecarlosimulator.optimizer.OptimizationResult;
-import de.ovgu.cse.montecarlosimulator.pathSimulation.OptimizerConnector;
 import de.ovgu.cse.montecarlosimulator.util.ProbabilityExtractor;
 import de.ovgu.cse.vecs.saml.SamlSystem;
 import de.ovgu.cse.vecs.saml.external.modelchecking.smv.nusmv.structure.NuSMVCounterExample;

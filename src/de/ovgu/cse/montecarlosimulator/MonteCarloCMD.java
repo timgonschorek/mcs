@@ -19,6 +19,7 @@ import org.apache.commons.cli.Options;
 import org.apache.commons.cli.ParseException;
 import org.apache.commons.cli.PosixParser;
 
+import de.ovgu.cse.montecarlosimulator.optimizer.OptimizationResult;
 import de.ovgu.cse.montecarlosimulator.simulator.SimulationResult;
 import de.ovgu.cse.vecs.saml.exceptions.SamlException;
 import de.ovgu.cse.vecs.saml.exceptions.simulator.IncompleteDecisionException;
@@ -39,6 +40,7 @@ public class MonteCarloCMD {
     private static final String OPTION_HP_AMOUNT   = "n";
     private static final String OPTION_CONFIDENCE  = "c";
     private static final String OPTION_PATHS       = "p";
+    private static final String OPTION_PATH        = "generate";
     private static final String OPTION_HAZARD      = "z";
     private static final String OPTION_MOD_PROB    = "m";
 
@@ -47,7 +49,7 @@ public class MonteCarloCMD {
     String                      samlFile, logFile;
     int                         length, maxHPAmount;
     double                      confidence;
-    boolean                     optimize, enableGen, paths;
+    boolean                     optimize, enableGen, paths, path;
     List<Integer>               runs               = new ArrayList<>();
     List<List<Integer>>         hazards;
     Double[]                    modifiedProbabilites;
@@ -77,18 +79,26 @@ public class MonteCarloCMD {
 
     private void inputToProperties(CommandLine cmdLine) throws ParseException {
         this.samlFile = cmdLine.getOptionValue(OPTION_FILE);
-        this.length = ((Number) cmdLine.getParsedOptionValue(OPTION_HP_LENGTH)).intValue();
+        this.length = (cmdLine.getOptionValue(OPTION_HP_LENGTH) == null) ? 50
+                : ((Number) cmdLine.getParsedOptionValue(OPTION_HP_LENGTH)).intValue();
         this.optimize = !cmdLine.hasOption(OPTION_DISABLE_OPT);
         this.enableGen = cmdLine.hasOption(OPTION_ENABLE_GEN);
+        this.path = cmdLine.hasOption(OPTION_PATH);
         this.paths = cmdLine.hasOption(OPTION_PATHS);
-        for (String run : cmdLine.getOptionValues(OPTION_RUNS)) {
-            runs.add(Integer.parseInt(run));
-            System.out.println(Integer.parseInt(run));
+        if (cmdLine.getOptionValue(OPTION_RUNS) == null) {
+            runs.add(100);
+        } else {
+            for (String run : cmdLine.getOptionValues(OPTION_RUNS)) {
+                runs.add(Integer.parseInt(run));
+                System.out.println(Integer.parseInt(run));
+            }
         }
-        this.maxHPAmount = (cmdLine.getOptionValue(OPTION_HP_AMOUNT) == null) ? 100
+
+        this.maxHPAmount = (cmdLine.getOptionValue(OPTION_HP_AMOUNT) == null) ? 50
                 : ((Number) cmdLine.getParsedOptionValue(OPTION_HP_AMOUNT)).intValue();
         this.logFile = cmdLine.getOptionValue(OPTION_LOG, "output.txt");
-        this.confidence = ((Number) cmdLine.getParsedOptionValue(OPTION_CONFIDENCE)).doubleValue();
+        this.confidence = (cmdLine.getOptionValue(OPTION_CONFIDENCE) == null) ? 0.99
+                : ((Number) cmdLine.getParsedOptionValue(OPTION_CONFIDENCE)).doubleValue();
         if (cmdLine.hasOption(OPTION_HAZARD)) {
             hazards = collectHazards(cmdLine.getOptionValue(OPTION_HAZARD));
         }
@@ -114,6 +124,18 @@ public class MonteCarloCMD {
         writer.close();
     }
 
+    private void logResults(OptimizationResult result, long time) throws IOException {
+        FileWriter writer = new FileWriter(logFile, true);
+        for (List<Integer> resultRow : result.getPT()) {
+            for (Integer resultEntry : resultRow) {
+                writer.write(resultEntry + " ");
+            }
+            writer.write(System.lineSeparator());
+        }
+
+        writer.close();
+    }
+
     private void printHelp() {
         HelpFormatter formatter = new HelpFormatter();
         formatter.printHelp("help", options);
@@ -123,17 +145,27 @@ public class MonteCarloCMD {
         for (int run : runs) {
             MontecarloSimulation mcs;
             try {
+                long millis = System.currentTimeMillis();
+
                 mcs = new MontecarloSimulation.Builder(samlFile).setSimulationLength(run).setPathLength(length)
                         .setMaxHazardPathAmount(maxHPAmount).setOptimize(optimize).setGeneratedProbRun(enableGen)
                         .setPathLogging(paths).setHazardPaths(hazards).setConfidenceQuality(confidence)
                         .setModifiedProbabilities(modifiedProbabilites).build();
-                long millis = System.currentTimeMillis();
-                List<SimulationResult> results = mcs.run();
-                for (SimulationResult result : results) {
-                    SamlLogger.SIMULATOR.info(result);
+
+                if (path) {
+                    long time = System.currentTimeMillis() - millis;
+                    logResults(mcs.getOptimizationResult(), time);
+                    SamlLogger.ALL.info("HAZARD PATH GENERATION: " + time);
+                } else {
+                    millis = System.currentTimeMillis();
+                    List<SimulationResult> results = mcs.run();
+                    for (SimulationResult result : results) {
+                        SamlLogger.SIMULATOR.info(result);
+                    }
+                    long time = System.currentTimeMillis() - millis;
+                    logResults(results, time);
                 }
-                long time = System.currentTimeMillis() - millis;
-                logResults(results, time);
+
             } catch (NoSuchMethodException | SecurityException | IllegalAccessException | IllegalArgumentException
                     | InvocationTargetException | IOException | InterruptedException | ExecutionException
                     | SamlException | SimulatorHistoryToShortException | NoDecisionStrategyException
@@ -154,13 +186,11 @@ public class MonteCarloCMD {
         final Option file = OptionBuilder.create(OPTION_FILE);
         OptionBuilder.withArgName("r");
         OptionBuilder.withDescription("number of runs");
-        OptionBuilder.isRequired();
         OptionBuilder.hasArgs();
         OptionBuilder.withLongOpt("runs");
         final Option runs = OptionBuilder.create(OPTION_RUNS);
         OptionBuilder.withArgName("l");
         OptionBuilder.withDescription("specifies length of hazard path");
-        OptionBuilder.isRequired();
         OptionBuilder.withType(Number.class);
         OptionBuilder.hasArg();
         OptionBuilder.withLongOpt("length");
@@ -174,7 +204,6 @@ public class MonteCarloCMD {
         OptionBuilder.withArgName("c");
         OptionBuilder.hasArg();
         OptionBuilder.withLongOpt("confidence-quality");
-        OptionBuilder.isRequired();
         OptionBuilder.withDescription("specifies confidence quality");
         OptionBuilder.withType(Number.class);
         final Option confidence = OptionBuilder.create(OPTION_CONFIDENCE);
@@ -183,6 +212,8 @@ public class MonteCarloCMD {
         options.addOption(OPTION_ENABLE_GEN, "enable-probability-generator", false, "enables probability generator");
         options.addOption(OPTION_LOG, "log-file", true, "specifies path to log output file");
         options.addOption(OPTION_HAZARD, "hazard", true, "specifies file containing hazards");
+        options.addOption(OPTION_PATH, "generate path", true,
+                "generates path structure and saves it in defined output path");
         options.addOption(OPTION_MOD_PROB, "modified probabilities", true,
                 "specifies file with manual specified probabilities for importance sampling");
         options.addOption(OPTION_HELP, "help", false, "shows all available commands");
@@ -235,6 +266,7 @@ public class MonteCarloCMD {
     public static void main(String[] args) {
         final MonteCarloCMD cmd = new MonteCarloCMD(generateOptions());
         cmd.run(args);
+        // System.exit(0);
     }
 
 }

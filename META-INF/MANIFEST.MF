@@ -5,7 +5,6 @@ Bundle-SymbolicName: montecarlosimulator
 Bundle-Version: 1.0.0.qualifier
 Export-Package: de.ovgu.cse.montecarlosimulator,
  de.ovgu.cse.montecarlosimulator.optimizer,
- de.ovgu.cse.montecarlosimulator.pathSimulation,
  de.ovgu.cse.montecarlosimulator.tests,
  de.ovgu.cse.montecarlosimulator.util
 Require-Bundle: org.eclipse.xtext.generator,
