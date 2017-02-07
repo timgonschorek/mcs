@@ -12,7 +12,7 @@ import de.ovgu.cse.montecarlosimulator.util.MCConfigPathHelper;
 import de.ovgu.cse.montecarlosimulator.util.ProbabilityExtractor;
 import de.ovgu.cse.vecs.saml.SamlSystem;
 import de.ovgu.cse.vecs.saml.exceptions.uml.SamlFabricationException;
-import de.ovgu.cse.vecs.saml.external.HazardPathCalculator;
+import de.ovgu.cse.vecs.saml.external.hazardpath.HazardPathCalculator;
 import de.ovgu.cse.vecs.saml.external.modelchecking.smv.nusmv.structure.NuSMVCounterExample;
 import de.ovgu.cse.vecs.saml.helper.parsing.IParseHelper;
 import de.ovgu.cse.vecs.saml.helper.parsing.SamlParseHelper;

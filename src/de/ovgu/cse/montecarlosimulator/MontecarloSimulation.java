@@ -23,7 +23,7 @@ import de.ovgu.cse.vecs.saml.exceptions.simulator.IncompleteDecisionException;
 import de.ovgu.cse.vecs.saml.exceptions.simulator.NoDecisionStrategyException;
 import de.ovgu.cse.vecs.saml.exceptions.simulator.SimulatorHistoryToShortException;
 import de.ovgu.cse.vecs.saml.exceptions.uml.SamlFabricationException;
-import de.ovgu.cse.vecs.saml.external.HazardPathCalculator;
+import de.ovgu.cse.vecs.saml.external.hazardpath.HazardPathCalculator;
 import de.ovgu.cse.vecs.saml.external.modelchecking.smv.nusmv.structure.NuSMVCounterExample;
 import de.ovgu.cse.vecs.saml.helper.SamlAstHelper;
 import de.ovgu.cse.vecs.saml.helper.SamlLogger;
@@ -88,8 +88,7 @@ public class MontecarloSimulation {
             ProbabilityExtractor e = new ProbabilityExtractor();
             e.initPvectors(samlSystem);
             HashMap<ProbabilisticAssignment, Integer> probAssignToIndex = e.getProbAssignToIndex();
-            OptimizationResult result = new OptimizationResult(modifiedProbabilities, probAssignToIndex,
-                    new ArrayList<>());
+            result = new OptimizationResult(modifiedProbabilities, probAssignToIndex, new ArrayList<>());
             reviseAST(result);
         }
     }

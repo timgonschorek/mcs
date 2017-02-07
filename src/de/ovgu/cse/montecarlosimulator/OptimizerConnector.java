@@ -3,6 +3,7 @@ package de.ovgu.cse.montecarlosimulator;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map.Entry;
 
 import com.google.common.collect.Multimap;
 
@@ -10,11 +11,11 @@ import de.ovgu.cse.montecarlosimulator.optimizer.ImportanceSamplingTransitionOpt
 import de.ovgu.cse.montecarlosimulator.optimizer.OptimizationResult;
 import de.ovgu.cse.montecarlosimulator.util.ProbabilityExtractor;
 import de.ovgu.cse.vecs.saml.SamlSystem;
-import de.ovgu.cse.vecs.saml.external.ProbAssignmentCalculator;
 import de.ovgu.cse.vecs.saml.external.modelchecking.smv.nusmv.structure.NuSMVCounterExample;
 import de.ovgu.cse.vecs.saml.helper.SamlLogger;
 import de.ovgu.cse.vecs.saml.saml.Component;
 import de.ovgu.cse.vecs.saml.saml.ProbabilisticAssignment;
+import de.ovgu.cse.vecs.saml.simulator.decision.ProbAssignmentCalculator;
 
 public class OptimizerConnector {
 
@@ -62,7 +63,12 @@ public class OptimizerConnector {
      *         probAssignToIndex Hashmap
      */
     public OptimizationResult startOptimizer() {
-
+        for (Entry<ProbabilisticAssignment, Integer> y : e.getProbAssignToIndex()
+                .entrySet()) {
+            if (y.getValue() == 71) {
+                System.out.println("");
+            }
+        }
         SamlLogger.SIMULATOR.info("####### pl ########");
         String test = "";
         for (int i = 0; i < e.pl().length; ++i) {
@@ -72,7 +78,7 @@ public class OptimizerConnector {
         SamlLogger.SIMULATOR.info("####### pv ########");
         test = "";
         for (int i = 0; i < e.pv().length; ++i) {
-            test += e.pv()[i] + " ";
+            test += e.pv()[i] + ";";
         }
         SamlLogger.SIMULATOR.info(test);
         SamlLogger.SIMULATOR.info("####### p ########");
@@ -129,7 +135,7 @@ public class OptimizerConnector {
 
         double[] pm = new double[e.p().length];
         for (int i = 0; i < e.p().length; i++) {
-            pm[i] = 0.000000000000001; // airbag
+            pm[i] = 0.00000000000000001; // airbag
             // pm[i] = 0.00000001; // elbtunnel
         }
 
@@ -172,7 +178,6 @@ public class OptimizerConnector {
 
     private List<List<Integer>> createPtByCounterExamples(List<NuSMVCounterExample> counterExamples) {
         List<List<Integer>> new_pt = new ArrayList<>();
-
         for (int counterExampleIndex = 0; counterExampleIndex < counterExamples.size(); counterExampleIndex++) {
             NuSMVCounterExample counterexample = counterExamples.get(counterExampleIndex);
             SamlSystem newSystem = counterexample.getSamlSystem();
@@ -184,9 +189,11 @@ public class OptimizerConnector {
             List<Integer> pt_row = new ArrayList<>();
             for (int stateIndex = 0; stateIndex < probs.size(); stateIndex++) {
                 if (e.getProbAssignToIndex()
-                        .get(probs.get(stateIndex)) != null)
-                    pt_row.add(e.getProbAssignToIndex()
-                            .get(probs.get(stateIndex)));
+                        .get(probs.get(stateIndex)) != null) {
+                    int probabilityIndex = e.getProbAssignToIndex()
+                            .get(probs.get(stateIndex));
+                    pt_row.add(probabilityIndex);
+                }
             }
             new_pt.add(pt_row);
         }

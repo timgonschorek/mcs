@@ -10,7 +10,7 @@ import org.junit.BeforeClass;
 import de.ovgu.cse.montecarlosimulator.OptimizerConnector;
 import de.ovgu.cse.montecarlosimulator.util.MCConfigPathHelper;
 import de.ovgu.cse.vecs.saml.exceptions.uml.SamlFabricationException;
-import de.ovgu.cse.vecs.saml.external.HazardPathCalculator;
+import de.ovgu.cse.vecs.saml.external.hazardpath.HazardPathCalculator;
 
 public class ConnectorFFBTest extends HazardPathCalculatorTest {
 	final static String ffb = MCConfigPathHelper.getFFBPath("config.xml");

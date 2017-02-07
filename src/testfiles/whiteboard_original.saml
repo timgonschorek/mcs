@@ -5,8 +5,14 @@ component whiteboardExample
 	wbExState = 2 -> 0.5 :(wbExState' = 3) + 0.5 :(wbExState' = 4);
 	wbExState = 3 -> 1   :(wbExState' = 3);
 	wbExState = 4 -> 0.5 :(wbExState' = 2) + 0.5 :(wbExState' = 3);
-	wbExState = 5 -> 0.495 :(wbExState' = 1) + 0.01:(wbExState' = 6) + 0.495 :(wbExState' = 4);
+	wbExState= 5 & AD  -> 0.495 :(wbExState' = 1) + 0.01:(wbExState' = 6) + 0.495 :(wbExState' = 4);
+	wbExState  = 5 & !AD -> 0.495 :(wbExState' = 1) + 0.01:(wbExState' = 6) + 0.495 :(wbExState' = 4);
 	wbExState = 6 -> 1   :(wbExState' = wbExState);
 endcomponent
+
+	failure AD
+		occurs perdemand true probability 0.01;
+		recovers perdemand true probability 1 - 0.01;
+	endfailure
 
 SPEC !F(whiteboardExample.wbExState = 6);

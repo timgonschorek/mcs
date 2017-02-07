@@ -5,11 +5,10 @@ import java.io.IOException;
 
 import de.ovgu.cse.vecs.saml.SamlSystem;
 import de.ovgu.cse.vecs.saml.exceptions.SamlException;
-import de.ovgu.cse.vecs.saml.helper.modification.ModificationStack2;
-import de.ovgu.cse.vecs.saml.helper.modification.Modifier;
+import de.ovgu.cse.vecs.saml.helper.modification.ModificationStack;
 import de.ovgu.cse.vecs.saml.helper.parsing.IParseHelper;
 import de.ovgu.cse.vecs.saml.helper.parsing.SamlParseHelper;
-import de.ovgu.cse.vecs.saml.modification.translation.saml.FailureTransformer;
+import de.ovgu.cse.vecs.saml.modification.translation.saml.FailureTranslator;
 
 public class SamlFileImportHelper {
     public static SamlSystem getSamlSystemFromFile(String path) throws IOException, SamlException {
@@ -18,14 +17,13 @@ public class SamlFileImportHelper {
         SamlSystem system = parseHelper.parseURI(file.toURI()
                 .toString());
         StringBuffer transformedSystem = new StringBuffer("");
-        FailureTransformer trans = new FailureTransformer();
-        if (trans.isNecessary(null, system)) {
-            ModificationStack2 stack = new ModificationStack2(system, Modifier.Names.FAILURE);
+        FailureTranslator trans = new FailureTranslator(system);
+        if (trans.isNecessary(null)) {
+            ModificationStack stack = new ModificationStack(system, FailureTranslator.class);
             stack.performModifications(transformedSystem);
             system = parseHelper.parseStringAssumingNoImports(transformedSystem.toString());
+            System.out.println(transformedSystem);
         }
-
-        System.out.println(transformedSystem);
         return system;
     }
 }
