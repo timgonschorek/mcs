@@ -29,11 +29,15 @@
     <PRISMPath>C:\Program Files (x86)\prism\bin\prism.bat</PRISMPath>
 	<PRISMOptions></PRISMOptions> <!-- unused -->
 	
-	<Elbtunnel>C:/Users/Matthias/Desktop/VECS/workspace/saml_elbtunnel/elbtunnel.saml</Elbtunnel> <!--Matthias Windows-->
 	<Elbtunnel>C:\Users\Ben Rabeler\Documents\saml_elbtunnel\elbtunnel.saml</Elbtunnel> <!--Ben Windows-->
-	<Elbtunnel>/Users/phillipbergt/git/saml_elbtunnel/elbtunnel.saml</Elbtunnel> <!-- Philipp Mac OS X -->
+	<Elbtunnel>/home/cse/saml_elbtunnel/elbtunnel.saml</Elbtunnel>
 	
-	<Funkfahrbetrieb>C:/Users/Matthias/Desktop/VECS/workspace/saml_funkfahrbetrieb/FFB.saml</Funkfahrbetrieb> <!--Matthias Windows-->
 	<Funkfahrbetrieb>C:\Users\Ben Rabeler\Documents\saml_funkfahrbetrieb\FFB.saml</Funkfahrbetrieb> <!--Ben Windows-->
-	<Funkfahrbetrieb>/Users/phillipbergt/git/saml_funkfahrbetrieb/FFB.saml</Funkfahrbetrieb> <!-- Philipp Mac OS X -->
+	<Funkfahrbetrieb>/home/cse/saml_funkfahrbetrieb/FFB.saml</Funkfahrbetrieb>
+	
+	<AirbagModel>C:\Users\Ben Rabeler\Documents\saml_airbag\airbag-model.saml</AirbagModel> <!--Ben Windows-->
+	<AirbagModel>/home/cse/saml_airbag/airbag-model.saml</AirbagModel>
+	
+	<AirbagSimple>C:\Users\Ben Rabeler\Documents\saml_airbag\airbag_simple.saml</AirbagSimple> <!--Ben Windows-->
+	<AirbagSimple>/home/cse/saml_airbag/airbag_simple.saml</AirbagSimple> 
 </MontecarloTestConfig>

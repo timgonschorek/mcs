@@ -15,86 +15,156 @@ public class ImportanceSamplingTransitionOptimizer {
 
     // definition of the mathematical problem:
 
-    private int                 n       = -1;    // general dimension for the
-                                                 // input and output vectors p,
-                                                 // pm, pl, pv and ps
+    private int                 n       = -1;    // general
+                                                 // dimension
+                                                 // for the
+                                                 // input and
+                                                 // output
+                                                 // vectors p,
+                                                 // pm, pl, pv
+                                                 // and ps
 
-    private double[]            p       = null;  // vector with all
-                                                 // probabilities from the
-                                                 // original model
+    private double[]            p       = null;  // vector with
+                                                 // all
+                                                 // probabilities
+                                                 // from the
+                                                 // original
+                                                 // model
 
-    private int[]               pv      = null;  // all those indices with
-                                                 // probabilities from the
+    private int[]               pv      = null;  // all those
+                                                 // indices with
+                                                 // probabilities
+                                                 // from the
                                                  // same
-                                                 // distribution have the same
-                                                 // integer value in
+                                                 // distribution
+                                                 // have the
+                                                 // same
+                                                 // integer
+                                                 // value in
                                                  // this vector
-                                                 // the numbers starting with 1
-                                                 // up to the numbers
+                                                 // the numbers
+                                                 // starting
+                                                 // with 1
+                                                 // up to the
+                                                 // numbers
                                                  // of
-                                                 // distributions must used
+                                                 // distributions
+                                                 // must used
 
-    private int[]               pl      = null;  // each component of this
-                                                 // vector indicates, if the
+    private int[]               pl      = null;  // each
+                                                 // component of
+                                                 // this
+                                                 // vector
+                                                 // indicates,
+                                                 // if the
                                                  // corresponding
-                                                 // new transition probability
-                                                 // can get changed at
+                                                 // new
+                                                 // transition
+                                                 // probability
+                                                 // can get
+                                                 // changed at
                                                  // all.
-                                                 // pl[i]=0 means ps[i]=p[i]
-                                                 // pl[i]=1 means ps[i] can get
-                                                 // different values
+                                                 // pl[i]=0
+                                                 // means
+                                                 // ps[i]=p[i]
+                                                 // pl[i]=1
+                                                 // means ps[i]
+                                                 // can get
+                                                 // different
+                                                 // values
                                                  // than p[i]
 
-    private double[]            pm      = null;  // vector with minimal values.
-                                                 // The calculation
+    private double[]            pm      = null;  // vector with
+                                                 // minimal
+                                                 // values.
+                                                 // The
+                                                 // calculation
                                                  // will not
-                                                 // deliver smaller new values
+                                                 // deliver
+                                                 // smaller new
+                                                 // values
                                                  // for the
                                                  // ImportanceSampling
 
-    private List<List<Integer>> pt      = null;  // table of indices of those
-                                                 // probabilities from p[] or
+    private List<List<Integer>> pt      = null;  // table of
+                                                 // indices of
+                                                 // those
+                                                 // probabilities
+                                                 // from p[] or
     // ps[], which contributed to the total path probability
     // Index start with 0
     // the dimensions will extracted from the given array
     // Each row represents one hazard path
 
-    private int[][]             pt2     = null;  // table of indices of those
-                                                 // probabilities from
+    private int[][]             pt2     = null;  // table of
+                                                 // indices of
+                                                 // those
+                                                 // probabilities
+                                                 // from
                                                  // p[] or
-                                                 // ps[], which contributed to
-                                                 // the total path
+                                                 // ps[], which
+                                                 // contributed
+                                                 // to
+                                                 // the total
+                                                 // path
                                                  // probability
-                                                 // Index start with 0
-                                                 // the dimensions will
-                                                 // extracted from the given
+                                                 // Index start
+                                                 // with 0
+                                                 // the
+                                                 // dimensions
+                                                 // will
+                                                 // extracted
+                                                 // from the
+                                                 // given
                                                  // array
-                                                 // Each row represents one
-                                                 // non-hazard path
+                                                 // Each row
+                                                 // represents
+                                                 // one
+                                                 // non-hazard
+                                                 // path
 
-    private double              weight  = 0;     // weight, how much the part
+    private double              weight  = 0;     // weight, how
+                                                 // much the
+                                                 // part
                                                  // from the non
                                                  // hazard-paths
-                                                 // weight again the part from
-                                                 // the hazard-paths
+                                                 // weight again
+                                                 // the part
+                                                 // from
+                                                 // the
+                                                 // hazard-paths
 
     // additional parameters which are needed for the algorithm:
 
-    private int                 maxiter = 200;   // Maximal number of iterations
-                                                 // which are done,
-                                                 // if no other stop criteria
+    private int                 maxiter = 200;   // Maximal
+                                                 // number of
+                                                 // iterations
+                                                 // which are
+                                                 // done,
+                                                 // if no other
+                                                 // stop
+                                                 // criteria
                                                  // occur
 
-    private double              epsL    = 1e-6;  // minimal distance from the
-                                                 // middle point in
-                                                 // minimum-bracketing from 0 or
+    private double              epsL    = 1e-6;  // minimal
+                                                 // distance
+                                                 // from the
+                                                 // middle point
+                                                 // in
+                                                 // minimum-bracketing
+                                                 // from 0 or
                                                  // 1
-    private double              epsF    = 1e-30; // minimal allowed square of
+    private double              epsF    = 1e-30; // minimal
+                                                 // allowed
+                                                 // square of
                                                  // the modified
                                                  // gradient dF
-    private double              epsG    = 1e-10; // minimal length in the golden
-                                                 // section search
-    private double              epsP    = 1e-15; // minimal allowed difference
+    private double              epsG    = 1e-10; // minimal
+                                                 // length in
+                                                 // the golden
+                                                 // section
+                                                 // search
+    private double              epsP    = 1e-10; // minimal allowed difference
                                                  // from 1.0 from a
                                                  // sum of probabilities in a
                                                  // distribution
@@ -105,35 +175,65 @@ public class ImportanceSamplingTransitionOptimizer {
 
     // dimensions which gets extracted from the given input array
 
-    private int                 m       = -1;    // number of paths given in the
-                                                 // table pt[][], the value
-                                                 // gets extracted from pt[][]
-    private int                 l       = -1;    // general path length(times
-                                                 // the number of components in
-                                                 // the VECS model),
-                                                 // the value gets extracted
+    private int                 m       = -1;    // number of
+                                                 // paths given
+                                                 // in the
+                                                 // table
+                                                 // pt[][], the
+                                                 // value
+                                                 // gets
+                                                 // extracted
+                                                 // from pt[][]
+    private int                 l       = -1;    // general path
+                                                 // length(times
+                                                 // the number
+                                                 // of
+                                                 // components
+                                                 // in
+                                                 // the VECS
+                                                 // model),
+                                                 // the value
+                                                 // gets
+                                                 // extracted
                                                  // from pt[][]
 
-    private int                 m2      = -1;    // number of paths given in the
-                                                 // table pt2[][], the
-                                                 // value gets extracted from
+    private int                 m2      = -1;    // number of
+                                                 // paths given
+                                                 // in the
+                                                 // table
+                                                 // pt2[][], the
+                                                 // value gets
+                                                 // extracted
+                                                 // from
                                                  // pt2[][]
-    private int                 l2      = -1;    // general path length(times
-                                                 // the number of components
-                                                 // in the VECS model),
-                                                 // the value gets extracted
+    private int                 l2      = -1;    // general path
+                                                 // length(times
+                                                 // the number
+                                                 // of
+                                                 // components
+                                                 // in the VECS
+                                                 // model),
+                                                 // the value
+                                                 // gets
+                                                 // extracted
                                                  // from pt2[][]
 
     // output, or results from the calculation:
 
-    private double[]            ps      = null;  // result vector with all
-                                                 // probabilities to use
+    private double[]            ps      = null;  // result
+                                                 // vector with
+                                                 // all
+                                                 // probabilities
+                                                 // to use
                                                  // later in
-                                                 // the MonteCarloSimulation
+                                                 // the
+                                                 // MonteCarloSimulation
                                                  // with
                                                  // ImportanceSampling
 
-    private String              log     = "";    // report from the calculation
+    private String              log     = "";    // report from
+                                                 // the
+                                                 // calculation
 
     // input functions for defining the mathematical problem
     // some formal input error gets checked within them

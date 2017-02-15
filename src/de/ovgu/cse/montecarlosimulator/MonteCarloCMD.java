@@ -22,6 +22,7 @@ import org.apache.commons.cli.PosixParser;
 import de.ovgu.cse.montecarlosimulator.optimizer.OptimizationResult;
 import de.ovgu.cse.montecarlosimulator.simulator.SimulationResult;
 import de.ovgu.cse.vecs.saml.exceptions.SamlException;
+import de.ovgu.cse.vecs.saml.exceptions.simulator.HazardNotReachableException;
 import de.ovgu.cse.vecs.saml.exceptions.simulator.IncompleteDecisionException;
 import de.ovgu.cse.vecs.saml.exceptions.simulator.NoDecisionStrategyException;
 import de.ovgu.cse.vecs.saml.exceptions.simulator.SimulatorHistoryToShortException;
@@ -147,10 +148,16 @@ public class MonteCarloCMD {
             try {
                 long millis = System.currentTimeMillis();
 
-                mcs = new MontecarloSimulation.Builder(samlFile).setSimulationLength(run).setPathLength(length)
-                        .setMaxHazardPathAmount(maxHPAmount).setOptimize(optimize).setGeneratedProbRun(enableGen)
-                        .setPathLogging(paths).setHazardPaths(hazards).setConfidenceQuality(confidence)
-                        .setModifiedProbabilities(modifiedProbabilites).build();
+                mcs = new MontecarloSimulation.Builder(samlFile).setSimulationLength(run)
+                        .setPathLength(length)
+                        .setMaxHazardPathAmount(maxHPAmount)
+                        .setOptimize(optimize)
+                        .setGeneratedProbRun(enableGen)
+                        .setPathLogging(paths)
+                        .setHazardPaths(hazards)
+                        .setConfidenceQuality(confidence)
+                        .setModifiedProbabilities(modifiedProbabilites)
+                        .build();
 
                 if (path) {
                     long time = System.currentTimeMillis() - millis;
@@ -169,7 +176,7 @@ public class MonteCarloCMD {
             } catch (NoSuchMethodException | SecurityException | IllegalAccessException | IllegalArgumentException
                     | InvocationTargetException | IOException | InterruptedException | ExecutionException
                     | SamlException | SimulatorHistoryToShortException | NoDecisionStrategyException
-                    | IncompleteDecisionException e) {
+                    | IncompleteDecisionException | HazardNotReachableException e) {
                 e.printStackTrace();
             }
         }

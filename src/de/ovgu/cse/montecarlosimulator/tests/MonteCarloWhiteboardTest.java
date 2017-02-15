@@ -15,6 +15,7 @@ import org.junit.Test;
 import de.ovgu.cse.montecarlosimulator.MontecarloSimulation;
 import de.ovgu.cse.montecarlosimulator.simulator.SimulationResult;
 import de.ovgu.cse.vecs.saml.exceptions.SamlException;
+import de.ovgu.cse.vecs.saml.exceptions.simulator.HazardNotReachableException;
 import de.ovgu.cse.vecs.saml.exceptions.simulator.IncompleteDecisionException;
 import de.ovgu.cse.vecs.saml.exceptions.simulator.NoDecisionStrategyException;
 import de.ovgu.cse.vecs.saml.exceptions.simulator.SimulatorHistoryToShortException;
@@ -26,7 +27,8 @@ public class MonteCarloWhiteboardTest {
     @Before
     public void startUp() throws NoSuchMethodException, SecurityException, IllegalAccessException,
             IllegalArgumentException, InvocationTargetException, IOException, InterruptedException, ExecutionException,
-            SamlException, SimulatorHistoryToShortException, NoDecisionStrategyException, IncompleteDecisionException {
+            SamlException, SimulatorHistoryToShortException, NoDecisionStrategyException, IncompleteDecisionException,
+            HazardNotReachableException {
         MontecarloSimulation mcs = new MontecarloSimulation.Builder("src/testfiles/whiteboard_original.saml")
                 .setSimulationLength(1000)
                 .setPathLength(20)

@@ -11,6 +11,7 @@ import de.ovgu.cse.montecarlosimulator.optimizer.ImportanceSamplingTransitionOpt
 import de.ovgu.cse.montecarlosimulator.optimizer.OptimizationResult;
 import de.ovgu.cse.montecarlosimulator.util.ProbabilityExtractor;
 import de.ovgu.cse.vecs.saml.SamlSystem;
+import de.ovgu.cse.vecs.saml.exceptions.simulator.HazardNotReachableException;
 import de.ovgu.cse.vecs.saml.external.modelchecking.smv.nusmv.structure.NuSMVCounterExample;
 import de.ovgu.cse.vecs.saml.helper.SamlLogger;
 import de.ovgu.cse.vecs.saml.saml.Component;
@@ -41,8 +42,10 @@ public class OptimizerConnector {
      * initialize the p vectors
      * 
      * @param counterExample
+     * @throws HazardNotReachableException
      */
-    public OptimizerConnector(List<NuSMVCounterExample> counterExamples, SamlSystem system) {
+    public OptimizerConnector(List<NuSMVCounterExample> counterExamples, SamlSystem system)
+            throws HazardNotReachableException {
         this(system, null);
         this.pt = createPtByCounterExamples(counterExamples);
     }
@@ -176,7 +179,8 @@ public class OptimizerConnector {
         return res;
     }
 
-    private List<List<Integer>> createPtByCounterExamples(List<NuSMVCounterExample> counterExamples) {
+    private List<List<Integer>> createPtByCounterExamples(List<NuSMVCounterExample> counterExamples)
+            throws HazardNotReachableException {
         List<List<Integer>> new_pt = new ArrayList<>();
         for (int counterExampleIndex = 0; counterExampleIndex < counterExamples.size(); counterExampleIndex++) {
             NuSMVCounterExample counterexample = counterExamples.get(counterExampleIndex);

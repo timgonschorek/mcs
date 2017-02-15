@@ -19,14 +19,17 @@ import de.ovgu.cse.montecarlosimulator.util.SamlFileImportHelper;
 import de.ovgu.cse.vecs.saml.SamlSystem;
 import de.ovgu.cse.vecs.saml.exceptions.SamlException;
 import de.ovgu.cse.vecs.saml.exceptions.language.ValidationException;
+import de.ovgu.cse.vecs.saml.exceptions.simulator.HazardNotReachableException;
 import de.ovgu.cse.vecs.saml.exceptions.simulator.IncompleteDecisionException;
 import de.ovgu.cse.vecs.saml.exceptions.simulator.NoDecisionStrategyException;
 import de.ovgu.cse.vecs.saml.exceptions.simulator.SimulatorHistoryToShortException;
 import de.ovgu.cse.vecs.saml.exceptions.uml.SamlFabricationException;
-import de.ovgu.cse.vecs.saml.external.hazardpath.HazardPathCalculator;
 import de.ovgu.cse.vecs.saml.external.modelchecking.smv.nusmv.structure.NuSMVCounterExample;
+import de.ovgu.cse.vecs.saml.hazardpath.HazardPathCalculator;
+import de.ovgu.cse.vecs.saml.helper.ConfigPathHelper;
 import de.ovgu.cse.vecs.saml.helper.SamlAstHelper;
 import de.ovgu.cse.vecs.saml.helper.SamlLogger;
+import de.ovgu.cse.vecs.saml.helper.SimulatorUtils;
 import de.ovgu.cse.vecs.saml.saml.ProbabilisticAssignment;
 import de.ovgu.cse.vecs.saml.saml.Spec;
 
@@ -63,13 +66,15 @@ public class MontecarloSimulation {
      * @throws IllegalAccessException
      * @throws SecurityException
      * @throws NoSuchMethodException
+     * @throws HazardNotReachableException
      */
     private MontecarloSimulation(String filePath, int simulationLength, int pathLength, boolean optimize,
             int maxHazardPathAmount, double confidenceQuality, boolean adjustedRun, boolean logPaths,
             List<List<Integer>> hazards, Double[] modifiedProbabilities, boolean path)
             throws IOException, InterruptedException, ExecutionException, SamlException, NoSuchMethodException,
             SecurityException, IllegalAccessException, IllegalArgumentException, InvocationTargetException,
-            SimulatorHistoryToShortException, NoDecisionStrategyException, IncompleteDecisionException {
+            SimulatorHistoryToShortException, NoDecisionStrategyException, IncompleteDecisionException,
+            HazardNotReachableException {
         this.samlSystem = SamlFileImportHelper.getSamlSystemFromFile(filePath);
         this.simulationLength = simulationLength;
         this.pathLength = pathLength;
@@ -80,6 +85,8 @@ public class MontecarloSimulation {
         this.hazards = hazards;
         this.modifiedProbabilities = modifiedProbabilities;
         this.generatePath = path;
+
+        samlSystem = SimulatorUtils.prepareSamlSystem(samlSystem);
 
         if (optimize && !isModifiedProbabilityRun(modifiedProbabilities)) {
             result = runOptimizer();
@@ -97,14 +104,17 @@ public class MontecarloSimulation {
         return modifiedProbabilities != null && modifiedProbabilities.length > 0;
     }
 
-    private OptimizationResult runOptimizer()
-            throws InterruptedException, ExecutionException, SamlException, NoSuchMethodException, SecurityException,
-            IllegalAccessException, IllegalArgumentException, InvocationTargetException,
-            SimulatorHistoryToShortException, NoDecisionStrategyException, IncompleteDecisionException {
+    private OptimizationResult runOptimizer() throws InterruptedException, ExecutionException, SamlException,
+            NoSuchMethodException, SecurityException, IllegalAccessException, IllegalArgumentException,
+            InvocationTargetException, SimulatorHistoryToShortException, NoDecisionStrategyException,
+            IncompleteDecisionException, HazardNotReachableException {
         OptimizerConnector connector;
         if (hazards == null) {
-            HazardPathCalculator calculator = new HazardPathCalculator(samlSystem, pathLength, maxHazardPathAmount);
-            List<NuSMVCounterExample> counterExamples = calculator.getHazardPath();
+            HazardPathCalculator calculator = HazardPathCalculator
+                    .create(samlSystem, ConfigPathHelper.getNuxmvPath("config.xml"))
+                    .withPathLength(pathLength)
+                    .withMaximumHazards(maxHazardPathAmount);
+            List<NuSMVCounterExample> counterExamples = calculator.getHazardPaths();
             connector = new OptimizerConnector(counterExamples, samlSystem);
             counterExamples = null;
         } else {
@@ -282,11 +292,12 @@ public class MontecarloSimulation {
          * @throws IllegalAccessException
          * @throws SecurityException
          * @throws NoSuchMethodException
+         * @throws HazardNotReachableException
          */
-        public MontecarloSimulation build()
-                throws NoSuchMethodException, SecurityException, IllegalAccessException, IllegalArgumentException,
-                InvocationTargetException, IOException, InterruptedException, ExecutionException, SamlException,
-                SimulatorHistoryToShortException, NoDecisionStrategyException, IncompleteDecisionException {
+        public MontecarloSimulation build() throws NoSuchMethodException, SecurityException, IllegalAccessException,
+                IllegalArgumentException, InvocationTargetException, IOException, InterruptedException,
+                ExecutionException, SamlException, SimulatorHistoryToShortException, NoDecisionStrategyException,
+                IncompleteDecisionException, HazardNotReachableException {
             return new MontecarloSimulation(filePath, simulationLength, pathLength, optimize, maxHazardPathSize,
                     confidence, generatedProbRun, pathLogging, hazards, modifiedProbabilities, path);
         }
