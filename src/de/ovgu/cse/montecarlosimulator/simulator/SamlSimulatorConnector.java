@@ -5,7 +5,7 @@ import de.ovgu.cse.vecs.saml.exceptions.language.ValidationException;
 import de.ovgu.cse.vecs.saml.exceptions.simulator.IncompleteDecisionException;
 import de.ovgu.cse.vecs.saml.exceptions.simulator.NoDecisionStrategyException;
 import de.ovgu.cse.vecs.saml.exceptions.simulator.SimulatorHistoryToShortException;
-import de.ovgu.cse.vecs.saml.simulator.InterpretedSimulator;
+import de.ovgu.cse.vecs.saml.simulator.ExtendedInterpretedSimulator;
 import de.ovgu.cse.vecs.saml.simulator.Simulator;
 import de.ovgu.cse.vecs.saml.simulator.decision.Decision;
 import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistory;
@@ -17,13 +17,15 @@ public class SamlSimulatorConnector {
 
     public SamlSimulatorConnector(SamlSystem samlSystem) throws ValidationException {
         this.system = samlSystem;
-        samlSimulator = new InterpretedSimulator(this.system);
+        samlSimulator = new ExtendedInterpretedSimulator(this.system);
         samlSimulator.setDecisionStrategy(new MCDecisionStrategy());
-        samlSimulator.getCurrentState().setInteractionPoint(true);
+        samlSimulator.getCurrentState()
+                .setInteractionPoint(true);
     }
 
     public Decision simOneStep() throws NoDecisionStrategyException, IncompleteDecisionException {
-        Decision decision = samlSimulator.getDecisionStrategy().makeDecision(samlSimulator.getActiveUpdates());
+        Decision decision = samlSimulator.getDecisionStrategy()
+                .makeDecision(samlSimulator.getActiveUpdates());
         this.samlSimulator.next(decision);
         return decision;
     }
@@ -38,7 +40,8 @@ public class SamlSimulatorConnector {
 
     public void reset() {
         try {
-            if (!samlSimulator.getCurrentState().isInteractionPoint())
+            if (!samlSimulator.getCurrentState()
+                    .isInteractionPoint())
                 samlSimulator.backToInteraction();
         } catch (SimulatorHistoryToShortException e) {
             throw new RuntimeException(e);

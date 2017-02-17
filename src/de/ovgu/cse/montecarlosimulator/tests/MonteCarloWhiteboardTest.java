@@ -21,7 +21,6 @@ import de.ovgu.cse.vecs.saml.exceptions.simulator.NoDecisionStrategyException;
 import de.ovgu.cse.vecs.saml.exceptions.simulator.SimulatorHistoryToShortException;
 
 public class MonteCarloWhiteboardTest {
-    String                 filePath = "testfiles/dirk-test.saml";
     List<SimulationResult> result;
 
     @Before

@@ -7,6 +7,7 @@ import java.io.FileWriter;
 import java.io.IOException;
 import java.lang.reflect.InvocationTargetException;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.ExecutionException;
 
@@ -37,13 +38,13 @@ public class MonteCarloCMD {
     private static final String OPTION_HP_LENGTH   = "l";
     private static final String OPTION_RUNS        = "r";
     private static final String OPTION_LOG         = "o";
-    private static final String OPTION_SLACK       = "s";
     private static final String OPTION_HP_AMOUNT   = "n";
     private static final String OPTION_CONFIDENCE  = "c";
     private static final String OPTION_PATHS       = "p";
     private static final String OPTION_PATH        = "generate";
     private static final String OPTION_HAZARD      = "z";
     private static final String OPTION_MOD_PROB    = "m";
+    private static final String OPTION_CE          = "ce";
 
     final CommandLineParser     cmdParser          = new PosixParser();
     final Options               options;
@@ -53,6 +54,7 @@ public class MonteCarloCMD {
     boolean                     optimize, enableGen, paths, path;
     List<Integer>               runs               = new ArrayList<>();
     List<List<Integer>>         hazards;
+    List<File>                  counterexamplePaths;
     Double[]                    modifiedProbabilites;
 
     public MonteCarloCMD(Options options) {
@@ -92,6 +94,13 @@ public class MonteCarloCMD {
             for (String run : cmdLine.getOptionValues(OPTION_RUNS)) {
                 runs.add(Integer.parseInt(run));
                 System.out.println(Integer.parseInt(run));
+            }
+        }
+        if (cmdLine.getOptionValue(OPTION_CE) == null) {
+            counterexamplePaths = Collections.emptyList();
+        } else {
+            for (String pathFile : cmdLine.getOptionValues(OPTION_CE)) {
+                counterexamplePaths.add(new File(pathFile));
             }
         }
 
@@ -182,7 +191,6 @@ public class MonteCarloCMD {
         }
     }
 
-    @SuppressWarnings("static-access")
     private static Options generateOptions() {
         final Options options = new Options();
         OptionBuilder.withArgName("f");
@@ -195,6 +203,12 @@ public class MonteCarloCMD {
         OptionBuilder.withDescription("number of runs");
         OptionBuilder.hasArgs();
         OptionBuilder.withLongOpt("runs");
+        final Option paths = OptionBuilder.create(OPTION_CE);
+        OptionBuilder.withArgName("ce");
+        OptionBuilder.withDescription(
+                "specified files containing nuXmv counterexamples, they should match to the given file. otherwise an exception will be thrown");
+        OptionBuilder.hasArgs();
+        OptionBuilder.withLongOpt("counterexamples");
         final Option runs = OptionBuilder.create(OPTION_RUNS);
         OptionBuilder.withArgName("l");
         OptionBuilder.withDescription("specifies length of hazard path");
@@ -229,6 +243,7 @@ public class MonteCarloCMD {
         options.addOption(file);
         options.addOption(length);
         options.addOption(runs);
+        options.addOption(paths);
         options.addOption(maxHPAmount);
         options.addOption(confidence);
         return options;

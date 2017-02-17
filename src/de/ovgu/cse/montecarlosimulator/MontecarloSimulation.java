@@ -1,5 +1,6 @@
 package de.ovgu.cse.montecarlosimulator;
 
+import java.io.File;
 import java.io.IOException;
 import java.lang.reflect.InvocationTargetException;
 import java.math.BigDecimal;
@@ -47,6 +48,7 @@ public class MontecarloSimulation {
     private final boolean             generatedProbRun;
     private final boolean             logPaths;
     private final List<List<Integer>> hazards;
+    private final List<File>          counterexamples;
     private final Double[]            modifiedProbabilities;
     private boolean                   generatePath;
     OptimizationResult                result;
@@ -70,7 +72,7 @@ public class MontecarloSimulation {
      */
     private MontecarloSimulation(String filePath, int simulationLength, int pathLength, boolean optimize,
             int maxHazardPathAmount, double confidenceQuality, boolean adjustedRun, boolean logPaths,
-            List<List<Integer>> hazards, Double[] modifiedProbabilities, boolean path)
+            List<List<Integer>> hazards, Double[] modifiedProbabilities, boolean path, List<File> counterexamples)
             throws IOException, InterruptedException, ExecutionException, SamlException, NoSuchMethodException,
             SecurityException, IllegalAccessException, IllegalArgumentException, InvocationTargetException,
             SimulatorHistoryToShortException, NoDecisionStrategyException, IncompleteDecisionException,
@@ -85,6 +87,7 @@ public class MontecarloSimulation {
         this.hazards = hazards;
         this.modifiedProbabilities = modifiedProbabilities;
         this.generatePath = path;
+        this.counterexamples = counterexamples;
 
         samlSystem = SimulatorUtils.prepareSamlSystem(samlSystem);
 
@@ -98,6 +101,10 @@ public class MontecarloSimulation {
             result = new OptimizationResult(modifiedProbabilities, probAssignToIndex, new ArrayList<>());
             reviseAST(result);
         }
+    }
+
+    private boolean isCounterexampleGiven(List<File> counterexamples) {
+        return !counterexamples.isEmpty();
     }
 
     private boolean isModifiedProbabilityRun(Double[] modifiedProbabilities) {
@@ -114,9 +121,13 @@ public class MontecarloSimulation {
                     .create(samlSystem, ConfigPathHelper.getNuxmvPath("config.xml"))
                     .withPathLength(pathLength)
                     .withMaximumHazards(maxHazardPathAmount);
-            List<NuSMVCounterExample> counterExamples = calculator.getHazardPaths();
+            List<NuSMVCounterExample> counterExamples;
+            if (isCounterexampleGiven(counterexamples)) {
+                counterExamples = calculator.getHazardPaths(counterexamples);
+            } else {
+                counterExamples = calculator.getHazardPaths();
+            }
             connector = new OptimizerConnector(counterExamples, samlSystem);
-            counterExamples = null;
         } else {
             connector = new OptimizerConnector(samlSystem, hazards);
         }
@@ -198,12 +209,13 @@ public class MontecarloSimulation {
         boolean             pathLogging       = false;
         final String        filePath;
         int                 simulationLength  = 10_000;
-        int                 pathLength        = 20;
+        int                 pathLength        = 50;
         boolean             optimize          = true;
         int                 maxHazardPathSize = 10;
         double              confidence        = 0.975;
         List<List<Integer>> hazards;
         Double[]            modifiedProbabilities;
+        private List<File>  counterexamples;
 
         public Builder(String filePath) {
             this.filePath = filePath;
@@ -276,6 +288,11 @@ public class MontecarloSimulation {
             return this;
         }
 
+        public Builder setCounterexamples(List<File> paths) {
+            this.counterexamples = paths;
+            return this;
+        }
+
         /**
          * Builds new {@link MontecarloSimulation} by pre-specified properties.
          * 
@@ -299,7 +316,7 @@ public class MontecarloSimulation {
                 ExecutionException, SamlException, SimulatorHistoryToShortException, NoDecisionStrategyException,
                 IncompleteDecisionException, HazardNotReachableException {
             return new MontecarloSimulation(filePath, simulationLength, pathLength, optimize, maxHazardPathSize,
-                    confidence, generatedProbRun, pathLogging, hazards, modifiedProbabilities, path);
+                    confidence, generatedProbRun, pathLogging, hazards, modifiedProbabilities, path, counterexamples);
         }
 
     }

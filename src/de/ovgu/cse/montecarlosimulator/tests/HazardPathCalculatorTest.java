@@ -41,7 +41,7 @@ public class HazardPathCalculatorTest {
     protected static File                 file;
     protected StateMachine                ast;
     protected InterpretedSimulator        simulator;
-    protected static IParseHelper         parseHelper = SamlParseHelper.getStandaloneInstance();
+    protected static IParseHelper         parseHelper;
     static List<NuSMVCounterExample>      counterExample;
     protected static OptimizationResult   result;
     protected static OptimizerConnector   connector;
@@ -49,7 +49,7 @@ public class HazardPathCalculatorTest {
 
     public HazardPathCalculatorTest(String filePath, int pathLength, int maxHazardAmoutn)
             throws IOException, SamlException, HazardNotReachableException {
-
+        parseHelper = SamlParseHelper.getStandaloneInstance();
         HazardPathCalculator calculator;
         samlSystem = SamlFileImportHelper.getSamlSystemFromFile(filePath);
 

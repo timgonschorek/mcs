@@ -3,7 +3,6 @@ package de.ovgu.cse.montecarlosimulator;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Map.Entry;
 
 import com.google.common.collect.Multimap;
 
@@ -66,12 +65,6 @@ public class OptimizerConnector {
      *         probAssignToIndex Hashmap
      */
     public OptimizationResult startOptimizer() {
-        for (Entry<ProbabilisticAssignment, Integer> y : e.getProbAssignToIndex()
-                .entrySet()) {
-            if (y.getValue() == 71) {
-                System.out.println("");
-            }
-        }
         SamlLogger.SIMULATOR.info("####### pl ########");
         String test = "";
         for (int i = 0; i < e.pl().length; ++i) {
@@ -109,16 +102,16 @@ public class OptimizerConnector {
         }
 
         test = "";
-        for (int i = 0; i < pt.size(); i++) {
-            for (int j = 0; j < pt.get(i)
-                    .size(); j++) {
-                test += pt.get(i)
-                        .get(j) + " ";
+        StringBuilder output = new StringBuilder();
+        for (List<Integer> i : pt) {
+            for (Integer j : i) {
+                output.append(j);
+                output.append(" ");
             }
-            test += System.lineSeparator();
+            output.append(System.lineSeparator());
         }
         SamlLogger.SIMULATOR.info("####### pt ########");
-        SamlLogger.SIMULATOR.info(test);
+        SamlLogger.SIMULATOR.info(output.toString());
 
         test = "";
         for (int i = 0; i < pt.size(); i++) {
