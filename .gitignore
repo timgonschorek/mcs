@@ -3,6 +3,8 @@ HazardPath.txt
 Trace.txt
 translatedToSMV.smv
 
+target/
+
 *.xml_gen
 *.src-gen
 src-gen/

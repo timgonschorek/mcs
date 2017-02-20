@@ -14,8 +14,7 @@ import de.ovgu.cse.montecarlosimulator.MontecarloSimulation;
 import de.ovgu.cse.montecarlosimulator.simulator.SimulationResult;
 import de.ovgu.cse.vecs.saml.exceptions.SamlException;
 import de.ovgu.cse.vecs.saml.exceptions.simulator.HazardNotReachableException;
-import de.ovgu.cse.vecs.saml.exceptions.simulator.IncompleteDecisionException;
-import de.ovgu.cse.vecs.saml.exceptions.simulator.NoDecisionStrategyException;
+import de.ovgu.cse.vecs.saml.exceptions.simulator.SimulatorException;
 import de.ovgu.cse.vecs.saml.exceptions.simulator.SimulatorHistoryToShortException;
 import de.ovgu.cse.vecs.saml.helper.SamlLogger;
 
@@ -34,8 +33,7 @@ public class WhiteBoardTests {
 
     private List<SimulationResult> getResult(String model, int runs, int pathLength) throws NoSuchMethodException,
             SecurityException, IllegalAccessException, IllegalArgumentException, InvocationTargetException, IOException,
-            InterruptedException, ExecutionException, SamlException, SimulatorHistoryToShortException,
-            NoDecisionStrategyException, IncompleteDecisionException, HazardNotReachableException {
+            InterruptedException, ExecutionException, SamlException, SimulatorException, HazardNotReachableException {
         MontecarloSimulation mcs = new MontecarloSimulation.Builder("src/testfiles/" + model).setSimulationLength(runs)
                 .setPathLength(pathLength)
                 .build();
@@ -55,8 +53,7 @@ public class WhiteBoardTests {
     @Ignore
     public void runUnadjusted() throws NoSuchMethodException, SecurityException, IllegalAccessException,
             IllegalArgumentException, InvocationTargetException, IOException, InterruptedException, ExecutionException,
-            SamlException, SimulatorHistoryToShortException, NoDecisionStrategyException, IncompleteDecisionException,
-            HazardNotReachableException {
+            SamlException, SimulatorException, HazardNotReachableException {
         int[] runs = { 10, 100, 1000 };
         for (int i = 0; i < runs.length; i++) {
             long millis = System.currentTimeMillis();
@@ -69,8 +66,7 @@ public class WhiteBoardTests {
     @Test
     public void runPathLengthVariable() throws NoSuchMethodException, SecurityException, IllegalAccessException,
             IllegalArgumentException, InvocationTargetException, IOException, InterruptedException, ExecutionException,
-            SamlException, SimulatorHistoryToShortException, NoDecisionStrategyException, IncompleteDecisionException,
-            HazardNotReachableException {
+            SamlException, SimulatorHistoryToShortException, SimulatorException, HazardNotReachableException {
         int[] runs = { 10, 100, 1000, 2500, 5000, 7500, 10_000 };
         int[] pathLengths = { 20, 25, 50, 75, 100 };
         for (int i = 0; i < runs.length; i++) {
@@ -86,8 +82,7 @@ public class WhiteBoardTests {
     @Test
     public void runAdjusted() throws NoSuchMethodException, SecurityException, IllegalAccessException,
             IllegalArgumentException, InvocationTargetException, IOException, InterruptedException, ExecutionException,
-            SamlException, SimulatorHistoryToShortException, NoDecisionStrategyException, IncompleteDecisionException,
-            HazardNotReachableException {
+            SamlException, SimulatorException, HazardNotReachableException {
         int[] runs = { 10, 100 };
         for (int i = 0; i < runs.length; i++) {
             long millis = System.currentTimeMillis();

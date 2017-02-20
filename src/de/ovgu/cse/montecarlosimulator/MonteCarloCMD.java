@@ -24,9 +24,7 @@ import de.ovgu.cse.montecarlosimulator.optimizer.OptimizationResult;
 import de.ovgu.cse.montecarlosimulator.simulator.SimulationResult;
 import de.ovgu.cse.vecs.saml.exceptions.SamlException;
 import de.ovgu.cse.vecs.saml.exceptions.simulator.HazardNotReachableException;
-import de.ovgu.cse.vecs.saml.exceptions.simulator.IncompleteDecisionException;
-import de.ovgu.cse.vecs.saml.exceptions.simulator.NoDecisionStrategyException;
-import de.ovgu.cse.vecs.saml.exceptions.simulator.SimulatorHistoryToShortException;
+import de.ovgu.cse.vecs.saml.exceptions.simulator.SimulatorException;
 import de.ovgu.cse.vecs.saml.helper.SamlLogger;
 
 public class MonteCarloCMD {
@@ -100,6 +98,7 @@ public class MonteCarloCMD {
             counterexamplePaths = Collections.emptyList();
         } else {
             for (String pathFile : cmdLine.getOptionValues(OPTION_CE)) {
+                System.out.println(pathFile);
                 counterexamplePaths.add(new File(pathFile));
             }
         }
@@ -184,8 +183,7 @@ public class MonteCarloCMD {
 
             } catch (NoSuchMethodException | SecurityException | IllegalAccessException | IllegalArgumentException
                     | InvocationTargetException | IOException | InterruptedException | ExecutionException
-                    | SamlException | SimulatorHistoryToShortException | NoDecisionStrategyException
-                    | IncompleteDecisionException | HazardNotReachableException e) {
+                    | SamlException | SimulatorException | HazardNotReachableException e) {
                 e.printStackTrace();
             }
         }
@@ -203,16 +201,15 @@ public class MonteCarloCMD {
         OptionBuilder.withDescription("number of runs");
         OptionBuilder.hasArgs();
         OptionBuilder.withLongOpt("runs");
-        final Option paths = OptionBuilder.create(OPTION_CE);
+        final Option runs = OptionBuilder.create(OPTION_RUNS);
         OptionBuilder.withArgName("ce");
         OptionBuilder.withDescription(
                 "specified files containing nuXmv counterexamples, they should match to the given file. otherwise an exception will be thrown");
         OptionBuilder.hasArgs();
         OptionBuilder.withLongOpt("counterexamples");
-        final Option runs = OptionBuilder.create(OPTION_RUNS);
+        final Option counterexampleFiles = OptionBuilder.create(OPTION_CE);
         OptionBuilder.withArgName("l");
         OptionBuilder.withDescription("specifies length of hazard path");
-        OptionBuilder.withType(Number.class);
         OptionBuilder.hasArg();
         OptionBuilder.withLongOpt("length");
         final Option length = OptionBuilder.create(OPTION_HP_LENGTH);
@@ -243,7 +240,7 @@ public class MonteCarloCMD {
         options.addOption(file);
         options.addOption(length);
         options.addOption(runs);
-        options.addOption(paths);
+        options.addOption(counterexampleFiles);
         options.addOption(maxHPAmount);
         options.addOption(confidence);
         return options;

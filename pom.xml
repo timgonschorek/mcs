@@ -22,6 +22,45 @@
           <target>1.8</target>
         </configuration>
       </plugin>
+			<!-- maven surefire -->
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-surefire-plugin</artifactId>
+				<version>${maven-surefire-version}</version>
+				<inherited>true</inherited>
+				<dependencies>
+					<!-- force junit4 https://stackoverflow.com/questions/3274573/junit-maven-eclipse-why-beforeclass-does-not-work -->
+					<dependency>
+						<groupId>org.apache.maven.surefire</groupId>
+						<artifactId>surefire-junit4</artifactId>
+						<version>${maven-surefire-version}</version>
+					</dependency>
+				</dependencies>
+				<configuration>
+					<!-- -->
+					<reportFormat>xml</reportFormat>
+					<!-- https://stackoverflow.com/questions/21633277/jacocos-prepare-agent-not-generating-jacoco-exec-file -->
+					<argLine>-Dfile.encoding=UTF-8 -Xmx1024m ${tycho.testArgLine}</argLine>
+					<includes>
+						<include>**/*Test.java</include>
+						<include>**/*Tests.java</include>
+					</includes>
+					<excludes>
+						<exclude>**/Abstract*</exclude>
+					</excludes>
+					<testFailureIgnore>false</testFailureIgnore>
+					<testClassesDirectory>target/classes</testClassesDirectory>
+				</configuration>
+				<executions>
+					<execution>
+						<id>test</id>
+						<phase>test</phase>
+						<goals>
+							<goal>test</goal>
+						</goals>
+					</execution>
+				</executions>
+			</plugin>
     </plugins>
   </build>
   <dependencies>

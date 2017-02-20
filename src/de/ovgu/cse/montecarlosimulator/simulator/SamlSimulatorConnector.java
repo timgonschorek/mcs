@@ -2,9 +2,7 @@ package de.ovgu.cse.montecarlosimulator.simulator;
 
 import de.ovgu.cse.vecs.saml.SamlSystem;
 import de.ovgu.cse.vecs.saml.exceptions.language.ValidationException;
-import de.ovgu.cse.vecs.saml.exceptions.simulator.IncompleteDecisionException;
-import de.ovgu.cse.vecs.saml.exceptions.simulator.NoDecisionStrategyException;
-import de.ovgu.cse.vecs.saml.exceptions.simulator.SimulatorHistoryToShortException;
+import de.ovgu.cse.vecs.saml.exceptions.simulator.SimulatorException;
 import de.ovgu.cse.vecs.saml.simulator.ExtendedInterpretedSimulator;
 import de.ovgu.cse.vecs.saml.simulator.Simulator;
 import de.ovgu.cse.vecs.saml.simulator.decision.Decision;
@@ -23,14 +21,14 @@ public class SamlSimulatorConnector {
                 .setInteractionPoint(true);
     }
 
-    public Decision simOneStep() throws NoDecisionStrategyException, IncompleteDecisionException {
+    public Decision simOneStep() throws SimulatorException {
         Decision decision = samlSimulator.getDecisionStrategy()
                 .makeDecision(samlSimulator.getActiveUpdates());
         this.samlSimulator.next(decision);
         return decision;
     }
 
-    public void simNStep(int numberSteps) throws NoDecisionStrategyException, IncompleteDecisionException {
+    public void simNStep(int numberSteps) throws SimulatorException {
         this.samlSimulator.next(numberSteps);
     }
 
@@ -43,12 +41,12 @@ public class SamlSimulatorConnector {
             if (!samlSimulator.getCurrentState()
                     .isInteractionPoint())
                 samlSimulator.backToInteraction();
-        } catch (SimulatorHistoryToShortException e) {
+        } catch (SimulatorException e) {
             throw new RuntimeException(e);
         }
     }
 
-    public SimulatorHistoryState getNextState() throws NoDecisionStrategyException, IncompleteDecisionException {
+    public SimulatorHistoryState getNextState() throws SimulatorException {
         samlSimulator.next();
         return getHistory().getCurrentState();
     }
@@ -61,7 +59,7 @@ public class SamlSimulatorConnector {
         SimulatorHistory history = getHistory();
         try {
             history.back();
-        } catch (SimulatorHistoryToShortException e) {
+        } catch (SimulatorException e) {
             // found root node :)
         }
         return history.getCurrentState();

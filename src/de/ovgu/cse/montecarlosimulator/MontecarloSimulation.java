@@ -22,7 +22,7 @@ import de.ovgu.cse.vecs.saml.exceptions.SamlException;
 import de.ovgu.cse.vecs.saml.exceptions.language.ValidationException;
 import de.ovgu.cse.vecs.saml.exceptions.simulator.HazardNotReachableException;
 import de.ovgu.cse.vecs.saml.exceptions.simulator.IncompleteDecisionException;
-import de.ovgu.cse.vecs.saml.exceptions.simulator.NoDecisionStrategyException;
+import de.ovgu.cse.vecs.saml.exceptions.simulator.SimulatorException;
 import de.ovgu.cse.vecs.saml.exceptions.simulator.SimulatorHistoryToShortException;
 import de.ovgu.cse.vecs.saml.exceptions.uml.SamlFabricationException;
 import de.ovgu.cse.vecs.saml.external.modelchecking.smv.nusmv.structure.NuSMVCounterExample;
@@ -75,7 +75,7 @@ public class MontecarloSimulation {
             List<List<Integer>> hazards, Double[] modifiedProbabilities, boolean path, List<File> counterexamples)
             throws IOException, InterruptedException, ExecutionException, SamlException, NoSuchMethodException,
             SecurityException, IllegalAccessException, IllegalArgumentException, InvocationTargetException,
-            SimulatorHistoryToShortException, NoDecisionStrategyException, IncompleteDecisionException,
+            SimulatorHistoryToShortException, SimulatorException, IncompleteDecisionException,
             HazardNotReachableException {
         this.samlSystem = SamlFileImportHelper.getSamlSystemFromFile(filePath);
         this.simulationLength = simulationLength;
@@ -104,7 +104,7 @@ public class MontecarloSimulation {
     }
 
     private boolean isCounterexampleGiven(List<File> counterexamples) {
-        return !counterexamples.isEmpty();
+        return !(counterexamples == null || counterexamples.isEmpty());
     }
 
     private boolean isModifiedProbabilityRun(Double[] modifiedProbabilities) {
@@ -113,7 +113,7 @@ public class MontecarloSimulation {
 
     private OptimizationResult runOptimizer() throws InterruptedException, ExecutionException, SamlException,
             NoSuchMethodException, SecurityException, IllegalAccessException, IllegalArgumentException,
-            InvocationTargetException, SimulatorHistoryToShortException, NoDecisionStrategyException,
+            InvocationTargetException, SimulatorHistoryToShortException, SimulatorException,
             IncompleteDecisionException, HazardNotReachableException {
         OptimizerConnector connector;
         if (hazards == null) {
@@ -313,7 +313,7 @@ public class MontecarloSimulation {
          */
         public MontecarloSimulation build() throws NoSuchMethodException, SecurityException, IllegalAccessException,
                 IllegalArgumentException, InvocationTargetException, IOException, InterruptedException,
-                ExecutionException, SamlException, SimulatorHistoryToShortException, NoDecisionStrategyException,
+                ExecutionException, SamlException, SimulatorHistoryToShortException, SimulatorException,
                 IncompleteDecisionException, HazardNotReachableException {
             return new MontecarloSimulation(filePath, simulationLength, pathLength, optimize, maxHazardPathSize,
                     confidence, generatedProbRun, pathLogging, hazards, modifiedProbabilities, path, counterexamples);
