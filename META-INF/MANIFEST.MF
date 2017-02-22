@@ -12,4 +12,3 @@ Require-Bundle: org.eclipse.xtext.generator,
  org.eclipse.xtext.junit4,
  org.junit,
  org.apache.commons.cli
-Import-Package: de.ovgu.cse.vecs.saml.ui.internal
