@@ -1,11 +1,16 @@
 package de.ovgu.cse.montecarlosimulator.simulator;
 
 import java.math.BigDecimal;
-import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Map.Entry;
+import java.util.stream.Collectors;
 
 import org.eclipse.xtext.EcoreUtil2;
+
+import com.google.common.collect.ArrayListMultimap;
+import com.google.common.collect.Multimap;
 
 import de.ovgu.cse.vecs.saml.helper.ValueParseHelper;
 import de.ovgu.cse.vecs.saml.saml.Component;
@@ -16,26 +21,26 @@ import de.ovgu.cse.vecs.saml.simulator.decision.DecisionStrategy;
 
 public class MCDecisionStrategy implements DecisionStrategy {
 
+    // Cache for avoiding constant searches for prob assignments in the AST
+    Multimap<Update, ProbabilisticAssignment>                  updateCache     = ArrayListMultimap.create();
+    Multimap<ProbabilisticAssignment, ProbabilisticAssignment> probAssignCache = ArrayListMultimap.create();
+
     @Override
     public Decision makeDecision(Map<Component, Update> activeUpdates) {
         Decision returnDecision = new Decision();
 
-        for (Component component : activeUpdates.keySet()) {
-            Update curUpdate = activeUpdates.get(component);
+        for (Entry<Component, Update> entry : activeUpdates.entrySet()) {
 
-            List<ProbabilisticAssignment> allContentsOfType = EcoreUtil2.getAllContentsOfType(curUpdate,
-                    ProbabilisticAssignment.class);
-            List<ProbabilisticAssignment> filteredContentsOfType = new ArrayList<>();
-
-            for (ProbabilisticAssignment pa : allContentsOfType) {
-                filteredContentsOfType.add(pa);
-            }
+            Collection<ProbabilisticAssignment> allContentsOfType = updateCache.containsKey(entry.getValue())
+                    ? updateCache.get(entry.getValue()) : collectProbAssignPerUpdate(entry);
+            List<ProbabilisticAssignment> filteredContentsOfType = allContentsOfType.stream()
+                    .collect(Collectors.toList());
 
             // remove all probabilisticAssignment, which are contained by
             // another one -> proxy
             for (ProbabilisticAssignment pa : allContentsOfType) {
-                List<ProbabilisticAssignment> probAssigns = EcoreUtil2.getAllContentsOfType(pa,
-                        ProbabilisticAssignment.class);
+                Collection<ProbabilisticAssignment> probAssigns = probAssignCache.containsKey(pa)
+                        ? probAssignCache.get(pa) : collectSubProbAssigns(pa);
                 for (ProbabilisticAssignment probAss : probAssigns) {
                     filteredContentsOfType.remove(probAss);
                 }
@@ -44,18 +49,33 @@ public class MCDecisionStrategy implements DecisionStrategy {
             int step = selectStep(filteredContentsOfType);
             ProbabilisticAssignment pa = filteredContentsOfType.get(step);
             returnDecision.putProbability(pa, pa.getModifiedProbability());
-            returnDecision.putComponentAssignments(component, pa.getNextStateAssignments());
+            returnDecision.putComponentAssignments(entry.getKey(), pa.getNextStateAssignments());
         }
 
         return returnDecision;
     }
 
+    private Collection<ProbabilisticAssignment> collectProbAssignPerUpdate(Entry<Component, Update> entry) {
+        Collection<ProbabilisticAssignment> assigns = EcoreUtil2.getAllContentsOfType(entry.getValue(),
+                ProbabilisticAssignment.class);
+        this.updateCache.putAll(entry.getValue(), assigns);
+        return assigns;
+    }
+
+    private Collection<ProbabilisticAssignment> collectSubProbAssigns(ProbabilisticAssignment pa) {
+        Collection<ProbabilisticAssignment> assigns = EcoreUtil2.getAllContentsOfType(pa,
+                ProbabilisticAssignment.class);
+        probAssignCache.putAll(pa, assigns);
+        return assigns;
+    }
+
     private int selectStep(List<ProbabilisticAssignment> filteredContentsOfType) {
-        double random = Math.random(); // TODO choose another Random Number
-                                       // Generator?!
+        BigDecimal random = new BigDecimal(Math.random());
+        ; // TODO choose another Random Number
+          // Generator?!
         BigDecimal currentProb = BigDecimal.ZERO;
         int step = -1;
-        while (currentProb.doubleValue() < random) {
+        while (currentProb.compareTo(random) < 0) {
             BigDecimal proBigDecimal;
 
             if (filteredContentsOfType.get(step + 1)

@@ -3,7 +3,7 @@ package de.ovgu.cse.montecarlosimulator.simulator;
 import de.ovgu.cse.vecs.saml.SamlSystem;
 import de.ovgu.cse.vecs.saml.exceptions.language.ValidationException;
 import de.ovgu.cse.vecs.saml.exceptions.simulator.SimulatorException;
-import de.ovgu.cse.vecs.saml.simulator.ExtendedInterpretedSimulator;
+import de.ovgu.cse.vecs.saml.simulator.InterpretedSimulator;
 import de.ovgu.cse.vecs.saml.simulator.Simulator;
 import de.ovgu.cse.vecs.saml.simulator.decision.Decision;
 import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistory;
@@ -15,7 +15,7 @@ public class SamlSimulatorConnector {
 
     public SamlSimulatorConnector(SamlSystem samlSystem) throws ValidationException {
         this.system = samlSystem;
-        samlSimulator = new ExtendedInterpretedSimulator(this.system);
+        samlSimulator = new InterpretedSimulator(this.system);
         samlSimulator.setDecisionStrategy(new MCDecisionStrategy());
         samlSimulator.getCurrentState()
                 .setInteractionPoint(true);
@@ -40,7 +40,7 @@ public class SamlSimulatorConnector {
         try {
             if (!samlSimulator.getCurrentState()
                     .isInteractionPoint())
-                samlSimulator.backToInteraction();
+                samlSimulator.backToInteraction(true);
         } catch (SimulatorException e) {
             throw new RuntimeException(e);
         }

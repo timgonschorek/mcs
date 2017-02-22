@@ -29,30 +29,30 @@ import de.ovgu.cse.vecs.saml.helper.SamlLogger;
 
 public class MonteCarloCMD {
 
-    private static final String OPTION_HELP        = "h";
-    private static final String OPTION_FILE        = "f";
-    private static final String OPTION_ENABLE_GEN  = "g";
-    private static final String OPTION_DISABLE_OPT = "d";
-    private static final String OPTION_HP_LENGTH   = "l";
-    private static final String OPTION_RUNS        = "r";
-    private static final String OPTION_LOG         = "o";
-    private static final String OPTION_HP_AMOUNT   = "n";
-    private static final String OPTION_CONFIDENCE  = "c";
-    private static final String OPTION_PATHS       = "p";
-    private static final String OPTION_PATH        = "generate";
-    private static final String OPTION_HAZARD      = "z";
-    private static final String OPTION_MOD_PROB    = "m";
-    private static final String OPTION_CE          = "ce";
+    private static final String OPTION_HELP         = "h";
+    private static final String OPTION_FILE         = "f";
+    private static final String OPTION_ENABLE_GEN   = "g";
+    private static final String OPTION_DISABLE_OPT  = "d";
+    private static final String OPTION_HP_LENGTH    = "l";
+    private static final String OPTION_RUNS         = "r";
+    private static final String OPTION_LOG          = "o";
+    private static final String OPTION_HP_AMOUNT    = "n";
+    private static final String OPTION_CONFIDENCE   = "c";
+    private static final String OPTION_PATHS        = "p";
+    private static final String OPTION_PATH         = "generate";
+    private static final String OPTION_HAZARD       = "z";
+    private static final String OPTION_MOD_PROB     = "m";
+    private static final String OPTION_CE           = "ce";
 
-    final CommandLineParser     cmdParser          = new PosixParser();
+    final CommandLineParser     cmdParser           = new PosixParser();
     final Options               options;
     String                      samlFile, logFile;
     int                         length, maxHPAmount;
     double                      confidence;
     boolean                     optimize, enableGen, paths, path;
-    List<Integer>               runs               = new ArrayList<>();
+    List<Integer>               runs                = new ArrayList<>();
     List<List<Integer>>         hazards;
-    List<File>                  counterexamplePaths;
+    List<File>                  counterexamplePaths = new ArrayList<>();
     Double[]                    modifiedProbabilites;
 
     public MonteCarloCMD(Options options) {
@@ -99,7 +99,8 @@ public class MonteCarloCMD {
         } else {
             for (String pathFile : cmdLine.getOptionValues(OPTION_CE)) {
                 System.out.println(pathFile);
-                counterexamplePaths.add(new File(pathFile));
+                File f = new File(pathFile);
+                counterexamplePaths.add(f);
             }
         }
 
@@ -117,7 +118,7 @@ public class MonteCarloCMD {
     }
 
     private void createLogFile() throws IOException {
-        FileWriter writer = new FileWriter(logFile);
+        FileWriter writer = new FileWriter(logFile, true);
         writer.write("");
         writer.close();
     }
@@ -125,11 +126,9 @@ public class MonteCarloCMD {
     private void logResults(List<SimulationResult> results, long time) throws IOException {
         FileWriter writer = new FileWriter(logFile, true);
         for (SimulationResult result : results) {
-            writer.write(String.format("TIME: %d%n", time));
-            writer.write(result.toString());
-            writer.write(String.format("%nENDRESULT %n"));
+            writer.write(result.toCSVString());
+            writer.write(System.lineSeparator());
         }
-        writer.write(String.format("ENDRUN %n"));
         writer.close();
     }
 
@@ -165,6 +164,7 @@ public class MonteCarloCMD {
                         .setHazardPaths(hazards)
                         .setConfidenceQuality(confidence)
                         .setModifiedProbabilities(modifiedProbabilites)
+                        .setCounterexamples(counterexamplePaths)
                         .build();
 
                 if (path) {
@@ -203,14 +203,15 @@ public class MonteCarloCMD {
         OptionBuilder.withLongOpt("runs");
         final Option runs = OptionBuilder.create(OPTION_RUNS);
         OptionBuilder.withArgName("ce");
+        OptionBuilder.hasArg();
         OptionBuilder.withDescription(
                 "specified files containing nuXmv counterexamples, they should match to the given file. otherwise an exception will be thrown");
-        OptionBuilder.hasArgs();
-        OptionBuilder.withLongOpt("counterexamples");
-        final Option counterexampleFiles = OptionBuilder.create(OPTION_CE);
+        OptionBuilder.withLongOpt("counterexample");
+        final Option ce = OptionBuilder.create(OPTION_CE);
         OptionBuilder.withArgName("l");
         OptionBuilder.withDescription("specifies length of hazard path");
         OptionBuilder.hasArg();
+        OptionBuilder.withType(Number.class);
         OptionBuilder.withLongOpt("length");
         final Option length = OptionBuilder.create(OPTION_HP_LENGTH);
         OptionBuilder.withArgName("n");
@@ -240,7 +241,7 @@ public class MonteCarloCMD {
         options.addOption(file);
         options.addOption(length);
         options.addOption(runs);
-        options.addOption(counterexampleFiles);
+        options.addOption(ce);
         options.addOption(maxHPAmount);
         options.addOption(confidence);
         return options;

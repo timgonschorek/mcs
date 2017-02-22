@@ -161,6 +161,20 @@ public class OptimizerConnector {
         }
         SamlLogger.SIMULATOR.info(test);
 
+        test = "";
+        for (int i = 0; i < pt.size(); i++) {
+            for (int j = 0; j < pt.get(i)
+                    .size(); j++) {
+                test += ps[pt.get(i)
+                        .get(j)] + " ";
+            }
+            test += System.lineSeparator();
+        }
+
+        SamlLogger.SIMULATOR.info("####### pt-prob-new-prob ########");
+        SamlLogger.SIMULATOR.info(test);
+        SamlLogger.SIMULATOR.info("###############");
+
         return new OptimizationResult(ps, probAssignToIndex, pt);
     }
 

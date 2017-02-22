@@ -13,8 +13,11 @@ import de.ovgu.cse.vecs.saml.exceptions.language.ValidationException;
 import de.ovgu.cse.vecs.saml.exceptions.simulator.SimulatorException;
 import de.ovgu.cse.vecs.saml.helper.SamlAstHelper;
 import de.ovgu.cse.vecs.saml.helper.SamlLogger;
+import de.ovgu.cse.vecs.saml.helper.Types;
 import de.ovgu.cse.vecs.saml.helper.ValueParseHelper;
 import de.ovgu.cse.vecs.saml.saml.Finally;
+import de.ovgu.cse.vecs.saml.saml.Globally;
+import de.ovgu.cse.vecs.saml.saml.Not;
 import de.ovgu.cse.vecs.saml.saml.Or;
 import de.ovgu.cse.vecs.saml.saml.ProbabilisticAssignment;
 import de.ovgu.cse.vecs.saml.saml.Spec;
@@ -97,10 +100,6 @@ public class Sampler {
                         .doubleValue() + " Mod Prob"
                         + path.getModifiedProb()
                                 .doubleValue());
-                if (path.getOriginalProb()
-                        .doubleValue() < 1.0E-15) {
-                    System.out.println("");
-                }
 
             } else {
                 SamlLogger.SIMULATOR.info(" Path not found: " + path.getOriginalProb()
@@ -168,10 +167,19 @@ public class Sampler {
     }
 
     private void handleSpec(Spec spec, Path path, SimulatorHistoryState state) {
-        List<Finally> finallies = SamlAstHelper.collectAllOfType(spec, Finally.class);
+        Types type = SamlAstHelper.collectAllOfTypes(spec, Finally.class, Globally.class);
 
-        for (Finally fnl : finallies) {
+        for (Finally fnl : type.get(Finally.class)) {
             boolean fmlVal = ValueParseHelper.getBooleanValue(fnl.getFormula());
+            if (fmlVal) {
+                path.success();
+            }
+        }
+
+        for (Globally glb : type.get(Globally.class)) {
+            Not not = (Not) glb.getFormula();
+            boolean fmlVal = ValueParseHelper.getBooleanValue(not.getExpr());
+
             if (fmlVal) {
                 path.success();
             }
