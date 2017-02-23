@@ -4,11 +4,13 @@ import org.junit.Test
 import static extension org.hamcrest.CoreMatchers.*
 import static org.hamcrest.MatcherAssert.assertThat
 import de.ovgu.cse.montecarlosimulator.MontecarloSimulation
+import de.ovgu.cse.vecs.saml.helper.ConfigPathHelper
 
 class ElbtunnelRuns {
 	@Test
 	public def testResultsSize() {
-		val mcs = new MontecarloSimulation.Builder("C:/Users/Ben Rabeler/Documents/saml_elbtunnel/elbtunnel.saml")
+		val elbtunnelPath = ConfigPathHelper.getElbtunnelPath("config.xml");
+		val mcs = new MontecarloSimulation.Builder(elbtunnelPath)
 			.setSimulationLength(1000).setPathLogging(false).setPathLength(50).build();
 		val result = mcs.run();
 

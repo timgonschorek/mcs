@@ -127,6 +127,7 @@ public class MonteCarloCMD {
         FileWriter writer = new FileWriter(logFile, true);
         for (SimulationResult result : results) {
             writer.write(result.toCSVString());
+            writer.write("," + time);
             writer.write(System.lineSeparator());
         }
         writer.close();
