@@ -37,14 +37,14 @@ import de.ovgu.cse.vecs.saml.simulator.InterpretedSimulator;
 @RunWith(Parameterized.class)
 public class HazardPathCalculatorTest {
 
-    protected static SamlSystem           samlSystem;
-    protected static File                 file;
-    protected StateMachine                ast;
-    protected InterpretedSimulator        simulator;
-    protected static IParseHelper         parseHelper;
-    static List<NuSMVCounterExample>      counterExample;
-    protected static OptimizationResult   result;
-    protected static OptimizerConnector   connector;
+    protected static SamlSystem samlSystem;
+    protected static File file;
+    protected StateMachine ast;
+    protected InterpretedSimulator simulator;
+    protected static IParseHelper parseHelper;
+    static List<NuSMVCounterExample> counterExample;
+    protected static OptimizationResult result;
+    protected static OptimizerConnector connector;
     protected static ProbabilityExtractor pEx;
 
     public HazardPathCalculatorTest(String filePath, int pathLength, int maxHazardAmoutn)
@@ -58,7 +58,8 @@ public class HazardPathCalculatorTest {
                 .withPathLength(pathLength);
         counterExample = calculator.getHazardPaths();
 
-        connector = new OptimizerConnector(counterExample, samlSystem);
+        connector = OptimizerConnector.create(samlSystem)
+                .withCounterexamples(counterExample);
         result = connector.startOptimizer();
         pEx = connector.getExtractor();
 

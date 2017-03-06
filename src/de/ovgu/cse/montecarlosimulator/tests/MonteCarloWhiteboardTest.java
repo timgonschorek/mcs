@@ -3,10 +3,7 @@ package de.ovgu.cse.montecarlosimulator.tests;
 import static org.hamcrest.CoreMatchers.is;
 import static org.hamcrest.MatcherAssert.assertThat;
 
-import java.io.IOException;
-import java.lang.reflect.InvocationTargetException;
 import java.util.List;
-import java.util.concurrent.ExecutionException;
 
 import org.junit.Before;
 import org.junit.Ignore;
@@ -14,18 +11,12 @@ import org.junit.Test;
 
 import de.ovgu.cse.montecarlosimulator.MontecarloSimulation;
 import de.ovgu.cse.montecarlosimulator.simulator.SimulationResult;
-import de.ovgu.cse.vecs.saml.exceptions.SamlException;
-import de.ovgu.cse.vecs.saml.exceptions.simulator.HazardNotReachableException;
-import de.ovgu.cse.vecs.saml.exceptions.simulator.SimulatorException;
-import de.ovgu.cse.vecs.saml.exceptions.simulator.SimulatorHistoryToShortException;
 
 public class MonteCarloWhiteboardTest {
     List<SimulationResult> result;
 
     @Before
-    public void startUp() throws NoSuchMethodException, SecurityException, IllegalAccessException,
-            IllegalArgumentException, InvocationTargetException, IOException, InterruptedException, ExecutionException,
-            SamlException, SimulatorHistoryToShortException, SimulatorException, HazardNotReachableException {
+    public void startUp() throws Exception {
         MontecarloSimulation mcs = new MontecarloSimulation.Builder("src/testfiles/whiteboard_original.saml")
                 .setSimulationLength(1000)
                 .setPathLength(20)

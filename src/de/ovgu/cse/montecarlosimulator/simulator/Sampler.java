@@ -54,12 +54,6 @@ public class Sampler {
     }
 
     private SimulationResult getResult(Spec spec) {
-        /*
-         * SamlTranslator trans = new SamlTranslator(null); StringBuffer out =
-         * new StringBuffer(""); try { trans.translate(this.system, out); }
-         * catch (SamlTransformationException e) { e.printStackTrace(); }
-         * System.out.println(out);
-         */
         if (spec.getContent() instanceof Or) {
             Or or = (Or) spec.getContent();
             spec.setContent(or.getLeft());

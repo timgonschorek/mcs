@@ -12,3 +12,4 @@ Require-Bundle: org.eclipse.xtext.generator,
  org.eclipse.xtext.junit4,
  org.junit,
  org.apache.commons.cli
+Import-Package: org.apache.commons.lang

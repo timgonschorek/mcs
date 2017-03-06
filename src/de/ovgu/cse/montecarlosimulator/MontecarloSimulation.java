@@ -40,18 +40,18 @@ import de.ovgu.cse.vecs.saml.saml.Spec;
  *
  */
 public class MontecarloSimulation {
-    private SamlSystem                samlSystem;
-    private final int                 simulationLength;
-    private final int                 pathLength;
-    private final int                 maxHazardPathAmount;
-    private final double              confidenceQuality;
-    private final boolean             generatedProbRun;
-    private final boolean             logPaths;
-    private final List<List<Integer>> hazards;
-    private final List<File>          counterexamples;
-    private final Double[]            modifiedProbabilities;
-    private boolean                   generatePath;
-    OptimizationResult                result;
+    private SamlSystem samlSystem;
+    private final int simulationLength;
+    private final int pathLength;
+    private final int maxHazardPathAmount;
+    private final double confidenceQuality;
+    private final boolean generatedProbRun;
+    private final boolean logPaths;
+    private final List<List<String>> hazards;
+    private final List<File> counterexamples;
+    private final Double[] modifiedProbabilities;
+    private boolean generatePath;
+    OptimizationResult result;
 
     /**
      * 
@@ -72,11 +72,8 @@ public class MontecarloSimulation {
      */
     private MontecarloSimulation(String filePath, int simulationLength, int pathLength, boolean optimize,
             int maxHazardPathAmount, double confidenceQuality, boolean adjustedRun, boolean logPaths,
-            List<List<Integer>> hazards, Double[] modifiedProbabilities, boolean path, List<File> counterexamples)
-            throws IOException, InterruptedException, ExecutionException, SamlException, NoSuchMethodException,
-            SecurityException, IllegalAccessException, IllegalArgumentException, InvocationTargetException,
-            SimulatorHistoryToShortException, SimulatorException, IncompleteDecisionException,
-            HazardNotReachableException {
+            List<List<String>> hazards, Double[] modifiedProbabilities, boolean path, List<File> counterexamples)
+            throws Exception {
         this.samlSystem = SamlFileImportHelper.getSamlSystemFromFile(filePath);
         this.simulationLength = simulationLength;
         this.pathLength = pathLength;
@@ -127,9 +124,12 @@ public class MontecarloSimulation {
             } else {
                 counterExamples = calculator.getHazardPaths();
             }
-            connector = new OptimizerConnector(counterExamples, samlSystem);
+            connector = OptimizerConnector.create(samlSystem)
+                    .withCounterexamples(counterExamples);
         } else {
-            connector = new OptimizerConnector(samlSystem, hazards);
+
+            connector = OptimizerConnector.create(samlSystem)
+                    .withUnparsedPT(hazards);
         }
         OptimizationResult result = connector.startOptimizer();
         return result;
@@ -182,7 +182,7 @@ public class MontecarloSimulation {
      * @param result
      * @throws SamlFabricationException
      */
-    private void reviseAST(OptimizationResult result) throws SamlFabricationException {
+    public static void reviseAST(OptimizationResult result) throws SamlFabricationException {
         reviseAST(result.getProbassigns(), result.getOptimizedProbabilities());
     }
 
@@ -193,7 +193,7 @@ public class MontecarloSimulation {
      * @param result
      * @throws SamlFabricationException
      */
-    private void reviseAST(Map<ProbabilisticAssignment, Integer> probassigns, Double[] probs)
+    private static void reviseAST(Map<ProbabilisticAssignment, Integer> probassigns, Double[] probs)
             throws SamlFabricationException {
         for (Map.Entry<ProbabilisticAssignment, Integer> entry : probassigns.entrySet()) {
             Integer i = entry.getValue();
@@ -204,18 +204,18 @@ public class MontecarloSimulation {
     }
 
     public static final class Builder {
-        boolean             path              = false;
-        boolean             generatedProbRun  = false;
-        boolean             pathLogging       = false;
-        final String        filePath;
-        int                 simulationLength  = 10_000;
-        int                 pathLength        = 50;
-        boolean             optimize          = true;
-        int                 maxHazardPathSize = 10;
-        double              confidence        = 0.975;
-        List<List<Integer>> hazards;
-        Double[]            modifiedProbabilities;
-        private List<File>  counterexamples;
+        boolean path = false;
+        boolean generatedProbRun = false;
+        boolean pathLogging = false;
+        final String filePath;
+        int simulationLength = 10_000;
+        int pathLength = 50;
+        boolean optimize = true;
+        int maxHazardPathSize = 10;
+        double confidence = 0.975;
+        List<List<String>> hazards;
+        Double[] modifiedProbabilities;
+        private List<File> counterexamples;
 
         public Builder(String filePath) {
             this.filePath = filePath;
@@ -273,7 +273,7 @@ public class MontecarloSimulation {
             return this;
         }
 
-        public Builder setHazardPaths(List<List<Integer>> hazards) {
+        public Builder setHazardPaths(List<List<String>> hazards) {
             this.hazards = hazards;
             return this;
         }
@@ -297,24 +297,10 @@ public class MontecarloSimulation {
          * Builds new {@link MontecarloSimulation} by pre-specified properties.
          * 
          * @return {@link MontecarloSimulation}
-         * @throws IncompleteDecisionException
+         * @throws Exception
          * @throws NoDecisionStrategyException
-         * @throws SimulatorHistoryToShortException
-         * @throws SamlException
-         * @throws ExecutionException
-         * @throws InterruptedException
-         * @throws IOException
-         * @throws InvocationTargetException
-         * @throws IllegalArgumentException
-         * @throws IllegalAccessException
-         * @throws SecurityException
-         * @throws NoSuchMethodException
-         * @throws HazardNotReachableException
          */
-        public MontecarloSimulation build() throws NoSuchMethodException, SecurityException, IllegalAccessException,
-                IllegalArgumentException, InvocationTargetException, IOException, InterruptedException,
-                ExecutionException, SamlException, SimulatorHistoryToShortException, SimulatorException,
-                IncompleteDecisionException, HazardNotReachableException {
+        public MontecarloSimulation build() throws Exception {
             return new MontecarloSimulation(filePath, simulationLength, pathLength, optimize, maxHazardPathSize,
                     confidence, generatedProbRun, pathLogging, hazards, modifiedProbabilities, path, counterexamples);
         }

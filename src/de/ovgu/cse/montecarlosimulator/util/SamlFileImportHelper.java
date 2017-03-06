@@ -1,7 +1,11 @@
 package de.ovgu.cse.montecarlosimulator.util;
 
+import java.io.BufferedReader;
 import java.io.File;
+import java.io.FileReader;
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 
 import de.ovgu.cse.vecs.saml.SamlSystem;
 import de.ovgu.cse.vecs.saml.exceptions.SamlException;
@@ -25,5 +29,42 @@ public class SamlFileImportHelper {
             System.out.println(transformedSystem);
         }
         return system;
+    }
+
+    public static List<List<String>> collectHazards(String filePath, String glue) {
+        final List<List<String>> hazards = new ArrayList<>();
+        try (BufferedReader reader = new BufferedReader(new FileReader(new File(filePath)))) {
+            for (String line; (line = reader.readLine()) != null;) {
+                hazards.add(parseHazard(line, glue));
+
+            }
+        } catch (IOException e) {
+            e.printStackTrace();
+            throw new RuntimeException("Unable to collect hazards from file!");
+        }
+        return hazards;
+    }
+
+    private static List<String> parseHazard(String line, String glue) {
+        final List<String> hazard = new ArrayList<>();
+        for (String prob : line.split(glue)) {
+            hazard.add(prob);
+        }
+        return hazard;
+    }
+
+    public static Double[] collectModifiedProbabilities(String filePath, String glue) {
+        final List<Double> modifiedProbabilities = new ArrayList<>();
+        try (BufferedReader reader = new BufferedReader(new FileReader(new File(filePath)))) {
+            for (String line; (line = reader.readLine()) != null;) {
+                for (String prob : line.split(glue)) {
+                    modifiedProbabilities.add(Double.parseDouble(prob));
+                }
+            }
+        } catch (IOException e) {
+            e.printStackTrace();
+            throw new RuntimeException("Unable to collect hazards from file!");
+        }
+        return modifiedProbabilities.toArray(new Double[modifiedProbabilities.size()]);
     }
 }

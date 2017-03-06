@@ -1,8 +1,6 @@
 package de.ovgu.cse.montecarlosimulator;
 
-import java.io.BufferedReader;
 import java.io.File;
-import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.lang.reflect.InvocationTargetException;
@@ -22,6 +20,7 @@ import org.apache.commons.cli.PosixParser;
 
 import de.ovgu.cse.montecarlosimulator.optimizer.OptimizationResult;
 import de.ovgu.cse.montecarlosimulator.simulator.SimulationResult;
+import de.ovgu.cse.montecarlosimulator.util.SamlFileImportHelper;
 import de.ovgu.cse.vecs.saml.exceptions.SamlException;
 import de.ovgu.cse.vecs.saml.exceptions.simulator.HazardNotReachableException;
 import de.ovgu.cse.vecs.saml.exceptions.simulator.SimulatorException;
@@ -29,37 +28,37 @@ import de.ovgu.cse.vecs.saml.helper.SamlLogger;
 
 public class MonteCarloCMD {
 
-    private static final String OPTION_HELP         = "h";
-    private static final String OPTION_FILE         = "f";
-    private static final String OPTION_ENABLE_GEN   = "g";
-    private static final String OPTION_DISABLE_OPT  = "d";
-    private static final String OPTION_HP_LENGTH    = "l";
-    private static final String OPTION_RUNS         = "r";
-    private static final String OPTION_LOG          = "o";
-    private static final String OPTION_HP_AMOUNT    = "n";
-    private static final String OPTION_CONFIDENCE   = "c";
-    private static final String OPTION_PATHS        = "p";
-    private static final String OPTION_PATH         = "generate";
-    private static final String OPTION_HAZARD       = "z";
-    private static final String OPTION_MOD_PROB     = "m";
-    private static final String OPTION_CE           = "ce";
+    private static final String OPTION_HELP = "h";
+    private static final String OPTION_FILE = "f";
+    private static final String OPTION_ENABLE_GEN = "g";
+    private static final String OPTION_DISABLE_OPT = "d";
+    private static final String OPTION_HP_LENGTH = "l";
+    private static final String OPTION_RUNS = "r";
+    private static final String OPTION_LOG = "o";
+    private static final String OPTION_HP_AMOUNT = "n";
+    private static final String OPTION_CONFIDENCE = "c";
+    private static final String OPTION_PATHS = "p";
+    private static final String OPTION_PATH = "generate";
+    private static final String OPTION_HAZARD = "z";
+    private static final String OPTION_MOD_PROB = "m";
+    private static final String OPTION_CE = "ce";
 
-    final CommandLineParser     cmdParser           = new PosixParser();
-    final Options               options;
-    String                      samlFile, logFile;
-    int                         length, maxHPAmount;
-    double                      confidence;
-    boolean                     optimize, enableGen, paths, path;
-    List<Integer>               runs                = new ArrayList<>();
-    List<List<Integer>>         hazards;
-    List<File>                  counterexamplePaths = new ArrayList<>();
-    Double[]                    modifiedProbabilites;
+    final CommandLineParser cmdParser = new PosixParser();
+    final Options options;
+    String samlFile, logFile;
+    int length, maxHPAmount;
+    double confidence;
+    boolean optimize, enableGen, paths, path;
+    List<Integer> runs = new ArrayList<>();
+    List<List<String>> hazards;
+    List<File> counterexamplePaths = new ArrayList<>();
+    Double[] modifiedProbabilites;
 
     public MonteCarloCMD(Options options) {
         this.options = options;
     }
 
-    public void run(String... args) {
+    public void run(String... args) throws Exception {
         try {
             final CommandLine cmdLine = cmdParser.parse(options, args);
             if (cmdLine.hasOption("h")) {
@@ -110,10 +109,11 @@ public class MonteCarloCMD {
         this.confidence = (cmdLine.getOptionValue(OPTION_CONFIDENCE) == null) ? 0.99
                 : ((Number) cmdLine.getParsedOptionValue(OPTION_CONFIDENCE)).doubleValue();
         if (cmdLine.hasOption(OPTION_HAZARD)) {
-            hazards = collectHazards(cmdLine.getOptionValue(OPTION_HAZARD));
+            hazards = SamlFileImportHelper.collectHazards(cmdLine.getOptionValue(OPTION_HAZARD), " ");
         }
         if (cmdLine.hasOption(OPTION_MOD_PROB)) {
-            modifiedProbabilites = collectModifiedProbabilities(cmdLine.getOptionValue(OPTION_MOD_PROB));
+            modifiedProbabilites = SamlFileImportHelper
+                    .collectModifiedProbabilities(cmdLine.getOptionValue(OPTION_MOD_PROB), " ");
         }
     }
 
@@ -150,7 +150,7 @@ public class MonteCarloCMD {
         formatter.printHelp("help", options);
     }
 
-    private void simulate() {
+    private void simulate() throws Exception {
         for (int run : runs) {
             MontecarloSimulation mcs;
             try {
@@ -248,45 +248,13 @@ public class MonteCarloCMD {
         return options;
     }
 
-    private List<List<Integer>> collectHazards(String filePath) {
-        final List<List<Integer>> hazards = new ArrayList<>();
-        try (BufferedReader reader = new BufferedReader(new FileReader(new File(filePath)))) {
-            for (String line; (line = reader.readLine()) != null;) {
-                hazards.add(parseHazard(line));
-            }
-        } catch (IOException e) {
-            e.printStackTrace();
-            throw new RuntimeException("Unable to collect hazards from file!");
-        }
-        return hazards;
-    }
-
-    private List<Integer> parseHazard(String line) {
-        final List<Integer> hazard = new ArrayList<>();
-        for (String prob : line.split(" ")) {
-            hazard.add(Integer.parseInt(prob));
-        }
-        return hazard;
-    }
-
-    private Double[] collectModifiedProbabilities(String filePath) {
-        final List<Double> modifiedProbabilities = new ArrayList<>();
-        try (BufferedReader reader = new BufferedReader(new FileReader(new File(filePath)))) {
-            for (String line; (line = reader.readLine()) != null;) {
-                for (String prob : line.split(" ")) {
-                    modifiedProbabilities.add(Double.parseDouble(prob));
-                }
-            }
-        } catch (IOException e) {
-            e.printStackTrace();
-            throw new RuntimeException("Unable to collect hazards from file!");
-        }
-        return modifiedProbabilities.toArray(new Double[modifiedProbabilities.size()]);
-    }
-
     public static void main(String[] args) {
         final MonteCarloCMD cmd = new MonteCarloCMD(generateOptions());
-        cmd.run(args);
+        try {
+            cmd.run(args);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
         // System.exit(0);
     }
 

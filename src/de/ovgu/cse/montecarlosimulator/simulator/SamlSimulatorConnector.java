@@ -6,6 +6,7 @@ import de.ovgu.cse.vecs.saml.exceptions.simulator.SimulatorException;
 import de.ovgu.cse.vecs.saml.simulator.InterpretedSimulator;
 import de.ovgu.cse.vecs.saml.simulator.Simulator;
 import de.ovgu.cse.vecs.saml.simulator.decision.Decision;
+import de.ovgu.cse.vecs.saml.simulator.decision.RandomDecisionStrategy;
 import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistory;
 import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistoryState;
 
@@ -16,7 +17,7 @@ public class SamlSimulatorConnector {
     public SamlSimulatorConnector(SamlSystem samlSystem) throws ValidationException {
         this.system = samlSystem;
         samlSimulator = new InterpretedSimulator(this.system);
-        samlSimulator.setDecisionStrategy(new MCDecisionStrategy());
+        samlSimulator.setDecisionStrategy(new RandomDecisionStrategy());
         samlSimulator.getCurrentState()
                 .setInteractionPoint(true);
     }
