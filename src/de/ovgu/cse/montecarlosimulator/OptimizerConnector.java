@@ -1,28 +1,22 @@
 package de.ovgu.cse.montecarlosimulator;
 
-import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Map.Entry;
-import java.util.function.Function;
-import java.util.stream.Collectors;
-
-import org.apache.commons.lang.StringUtils;
 
 import com.google.common.collect.Multimap;
+import com.google.inject.Injector;
 
+import de.ovgu.cse.montecarlosimulator.hazard.HazardRepresentationDecryptor;
 import de.ovgu.cse.montecarlosimulator.optimizer.ImportanceSamplingTransitionOptimizer;
 import de.ovgu.cse.montecarlosimulator.optimizer.OptimizationResult;
 import de.ovgu.cse.montecarlosimulator.util.ProbabilityExtractor;
+import de.ovgu.cse.vecs.saml.SamlStandaloneSetup;
 import de.ovgu.cse.vecs.saml.SamlSystem;
 import de.ovgu.cse.vecs.saml.exceptions.simulator.HazardNotReachableException;
 import de.ovgu.cse.vecs.saml.external.modelchecking.smv.nusmv.structure.NuSMVCounterExample;
-import de.ovgu.cse.vecs.saml.helper.SamlAstHelper;
 import de.ovgu.cse.vecs.saml.helper.SamlLogger;
-import de.ovgu.cse.vecs.saml.helper.ValueParseHelper;
-import de.ovgu.cse.vecs.saml.saml.Declaration;
-import de.ovgu.cse.vecs.saml.saml.NextStateAssignment;
+import de.ovgu.cse.vecs.saml.helper.parsing.SamlParseHelper;
 import de.ovgu.cse.vecs.saml.saml.ProbabilisticAssignment;
 import de.ovgu.cse.vecs.saml.simulator.decision.ProbAssignmentCalculator;
 
@@ -36,6 +30,9 @@ public class OptimizerConnector {
     HashMap<ProbabilisticAssignment, Integer> probAssignToIndex;
 
     private OptimizerConnector() {
+        SamlParseHelper.getStandaloneInstance();
+        Injector injector = new SamlStandaloneSetup().createInjector();
+        injector.injectMembers(this);
     };
 
     public static OptimizerConnector create(SamlSystem system) {
@@ -48,7 +45,8 @@ public class OptimizerConnector {
     }
 
     public OptimizerConnector withUnparsedPT(List<List<String>> pt) {
-        this.pt = parseHazard(pt);
+        HazardRepresentationDecryptor decryptor = new HazardRepresentationDecryptor(system, probAssignToIndex);
+        this.pt = decryptor.parseHazard(pt);
         return this;
     }
 
@@ -63,51 +61,6 @@ public class OptimizerConnector {
         } catch (HazardNotReachableException e) {
         }
         return this;
-    }
-
-    private List<List<Integer>> parseHazard(List<List<String>> hazardPaths) {
-        return hazardPaths.stream()
-                .map(hazard -> {
-                    return hazard.stream()
-                            .map(extractHazardValue())
-                            .collect(Collectors.toList());
-                })
-                .collect(Collectors.toList());
-    }
-
-    private Function<? super String, Integer> extractHazardValue() {
-        return entry -> {
-            try {
-                return Integer.parseInt(entry);
-            } catch (NumberFormatException exc) {
-                String stringDecl = StringUtils.substringBefore(entry, "'=");
-                int value = Integer.parseInt(StringUtils.substringAfter(entry, "'="));
-                Declaration declaration = (Declaration) SamlAstHelper.findByFQN(system.getAst(), stringDecl);
-                for (Entry<ProbabilisticAssignment, Integer> probAssignEntry : probAssignToIndex.entrySet()) {
-                    if (isProbAssignment(probAssignEntry.getKey(), value, declaration)) {
-                        return probAssignEntry.getValue();
-                    }
-                }
-                return probAssignToIndex.get(value);
-            }
-        };
-    }
-
-    private boolean isProbAssignment(ProbabilisticAssignment key, int value, Declaration declaration) {
-        List<NextStateAssignment> nextStates = SamlAstHelper.collectAllOfType(key, NextStateAssignment.class)
-                .stream()
-                .filter(next -> next.getValue() != null)
-                .collect(Collectors.toList());
-        if (nextStates.get(0)
-                .getNewState()
-                .getRef()
-                .equals(declaration)
-                && ValueParseHelper.getNumericValue(nextStates.get(0)
-                        .getValue())
-                        .equals(new BigDecimal(value))) {
-            return true;
-        }
-        return false;
     }
 
     public HashMap<ProbabilisticAssignment, Integer> getProbAssignToIndex() {

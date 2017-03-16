@@ -15,12 +15,14 @@ import de.ovgu.cse.montecarlosimulator.simulator.Sampler;
 import de.ovgu.cse.montecarlosimulator.simulator.SimulationResult;
 import de.ovgu.cse.montecarlosimulator.util.SamlFileImportHelper;
 import de.ovgu.cse.vecs.saml.SamlSystem;
+import de.ovgu.cse.vecs.saml.helper.SimulatorUtils;
 
 public class LoadFQNHazardTest {
 
     @Test
     public void testGeneratingExplicit() throws Exception {
         SamlSystem samlSystem = SamlFileImportHelper.getSamlSystemFromFile("src/testfiles/whiteboard.saml");
+        samlSystem = SimulatorUtils.prepareSamlSystem(samlSystem);
         List<List<String>> hazards = SamlFileImportHelper.collectHazards("src/testfiles/whiteboard.hazard", ";");
         OptimizerConnector connector = OptimizerConnector.create(samlSystem)
                 .withUnparsedPT(hazards);
@@ -31,7 +33,7 @@ public class LoadFQNHazardTest {
 
         List<SimulationResult> result = s.getResults();
         System.out.println(result.get(0));
-        assertThat(hazards.size(), is(3));
+        assertThat(hazards.size(), is(1));
         assertThat(result.get(0)
                 .getExpectationValue(), not(is(0)));
     }

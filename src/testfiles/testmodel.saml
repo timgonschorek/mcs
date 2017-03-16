@@ -1,14 +1,32 @@
-component testModel
-	state: [0..8] init 0;
-	state = 0 -> 0.4:(state' = 1) + 0.6:(state' = 0);
-	state = 1 -> 0.99:(state' = 0) + 0.01:(state' = 4);
-	state = 2 -> 0.9 :(state' = 3) + 0.1 :(state' = 6);
-	state = 3 -> 0.00001 :(state' = 8) + 0.99999 :(state' = 4);
-	state = 4 -> 0.35 :(state' = 5) + 0.4 :(state' = 3) + 0.25 :(state' = 2);
-	state = 5 -> 0.8:(state' = 3) + 0.15 :(state' = 7) + 0.05 :(state' = 5);
-	state = 6 -> 1   :(state' = 6);
-	state = 7 -> 1   :(state' = 7);
-	state = 8 -> 1   :(state' = 8);
+
+component component_0
+	declaration_0 : [0..10] init 0;
+	declaration_0 = 0 -> declaration_0' = 1;
+	declaration_0 = 1 -> declaration_0' = 2;
+	declaration_0 = 2 -> declaration_0' = 3;
+	declaration_0 = 3 -> declaration_0' = 4;
+	declaration_0 = 4 -> declaration_0' = 5;
+	declaration_0 = 5 -> declaration_0' = 6;
+	declaration_0 = 6 -> declaration_0' = 7;
+	declaration_0 = 7 -> declaration_0' = 8;
+	declaration_0 = 8 -> declaration_0' = 9;
+	declaration_0 = 9 -> declaration_0' = 10;
+	declaration_0 = 10 -> declaration_0' = 10;
+endcomponent
+component component_1
+	declaration_0 : [0..10] init 0;
+	declaration_0 = 0 -> declaration_0' = 1;
+	declaration_0 = 1 -> declaration_0' = 2;
+	declaration_0 = 2 -> declaration_0' = 3;
+	declaration_0 = 3 -> declaration_0' = 4;
+	declaration_0 = 4 -> declaration_0' = 5;
+	declaration_0 = 5 -> declaration_0' = 6;
+	declaration_0 = 6 -> declaration_0' = 7;
+	declaration_0 = 7 -> declaration_0' = 8;
+	declaration_0 = 8 -> declaration_0' = 9;
+	declaration_0 = 9 -> declaration_0' = 10;
+	declaration_0 = 10 -> declaration_0' = 10;
 endcomponent
 
-SPEC !F(testModel.state = 8);
+
+SPEC G (component_0.declaration_0 = 10 & component_1.declaration_0 = 10);
