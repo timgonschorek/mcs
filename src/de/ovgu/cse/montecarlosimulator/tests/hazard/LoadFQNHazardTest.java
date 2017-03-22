@@ -1,4 +1,4 @@
-package de.ovgu.cse.montecarlosimulator.tests;
+package de.ovgu.cse.montecarlosimulator.tests.hazard;
 
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.core.Is.is;
@@ -18,12 +18,19 @@ import de.ovgu.cse.vecs.saml.SamlSystem;
 import de.ovgu.cse.vecs.saml.helper.SimulatorUtils;
 
 public class LoadFQNHazardTest {
+    String samlFile;
+    String hazardFile;
+
+    public LoadFQNHazardTest(String samlFile, String hazardFile) {
+        this.samlFile = samlFile;
+        this.hazardFile = hazardFile;
+    }
 
     @Test
     public void testGeneratingExplicit() throws Exception {
-        SamlSystem samlSystem = SamlFileImportHelper.getSamlSystemFromFile("src/testfiles/whiteboard.saml");
+        SamlSystem samlSystem = SamlFileImportHelper.getSamlSystemFromFile(samlFile);
         samlSystem = SimulatorUtils.prepareSamlSystem(samlSystem);
-        List<List<String>> hazards = SamlFileImportHelper.collectHazards("src/testfiles/whiteboard.hazard", ";");
+        List<List<String>> hazards = SamlFileImportHelper.collectHazards(hazardFile, ";");
         OptimizerConnector connector = OptimizerConnector.create(samlSystem)
                 .withUnparsedPT(hazards);
         OptimizationResult oresult = connector.startOptimizer();

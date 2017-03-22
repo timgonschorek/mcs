@@ -2,6 +2,7 @@ package de.ovgu.cse.montecarlosimulator;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedList;
 import java.util.List;
 
 import com.google.common.collect.Multimap;
@@ -60,6 +61,11 @@ public class OptimizerConnector {
             this.pt = createPtByCounterExamples(counterExamples);
         } catch (HazardNotReachableException e) {
         }
+        return this;
+    }
+
+    public OptimizerConnector withProbAssignments(List<List<ProbabilisticAssignment>> probAssignmentPaths) {
+        this.pt = createPtByProbAssigns(probAssignmentPaths);
         return this;
     }
 
@@ -222,6 +228,36 @@ public class OptimizerConnector {
             }
             new_pt.add(pt_row);
         }
+        return new_pt;
+    }
+
+    private List<List<Integer>> createPtByProbAssigns1(List<List<ProbabilisticAssignment>> probAssignmentPaths) {
+        List<List<Integer>> new_pt = new ArrayList<>();
+        List<Integer> indexHazard = new LinkedList<>();
+        for (List<ProbabilisticAssignment> hazard : probAssignmentPaths) {
+
+            for (ProbabilisticAssignment assignment : hazard) {
+                indexHazard.add(e.getProbAssignToIndex()
+                        .get(assignment));
+            }
+
+        }
+        new_pt.add(indexHazard);
+        return new_pt;
+    }
+
+    private List<List<Integer>> createPtByProbAssigns(List<List<ProbabilisticAssignment>> probAssignmentPaths) {
+        List<List<Integer>> new_pt = new ArrayList<>();
+
+        for (List<ProbabilisticAssignment> hazard : probAssignmentPaths) {
+            List<Integer> indexHazard = new LinkedList<>();
+            for (ProbabilisticAssignment assignment : hazard) {
+                indexHazard.add(e.getProbAssignToIndex()
+                        .get(assignment));
+            }
+            new_pt.add(indexHazard);
+        }
+
         return new_pt;
     }
 }

@@ -9,7 +9,8 @@ import java.util.List;
 
 import de.ovgu.cse.vecs.saml.SamlSystem;
 import de.ovgu.cse.vecs.saml.exceptions.SamlException;
-import de.ovgu.cse.vecs.saml.helper.modification.ModificationStack;
+import de.ovgu.cse.vecs.saml.helper.modification.ModificationStack2;
+import de.ovgu.cse.vecs.saml.helper.modification.Modifier;
 import de.ovgu.cse.vecs.saml.helper.parsing.IParseHelper;
 import de.ovgu.cse.vecs.saml.helper.parsing.SamlParseHelper;
 import de.ovgu.cse.vecs.saml.modification.translation.saml.FailureTranslator;
@@ -23,7 +24,7 @@ public class SamlFileImportHelper {
         StringBuffer transformedSystem = new StringBuffer("");
         FailureTranslator trans = new FailureTranslator(system);
         if (trans.isNecessary(null)) {
-            ModificationStack stack = new ModificationStack(system, FailureTranslator.class);
+            ModificationStack2 stack = new ModificationStack2(system, Modifier.Names.FAILURE);
             stack.performModifications(transformedSystem);
             system = parseHelper.parseStringAssumingNoImports(transformedSystem.toString());
             System.out.println(transformedSystem);
