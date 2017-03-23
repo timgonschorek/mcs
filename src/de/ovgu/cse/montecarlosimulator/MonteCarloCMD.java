@@ -4,6 +4,7 @@ import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.lang.reflect.InvocationTargetException;
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -47,12 +48,12 @@ public class MonteCarloCMD {
     final Options options;
     String samlFile, logFile;
     int length, maxHPAmount;
-    double confidence;
+    BigDecimal confidence;
     boolean optimize, enableGen, paths, path;
     List<Integer> runs = new ArrayList<>();
     List<List<String>> hazards;
     List<File> counterexamplePaths = new ArrayList<>();
-    Double[] modifiedProbabilites;
+    BigDecimal[] modifiedProbabilites;
 
     public MonteCarloCMD(Options options) {
         this.options = options;
@@ -106,8 +107,8 @@ public class MonteCarloCMD {
         this.maxHPAmount = (cmdLine.getOptionValue(OPTION_HP_AMOUNT) == null) ? 50
                 : ((Number) cmdLine.getParsedOptionValue(OPTION_HP_AMOUNT)).intValue();
         this.logFile = cmdLine.getOptionValue(OPTION_LOG, "output.txt");
-        this.confidence = (cmdLine.getOptionValue(OPTION_CONFIDENCE) == null) ? 0.99
-                : ((Number) cmdLine.getParsedOptionValue(OPTION_CONFIDENCE)).doubleValue();
+        this.confidence = (cmdLine.getOptionValue(OPTION_CONFIDENCE) == null) ? new BigDecimal("0.99")
+                : new BigDecimal((String) cmdLine.getParsedOptionValue(OPTION_CONFIDENCE));
         if (cmdLine.hasOption(OPTION_HAZARD)) {
             hazards = SamlFileImportHelper.collectHazards(cmdLine.getOptionValue(OPTION_HAZARD), " ");
         }

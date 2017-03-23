@@ -4,6 +4,7 @@ import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileReader;
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -54,18 +55,18 @@ public class SamlFileImportHelper {
         return hazard;
     }
 
-    public static Double[] collectModifiedProbabilities(String filePath, String glue) {
-        final List<Double> modifiedProbabilities = new ArrayList<>();
+    public static BigDecimal[] collectModifiedProbabilities(String filePath, String glue) {
+        final List<BigDecimal> modifiedProbabilities = new ArrayList<>();
         try (BufferedReader reader = new BufferedReader(new FileReader(new File(filePath)))) {
             for (String line; (line = reader.readLine()) != null;) {
                 for (String prob : line.split(glue)) {
-                    modifiedProbabilities.add(Double.parseDouble(prob));
+                    modifiedProbabilities.add(new BigDecimal(prob));
                 }
             }
         } catch (IOException e) {
             e.printStackTrace();
             throw new RuntimeException("Unable to collect hazards from file!");
         }
-        return modifiedProbabilities.toArray(new Double[modifiedProbabilities.size()]);
+        return modifiedProbabilities.toArray(new BigDecimal[modifiedProbabilities.size()]);
     }
 }

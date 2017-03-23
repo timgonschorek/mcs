@@ -4,6 +4,7 @@ import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.core.Is.is;
 import static org.hamcrest.core.IsNot.not;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import org.junit.Test;
@@ -36,7 +37,7 @@ public class LoadFQNHazardTest {
         OptimizationResult oresult = connector.startOptimizer();
         MontecarloSimulation.reviseAST(oresult);
         Sampler s = new Sampler(samlSystem, 1000, 100, samlSystem.getAst()
-                .getSpec(), 0.99, false);
+                .getSpec(), new BigDecimal("0.99"), false);
 
         List<SimulationResult> result = s.getResults();
         System.out.println(result.get(0));

@@ -26,15 +26,15 @@ import de.ovgu.cse.vecs.saml.simulator.decision.Decision;
 import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistoryState;
 
 public class Sampler {
-    final StateMachine           system;
+    final StateMachine system;
     final SamlSimulatorConnector simulator;
-    final int                    pathLength;
-    final int                    runs;
-    final double                 confidenceQuality;
-    final List<Spec>             specs;
-    boolean                      logPaths;
+    final int pathLength;
+    final int runs;
+    final BigDecimal confidenceQuality;
+    final List<Spec> specs;
+    boolean logPaths;
 
-    public Sampler(SamlSystem system, int runs, int pathLength, List<Spec> specs, double confidenceQuality,
+    public Sampler(SamlSystem system, int runs, int pathLength, List<Spec> specs, BigDecimal confidenceQuality,
             boolean logPaths) throws ValidationException {
         simulator = new SamlSimulatorConnector(system);
         this.runs = runs;

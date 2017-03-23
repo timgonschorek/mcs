@@ -6,6 +6,7 @@ import static org.junit.Assert.assertThat;
 import static org.junit.Assert.assertTrue;
 
 import java.io.File;
+import java.math.BigDecimal;
 
 import org.junit.Test;
 
@@ -28,7 +29,7 @@ public class ProbabilityGeneratorTest {
         ProbabilityExtractor extractor = new ProbabilityExtractor();
         extractor.initPvectors(samlSystem);
         ProbabilityGenerator generator = new ProbabilityGenerator.builder().setExtractor(extractor, samlSystem)
-                .setWidth(0.1)
+                .setWidth(new BigDecimal("0.1"))
                 .build();
         GeneratedProbabilityResult res = generator.calculateResult();
         assertThat(res.getProbabilities()
@@ -38,10 +39,10 @@ public class ProbabilityGeneratorTest {
     @Test
     public void testCalculateResultOneRule() throws Exception {
         int[] p_v = { 1 };
-        ProbabilityGenerator gen = new ProbabilityGenerator(p_v, null, 0.1, null);
+        ProbabilityGenerator gen = new ProbabilityGenerator(p_v, null, new BigDecimal("0.1"), null);
         GeneratedProbabilityResult result = gen.calculateResult();
 
-        Double[] probs = result.getProbabilities()
+        BigDecimal[] probs = result.getProbabilities()
                 .get(0);
 
         assertThat(result.getProbabilities()
@@ -52,7 +53,7 @@ public class ProbabilityGeneratorTest {
     @Test
     public void testCalculateResultTwoRules() throws Exception {
         int[] p_v = { 1, 1 };
-        ProbabilityGenerator gen = new ProbabilityGenerator(p_v, null, 0.1, null);
+        ProbabilityGenerator gen = new ProbabilityGenerator(p_v, null, new BigDecimal("0.1"), null);
         GeneratedProbabilityResult result = gen.calculateResult();
 
         // possible cases: 0.0, 0.0, 1.0 ... 1.0, 0.0, 0.0 (11 Possible)
@@ -60,7 +61,7 @@ public class ProbabilityGeneratorTest {
                 .size(), is(11));
 
         Double countP = 0.0;
-        for (Double[] probs : result.getProbabilities()) {
+        for (BigDecimal[] probs : result.getProbabilities()) {
             assertThat(probs[0], is(countP));
             assertThat(probs[1], is(1 - countP));
             countP += 0.1;
@@ -70,14 +71,14 @@ public class ProbabilityGeneratorTest {
     @Test
     public void testCalculateResultThreeRules() throws Exception {
         int[] p_v = { 1, 1, 1 };
-        ProbabilityGenerator gen = new ProbabilityGenerator(p_v, null, 0.1, null);
+        ProbabilityGenerator gen = new ProbabilityGenerator(p_v, null, new BigDecimal("0.1"), null);
         GeneratedProbabilityResult result = gen.calculateResult();
 
         // 11 possible, 10 possible ... 1 possible -> 66 cases
         assertThat(result.getProbabilities()
                 .size(), is(66));
 
-        Double[] probs = result.getProbabilities()
+        BigDecimal[] probs = result.getProbabilities()
                 .get(0);
         assertThat(probs[0], is(0.0));
         assertThat(probs[1], is(0.0));
@@ -99,14 +100,14 @@ public class ProbabilityGeneratorTest {
     @Test
     public void testCalculateResultThreeRulesTwoProbFunctions() throws Exception {
         int[] p_v = { 1, 1, 2 };
-        ProbabilityGenerator gen = new ProbabilityGenerator(p_v, null, 0.1, null);
+        ProbabilityGenerator gen = new ProbabilityGenerator(p_v, null, new BigDecimal("0.1"), null);
         GeneratedProbabilityResult result = gen.calculateResult();
 
         assertThat(result.getProbabilities()
                 .size(), is(11));
 
         Double countP = 0.0;
-        for (Double[] probs : result.getProbabilities()) {
+        for (BigDecimal[] probs : result.getProbabilities()) {
             assertThat(probs[0], is(countP));
             assertThat(probs[1], is(1 - countP));
             assertThat(probs[2], is(1.0));
@@ -117,13 +118,13 @@ public class ProbabilityGeneratorTest {
     @Test
     public void testCalculateResultTwoRulesTwoProProbFunction() throws Exception {
         int[] p_v = { 1, 1, 2, 2 };
-        ProbabilityGenerator gen = new ProbabilityGenerator(p_v, null, 0.1, null);
+        ProbabilityGenerator gen = new ProbabilityGenerator(p_v, null, new BigDecimal("0.1"), null);
         GeneratedProbabilityResult result = gen.calculateResult();
 
         assertThat(result.getProbabilities()
                 .size(), is(121));
 
-        Double[] probs = result.getProbabilities()
+        BigDecimal[] probs = result.getProbabilities()
                 .get(0);
         assertThat(probs[0], is(0.0));
         assertThat(probs[1], is(1.0));
@@ -139,19 +140,19 @@ public class ProbabilityGeneratorTest {
 
         probs = result.getProbabilities()
                 .get(120);
-        assertTrue(probs[0] > 0.99 && probs[0] < 1.01);
-        assertTrue(probs[1] > 0.0 && probs[1] < 0.01);
-        assertTrue(probs[2] > 0.99 && probs[2] < 1.01);
-        assertTrue(probs[3] > 0.0 && probs[3] < 0.01);
+        assertTrue(probs[0].doubleValue() > 0.99 && probs[0].doubleValue() < 1.01);
+        assertTrue(probs[1].doubleValue() > 0.0 && probs[1].doubleValue() < 0.01);
+        assertTrue(probs[2].doubleValue() > 0.99 && probs[2].doubleValue() < 1.01);
+        assertTrue(probs[3].doubleValue() > 0.0 && probs[3].doubleValue() < 0.01);
     }
 
     @Test
     public void testBuildNewArray() throws Exception {
-        Double[] currentArray = new Double[10];
-        currentArray[0] = 0.1;
-        currentArray[1] = 0.0;
+        BigDecimal[] currentArray = new BigDecimal[10];
+        currentArray[0] = new BigDecimal("0.1");
+        currentArray[1] = BigDecimal.ZERO;
 
-        Double[] newArray = ProbGeneratorUtils.getNewArray(currentArray, 1, 0.1);
+        BigDecimal[] newArray = ProbGeneratorUtils.getNewArray(currentArray, 1, new BigDecimal("0.1"));
 
         assertThat(newArray.length, is(currentArray.length));
         assertThat(newArray[0], is(currentArray[0]));

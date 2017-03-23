@@ -44,12 +44,12 @@ public class MontecarloSimulation {
     private final int simulationLength;
     private final int pathLength;
     private final int maxHazardPathAmount;
-    private final double confidenceQuality;
+    private final BigDecimal confidenceQuality;
     private final boolean generatedProbRun;
     private final boolean logPaths;
     private final List<List<String>> hazards;
     private final List<File> counterexamples;
-    private final Double[] modifiedProbabilities;
+    private final BigDecimal[] modifiedProbabilities;
     private boolean generatePath;
     OptimizationResult result;
 
@@ -71,8 +71,8 @@ public class MontecarloSimulation {
      * @throws HazardNotReachableException
      */
     private MontecarloSimulation(String filePath, int simulationLength, int pathLength, boolean optimize,
-            int maxHazardPathAmount, double confidenceQuality, boolean adjustedRun, boolean logPaths,
-            List<List<String>> hazards, Double[] modifiedProbabilities, boolean path, List<File> counterexamples)
+            int maxHazardPathAmount, BigDecimal confidenceQuality, boolean adjustedRun, boolean logPaths,
+            List<List<String>> hazards, BigDecimal[] modifiedProbabilities, boolean path, List<File> counterexamples)
             throws Exception {
         this.samlSystem = SamlFileImportHelper.getSamlSystemFromFile(filePath);
         this.simulationLength = simulationLength;
@@ -104,7 +104,7 @@ public class MontecarloSimulation {
         return !(counterexamples == null || counterexamples.isEmpty());
     }
 
-    private boolean isModifiedProbabilityRun(Double[] modifiedProbabilities) {
+    private boolean isModifiedProbabilityRun(BigDecimal[] modifiedProbabilities) {
         return modifiedProbabilities != null && modifiedProbabilities.length > 0;
     }
 
@@ -151,12 +151,12 @@ public class MontecarloSimulation {
     private List<SimulationResult> generateRun() throws SamlFabricationException, ValidationException {
         ProbabilityExtractor ex = new ProbabilityExtractor();
         ex.initPvectors(samlSystem);
-        ProbabilityGenerator gen = new ProbabilityGenerator(ex.pv(), null, 0.1, null);
+        ProbabilityGenerator gen = new ProbabilityGenerator(ex.pv(), null, new BigDecimal("0.1"), null);
         GeneratedProbabilityResult result = gen.calculateResult();
         List<SimulationResult> results = new ArrayList<>();
 
         int i = 0;
-        for (Double[] probs : result.getProbabilities()) {
+        for (BigDecimal[] probs : result.getProbabilities()) {
             reviseAST(ex.getProbAssignToIndex(), probs);
             Sampler sampler = makeSampler();
             List<SimulationResult> simRes = sampler.getResults();
@@ -193,13 +193,13 @@ public class MontecarloSimulation {
      * @param result
      * @throws SamlFabricationException
      */
-    private static void reviseAST(Map<ProbabilisticAssignment, Integer> probassigns, Double[] probs)
+    private static void reviseAST(Map<ProbabilisticAssignment, Integer> probassigns, BigDecimal[] probs)
             throws SamlFabricationException {
         for (Map.Entry<ProbabilisticAssignment, Integer> entry : probassigns.entrySet()) {
             Integer i = entry.getValue();
             ProbabilisticAssignment probassign = entry.getKey();
-            Double prob = probs[i];
-            probassign.setModifiedProbability(BigDecimal.valueOf(prob));
+            BigDecimal prob = probs[i];
+            probassign.setModifiedProbability(prob);
         }
     }
 
@@ -212,9 +212,9 @@ public class MontecarloSimulation {
         int pathLength = 50;
         boolean optimize = true;
         int maxHazardPathSize = 10;
-        double confidence = 0.975;
+        BigDecimal confidence = new BigDecimal("0.975");
         List<List<String>> hazards;
-        Double[] modifiedProbabilities;
+        BigDecimal[] modifiedProbabilities;
         private List<File> counterexamples;
 
         public Builder(String filePath) {
@@ -263,7 +263,7 @@ public class MontecarloSimulation {
             return this;
         }
 
-        public Builder setConfidenceQuality(double confidence) {
+        public Builder setConfidenceQuality(BigDecimal confidence) {
             this.confidence = confidence;
             return this;
         }
@@ -278,7 +278,7 @@ public class MontecarloSimulation {
             return this;
         }
 
-        public Builder setModifiedProbabilities(Double[] modifiedProbabilities) {
+        public Builder setModifiedProbabilities(BigDecimal[] modifiedProbabilities) {
             this.modifiedProbabilities = modifiedProbabilities;
             return this;
         }

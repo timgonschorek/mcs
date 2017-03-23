@@ -1,5 +1,6 @@
 package de.ovgu.cse.montecarlosimulator;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedList;
@@ -149,9 +150,9 @@ public class OptimizerConnector {
         // vector with minimal values. The calculation will not
         // deliver smaller new values for the ImportanceSampling
 
-        double[] pm = new double[e.p().length];
+        BigDecimal[] pm = new BigDecimal[e.p().length];
         for (int i = 0; i < e.p().length; i++) {
-            pm[i] = 0.00000000000000001; // airbag
+            pm[i] = new BigDecimal("0.00000000000000001"); // airbag
             // pm[i] = 0.00000001; // elbtunnel
         }
 
@@ -166,13 +167,13 @@ public class OptimizerConnector {
         ISTO.setPm(pm);
 
         ISTO.setPt(pt);
-        ISTO.setMaxiter(22);
+        ISTO.setMaxiter(20);
         ISTO.setepsF(1e-200);
         ISTO.checkinput();
         ISTO.ExcuteCalculation();
 
         SamlLogger.SIMULATOR.info(ISTO.getLog());
-        Double[] ps = getDoubleArray(ISTO.getPs());
+        BigDecimal[] ps = ISTO.getPs();
 
         SamlLogger.SIMULATOR.info("new p vals");
         test = "";
@@ -198,13 +199,14 @@ public class OptimizerConnector {
         return new OptimizationResult(ps, probAssignToIndex, pt);
     }
 
-    private Double[] getDoubleArray(double[] ps) {
-        Double[] res = new Double[ps.length];
-        for (int i = 0; i < ps.length; i++) {
-            res[i] = ps[i];
-        }
-        return res;
-    }
+    // private BigDecimal[] getDoubleArray(BigDecimal[] ps) {
+    // BigDecimal[] res = new BigDecimal[ps.length];
+    // // for (int i = 0; i < ps.length; i++) {
+    // // res[i] = ps[i] < 0 ? BigDecimal.ZERO : ps[i];
+    // // res[i] = res[i] > 1 ? 1.0 : res[i];
+    // // }
+    // return res;
+    // }
 
     private List<List<Integer>> createPtByCounterExamples(List<NuSMVCounterExample> counterExamples)
             throws HazardNotReachableException {

@@ -14,8 +14,8 @@ import org.apache.commons.math3.distribution.NormalDistribution;
 public class ConfidenceInterval {
 
     final BigDecimal normalDistribution;
-    final Variance   variance;
-    final Estimator  estimator;
+    final Variance variance;
+    final Estimator estimator;
 
     /**
      * Constructs new instance of {@link ConfidenceInterval} based on
@@ -26,12 +26,13 @@ public class ConfidenceInterval {
      * @param pre-selected
      *            interval
      */
-    public ConfidenceInterval(Variance variance, double interval, Estimator estimator) {
-        if (variance == null || Math.abs(interval) > 1) {
+    public ConfidenceInterval(Variance variance, BigDecimal interval, Estimator estimator) {
+        if (variance == null || interval.abs()
+                .compareTo(BigDecimal.ONE) > 0) {
             throw new IllegalArgumentException();
         }
         NormalDistribution normalDistribution = new NormalDistribution();
-        double ndValue = normalDistribution.inverseCumulativeProbability(interval);
+        double ndValue = normalDistribution.inverseCumulativeProbability(interval.doubleValue());
         this.normalDistribution = new BigDecimal(String.valueOf(ndValue));
         this.variance = variance;
         this.estimator = estimator;
