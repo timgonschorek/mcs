@@ -10,6 +10,7 @@ import org.junit.Test
 
 import static org.hamcrest.MatcherAssert.assertThat
 import static org.hamcrest.core.Is.is
+import static org.hamcrest.core.IsNot.not
 import de.ovgu.cse.montecarlosimulator.simulator.SimulationResult
 import de.ovgu.cse.montecarlosimulator.optimizer.OptimizationResult
 import de.ovgu.cse.montecarlosimulator.MontecarloSimulation
@@ -19,6 +20,7 @@ import de.ovgu.cse.vecs.saml.helper.SimulatorUtils
 import de.ovgu.cse.montecarlosimulator.OptimizerConnector
 import de.ovgu.cse.montecarlosimulator.simulator.Sampler
 import de.ovgu.cse.vecs.saml.modification.smt.SMTFormulaCreator
+import java.math.BigDecimal
 
 class BackwardsSimulationWhiteboardTest {
 	IParseHelper parser;
@@ -187,18 +189,18 @@ class BackwardsSimulationWhiteboardTest {
 	}
 
 	@Test
-	def testGeneratingExplicit() throws Exception {
-		val probAssigns = simulator.doSteps(5)
+	def testBackwardSimulation() throws Exception {
+		val probAssigns = simulator.doSteps(10)
 
 		val OptimizerConnector connector = OptimizerConnector.create(system).withProbAssignments(probAssigns)
 		val OptimizationResult oresult = connector.startOptimizer();
 		MontecarloSimulation.reviseAST(oresult);
-		val Sampler s = new Sampler(system, 1000, 100, ast.spec, 0.99, false);
+		val Sampler s = new Sampler(system, 1000, 100, ast.spec, new BigDecimal("0.99"), false);
 
 		val List<SimulationResult> result = s.getResults();
 
 		System.out.println(result.get(0));
-		assertThat(result.get(0).getExpectationValue(), is(0));
+		assertThat(result.get(0).getExpectationValue().expectation.toString, not(is("0")));
 	}
 
 }

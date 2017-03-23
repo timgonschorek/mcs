@@ -10,6 +10,8 @@ import java.util.HashSet
 import java.util.LinkedList
 import java.util.List
 import de.ovgu.cse.vecs.saml.modification.smt.SMTFormulaCreator
+import de.ovgu.cse.vecs.saml.helper.SamlAstHelper
+import de.ovgu.cse.vecs.saml.saml.Declaration
 
 class BackwardsSimulator {
 	StateMachine ast;
@@ -21,12 +23,16 @@ class BackwardsSimulator {
 		creator = new SMTFormulaCreator();
 		spec = parseSpec
 
-		val declaration = parseDeclarations
-		creator.s.assertTerm(declaration)
+		val declarations = parseDeclarations
+		declarations.forEach[d |
+			creator.s.assertTerm(d)
+		]
 	}
 
-	protected def Term parseDeclarations() {
-		creator.createTerm(ast.content.component.get(0).content.declaration.get(0))
+	protected def List<Term> parseDeclarations() {
+		SamlAstHelper.collectAllOfType(ast, Declaration).map[d | 
+			creator.createTerm(d)
+		].toList
 	}
 
 	protected def Term parseSpec() {
