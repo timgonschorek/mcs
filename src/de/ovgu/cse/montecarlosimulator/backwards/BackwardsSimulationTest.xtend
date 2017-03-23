@@ -42,7 +42,7 @@ class BackwardsSimulationTest {
 
 	@Test
 	def testBackwardSimulation() throws Exception {
-		val probAssigns = simulator.doSteps(2)
+		val probAssigns = simulator.doSteps(3)
 
 		val OptimizerConnector connector = OptimizerConnector.create(system).withProbAssignments(probAssigns)
 		val OptimizationResult oresult = connector.startOptimizer();

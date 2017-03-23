@@ -14,26 +14,16 @@ component main
 		component CC
 			wbExState: [0..6] init 0;
 
-			wbExState = 0 -> 0.99:(wbExState' = 3) + 0.01:(wbExState' = 1);
-			wbExState = 1 -> 0.02:(wbExState' = 5) + 0.98:(wbExState' = 2);
-			wbExState = 2 -> 0.5 :(wbExState' = 3) + 0.5 :(wbExState' = 4);
-			wbExState = 3 -> 1   :(wbExState' = 3);
-			wbExState = 4 -> 0.5 :(wbExState' = 2) + 0.5 :(wbExState' = 3);
-			wbExState = 5 -> 0.01:(wbExState' = 6) + 0.495 :(wbExState' = 1) + 0.495 :(wbExState' = 4);
-			wbExState = 6 -> 1   :(wbExState' = 6);
+			wbExState = 0 -> 0.99:(wbExState' = 1) + 0.01:(wbExState' = 1);
+			wbExState = 1 -> 0.02:(wbExState' = 1) + 0.98:(wbExState' = 1);
 		endcomponent
 		
 		wbExState: [0..6] init 0;
 
-		wbExState = 0 -> 0.99:(wbExState' = 3) + 0.01:(wbExState' = 1);
-		wbExState = 1 -> 0.02:(wbExState' = 5) + 0.98:(wbExState' = 2);
-		wbExState = 2 -> 0.5 :(wbExState' = 3) + 0.5 :(wbExState' = 4);
-		wbExState = 3 -> 1   :(wbExState' = 3);
-		wbExState = 4 -> 0.5 :(wbExState' = 2) + 0.5 :(wbExState' = 3);
-		wbExState = 5 -> 0.01:(wbExState' = 6) + 0.495 :(wbExState' = 1) + 0.495 :(wbExState' = 4);
-		wbExState = 6 -> 1   :(wbExState' = 6);
+		wbExState = 0 -> 0.99:(wbExState' = 1) + 0.01:(wbExState' = 1);
+		wbExState = 1 -> 0.02:(wbExState' = 1) + 0.98:(wbExState' = 1);
 	endcomponent
 endcomponent
 
 
-SPEC !F(main.CB.CC.wbExState = 6);
+SPEC !F(main.CA.wbExState = 6);
