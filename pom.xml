@@ -16,6 +16,24 @@
 		</resources>
 		<plugins>
 			<plugin>
+		      <groupId>org.eclipse.xtend</groupId>
+		      <artifactId>xtend-maven-plugin</artifactId>
+		      <version>2.9.2</version>
+		      <executions>
+			  <execution>
+			    <goals>
+			      <goal>compile</goal>
+			      <goal>xtend-install-debug-info</goal>
+			      <goal>testCompile</goal>
+			      <goal>xtend-test-install-debug-info</goal>
+			    </goals>
+			  </execution>
+			      </executions>
+			      <configuration>
+			  <outputDirectory>xtend-gen</outputDirectory>
+			      </configuration>
+			</plugin>
+				<plugin>
 				<artifactId>maven-compiler-plugin</artifactId>
 				<version>3.5.1</version>
 				<configuration>
@@ -58,6 +76,12 @@
 			<groupId>org.apache.commons</groupId>
 			<artifactId>commons-math3</artifactId>
 			<version>3.0</version>
+		</dependency>
+		<!-- https://mvnrepository.com/artifact/org.eclipse.xtend/org.eclipse.xtend.lib -->
+		<dependency>
+		    <groupId>org.eclipse.xtend</groupId>
+		    <artifactId>org.eclipse.xtend.lib</artifactId>
+		    <version>2.9.2</version>
 		</dependency>
 	</dependencies>
 </project>
