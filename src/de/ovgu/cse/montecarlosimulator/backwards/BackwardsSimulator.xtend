@@ -12,6 +12,7 @@ import java.util.List
 import de.ovgu.cse.vecs.saml.modification.smt.SMTFormulaCreator
 import de.ovgu.cse.vecs.saml.helper.SamlAstHelper
 import de.ovgu.cse.vecs.saml.saml.Declaration
+import de.ovgu.cse.vecs.saml.saml.Next
 
 class BackwardsSimulator {
 	StateMachine ast;
@@ -36,7 +37,11 @@ class BackwardsSimulator {
 	}
 
 	protected def Term parseSpec() {
-		creator.createTerm(ast.spec.get(0).content)
+		 if (ast.spec.get(0).content instanceof Next) {
+		 	creator.createTerm((ast.spec.get(0).content as Next).formula)
+		 } else {
+		 	creator.createTerm(ast.spec.get(0).content)
+		 }
 	}
 
 	protected def Collection<Collection<Pair<Update, ProbabilisticAssignment>>> collectApplicableRules(

@@ -15,43 +15,47 @@ import org.junit.Test
 
 import static org.hamcrest.MatcherAssert.assertThat
 import static org.hamcrest.core.Is.is
+import static org.hamcrest.core.IsNot.not
 import java.math.BigDecimal
+import java.util.ArrayList
+import java.util.stream.Collectors
+import de.ovgu.cse.montecarlosimulator.optimizer.NewOptimizerConnector
 
-class BackwardsSimulationTest {
+class BackwardsSlicingTest {
 	IParseHelper parser;
 	StateMachine ast;
 	SMTFormulaCreator creator;
-	BackwardsSimulator simulator;
+	BackwardsSlicer slicer;
 	SamlSystem system;
 
 	@Before
 	public def void setUp() {
 		parser = SamlParseHelper.standaloneInstance
-		system = parser.parseURI("src/testfiles/whiteboard.saml")
+		system = parser.parseURI("src/testfiles/airbag.saml")
 		system = SimulatorUtils.prepareSamlSystem(system);
 		ast = system.ast
 		creator = new SMTFormulaCreator();
-		simulator = new BackwardsSimulator(ast)
+		slicer = new BackwardsSlicer(ast)
 	}
 
 	@Test
 	public def testCollectingApplicableUpdates2Steps() {
-		val probAssigns = simulator.doSteps(2)
+		val probAssigns = slicer.doSteps(3)
 		assertThat(probAssigns.size, is(3))
 	}
 
 	@Test
 	def testBackwardSimulation() throws Exception {
-		val probAssigns = simulator.doSteps(3)
+		val probAssigns = slicer.doSteps1(10)
 
-		val OptimizerConnector connector = OptimizerConnector.create(system).withProbAssignments(probAssigns)
+		val NewOptimizerConnector connector = NewOptimizerConnector.create(system).withProbAssignments(probAssigns)
 		val OptimizationResult oresult = connector.startOptimizer();
 		MontecarloSimulation.reviseAST(oresult);
-		val Sampler s = new Sampler(system, 1000, 100, ast.spec, new BigDecimal("0.99"), false);
+		val Sampler s = new Sampler(system, 400, 30, ast.spec, new BigDecimal("0.99"), false);
 
 		val result = s.getResults();
 
 		System.out.println(result.get(0));
-		assertThat(result.get(0).getExpectationValue(), is(0));
+		assertThat(result.get(0).getExpectationValue().expectation.doubleValue, not(is(0.0)));
 	}
 }

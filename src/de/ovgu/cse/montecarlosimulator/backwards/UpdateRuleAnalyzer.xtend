@@ -12,6 +12,8 @@ import de.uni_freiburg.informatik.ultimate.logic.Script.LBool
 import java.util.Collection
 import java.util.HashSet
 import de.ovgu.cse.vecs.saml.modification.smt.SMTFormulaCreator
+import java.util.List
+import java.util.LinkedList
 
 class UpdateRuleAnalyzer {
 	extension Script s;
@@ -28,7 +30,7 @@ class UpdateRuleAnalyzer {
 		return collectApplicableProbabilisticAssignment(updates)
 	}
 
-	def Collection<Collection<Update>> collectApplicableUpdateRules(StateMachine ast) {
+	def Multimap<Component, Update> calculateApplicableTransitionMultiMapForCurrentStep(StateMachine ast) {
 		val Multimap<Component, Update> applicableRules = ArrayListMultimap.create
 		var components = SamlAstHelper.collectAllOfType(ast, Component)
 
@@ -48,6 +50,11 @@ class UpdateRuleAnalyzer {
 				new IllegalStateException
 			}
 		]
+		applicableRules
+	}
+
+	def Collection<Collection<Update>> collectApplicableUpdateRules(StateMachine ast) {
+		val Multimap<Component, Update> applicableRules = calculateApplicableTransitionMultiMapForCurrentStep(ast)
 
 		val Collection<Collection<Update>> headSet = new HashSet
 		val Collection<Update> initialSet = new HashSet
@@ -67,6 +74,32 @@ class UpdateRuleAnalyzer {
 		]
 
 		return headSet
+	}
+
+	def List<ProbabilisticAssignment> collectApplicableProbasssignmentsRules(
+		Multimap<Component, Update> applicableRules) {
+		val List<ProbabilisticAssignment> resultList = new LinkedList
+
+		applicableRules.asMap.entrySet.forEach [ component |
+			component.value.forEach [ updateRule |
+				val probassignments = SamlAstHelper.collectAllOfType(updateRule, ProbabilisticAssignment)
+				for (ProbabilisticAssignment pAssign : probassignments) {
+					if (!SamlAstHelper.findParentOfType(pAssign, ProbabilisticAssignment).isPresent) {
+						push(1)
+						val updateTerm = createTerm(updateRule, pAssign)
+						assertTerm(updateTerm)
+						val res = checkSat
+						if (res == LBool.SAT) {
+							resultList +=pAssign
+						}
+						pop(1)
+
+					}
+				}
+			]
+		]
+
+		return resultList
 	}
 
 	def Collection<Collection<Pair<Update, ProbabilisticAssignment>>> collectApplicableProbabilisticAssignment(

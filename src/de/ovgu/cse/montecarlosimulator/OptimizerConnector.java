@@ -7,18 +7,15 @@ import java.util.LinkedList;
 import java.util.List;
 
 import com.google.common.collect.Multimap;
-import com.google.inject.Injector;
 
 import de.ovgu.cse.montecarlosimulator.hazard.HazardRepresentationDecryptor;
 import de.ovgu.cse.montecarlosimulator.optimizer.ImportanceSamplingTransitionOptimizer;
 import de.ovgu.cse.montecarlosimulator.optimizer.OptimizationResult;
 import de.ovgu.cse.montecarlosimulator.util.ProbabilityExtractor;
-import de.ovgu.cse.vecs.saml.SamlStandaloneSetup;
 import de.ovgu.cse.vecs.saml.SamlSystem;
 import de.ovgu.cse.vecs.saml.exceptions.simulator.HazardNotReachableException;
 import de.ovgu.cse.vecs.saml.external.modelchecking.smv.nusmv.structure.NuSMVCounterExample;
 import de.ovgu.cse.vecs.saml.helper.SamlLogger;
-import de.ovgu.cse.vecs.saml.helper.parsing.SamlParseHelper;
 import de.ovgu.cse.vecs.saml.saml.ProbabilisticAssignment;
 import de.ovgu.cse.vecs.saml.simulator.decision.ProbAssignmentCalculator;
 
@@ -30,12 +27,6 @@ public class OptimizerConnector {
 
     ProbabilityExtractor e;
     HashMap<ProbabilisticAssignment, Integer> probAssignToIndex;
-
-    private OptimizerConnector() {
-        SamlParseHelper.getStandaloneInstance();
-        Injector injector = new SamlStandaloneSetup().createInjector();
-        injector.injectMembers(this);
-    };
 
     public static OptimizerConnector create(SamlSystem system) {
         OptimizerConnector c = new OptimizerConnector();

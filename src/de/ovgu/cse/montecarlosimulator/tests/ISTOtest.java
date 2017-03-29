@@ -38,7 +38,8 @@ public class ISTOtest extends Assert {
                 { 1, 12, 36, 12, 36, 12, 41, 48, 48 }, { 1, 12, 36, 12, 41, 48, 48, 48, 48 },
                 { 1, 12, 41, 48, 48, 48, 48, 48, 48 } };
 
-        BigDecimal[] Dp, dF, diffQ_dF;
+        double[] dF;
+        BigDecimal[] Dp, diffQ_dF;
         BigDecimal h = new BigDecimal("0.00000001");
 
         ImportanceSamplingTransitionOptimizer ISTO = new ImportanceSamplingTransitionOptimizer();
@@ -60,13 +61,12 @@ public class ISTOtest extends Assert {
             for (j = 0; j < n; j++)
                 Dp[j] = p[j];
             Dp[i] = Dp[i].add(h);
-            diffQ_dF[i] = (ISTO.FUNC(Dp)
-                    .subtract(ISTO.FUNC(p))).divide(h);
+            diffQ_dF[i] = (new BigDecimal(ISTO.FUNC(Dp)).subtract(new BigDecimal(ISTO.FUNC(p)))).divide(h);
         }
 
         // if the test fails it could caused from the real difference between
         // gradient and difference quotient
-        assertArrayEquals(dF, diffQ_dF);
+        assertArrayEquals(convertDoubleArray(dF), diffQ_dF);
     }
 
     private BigDecimal[] convertDoubleArray(double[] p_d) {
