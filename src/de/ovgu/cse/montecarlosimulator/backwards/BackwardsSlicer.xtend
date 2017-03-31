@@ -15,6 +15,7 @@ import java.util.LinkedList
 import java.util.List
 import java.util.Set
 import java.util.HashSet
+import de.ovgu.cse.vecs.saml.helper.SamlLogger
 
 class BackwardsSlicer {
 	StateMachine ast;
@@ -79,6 +80,7 @@ class BackwardsSlicer {
 				}
 				creator.s.assertTerm(disjunctionTerm)
 			]
+			SamlLogger.SIMULATOR.info("step " + currentStep + " finished")
 		}
 
 		return returnList

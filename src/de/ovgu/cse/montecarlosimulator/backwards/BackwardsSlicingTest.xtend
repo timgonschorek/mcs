@@ -20,6 +20,7 @@ import java.math.BigDecimal
 import java.util.ArrayList
 import java.util.stream.Collectors
 import de.ovgu.cse.montecarlosimulator.optimizer.NewOptimizerConnector
+import java.math.RoundingMode
 
 class BackwardsSlicingTest {
 	IParseHelper parser;
@@ -31,7 +32,7 @@ class BackwardsSlicingTest {
 	@Before
 	public def void setUp() {
 		parser = SamlParseHelper.standaloneInstance
-		system = parser.parseURI("src/testfiles/airbag.saml")
+		system = parser.parseURI("src/testfiles/whiteboard_original.saml")
 		system = SimulatorUtils.prepareSamlSystem(system);
 		ast = system.ast
 		creator = new SMTFormulaCreator();
@@ -46,15 +47,16 @@ class BackwardsSlicingTest {
 
 	@Test
 	def testBackwardSimulation() throws Exception {
-		val probAssigns = slicer.doSteps1(10)
+		val probAssigns = slicer.doSteps1(12)
 
 		val NewOptimizerConnector connector = NewOptimizerConnector.create(system).withProbAssignments(probAssigns)
 		val OptimizationResult oresult = connector.startOptimizer();
 		MontecarloSimulation.reviseAST(oresult);
-		val Sampler s = new Sampler(system, 400, 30, ast.spec, new BigDecimal("0.99"), false);
+		val Sampler s = new Sampler(system, 1_000, 30, ast.spec, new BigDecimal("0.99999"), false);
 
 		val result = s.getResults();
-
+		System.out.println(result.get(0).expectationValue.expectation.divide(new BigDecimal("0.00000201999"), 15, RoundingMode.HALF_UP));
+		
 		System.out.println(result.get(0));
 		assertThat(result.get(0).getExpectationValue().expectation.doubleValue, not(is(0.0)));
 	}

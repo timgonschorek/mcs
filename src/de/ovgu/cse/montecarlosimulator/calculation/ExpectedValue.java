@@ -13,7 +13,7 @@ import de.ovgu.cse.vecs.saml.helper.SamlLogger;
  */
 public class ExpectedValue {
 
-    BigDecimal      expectation = BigDecimal.ZERO;
+    BigDecimal expectation = BigDecimal.ZERO;
     final Estimator estimator;
 
     public ExpectedValue(Estimator estimator) {

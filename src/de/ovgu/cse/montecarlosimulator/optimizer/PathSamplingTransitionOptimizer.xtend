@@ -4,6 +4,7 @@ import java.math.BigDecimal
 import java.math.RoundingMode
 import java.util.ArrayList
 import java.util.List
+import de.ovgu.cse.vecs.saml.helper.SamlLogger
 
 class PathSamplingTransitionOptimizer {
 	List<Integer> pl;
@@ -28,11 +29,16 @@ class PathSamplingTransitionOptimizer {
 	def setPt(List<Integer> list) {
 		this.pt = list
 		this.pt_per_p_count = new ArrayList
+		
+		var output_log = ""
 		for (var i = 0; i < p.size; i++) {
 			val currentDistribution = i
 			val size = pt.filter[value|value == currentDistribution].size
 			pt_per_p_count += new BigDecimal(size)
+			output_log += size + " "
 		}
+		SamlLogger.SIMULATOR.info("####### pt-count ########")
+		SamlLogger.SIMULATOR.info(output_log)
 	}
 
 	def ExcuteCalculation() {
@@ -54,6 +60,20 @@ class PathSamplingTransitionOptimizer {
 	}
 	
 	protected def void addToPs(int i, int number_probabilities, BigDecimal count_in_distribution) {
+		for (var j = i - number_probabilities; j < i; j++) {
+			if (count_in_distribution != BigDecimal.ZERO && number_probabilities > 1) {
+				val p_val = p.get(j)
+				val number_probabilities_big_decimal = new BigDecimal(number_probabilities)
+				val average_for_distribution = pt_per_p_count.get(j).divide(count_in_distribution, 10, RoundingMode.HALF_UP)
+				val transformed_p = BigDecimal.ONE.subtract(p_val).divide(number_probabilities_big_decimal.subtract(BigDecimal.ONE), 10, RoundingMode.HALF_UP)
+				ps += average_for_distribution.add(transformed_p).divide(new BigDecimal(2))
+			} else {
+				ps += p.get(j)
+			}
+		}
+	}
+	
+	protected def void addToPs1(int i, int number_probabilities, BigDecimal count_in_distribution) {
 		for (var j = i - number_probabilities; j < i; j++) {
 			if (count_in_distribution != BigDecimal.ZERO) {
 				ps += pt_per_p_count.get(j).divide(count_in_distribution, 3, RoundingMode.HALF_UP)

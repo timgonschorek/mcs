@@ -17,7 +17,7 @@ public class MonteCarloWhiteboardTest {
 
     @Before
     public void startUp() throws Exception {
-        MontecarloSimulation mcs = new MontecarloSimulation.Builder("src/testfiles/whiteboard_original.saml")
+        MontecarloSimulation mcs = new MontecarloSimulation.Builder("src/testfiles/whiteboard.saml")
                 .setSimulationLength(1000)
                 .setPathLength(20)
                 .setMaxHazardPathAmount(3)
