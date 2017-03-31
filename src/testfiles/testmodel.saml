@@ -29,4 +29,4 @@ component component_1
 endcomponent
 
 
-SPEC G (component_0.declaration_0 = 10 & component_1.declaration_0 = 10);
+SPEC G !(component_0.declaration_0 = 10 & component_1.declaration_0 = 10);

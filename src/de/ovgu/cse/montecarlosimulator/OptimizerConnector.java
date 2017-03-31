@@ -158,7 +158,7 @@ public class OptimizerConnector {
         ISTO.setPm(pm);
 
         ISTO.setPt(pt);
-        ISTO.setMaxiter(200);
+        ISTO.setMaxiter(20);
         ISTO.setepsF(1e-200);
         ISTO.checkinput();
         ISTO.ExcuteCalculation();
