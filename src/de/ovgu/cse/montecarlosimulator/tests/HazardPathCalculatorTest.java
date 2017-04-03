@@ -97,11 +97,11 @@ public class HazardPathCalculatorTest {
      * @throws Exception
      */
     private void testPs() {
-        BigDecimal p[] = pEx.p();
+        double p[] = pEx.p();
         BigDecimal[] ps = result.getOptimizedProbabilities();
         boolean flag = false;
         for (int i = 0; i < p.length; ++i) {
-            if (p[i] != ps[i])
+            if (p[i] != ps[i].doubleValue())
                 flag = true;
         }
         assertTrue(flag);
@@ -114,9 +114,9 @@ public class HazardPathCalculatorTest {
      */
     private void testPcontainsZero() throws Exception {
 
-        BigDecimal p[] = pEx.p();
+        double p[] = pEx.p();
         for (int i = 0; i < p.length; ++i) {
-            assertTrue(p[i].compareTo(BigDecimal.ZERO) > 0);
+            assertTrue(p[i] > 0.0);
         }
     }
 
@@ -129,10 +129,10 @@ public class HazardPathCalculatorTest {
     private void testProbAssignToIndex() throws Exception {
 
         HashMap<ProbabilisticAssignment, Integer> probAssignToInex = pEx.getProbAssignToIndex();
-        BigDecimal p[] = pEx.p();
+        double p[] = pEx.p();
         Set<ProbabilisticAssignment> pa = probAssignToInex.keySet();
         for (ProbabilisticAssignment probAssign : pa) {
-            assertTrue(p[probAssignToInex.get(probAssign)].compareTo(BigDecimal.ZERO) > 0);
+            assertTrue(p[probAssignToInex.get(probAssign)] > 0.0);
         }
     }
 
@@ -148,11 +148,11 @@ public class HazardPathCalculatorTest {
     private void testPl() throws Exception {
 
         int[] pl = pEx.pl();
-        BigDecimal[] p = pEx.p();
+        double[] p = pEx.p();
 
         for (int i = 0; i < p.length; ++i) {
-            assertFalse(p[i].compareTo(BigDecimal.ONE) == 0 && pl[i] == 1);
-            assertFalse(p[i].compareTo(BigDecimal.ONE) < 0 && pl[i] == 0);
+            assertFalse(p[i] == 1.0 && pl[i] == 1);
+            assertFalse(p[i] <= 1.0 && pl[i] == 0);
         }
     }
 
@@ -184,18 +184,18 @@ public class HazardPathCalculatorTest {
      */
     private void testPhasPv() throws Exception {
 
-        BigDecimal p[] = pEx.p();
+        double p[] = pEx.p();
         int pv[] = pEx.pv();
-        BigDecimal check = BigDecimal.ZERO;
+        double check = 0.0;
         int temp = pv[0];
         for (int i = 0; i < p.length; ++i) {
 
             if (pv[i] != temp) {
-                assertTrue(check.compareTo(new BigDecimal("0.9999999")) > 0);
-                check = BigDecimal.ZERO;
+                assertTrue(check > 0.9999999);
+                check = 0.0;
                 temp = pv[i];
             }
-            check = check.add(p[i]);
+            check = check + p[i];
             temp = pv[i];
 
         }

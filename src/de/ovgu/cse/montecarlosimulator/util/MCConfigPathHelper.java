@@ -18,4 +18,8 @@ public class MCConfigPathHelper extends ConfigPathHelper {
     public static String getAirbagSimple(String filePath) {
         return getTypePath(filePath, "AirbagSimple");
     }
+
+    public static String getPZBPath(String filePath) {
+        return getTypePath(filePath, "PZB");
+    }
 }

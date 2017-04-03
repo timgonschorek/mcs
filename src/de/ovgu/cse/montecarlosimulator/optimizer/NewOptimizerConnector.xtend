@@ -14,6 +14,8 @@ import java.util.ArrayList
 import java.util.HashMap
 import java.util.LinkedList
 import java.util.List
+import java.util.Arrays
+import de.ovgu.cse.montecarlosimulator.OptimizerConnector
 
 class NewOptimizerConnector {
 	final package PathSamplingTransitionOptimizer ISTO = new PathSamplingTransitionOptimizer()
@@ -109,7 +111,7 @@ class NewOptimizerConnector {
 		// #############################
 		// general dimension for the input and
 		// output vectors p, pm, pl, pv and ps
-		ISTO.setP(e.p())
+		ISTO.setP(OptimizerConnector.convertDoubleArray(e.p()))
 		// vector with all probabilities from the original
 		// model
 		ISTO.setPv(e.pv())
@@ -138,6 +140,7 @@ class NewOptimizerConnector {
 		fakePt.add(pt)
 		return new OptimizationResult(ps, probAssignToIndex, fakePt)
 	}
+
 
 	def private List<List<Integer>> createPtByCounterExamples(
 		List<NuSMVCounterExample> counterExamples) throws HazardNotReachableException {
