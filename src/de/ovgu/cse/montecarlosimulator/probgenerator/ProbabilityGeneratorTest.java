@@ -138,6 +138,9 @@ public class ProbabilityGeneratorTest {
         assertThat(probs[2], is(0.1));
         assertThat(probs[3], is(0.9));
 
+        probs[1].add(probs[1])
+                .multiply(probs[1]);
+
         probs = result.getProbabilities()
                 .get(120);
         assertTrue(probs[0].doubleValue() > 0.99 && probs[0].doubleValue() < 1.01);

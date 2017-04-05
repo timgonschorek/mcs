@@ -34,8 +34,12 @@ public class SamlFileImportHelper {
     }
 
     public static List<List<String>> collectHazards(String filePath, String glue) {
+        return collectHazards(new File(filePath), glue);
+    }
+
+    public static List<List<String>> collectHazards(File filePath, String glue) {
         final List<List<String>> hazards = new ArrayList<>();
-        try (BufferedReader reader = new BufferedReader(new FileReader(new File(filePath)))) {
+        try (BufferedReader reader = new BufferedReader(new FileReader(filePath))) {
             for (String line; (line = reader.readLine()) != null;) {
                 hazards.add(parseHazard(line, glue));
 
@@ -45,6 +49,10 @@ public class SamlFileImportHelper {
             throw new RuntimeException("Unable to collect hazards from file!");
         }
         return hazards;
+    }
+
+    public static List<List<String>> collectHazards(File filePath) {
+        return collectHazards(filePath, " ");
     }
 
     private static List<String> parseHazard(String line, String glue) {

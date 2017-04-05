@@ -278,6 +278,11 @@ public class MontecarloSimulation {
             return this;
         }
 
+        public Builder setHazardFile(File hazards) {
+            this.hazards = SamlFileImportHelper.collectHazards(hazards);
+            return this;
+        }
+
         public Builder setModifiedProbabilities(BigDecimal[] modifiedProbabilities) {
             this.modifiedProbabilities = modifiedProbabilities;
             return this;
