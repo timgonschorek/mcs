@@ -1,11 +1,11 @@
-/bin/
-HazardPath.txt
-Trace.txt
-translatedToSMV.smv
 
-target/
+*.class
 
-*.xml_gen
-*.src-gen
-src-gen/
-xtend-gen/
+de.ovgu.cse.montecarlosimulator/target/
+de.ovgu.cse.montecarlosimulator.project/target/
+de.ovgu.cse.montecarlosimulator.tests/target/
+
+de.ovgu.cse.montecarlosimulator/xtend-gen/
+de.ovgu.cse.montecarlosimulator.project/xtend-gen/
+de.ovgu.cse.montecarlosimulator.tests/xtend-gen/
+
