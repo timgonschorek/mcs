@@ -320,5 +320,10 @@ public class MontecarloSimulation {
                     configPath);
         }
 
+        public Builder setHazardFile(File hazards) {
+            this.hazards = SamlFileImportHelper.collectHazards(hazards);
+            return this;
+        }
+
     }
 }

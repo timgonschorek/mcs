@@ -33,6 +33,7 @@ public class Sampler {
     final BigDecimal confidenceQuality;
     final List<Spec> specs;
     boolean logPaths;
+    Types typeSpecs;
 
     public Sampler(SamlSystem system, int runs, int pathLength, List<Spec> specs, BigDecimal confidenceQuality,
             boolean logPaths) throws ValidationException {
@@ -58,6 +59,8 @@ public class Sampler {
             Or or = (Or) spec.getContent();
             spec.setContent(or.getLeft());
         }
+
+        typeSpecs = SamlAstHelper.collectAllOfTypes(spec, Finally.class, Globally.class);
 
         Calculator calc = new Calculator(confidenceQuality);
         List<Path> paths = new ArrayList<>();
@@ -161,16 +164,15 @@ public class Sampler {
     }
 
     private void handleSpec(Spec spec, Path path, SimulatorHistoryState state) {
-        Types type = SamlAstHelper.collectAllOfTypes(spec, Finally.class, Globally.class);
 
-        for (Finally fnl : type.get(Finally.class)) {
+        for (Finally fnl : typeSpecs.get(Finally.class)) {
             boolean fmlVal = ValueParseHelper.getBooleanValue(fnl.getFormula());
             if (fmlVal) {
                 path.success();
             }
         }
 
-        for (Globally glb : type.get(Globally.class)) {
+        for (Globally glb : typeSpecs.get(Globally.class)) {
             Not not = (Not) glb.getFormula();
             boolean fmlVal = ValueParseHelper.getBooleanValue(not.getExpr());
 
