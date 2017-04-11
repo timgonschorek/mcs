@@ -21,7 +21,7 @@ public class ProbabilityExtractor {
     /**
      * all available probabilities from transition rules
      */
-    private BigDecimal p[] = null;
+	 private double p[] = null; 
 
     /**
      * interconnections between probabilities, i.e., which props are within the
@@ -51,9 +51,9 @@ public class ProbabilityExtractor {
         return probAssignToIndex;
     }
 
-    public BigDecimal[] p() {
-        return p;
-    }
+    public double[] p() { 
+        return p; 
+    } 
 
     public int[] pv() {
         return pv;
@@ -77,7 +77,7 @@ public class ProbabilityExtractor {
         transitionCount = countTransitions();
 
         // initialize p, pv and pl
-        p = new BigDecimal[transitionCount];
+        p = new double[transitionCount]; 
         pv = new int[transitionCount];
         pl = new int[transitionCount];
 
@@ -136,9 +136,10 @@ public class ProbabilityExtractor {
                     pv[index] = distr;
 
                     if (pa.getProbability() == null) {
-                        p[index] = BigDecimal.ONE;
+                        p[index] = 1.0;
                     } else {
-                        p[index] = pa.getNumericValue();
+                    	p[index] = pa.getNumericValue() 
+                                .doubleValue(); 
                     }
 
                     // save the index of every ProbabilisticAssignment (for pt)

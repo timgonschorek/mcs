@@ -1,6 +1,5 @@
 package de.ovgu.cse.montecarlosimulator.optimizer;
 
-import java.math.BigDecimal;
 import java.util.List;
 
 /**
@@ -16,156 +15,86 @@ public class ImportanceSamplingTransitionOptimizer {
 
     // definition of the mathematical problem:
 
-    private int n = -1; // general
-                        // dimension
-                        // for the
-                        // input and
-                        // output
-                        // vectors p,
-                        // pm, pl, pv
-                        // and ps
+    private int n = -1; // general dimension for the
+                        // input and output vectors p,
+                        // pm, pl, pv and ps
 
-    private BigDecimal[] p = null; // vector with
-    // all
-    // probabilities
-    // from the
-    // original
-    // model
+    private double[] p = null; // vector with all
+                               // probabilities from the
+                               // original model
 
-    private int[] pv = null; // all those
-                             // indices with
-                             // probabilities
-                             // from the
+    private int[] pv = null; // all those indices with
+                             // probabilities from the
                              // same
-                             // distribution
-                             // have the
-                             // same
-                             // integer
-                             // value in
+                             // distribution have the same
+                             // integer value in
                              // this vector
-                             // the numbers
-                             // starting
-                             // with 1
-                             // up to the
-                             // numbers
+                             // the numbers starting with 1
+                             // up to the numbers
                              // of
-                             // distributions
-                             // must used
+                             // distributions must used
 
-    private int[] pl = null; // each
-                             // component of
-                             // this
-                             // vector
-                             // indicates,
-                             // if the
+    private int[] pl = null; // each component of this
+                             // vector indicates, if the
                              // corresponding
-                             // new
-                             // transition
-                             // probability
-                             // can get
-                             // changed at
+                             // new transition probability
+                             // can get changed at
                              // all.
-                             // pl[i]=0
-                             // means
-                             // ps[i]=p[i]
-                             // pl[i]=1
-                             // means ps[i]
-                             // can get
-                             // different
-                             // values
+                             // pl[i]=0 means ps[i]=p[i]
+                             // pl[i]=1 means ps[i] can get
+                             // different values
                              // than p[i]
 
-    private BigDecimal[] pm = null; // vector with
-    // minimal
-    // values.
-    // The
-    // calculation
-    // will not
-    // deliver
-    // smaller new
-    // values
-    // for the
-    // ImportanceSampling
+    private double[] pm = null; // vector with minimal values.
+                                // The calculation
+                                // will not
+                                // deliver smaller new values
+                                // for the
+                                // ImportanceSampling
 
-    private List<List<Integer>> pt = null; // table of
-                                           // indices of
-                                           // those
-                                           // probabilities
-                                           // from p[] or
+    private List<List<Integer>> pt = null; // table of indices of those
+                                           // probabilities from p[] or
     // ps[], which contributed to the total path probability
     // Index start with 0
     // the dimensions will extracted from the given array
     // Each row represents one hazard path
 
-    private int[][] pt2 = null; // table of
-                                // indices of
-                                // those
-                                // probabilities
-                                // from
+    private int[][] pt2 = null; // table of indices of those
+                                // probabilities from
                                 // p[] or
-                                // ps[], which
-                                // contributed
-                                // to
-                                // the total
-                                // path
+                                // ps[], which contributed to
+                                // the total path
                                 // probability
-                                // Index start
-                                // with 0
-                                // the
-                                // dimensions
-                                // will
-                                // extracted
-                                // from the
-                                // given
+                                // Index start with 0
+                                // the dimensions will
+                                // extracted from the given
                                 // array
-                                // Each row
-                                // represents
-                                // one
-                                // non-hazard
-                                // path
+                                // Each row represents one
+                                // non-hazard path
 
-    private double weight = 0; // weight, how
-                               // much the
-                               // part
+    private double weight = 0; // weight, how much the part
                                // from the non
                                // hazard-paths
-                               // weight again
-                               // the part
-                               // from
-                               // the
-                               // hazard-paths
+                               // weight again the part from
+                               // the hazard-paths
 
     // additional parameters which are needed for the algorithm:
 
-    private int maxiter = 200; // Maximal
-                               // number of
-                               // iterations
-                               // which are
-                               // done,
-                               // if no other
-                               // stop
-                               // criteria
+    private int maxiter = 200; // Maximal number of iterations
+                               // which are done,
+                               // if no other stop criteria
                                // occur
 
-    private double epsL = 1e-11; // minimal
-                                 // distance
-                                 // from the
-                                 // middle point
-                                 // in
-                                 // minimum-bracketing
-                                 // from 0 or
-                                 // 1
-    private double epsF = 1e-30; // minimal
-                                 // allowed
-                                 // square of
+    private double epsL = 1e-6; // minimal distance from the
+                                // middle point in
+                                // minimum-bracketing from 0 or
+                                // 1
+    private double epsF = 1e-30; // minimal allowed square of
                                  // the modified
                                  // gradient dF
-    private double epsG = 1e-10; // minimal
-                                 // length in
-                                 // the golden
-                                 // section
-                                 // search
-    private double epsP = 1e-10; // minimal allowed difference
+    private double epsG = 1e-10; // minimal length in the golden
+                                 // section search
+    private double epsP = 1e-15; // minimal allowed difference
                                  // from 1.0 from a
                                  // sum of probabilities in a
                                  // distribution
@@ -176,65 +105,35 @@ public class ImportanceSamplingTransitionOptimizer {
 
     // dimensions which gets extracted from the given input array
 
-    private int m = -1; // number of
-                        // paths given
-                        // in the
-                        // table
-                        // pt[][], the
-                        // value
-                        // gets
-                        // extracted
-                        // from pt[][]
-    private int l = -1; // general path
-                        // length(times
-                        // the number
-                        // of
-                        // components
-                        // in
-                        // the VECS
-                        // model),
-                        // the value
-                        // gets
-                        // extracted
+    private int m = -1; // number of paths given in the
+                        // table pt[][], the value
+                        // gets extracted from pt[][]
+    private int l = -1; // general path length(times
+                        // the number of components in
+                        // the VECS model),
+                        // the value gets extracted
                         // from pt[][]
 
-    private int m2 = -1; // number of
-                         // paths given
-                         // in the
-                         // table
-                         // pt2[][], the
-                         // value gets
-                         // extracted
-                         // from
+    private int m2 = -1; // number of paths given in the
+                         // table pt2[][], the
+                         // value gets extracted from
                          // pt2[][]
-    private int l2 = -1; // general path
-                         // length(times
-                         // the number
-                         // of
-                         // components
-                         // in the VECS
-                         // model),
-                         // the value
-                         // gets
-                         // extracted
+    private int l2 = -1; // general path length(times
+                         // the number of components
+                         // in the VECS model),
+                         // the value gets extracted
                          // from pt2[][]
 
     // output, or results from the calculation:
 
-    private BigDecimal[] ps = null; // result
-    // vector with
-    // all
-    // probabilities
-    // to use
-    // later in
-    // the
-    // MonteCarloSimulation
-    // with
-    // ImportanceSampling
+    private double[] ps = null; // result vector with all
+                                // probabilities to use
+                                // later in
+                                // the MonteCarloSimulation
+                                // with
+                                // ImportanceSampling
 
-    private String log = ""; // report from
-                             // the
-                             // calculation
+    private String log = ""; // report from the calculation
 
     // input functions for defining the mathematical problem
     // some formal input error gets checked within them
@@ -247,7 +146,7 @@ public class ImportanceSamplingTransitionOptimizer {
         this.n = n;
     }
 
-    public void setP(BigDecimal[] p) {
+    public void setP(double[] p) {
         this.p = p;
     }
 
@@ -259,7 +158,7 @@ public class ImportanceSamplingTransitionOptimizer {
         this.pl = pl;
     }
 
-    public void setPm(BigDecimal[] pm) {
+    public void setPm(double[] pm) {
         this.pm = pm;
     }
 
@@ -382,7 +281,7 @@ public class ImportanceSamplingTransitionOptimizer {
         // check ranges of values
         // p
         for (i = 0; i < this.n; i++)
-            if ((this.p[i].doubleValue() < 0.0) || (this.p[i].doubleValue() > 1.0))
+            if ((this.p[i] < 0.0) || (this.p[i] > 1.0))
                 throw new IllegalArgumentException("all values of p needs to be in the range 0.0 to 1.0!");
         // pv
         i = 0;
@@ -405,7 +304,7 @@ public class ImportanceSamplingTransitionOptimizer {
                 throw new IllegalArgumentException("All values of pl must be either 1 or 0!");
         // pm
         for (i = 0; i < this.n; i++)
-            if ((this.pm[i].doubleValue() < 0.0) || (this.pm[i].doubleValue() > 1.0))
+            if ((this.pm[i] < 0.0) || (this.pm[i] > 1.0))
                 throw new IllegalArgumentException("all values of pm needs to be in the range 0.0 to 1.0!");
         // pt
         for (i = 0; i < this.m; i++)
@@ -435,7 +334,7 @@ public class ImportanceSamplingTransitionOptimizer {
             for (j = 0; j < this.n; j++)
                 if (this.pv[j] == i) {
                     k = 0;
-                    h += this.p[j].doubleValue();
+                    h += this.p[j];
                 }
             if ((k == 0) && (Math.abs(h - 1.0) > this.epsP))
                 throw new IllegalArgumentException("values in p from the same distribution " + i + " did sum up to " + h
@@ -444,7 +343,7 @@ public class ImportanceSamplingTransitionOptimizer {
         // p, pm, pl
         for (i = 0; i < this.n; i++)
             if (this.pl[i] == 1)
-                if (this.pm[i].doubleValue() > this.p[i].doubleValue())
+                if (this.pm[i] > this.p[i])
                     throw new IllegalArgumentException(
                             "for all changeble probapilities (pl[i]==1) needs to be pm[i]<p[i]!");
 
@@ -452,7 +351,7 @@ public class ImportanceSamplingTransitionOptimizer {
 
     // help functions for the calculation
 
-    public double FUNC(BigDecimal[] ps) { // public only for testfunction
+    public double FUNC(double[] ps) { // public only for testfunction
         double F, h1, h2;
         int i, j;
 
@@ -464,11 +363,11 @@ public class ImportanceSamplingTransitionOptimizer {
                                            // number of components in the
                                            // VECS-model)
                 h1 *= this.p[this.pt.get(i)
-                        .get(j)].doubleValue()
+                        .get(j)]
                         * this.p[this.pt.get(i)
-                                .get(j)].doubleValue()
+                                .get(j)]
                         / ps[this.pt.get(i)
-                                .get(j)].doubleValue();
+                                .get(j)];
             }
             F += h1;
         }
@@ -481,7 +380,7 @@ public class ImportanceSamplingTransitionOptimizer {
                                                 // the
                                                 // number of components in the
                                                 // VECS-model)
-                    h2 *= ps[this.pt2[i][j]].doubleValue();
+                    h2 *= ps[this.pt2[i][j]];
                 }
                 F += h2;
             }
@@ -489,7 +388,7 @@ public class ImportanceSamplingTransitionOptimizer {
         return F;
     }
 
-    public double[] dFUNCdps(BigDecimal[] ps) { // public only for testfunction
+    public double[] dFUNCdps(double[] ps) { // public only for testfunction
         double[] dF = new double[this.n];
         double[] S = new double[this.m];
         double[][] r = new double[this.m][this.n];
@@ -506,13 +405,13 @@ public class ImportanceSamplingTransitionOptimizer {
                                            // number of components in the
                                            // VECS-model)
                 S[i] *= this.p[this.pt.get(i)
-                        .get(j)].doubleValue()
+                        .get(j)]
                         * this.p[this.pt.get(i)
-                                .get(j)].doubleValue()
+                                .get(j)]
                         / (ps[this.pt.get(i)
-                                .get(j)].doubleValue()
+                                .get(j)]
                                 * ps[this.pt.get(i)
-                                        .get(j)].doubleValue());
+                                        .get(j)]);
             }
         }
         // calc r
@@ -527,7 +426,7 @@ public class ImportanceSamplingTransitionOptimizer {
                 for (k = 0; k < this.l; k++) {
                     if (k != j) {
                         h *= ps[this.pt.get(i)
-                                .get(k)].doubleValue();
+                                .get(k)];
                     }
                 }
                 r[i][this.pt.get(i)
@@ -563,7 +462,7 @@ public class ImportanceSamplingTransitionOptimizer {
                     h = 1.0;
                     for (k = 0; k < this.l2; k++) {
                         if (k != j) {
-                            h *= ps[this.pt2[i][k]].doubleValue();
+                            h *= ps[this.pt2[i][k]];
                         }
                     }
                     r2[i][this.pt2[i][j]] += h;
@@ -682,13 +581,13 @@ public class ImportanceSamplingTransitionOptimizer {
 
         boolean finish = false;
 
-        BigDecimal[] a_ps = new BigDecimal[this.n];
+        double[] a_ps = new double[this.n];
         double aF;
         double[] dF = new double[this.n];
-        BigDecimal[] c_ps = new BigDecimal[this.n];
+        double[] c_ps = new double[this.n];
         double cF;
         double[] c_dF = new double[this.n];
-        BigDecimal[] b_ps = new BigDecimal[this.n];
+        double[] b_ps = new double[this.n];
         double bF;
         double[] b_dF = new double[this.n];
 
@@ -731,8 +630,7 @@ public class ImportanceSamplingTransitionOptimizer {
             // 2) test if a_ps is on the border
 
             for (j = 0; j < this.n; j++) { // where is a_ps on the border?
-                if (a_ps[j].subtract(this.pm[j])
-                        .doubleValue() <= 0.0)
+                if (a_ps[j] - this.pm[j] <= 0.0)
                     border[j] = 1; // here 1 if it is on the border
                 else
                     border[j] = 0; // here 0 if it is not on the border
@@ -794,8 +692,7 @@ public class ImportanceSamplingTransitionOptimizer {
             for (j = 0; j < this.n; j++) {
                 if ((dF[j] == 0.0) || (border[j] == 1))
                     continue;
-                intersect = dF[j] / (a_ps[j].subtract(this.pm[j])
-                        .doubleValue());
+                intersect = dF[j] / (a_ps[j] - this.pm[j]);
                 if (intersect > maxl) {
                     maxl = intersect;
                     maxj = j;
@@ -815,7 +712,7 @@ public class ImportanceSamplingTransitionOptimizer {
                 this.log += "\nalpha=" + alpha;
 
                 for (j = 0; j < this.n; j++)
-                    c_ps[j] = a_ps[j].subtract(new BigDecimal(alpha * dF[j]));
+                    c_ps[j] = a_ps[j] - alpha * dF[j];
 
                 this.log += "\nborder section = c_ps= (";
                 for (j = 0; j < this.n; j++) {
@@ -846,7 +743,7 @@ public class ImportanceSamplingTransitionOptimizer {
                 // bracketing
                 med = 0.5; // start in the middle
                 for (j = 0; j < this.n; j++)
-                    b_ps[j] = a_ps[j].subtract(new BigDecimal(med * alpha * dF[j]));
+                    b_ps[j] = a_ps[j] - med * alpha * dF[j];
 
                 bF = FUNC(b_ps);
 
@@ -856,7 +753,7 @@ public class ImportanceSamplingTransitionOptimizer {
                         med *= 0.5;
 
                         for (j = 0; j < this.n; j++)
-                            b_ps[j] = a_ps[j].subtract(new BigDecimal(med * dF[j] * alpha));
+                            b_ps[j] = a_ps[j] - med * dF[j] * alpha;
 
                         bF = FUNC(b_ps);
 
@@ -883,7 +780,7 @@ public class ImportanceSamplingTransitionOptimizer {
                         med *= 0.5;
 
                         for (j = 0; j < this.n; j++)
-                            b_ps[j] = c_ps[j].add(new BigDecimal(med * dF[j] * alpha));
+                            b_ps[j] = c_ps[j] + med * dF[j] * alpha;
 
                         bF = FUNC(b_ps);
 
@@ -911,11 +808,11 @@ public class ImportanceSamplingTransitionOptimizer {
             // now do the golden ratio search
 
             for (j = 0; j < this.n; j++)
-                c_ps[j] = a_ps[j].subtract(new BigDecimal(x1 * alpha * dF[j]));
+                c_ps[j] = a_ps[j] - x1 * alpha * dF[j];
             f1 = FUNC(c_ps);
 
             for (j = 0; j < this.n; j++)
-                c_ps[j] = a_ps[j].subtract(new BigDecimal(x2 * alpha * dF[j]));
+                c_ps[j] = a_ps[j] - x2 * alpha * dF[j];
             f2 = FUNC(c_ps);
 
             this.log += "\nStart: x1=" + x1 + "  x2=" + x2 + " f1=" + f1 + " f2=" + f2;
@@ -928,7 +825,7 @@ public class ImportanceSamplingTransitionOptimizer {
 
                     f1 = f2;
                     for (j = 0; j < this.n; j++)
-                        c_ps[j] = a_ps[j].subtract(new BigDecimal(x2 * alpha * dF[j]));
+                        c_ps[j] = a_ps[j] - x2 * alpha * dF[j];
                     f2 = FUNC(c_ps);
 
                 } else {
@@ -938,19 +835,19 @@ public class ImportanceSamplingTransitionOptimizer {
                     f2 = f1;
 
                     for (j = 0; j < this.n; j++)
-                        c_ps[j] = a_ps[j].subtract(new BigDecimal(x1 * alpha * dF[j]));
+                        c_ps[j] = a_ps[j] - x1 * alpha * dF[j];
                     f1 = FUNC(c_ps);
                 }
             }
             if (f2 < f1) {
                 for (j = 0; j < this.n; j++) {
-                    a_ps[j] = a_ps[j].subtract(new BigDecimal(x2 * alpha * dF[j]));
+                    a_ps[j] = a_ps[j] - x2 * alpha * dF[j];
                 }
                 this.log += "\nEnd: x1=" + x1 + "  x2=" + x2 + " f1=" + f1 + " f2=" + f2;
                 this.log += "\nstep=alpha*x2=" + x2 * alpha;
             } else {
                 for (j = 0; j < this.n; j++) {
-                    a_ps[j] = a_ps[j].subtract(new BigDecimal(x1 * alpha * dF[j]));
+                    a_ps[j] = a_ps[j] - x1 * alpha * dF[j];
                 }
                 this.log += "\nEnd: x1=" + x1 + "  x2=" + x2 + " f1=" + f1 + " f2=" + f2;
                 this.log += "\nstep=alpha*x1=" + x1 * alpha;
@@ -965,16 +862,16 @@ public class ImportanceSamplingTransitionOptimizer {
 
         this.log += "\nn= " + this.n + " m= " + this.m + " l= " + this.l + "\nready";
 
-        this.ps = new BigDecimal[this.n];
+        this.ps = new double[this.n];
 
         for (i = 0; i < this.n; i++)
 
-            this.ps[i] = new BigDecimal(String.valueOf(a_ps[i]));
+            this.ps[i] = a_ps[i];
     }
 
     // functions to output the result and the log string
 
-    public BigDecimal[] getPs() {
+    public double[] getPs() {
         return ps;
     }
 

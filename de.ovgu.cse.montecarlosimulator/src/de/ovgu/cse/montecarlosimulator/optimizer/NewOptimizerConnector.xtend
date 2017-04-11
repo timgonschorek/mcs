@@ -14,6 +14,8 @@ import java.util.ArrayList
 import java.util.HashMap
 import java.util.LinkedList
 import java.util.List
+import java.util.Arrays
+import de.ovgu.cse.montecarlosimulator.OptimizerConnector
 
 class NewOptimizerConnector {
 	final package PathSamplingTransitionOptimizer ISTO = new PathSamplingTransitionOptimizer()
@@ -64,19 +66,19 @@ class NewOptimizerConnector {
 		SamlLogger.SIMULATOR.info("####### pl ########")
 		var String test = ""
 		for (var int i = 0; i < e.pl().length; i++) {
-			test += '''«{val _rdIndx_pl=i e.pl().get(_rdIndx_pl)}» '''
+			test += '''Â«{val _rdIndx_pl=i e.pl().get(_rdIndx_pl)}Â» '''
 		}
 		SamlLogger.SIMULATOR.info(test)
 		SamlLogger.SIMULATOR.info("####### pv ########")
 		test = ""
 		for (var int i = 0; i < e.pv().length; i++) {
-			test += '''«{val _rdIndx_pv=i e.pv().get(_rdIndx_pv)}»;'''
+			test += '''Â«{val _rdIndx_pv=i e.pv().get(_rdIndx_pv)}Â»;'''
 		}
 		SamlLogger.SIMULATOR.info(test)
 		SamlLogger.SIMULATOR.info("####### p ########")
 		test = ""
 		for (var int i = 0; i < e.p().length; i++) {
-			test += '''«{val _rdIndx_p=i e.p().get(_rdIndx_p)}»;'''
+			test += '''Â«{val _rdIndx_p=i e.p().get(_rdIndx_p)}Â»;'''
 		}
 		SamlLogger.SIMULATOR.info(test)
 
@@ -90,7 +92,7 @@ class NewOptimizerConnector {
 		SamlLogger.SIMULATOR.info(output.toString())
 		test = ""
 		for (var int i = 0; i < pt.size(); i++) {
-			test += '''«{val _rdIndx_p=pt.get(i) e.p().get(_rdIndx_p)}» '''
+			test += '''Â«{val _rdIndx_p=pt.get(i) e.p().get(_rdIndx_p)}Â» '''
 		}
 		SamlLogger.SIMULATOR.info("####### pt-prob ########")
 		SamlLogger.SIMULATOR.info(test)
@@ -109,7 +111,7 @@ class NewOptimizerConnector {
 		// #############################
 		// general dimension for the input and
 		// output vectors p, pm, pl, pv and ps
-		ISTO.setP(e.p())
+		ISTO.setP(OptimizerConnector.convertDoubleArray(e.p()))
 		// vector with all probabilities from the original
 		// model
 		ISTO.setPv(e.pv())
@@ -124,12 +126,12 @@ class NewOptimizerConnector {
 		for (var int i = 0; i < ps.length; {
 			i = i + 1
 		}) {
-			test += '''«{val _rdIndx_ps=i ps.get(_rdIndx_ps)}»;'''
+			test += '''Â«{val _rdIndx_ps=i ps.get(_rdIndx_ps)}Â»;'''
 		}
 		SamlLogger.SIMULATOR.info(test)
 		test = ""
 		for (var int i = 0; i < pt.size(); i++) {
-			test += '''«{val _rdIndx_ps=pt.get(i) ps.get(_rdIndx_ps)}» '''
+			test += '''Â«{val _rdIndx_ps=pt.get(i) ps.get(_rdIndx_ps)}Â» '''
 		}
 		SamlLogger.SIMULATOR.info("####### pt-prob-new-prob ########")
 		SamlLogger.SIMULATOR.info(test)
@@ -138,6 +140,7 @@ class NewOptimizerConnector {
 		fakePt.add(pt)
 		return new OptimizationResult(ps, probAssignToIndex, fakePt)
 	}
+
 
 	def private List<List<Integer>> createPtByCounterExamples(
 		List<NuSMVCounterExample> counterExamples) throws HazardNotReachableException {
