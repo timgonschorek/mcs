@@ -5,7 +5,7 @@ import static extension org.hamcrest.CoreMatchers.*
 import static org.hamcrest.MatcherAssert.assertThat 
 import de.ovgu.cse.montecarlosimulator.MontecarloSimulation 
 import de.ovgu.cse.vecs.saml.helper.ConfigPathHelper 
- 
+
 class ElbtunnelRuns { 
   @Test 
   public def testResultsSize() { 
@@ -15,6 +15,6 @@ class ElbtunnelRuns {
     val result = mcs.run(); 
  
     println(result.get(0)) 
-    assertThat(result.get(0).paths, not(is(0))) 
+    assertThat(result.get(0).paths, not(is(0)))
   } 
 }
