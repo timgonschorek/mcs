@@ -1,8 +1,12 @@
 package de.ovgu.cse.montecarlosimulator.simulator;
 
+import java.util.List;
+
 import de.ovgu.cse.vecs.saml.SamlSystem;
 import de.ovgu.cse.vecs.saml.exceptions.language.ValidationException;
 import de.ovgu.cse.vecs.saml.exceptions.simulator.SimulatorException;
+import de.ovgu.cse.vecs.saml.helper.SamlAstHelper;
+import de.ovgu.cse.vecs.saml.saml.ProbabilisticAssignment;
 import de.ovgu.cse.vecs.saml.simulator.InterpretedSimulator;
 import de.ovgu.cse.vecs.saml.simulator.Simulator;
 import de.ovgu.cse.vecs.saml.simulator.decision.Decision;
@@ -14,9 +18,14 @@ public class SamlSimulatorConnector {
     Simulator  samlSimulator;
     SamlSystem system;
 
-    public SamlSimulatorConnector(SamlSystem samlSystem) throws ValidationException {
-        this.system = samlSystem;
-        samlSimulator = new InterpretedSimulator(this.system);
+    public SamlSimulatorConnector(SamlSystem samlSystem) {
+        this.system = new SamlSystem(samlSystem);
+        try {
+			samlSimulator = new InterpretedSimulator(this.system);
+		} catch (ValidationException e) {
+			e.printStackTrace();
+		}
+
         samlSimulator.setDecisionStrategy(new RandomDecisionStrategy());
         samlSimulator.getCurrentState()
                 .setInteractionPoint(true);

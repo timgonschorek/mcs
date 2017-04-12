@@ -15,7 +15,7 @@ class FFBRuns {
 	public def testResultsSize() {
 		val ffbPath = MCConfigPathHelper.getFFBPath("config.xml");
 		val mcs = new MontecarloSimulation.Builder(ffbPath)
-			.setSimulationLength(1_000).setHazardFile(new File("testresources/ffb.hazard")).setPathLogging(false).setPathLength(200).build();
+			.setSimulationLength(2_000).setHazardFile(new File("testresources/ffb.hazard")).setPathLogging(false).setPathLength(200).build();
 		val result = mcs.run();
 
 		println(result.get(0))

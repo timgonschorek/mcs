@@ -38,12 +38,6 @@ class BackwardsSlicingTest {
 	}
 
 	@Test
-	public def testCollectingApplicableUpdates2Steps() {
-		val probAssigns = slicer.doSteps(3)
-		assertThat(probAssigns.size, is(3))
-	}
-
-	@Test
 	def testBackwardSimulation() throws Exception {
 		val probAssigns = slicer.doSteps1(12)
 

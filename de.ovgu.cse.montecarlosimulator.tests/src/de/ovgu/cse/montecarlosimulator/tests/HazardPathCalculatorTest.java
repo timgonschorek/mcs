@@ -54,7 +54,7 @@ public class HazardPathCalculatorTest {
         HazardPathCalculator calculator;
         samlSystem = SamlFileImportHelper.getSamlSystemFromFile(filePath);
 
-        calculator = HazardPathCalculator.create(samlSystem, ConfigPathHelper.getNuxmvPath("../de.ovgu.cse.montecarlosimulator/config.xml"))
+        calculator = HazardPathCalculator.create(samlSystem, ConfigPathHelper.getNuxmvPath("config.xml"))
                 .withMaximumHazards(maxHazardAmoutn)
                 .withPathLength(pathLength);
         counterExample = calculator.getHazardPaths();
@@ -75,10 +75,10 @@ public class HazardPathCalculatorTest {
     @Parameters(name = "{index}: {0}")
     public static Iterable<Object[]> data() {
         // { "ETCS" }
-        return Arrays.asList(new Object[][] { { MCConfigPathHelper.getElbtunnelPath("../de.ovgu.cse.montecarlosimulator/config.xml"), 100, 3 },
+        return Arrays.asList(new Object[][] { { MCConfigPathHelper.getElbtunnelPath("config.xml"), 100, 3 },
                 { "testresources/whiteboard_original.saml", 25, 5 }, { "testresources/whiteboard.saml", 25, 5 },
-                { "testresources/testmodel.saml", 25, 5 }, { MCConfigPathHelper.getAirbagSimple("../de.ovgu.cse.montecarlosimulator/config.xml"), 75, 4 },
-                { MCConfigPathHelper.getAirbagPath("../de.ovgu.cse.montecarlosimulator/config.xml"), 75, 4 } });
+                { "testresources/testmodel.saml", 25, 5 }, { MCConfigPathHelper.getAirbagSimple("config.xml"), 75, 4 },
+                { MCConfigPathHelper.getAirbagPath("config.xml"), 75, 4 } });
     }
 
     @Test
@@ -147,13 +147,13 @@ public class HazardPathCalculatorTest {
      */
     private void testPl() throws Exception {
 
-        int[] pl = pEx.pl();
-        double[] p = pEx.p(); 
+		int[] pl = pEx.pl();
+		double[] p = pEx.p();
 
-        for (int i = 0; i < p.length; ++i) {
-        	assertFalse(p[i] == 1.0 && pl[i] == 1); 
-            assertFalse(p[i] <= 1.0 && pl[i] == 0); 
-        }
+		for (int i = 0; i < p.length; ++i) {
+			assertFalse(p[i] == 1.0 && pl[i] == 1);
+			assertFalse(p[i] < 1.0 && pl[i] == 0);
+		}
     }
 
     /**

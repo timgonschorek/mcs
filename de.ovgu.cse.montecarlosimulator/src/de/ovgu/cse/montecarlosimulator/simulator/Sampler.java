@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.IntStream;
 
 import de.ovgu.cse.montecarlosimulator.calculation.Calculator;
 import de.ovgu.cse.montecarlosimulator.calculation.Path;
@@ -21,13 +22,11 @@ import de.ovgu.cse.vecs.saml.saml.Not;
 import de.ovgu.cse.vecs.saml.saml.Or;
 import de.ovgu.cse.vecs.saml.saml.ProbabilisticAssignment;
 import de.ovgu.cse.vecs.saml.saml.Spec;
-import de.ovgu.cse.vecs.saml.saml.StateMachine;
 import de.ovgu.cse.vecs.saml.simulator.decision.Decision;
 import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistoryState;
 
 public class Sampler {
-    final StateMachine system;
-    final SamlSimulatorConnector simulator;
+    final SamlSystem system;
     final int pathLength;
     final int runs;
     final BigDecimal confidenceQuality;
@@ -37,10 +36,10 @@ public class Sampler {
 
     public Sampler(SamlSystem system, int runs, int pathLength, List<Spec> specs, BigDecimal confidenceQuality,
             boolean logPaths) throws ValidationException {
-        simulator = new SamlSimulatorConnector(system);
+        
         this.runs = runs;
         this.specs = specs;
-        this.system = system.getAst();
+        this.system = system;
         this.pathLength = pathLength;
         this.confidenceQuality = confidenceQuality;
         this.logPaths = logPaths;
@@ -64,10 +63,12 @@ public class Sampler {
 
         Calculator calc = new Calculator(confidenceQuality);
         List<Path> paths = new ArrayList<>();
-        for (int i = 0; i < runs; i++) {
-            simulator.reset();
-            Path path = new Path();
-            simulatePath(spec, path);
+
+        IntStream.range(0, runs).sorted().parallel().forEach(i -> {
+        	SamlSimulatorConnector simulator = new SamlSimulatorConnector(system);
+        	simulator.reset();
+        	Path path = new Path();
+            simulatePath(simulator, spec, path);
             logPathResult(calc, path);
             if (path.isSuccess())
                 paths.add(path);
@@ -77,8 +78,9 @@ public class Sampler {
             if (!logPaths && i % 200 == 0) {
                 SamlLogger.SIMULATOR.info("Finished " + i + " runs");
             }
-
-        }
+            //return path;
+        });
+        
         SimulationResult result = new SimulationResult(calc.getExpectedValue(), calc.getConfidenceInterval(),
                 paths.size(), calc.getVariance());
         try {
@@ -89,7 +91,7 @@ public class Sampler {
         return result;
     }
 
-    private void logPathResult(Calculator calc, Path path) {
+	private void logPathResult(Calculator calc, Path path) {
         calc.addPath(path);
         if (logPaths) {
             if (path.isSuccess()) {
@@ -107,10 +109,10 @@ public class Sampler {
         }
     }
 
-    private void simulatePath(Spec spec, Path path) {
+    private void simulatePath(SamlSimulatorConnector simulator, Spec spec, Path path) {
         for (int i = 0; i < pathLength; i++) {
             try {
-                handleState(spec, path);
+                handleState(simulator, spec, path);
                 if (path.isSuccess()) {
                     return;
                 }
@@ -120,11 +122,11 @@ public class Sampler {
         }
     }
 
-    private void handleState(Spec spec, Path path) throws SimulatorException {
+    private void handleState(SamlSimulatorConnector simulator, Spec spec, Path path) throws SimulatorException {
         Decision decision = simulator.simOneStep();
         SimulatorHistoryState state = simulator.getHistory()
                 .getCurrentState();
-        handleSpec(spec, path, state);
+        handleSpec(simulator.system.getAst().getSpec().get(0), path, state);
         // if (!path.isSuccess())
         calculateStateProb(path, state, decision.getProbabilisticAssignments());
     }
@@ -165,6 +167,7 @@ public class Sampler {
 
     private void handleSpec(Spec spec, Path path, SimulatorHistoryState state) {
 
+    	typeSpecs = SamlAstHelper.collectAllOfTypes(spec, Finally.class, Globally.class);
         for (Finally fnl : typeSpecs.get(Finally.class)) {
             boolean fmlVal = ValueParseHelper.getBooleanValue(fnl.getFormula());
             if (fmlVal) {

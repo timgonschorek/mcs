@@ -21,7 +21,7 @@ public class MonteCarloWhiteboardTest {
                 .setSimulationLength(1000)
                 .setPathLength(20)
                 .setMaxHazardPathAmount(3)
-                .setConfigPath("../de.ovgu.cse.montecarlosimulator/config.xml")
+                .setConfigPath("config.xml")
                 .build();
         result = mcs.run();
         System.out.println(result);
