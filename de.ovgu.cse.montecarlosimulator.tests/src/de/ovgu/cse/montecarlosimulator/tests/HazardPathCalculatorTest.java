@@ -76,8 +76,7 @@ public class HazardPathCalculatorTest {
     public static Iterable<Object[]> data() {
         // { "ETCS" }
         return Arrays.asList(new Object[][] { { MCConfigPathHelper.getElbtunnelPath("config.xml"), 100, 3 },
-                { "testresources/whiteboard_original.saml", 25, 5 }, { "testresources/whiteboard.saml", 25, 5 },
-                { "testresources/testmodel.saml", 25, 5 }, { MCConfigPathHelper.getAirbagSimple("config.xml"), 75, 4 },
+                { "testresources/whiteboard_original.saml", 25, 5 }, { "testresources/whiteboard.saml", 25, 5 }, { MCConfigPathHelper.getAirbagSimple("config.xml"), 75, 4 },
                 { MCConfigPathHelper.getAirbagPath("config.xml"), 75, 4 } });
     }
 
