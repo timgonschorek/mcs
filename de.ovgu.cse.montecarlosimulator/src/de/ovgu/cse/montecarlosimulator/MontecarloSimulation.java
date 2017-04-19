@@ -13,6 +13,7 @@ import java.util.concurrent.ExecutionException;
 import de.ovgu.cse.montecarlosimulator.optimizer.OptimizationResult;
 import de.ovgu.cse.montecarlosimulator.probgenerator.GeneratedProbabilityResult;
 import de.ovgu.cse.montecarlosimulator.probgenerator.ProbabilityGenerator;
+import de.ovgu.cse.montecarlosimulator.simulator.NonParallelSampler;
 import de.ovgu.cse.montecarlosimulator.simulator.Sampler;
 import de.ovgu.cse.montecarlosimulator.simulator.SimulationResult;
 import de.ovgu.cse.montecarlosimulator.util.ProbabilityExtractor;
@@ -25,8 +26,8 @@ import de.ovgu.cse.vecs.saml.exceptions.simulator.IncompleteDecisionException;
 import de.ovgu.cse.vecs.saml.exceptions.simulator.SimulatorException;
 import de.ovgu.cse.vecs.saml.exceptions.simulator.SimulatorHistoryToShortException;
 import de.ovgu.cse.vecs.saml.exceptions.uml.SamlFabricationException;
+import de.ovgu.cse.vecs.saml.external.hazardpath.HazardPathCalculator;
 import de.ovgu.cse.vecs.saml.external.modelchecking.smv.nusmv.structure.NuSMVCounterExample;
-import de.ovgu.cse.vecs.saml.hazardpath.HazardPathCalculator;
 import de.ovgu.cse.vecs.saml.helper.ConfigPathHelper;
 import de.ovgu.cse.vecs.saml.helper.SamlAstHelper;
 import de.ovgu.cse.vecs.saml.helper.SamlLogger;
@@ -143,7 +144,7 @@ public class MontecarloSimulation {
         if (generatedProbRun) {
             return generateRun();
         } else {
-            Sampler sampler = makeSampler();
+            NonParallelSampler sampler = makeSampler();
             return sampler.getResults();
         }
     }
@@ -162,7 +163,7 @@ public class MontecarloSimulation {
         int i = 0;
         for (BigDecimal[] probs : result.getProbabilities()) {
             reviseAST(ex.getProbAssignToIndex(), probs);
-            Sampler sampler = makeSampler();
+            NonParallelSampler sampler = makeSampler();
             List<SimulationResult> simRes = sampler.getResults();
             for (SimulationResult simr : simRes) {
                 i++;
@@ -174,9 +175,9 @@ public class MontecarloSimulation {
         return results;
     }
 
-    private Sampler makeSampler() throws ValidationException {
+    private NonParallelSampler makeSampler() throws ValidationException {
         List<Spec> specs = SamlAstHelper.collectAllOfType(samlSystem.getAst(), Spec.class);
-        return new Sampler(samlSystem, simulationLength, pathLength, specs, confidenceQuality, logPaths);
+        return new NonParallelSampler(samlSystem, simulationLength, pathLength, specs, confidenceQuality, logPaths);
     }
 
     /**

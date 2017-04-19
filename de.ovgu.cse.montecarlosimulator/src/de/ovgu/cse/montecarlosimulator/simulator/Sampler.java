@@ -4,9 +4,7 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
-import java.util.stream.DoubleStream;
 import java.util.stream.IntStream;
-import java.util.stream.LongStream;
 
 import de.ovgu.cse.montecarlosimulator.calculation.Calculator;
 import de.ovgu.cse.montecarlosimulator.calculation.Path;

@@ -3,19 +3,19 @@ component main
 		component CC
 			wbExState: [0..6] init 0;
 
-			wbExState = 0 -> 0.99:(wbExState' = 1) + 0.01:(wbExState' = 1);
-			wbExState = 1 -> 0.02:(wbExState' = 1) + 0.98:(wbExState' = 6);
-			wbExState = 2 -> 0.02:(wbExState' = 2) + 0.98:(wbExState' = 5);
-			wbExState = 3 -> 0.02:(wbExState' = 3) + 0.98:(wbExState' = 4);
-			wbExState = 4 -> 0.02:(wbExState' = 4) + 0.98:(wbExState' = 3);
-			wbExState = 5 -> 0.02:(wbExState' = 5) + 0.98:(wbExState' = 2);
-			wbExState = 6 -> 0.02:(wbExState' = 6) + 0.98:(wbExState' = 1);
+			wbExState = 0 -> 0.965:(wbExState' = 1) + 0.035:(wbExState' = 1);
+			wbExState = 1 -> 0.03:(wbExState' = 1) + 0.97:(wbExState' = 6);
+			wbExState = 2 -> 0.04:(wbExState' = 2) + 0.96:(wbExState' = 5);
+			wbExState = 3 -> 0.05:(wbExState' = 3) + 0.95:(wbExState' = 4);
+			wbExState = 4 -> 0.06:(wbExState' = 4) + 0.94:(wbExState' = 3);
+			wbExState = 5 -> 0.07:(wbExState' = 5) + 0.93:(wbExState' = 2);
+			wbExState = 6 -> 0.08:(wbExState' = 6) + 0.92:(wbExState' = 1);
 		endcomponent
 		
 		wbExState: [0..1] init 0;
 
-		wbExState = 0 -> 0.99:(wbExState' = 1) + 0.01:(wbExState' = 1);
-		wbExState = 1 -> 0.02:(wbExState' = 1) + 0.98:(wbExState' = 1);
+		wbExState = 0 -> 0.995:(wbExState' = 1) + 0.005:(wbExState' = 1);
+		wbExState = 1 -> 0.015:(wbExState' = 1) + 0.985:(wbExState' = 1);
 	endcomponent
 	component CA
 		wbExState: [0..6] init 0;

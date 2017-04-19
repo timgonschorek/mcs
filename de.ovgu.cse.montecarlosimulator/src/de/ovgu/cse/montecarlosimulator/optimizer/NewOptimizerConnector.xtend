@@ -8,7 +8,7 @@ import de.ovgu.cse.vecs.saml.exceptions.simulator.HazardNotReachableException
 import de.ovgu.cse.vecs.saml.external.modelchecking.smv.nusmv.structure.NuSMVCounterExample
 import de.ovgu.cse.vecs.saml.helper.SamlLogger
 import de.ovgu.cse.vecs.saml.saml.ProbabilisticAssignment
-import de.ovgu.cse.vecs.saml.simulator.decision.ProbAssignmentCalculator
+import de.ovgu.cse.vecs.saml.simulator.ProbAssignmentCalculator
 import java.math.BigDecimal
 import java.util.ArrayList
 import java.util.HashMap

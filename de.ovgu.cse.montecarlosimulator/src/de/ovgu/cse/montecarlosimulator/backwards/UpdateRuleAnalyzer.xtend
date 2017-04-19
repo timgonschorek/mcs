@@ -90,7 +90,7 @@ class UpdateRuleAnalyzer {
 						assertTerm(updateTerm)
 						val res = checkSat
 						if (res == LBool.SAT) {
-							resultList +=pAssign
+							resultList += pAssign
 						}
 						pop(1)
 
