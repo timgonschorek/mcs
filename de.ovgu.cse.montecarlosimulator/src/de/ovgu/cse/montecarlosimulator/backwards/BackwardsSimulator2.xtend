@@ -58,11 +58,25 @@ class BackwardsSimulator2 {
 		creator.s.push(1)
 		
 		val analyzer = new UpdateRuleAnalyzer(creator.s, creator)
-		analyzer.calculateApplicableTransitionMultiMapForCurrentStep(ast)
+		
 		var Collection<ProbabilisticAssignment> applicableAssignments = new HashSet
 		val Map<Declaration, Integer> currentState = new HashMap
 		for (var step = 0; step < k; step++) {
-
+			creator.s.push(1)
+			if (step == 0) {
+				creator.s.assertTerm(spec)
+			} else {
+				
+			}
+			var applicableTransitions = analyzer.calculateApplicableProbAssignsMultiMapForCurrentStep(ast)
+			
+			//select transition and probassign for every component
+			
+			applicableTransitions.asMap.forEach[component, updates|
+				
+			]
+			
+			creator.s.pop(1)
 		}
 		
 		creator.s.pop(1)

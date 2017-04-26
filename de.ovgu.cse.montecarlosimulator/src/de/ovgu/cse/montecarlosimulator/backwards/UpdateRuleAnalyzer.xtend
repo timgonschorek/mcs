@@ -53,6 +53,33 @@ class UpdateRuleAnalyzer {
 		applicableRules
 	}
 
+	def Multimap<Component, Pair<Update, ProbabilisticAssignment>> calculateApplicableProbAssignsMultiMapForCurrentStep(
+		StateMachine ast) {
+		val Multimap<Component, Pair<Update, ProbabilisticAssignment>> applicableRules = ArrayListMultimap.create
+		var components = SamlAstHelper.collectAllOfType(ast, Component)
+
+		components.forEach [ component |
+			val c = component
+			c.content.update.forEach [ u |
+
+				SamlAstHelper.collectAllOfType(u, ProbabilisticAssignment).forEach [ probAssign |
+					push(1)
+					val pAssignTerm = createTerm(u, probAssign)
+					assertTerm(pAssignTerm)
+					val res = checkSat
+					if (res == LBool.SAT) {
+						applicableRules.put(c, Pair.of(u, probAssign))
+					}
+					pop(1)
+				]
+			]
+			if (applicableRules.get(c).empty) {
+				new IllegalStateException
+			}
+		]
+		applicableRules
+	}
+
 	def Collection<Collection<Update>> collectApplicableUpdateRules(StateMachine ast) {
 		val Multimap<Component, Update> applicableRules = calculateApplicableTransitionMultiMapForCurrentStep(ast)
 
