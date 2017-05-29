@@ -45,15 +45,15 @@ public class Sampler {
         this.logPaths = logPaths;
     }
 
-    public List<SimulationResult> getResults() {
+    public List<SimulationResult> getResults(int hazards) {
         List<SimulationResult> results = new ArrayList<>();
         for (Spec spec : specs) {
-            results.add(this.getResult(spec));
+            results.add(this.getResult(spec, hazards));
         }
         return results;
     }
 
-    private SimulationResult getResult(Spec spec) {
+    private SimulationResult getResult(Spec spec, int hazards) {
         if (spec.getContent() instanceof Or) {
             Or or = (Or) spec.getContent();
             spec.setContent(or.getLeft());
@@ -82,7 +82,7 @@ public class Sampler {
         });
         
         SimulationResult result = new SimulationResult(calc.getExpectedValue(), calc.getConfidenceInterval(),
-                paths.size(), calc.getVariance());
+                paths.size(), calc.getVariance(), hazards);
         try {
             calc.stop();
         } catch (AlreadyStoppedException e) {

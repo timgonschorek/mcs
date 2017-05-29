@@ -67,12 +67,12 @@ public class ImportanceSamplingTransitionOptimizer {
     private int maxiter = 200; // Maximal number of iterations which are done,
                                // if no other stop criteria occur
 
-    private double epsL = 1e-6; // minimal distance from the middle point in
+    private double epsL = 1e-15; // minimal distance from the middle point in
                                 // minimum-bracketing from 0 or 1
-    private double epsF = 1e-30; // minimal allowed square of the modified
+    private double epsF = 1e-100; // minimal allowed square of the modified
                                  // gradient dF
-    private double epsG = 1e-10; // minimal length in the golden section search
-    private double epsP = 1e-15; // minimal allowed difference from 1.0 from a
+    private double epsG = 1e-15; // minimal length in the golden section search
+    private double epsP = 1e-8; // minimal allowed difference from 1.0 from a
                                  // sum of probabilities in a distribution
                                  // hint: double has machine precision 15
                                  // digits (52 bits in the mantissa)

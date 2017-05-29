@@ -13,9 +13,8 @@ import org.hamcrest.Matcher
 class WhiteboardRunsw {
 	@Test
 	public def testResultsSize() {
-		val ffbPath = "testresources/whiteboard.saml";
-		val mcs = new MontecarloSimulation.Builder(ffbPath).setSimulationLength(500).setHazardFile(
-			new File("testresources/wb.hazard")).setPathLogging(false).setPathLength(200).build();
+		val ffbPath = "testresources/whiteboard_original.saml";
+		val mcs = new MontecarloSimulation.Builder(ffbPath).setSimulationLength(500).setPathLogging(false).setPathLength(200).build();
 		val result = mcs.run();
 
 		println(result.get(0))

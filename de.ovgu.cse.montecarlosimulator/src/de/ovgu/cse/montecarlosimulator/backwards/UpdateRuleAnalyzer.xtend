@@ -63,14 +63,17 @@ class UpdateRuleAnalyzer {
 			c.content.update.forEach [ u |
 
 				SamlAstHelper.collectAllOfType(u, ProbabilisticAssignment).forEach [ probAssign |
-					push(1)
-					val pAssignTerm = createTerm(u, probAssign)
-					assertTerm(pAssignTerm)
-					val res = checkSat
-					if (res == LBool.SAT) {
-						applicableRules.put(c, Pair.of(u, probAssign))
+					if (!SamlAstHelper.findParentOfType(probAssign, ProbabilisticAssignment).isPresent) {
+						push(1)
+						val pAssignTerm = createTerm(u, probAssign)
+						assertTerm(pAssignTerm)
+						val res = checkSat
+						if (res == LBool.SAT) {
+							applicableRules.put(c, Pair.of(u, probAssign))
+						}
+						pop(1)
 					}
-					pop(1)
+
 				]
 			]
 			if (applicableRules.get(c).empty) {

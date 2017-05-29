@@ -5,6 +5,7 @@ import java.io.IOException;
 import java.lang.reflect.InvocationTargetException;
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -44,7 +45,7 @@ public class MontecarloSimulation {
     private SamlSystem samlSystem;
     private final int simulationLength;
     private final int pathLength;
-    private final int maxHazardPathAmount;
+    private int maxHazardPathAmount;
     private final BigDecimal confidenceQuality;
     private final boolean generatedProbRun;
     private final boolean logPaths;
@@ -80,7 +81,6 @@ public class MontecarloSimulation {
         this.samlSystem = SamlFileImportHelper.getSamlSystemFromFile(filePath);
         this.simulationLength = simulationLength;
         this.pathLength = pathLength;
-        this.maxHazardPathAmount = maxHazardPathAmount;
         this.generatedProbRun = adjustedRun;
         this.confidenceQuality = confidenceQuality;
         this.logPaths = logPaths;
@@ -89,6 +89,7 @@ public class MontecarloSimulation {
         this.generatePath = path;
         this.counterexamples = counterexamples;
         this.configPath = configPath;
+        this.maxHazardPathAmount = maxHazardPathAmount;
 
         samlSystem = SimulatorUtils.prepareSamlSystem(samlSystem);
 
@@ -132,7 +133,7 @@ public class MontecarloSimulation {
             connector = OptimizerConnector.create(samlSystem)
                     .withCounterexamples(counterExamples);
         } else {
-
+        	maxHazardPathAmount = hazards.size();
             connector = OptimizerConnector.create(samlSystem)
                     .withUnparsedPT(hazards);
         }
@@ -144,8 +145,8 @@ public class MontecarloSimulation {
         if (generatedProbRun) {
             return generateRun();
         } else {
-            NonParallelSampler sampler = makeSampler();
-            return sampler.getResults();
+        	Sampler sampler = makeSampler();
+            return sampler.getResults(maxHazardPathAmount);
         }
     }
 
@@ -163,8 +164,8 @@ public class MontecarloSimulation {
         int i = 0;
         for (BigDecimal[] probs : result.getProbabilities()) {
             reviseAST(ex.getProbAssignToIndex(), probs);
-            NonParallelSampler sampler = makeSampler();
-            List<SimulationResult> simRes = sampler.getResults();
+            Sampler sampler = makeSampler();
+            List<SimulationResult> simRes = sampler.getResults(this.hazards.size());
             for (SimulationResult simr : simRes) {
                 i++;
                 SamlLogger.SIMULATOR.info(simr + System.lineSeparator() + "result nr: " + i);
@@ -175,9 +176,9 @@ public class MontecarloSimulation {
         return results;
     }
 
-    private NonParallelSampler makeSampler() throws ValidationException {
+    private Sampler makeSampler() throws ValidationException {
         List<Spec> specs = SamlAstHelper.collectAllOfType(samlSystem.getAst(), Spec.class);
-        return new NonParallelSampler(samlSystem, simulationLength, pathLength, specs, confidenceQuality, logPaths);
+        return new Sampler(samlSystem, simulationLength, pathLength, specs, confidenceQuality, logPaths);
     }
 
     /**

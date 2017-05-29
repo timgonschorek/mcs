@@ -1,255 +1,454 @@
 component main
-// car behaviour
-	constant double p_break_begin := 1.38888889E-5; // 50 times per hour
-	constant double p_break_ends := 1.38888889E-5; // 50 times per hour
-	constant double p_crash := 1.38888889E-10; // 1/1000 times per hour
-	constant double p_crash_breaking := 1.38888889E-10; // 1/500  times per hour
-// sensors
-	constant double p_mechSensor_defect := 2.77777778E-13; // EN ISO 13849-1 c
-	constant double p_mechSensor_wrong := 2.77777778E-13; // EN ISO 13849-1 c
-	constant double p_magSensor_defect := 2.77777778E-13; // EN ISO 13849-1 c
-	constant double p_magSensor_wrong := 2.77777778E-13; // EN ISO 13849-1 c
-//crash detection
-	constant int detection_interval := 5;
-	constant int sensorTrash := 4;
-	constant double p_detectorA_wrong := 2.77777778E-13; // EN ISO 13849-1 c
-	constant double p_detectorB_wrong := 2.77777778E-13; // EN ISO 13849-1 c
-	constant double p_detectionMonitor_wrong := 2.77777778E-13; // EN ISO 13849-1 c
-//airbag
-	constant double p_airbag_defect := 2.77777778E-12; // EN ISO 13849-1 e
-	constant double p_airbag_selfIgnition := 2.77777778E-12; // EN ISO 13849-1 e
-//------------
-// Observer for false pos
-//------------
-	component airbag_observe
-		airbag_observe_state: [0 .. 16] init 0; // 1..4 zaehlen bis Airbag aufgeblasen, 15 Fehler, 16 safe
-		main.crash.state = 0 & airbag_observe_state = 0 -> choice: (1: (airbag_observe_state' = 0)); // kein crash -> bleib
-		main.crash.state = 1 & airbag_observe_state = 0 -> choice: (1: (airbag_observe_state' = 1)); // beginne zu zaehlen wenn crash
-		main.airbag.state = 0 & airbag_observe_state > 0 & airbag_observe_state < 15 // kein Airbag -> weiterzaehlen
-		-> choice: (1: (airbag_observe_state' = airbag_observe_state + 1));
+/////////////////////
+// Konstanten
+/////////////////////
+	constant int LaengeStrecke := 20; // -> jede Zone = LaengeStrecke/2
+//Summe Wahrscheinlichkeiten < 1, da Stehenbleiben sonst nicht m?glich
+//constant int speed1 := 1;
+//constant double p_speed1 := 0.25;
+//constant int speed2 := 2;
+//constant double p_speed2 := 0.5;
+//constant int speed3 := 3;
+//constant double p_speed3 := 0.25;
+//constant int speed4 := 4;
+//constant double p_speed4 := 0.0;
+//constant int speed5 := 5;
+//constant double p_speed5 := 0.0;
+//constant double p_stop := 0;  //1 - p_speed1 - p_speed2 - p_speed3 - p_speed4 - p_speed5;
+	constant int speed1 := 1;
+	constant double p_speed1 := 0.25;
+	constant int speed2 := 2;
+	constant double p_speed2 := 0.40;
+	constant int speed3 := 3;
+	constant double p_speed3 := 0.25;
+	constant int speed4 := 4;
+	constant double p_speed4 := 0.004;
+	constant int speed5 := 5;
+	constant double p_speed5 := 0.004;
 
-		main.airbag.state = 1 & airbag_observe_state > 0 & airbag_observe_state < 15 // Airbag da -> safe state
-		-> choice: (1: (airbag_observe_state' = 16));
+	constant double p_stop := 1 - p_speed1 - p_speed2 - p_speed3 - p_speed4 - p_speed5;
 
-		airbag_observe_state = 15 -> choice: (1: (airbag_observe_state' = airbag_observe_state)); // Fehlerstate
-		airbag_observe_state = 16 -> choice: (1: (airbag_observe_state' = airbag_observe_state)); // safe state
+// Timer = 3 * Durchschnittsdauer f?r Zone. (1 - p_stop), da sonst stehenbleiben f?r Durchschnitt vernachl?ssigt
+// Timer in Realit?t 30 Minuten -> Zonendurschnitt 10 Minuten
+	constant int LaengeTimer := 18; //3 * ceil(( (LaengeStrecke / 2) / ( (speed1 * p_speed1 + speed2 * p_speed2 + speed3 * p_speed3 + speed4 * p_speed4 + speed5 * p_speed5))))
+//constant int LaengeTimer := 15;
+//#define LaengeTimer 15
+	constant double sekundenProStep := 100; //(30 * 60 / LaengeTimer)
+// ca. 70.000 Fahrzeuge pro Tag (~ 0.810185185 pro Sekunde)
+	constant double fahrzeugeProSekunde := 0.810185185185187; // (70000 / 24 / 60 / 60)
+// Annahme: jedes 5. Fahrzeug hohes Fahrzeug. jedes 100. hohe Fahrzeug ist OHV
+	constant double fahrzeugIstHoch := 0.2;
+	constant double hohesFahrzeugIstUeberhoch := 0.01;
+
+	constant double p_auftauchenOHV := 0.0810185185185187; //0.5 * sekundenProStep * fahrzeugeProSekunde * fahrzeugIstHoch * hohesFahrzeugIstUeberhoch
+	constant double p_linkeSpurBeiN := 0.01;
+	constant double p_spurwechselZone2 := 0.001;
+
+/////////////////////
+// Fehler-Konstanten
+/////////////////////
+// Lichtschranken ca. 700 Fehlalarme pro Jahr ( ~ 0.000022197 pro Sekunde)
+	constant double fehldetektionenProSekunde := 2.21968543886352e-05; //(700 / 365 / 24 / 60 / 6)
+	constant double p_FehlerProStep := 0.00221968543886352; //sekundenProStep * fehldetektionenProSekunde
+	constant double p_fehldetektionV := 0.00221968543886352; //p_FehlerProStep
+	constant double p_fehldetektionN := 0.00221968543886352; //p_fehldetektionV;
+
+	constant double p_misdetektionODMWna := 0.00221968543886352; //p_FehlerProStep
+	constant double p_misdetektionODleft := 0.00221968543886352; //p_misdetektionODMWna
+	constant double p_misdetektionODright := 0.00221968543886352; //p_misdetektionODMWna
+	constant double p_fehldetektionODMWna := 0.00221968543886352; //p_FehlerProStep
+	constant double p_fehldetektionODleft := 0.00221968543886352; //p_fehldetektionODMWna
+	constant double p_fehldetektionODright := 0.00221968543886352; //p_fehldetektionODMWna
+	constant double p_hohesFahrzeugBeiODleftKeinOHV := 0.160416666666667; //(1 - hohesFahrzeugIstUeberhoch) * sekundenProStep * fahrzeugeProSekunde * fahrzeugIstHoch * p_linkeSpurBeiN
+	constant double p_hohesFahrzeugBeiODrightKeinOHV := 0.8395833333333333; //15.88125;	//(1 - hohesFahrzeugIstUeberhoch) * sekundenProStep * fahrzeugeProSekunde * fahrzeugIstHoch * (1 - p_linkeSpurBeiN);
+	constant double p_hohesFahrzeugBeiODMWnaKeinOHV := 0.01588125; //p_hohesFahrzeugBeiODrightKeinOHV * p_spurwechselZone2
+/////////////////////
+// Lichtschranken
+/////////////////////
+	formula bool etV := (ohv1.OHV1 = 0 | ohv2.OHV2 = 0 | fehldetektionV.FehldetektionV = 1); //names in SAML can't begin with '_', added "et" 
+	formula bool et_N := (ohv1.OHV1atN = 1 | ohv2.OHV2atN = 1 | fehldetektionN.FehldetektionN = 1);
+
+/////////////////////
+// MW-Sensoren
+/////////////////////
+	formula bool et_ODright :=
+	(fehldetektionODright.FehldetektionODright = 1 | hODright.HODright = 1 | (ohv1.OHV1atN = 1 & ohv1.OHV1leftright = 2) | (ohv2.OHV2atN = 1 & ohv2.OHV2leftright = 2)) & !(misdetektionODright.MisdetektionODright = 1);
+
+	formula bool et_ODleft :=
+	(fehldetektionODleft.FehldetektionODleft = 1 | hODleft.HODleft = 1 | (ohv1.OHV1atN = 1 & ohv1.OHV1leftright = 1) | (ohv2.OHV2atN = 1 & ohv2.OHV2leftright = 1)) & !(misdetektionODleft.MisdetektionODleft = 1);
+
+	formula bool et_ODMWna :=
+	(fehldetektionODMWna.FehldetektionODMWna = 1 | hODMWna.HODMWna = 1 | ohv1.OHV1atEnd = 1 | ohv2.OHV2atEnd = 1) & !(misdetektionODMWna.MisdetektionODMWna = 1);
+
+/////////////////////
+// Kontrollpunkte
+/////////////////////
+	formula bool et_StopSensorMWna := (co_post.CO_post = 1 & et_ODMWna);
+
+	formula bool et_StopSensorN := (et_N & co_pre.CO_pre > 0 & !(et_ODright & !(et_ODleft)));
+
+/////////////////////
+// Lichtschranken Status
+/////////////////////
+	component co_pre
+// CO_pre : 0..3;
+		CO_pre: [0 .. 3] init 0;
+//  init(CO_pre) := 0;
+//  next(CO_pre) := case { (Ti1 = alarm & V)  : 1; 
+//                         (Ti1 = alarm & !V) : 0;
+//                   et_V                  : case { N & CO_pre > 0    : CO_pre;
+//                                             CO_pre = 3        : CO_pre;
+//                                             1             : CO_pre + 1;
+//                                        };
+//                   N & CO_pre > 0         : CO_pre - 1;
+//                   1                  : CO_pre;
+//               };
+		(main.ti1.Ti1 = 0 & main.etV) -> (CO_pre' = 1);
+		(main.ti1.Ti1 = 0 & !main.etV) -> (CO_pre' = 0);
+		// / case V
+		(main.etV & !main.ti1.Ti1 = 0) & (main.et_N & CO_pre > 0) -> (CO_pre' = CO_pre);
+		(main.etV & !main.ti1.Ti1 = 0) & (!main.et_N & CO_pre = 3) -> (CO_pre' = CO_pre);
+		(main.etV & !main.ti1.Ti1 = 0) & !((main.et_N & CO_pre > 0) | (!main.et_N & CO_pre = 3)) -> (CO_pre' = CO_pre + 1);
+		// / End case !et_V 
+		(main.et_N & CO_pre > 0) & !((main.ti1.Ti1 = 0 & main.etV) | (main.ti1.Ti1 = 0 & !main.etV) | (main.etV & !main.ti1.Ti1 = 0)) ->
+			(CO_pre' = CO_pre - 1);
+		!((main.ti1.Ti1 = 0 & main.etV) | (main.ti1.Ti1 = 0 & !main.etV) | (main.etV & !main.ti1.Ti1 = 0) | (main.et_N & CO_pre > 0)) ->
+			(CO_pre' = CO_pre);
 	endcomponent
 
-//--------------------------------------------------------------------------------------------
-//car model
-//--------------------------------------------------------------------------------------------
-	component drive
-		state: [0 .. 1] init 1;
-		main.break.state = 0 & main.crash.state = 0 -> (state' = 1);
-		main.break.state = 1 | main.crash.state = 1 -> (state' = 0);
+	component co_post
+		CO_post: [0 .. 2] init 0;
+// Es gilt: inactive = 0, active = 1, stop = 2
+//	init(CO_post) := inactive;
+// 	 next(CO_post) := case { CO_post = stop | et_StopSensorMWna | et_StopSensorN : stop;
+// 	                  (N & CO_pre > 0)                             : active;                   
+//  	                 Ti2 = alarm                              : inactive;
+//  	                 1                                        : CO_post;
+//        	      };
+		(CO_post = 2 | main.et_StopSensorMWna | main.et_StopSensorN) -> (CO_post' = 2);
+		(main.et_N & main.co_pre.CO_pre > 0) & !(CO_post = 2 | main.et_StopSensorMWna | main.et_StopSensorN) -> (CO_post' = 1);
+		(main.ti2.Ti2 = 0) & !((CO_post = 2 | main.et_StopSensorMWna | main.et_StopSensorN) | (main.et_N & main.co_pre.CO_pre > 0)) ->
+			(CO_post' = 0);
+		!((CO_post = 2 | main.et_StopSensorMWna | main.et_StopSensorN) | (main.et_N & main.co_pre.CO_pre > 0) | (main.ti2.Ti2 = 0)) ->
+			(CO_post' = CO_post); // Zeile in fr?heren Versionen falsch!
 	endcomponent
 
-	component break // strong breaking
-		state: [0 .. 1] init 0;
-		main.drive.state = 0 & state = 0 -> (state' = 0);
-		main.drive.state = 1 & state = 0 -> main.p_break_begin: (state' = 1) + 1 - main.p_break_begin: (state' = 0);
-		main.break.state = 1 -> main.p_break_ends: (state' = 0) + (1 - main.p_break_ends): (state' = 1);
+/////////////////////
+// Simulation ?berhohe Fahrzeuge
+/////////////////////
+	component ohv1
+		OHV1: [-2 .. 24] init -1; //(LaengeStrecke + speed5 - 1)]
+// OHV1leftright speichert, ob OHV auf linker (=1) oder rechter (=2) Spur N passiert. N?tig f?r Spurwechselbedingung
+		OHV1leftright: [0 .. 2] init 0;
+// OHV1atN 0 = noch nicht da, 1 = detected, -1 = wieder weg
+		OHV1atN: [-1 .. 1] init 0;
+// OHV1atEnd 0 = noch nicht da, 1 = kleiner Tunnel, 2 = gro?er Tunnel
+		OHV1atEnd: [0 .. 2] init 0;
+		(OHV1atEnd = 0) & (OHV1 = -1) -> main.p_auftauchenOHV: (OHV1' = 0) & (OHV1atN' = OHV1atN)
+			& (OHV1leftright' = OHV1leftright) & (OHV1atEnd' = OHV1atEnd) + (1 - main.p_auftauchenOHV): (OHV1' = -1)
+			& (OHV1atN' = OHV1atN) & (OHV1leftright' = OHV1leftright) & (OHV1atEnd' = OHV1atEnd);
+
+// Fortbewegung in Zone 1
+		(OHV1atEnd = 0) & ((OHV1 < 10) & !(OHV1 <= -1)) -> main.p_stop: (OHV1' = OHV1) & (OHV1atN' = OHV1atN)
+			& (OHV1leftright' = OHV1leftright) & (OHV1atEnd' = OHV1atEnd) + main.p_speed1: (OHV1' = OHV1 + main.speed1)
+			& (OHV1atN' = OHV1atN) & (OHV1leftright' = OHV1leftright) & (OHV1atEnd' = OHV1atEnd)
+			+ main.p_speed2: (OHV1' = OHV1 + main.speed2) & (OHV1atN' = OHV1atN) & (OHV1leftright' = OHV1leftright)
+				& (OHV1atEnd' = OHV1atEnd) + main.p_speed3: (OHV1' = OHV1 + main.speed3) & (OHV1atN' = OHV1atN)
+				& (OHV1leftright' = OHV1leftright) & (OHV1atEnd' = OHV1atEnd) + main.p_speed4: (OHV1' = OHV1 + main.speed4)
+				& (OHV1atN' = OHV1atN) & (OHV1leftright' = OHV1leftright) & (OHV1atEnd' = OHV1atEnd)
+			+ main.p_speed5: (OHV1' = OHV1 + main.speed5) & (OHV1atN' = OHV1atN) & (OHV1leftright' = OHV1leftright)
+				& (OHV1atEnd' = OHV1atEnd);
+
+// Passieren von N
+		(OHV1atEnd = 0) & ((OHV1 < main.LaengeStrecke) & OHV1atN = 0 & !(OHV1 < 10)) -> main.p_stop: (OHV1' = OHV1)
+			& (OHV1atN' = OHV1atN) & (OHV1leftright' = OHV1leftright) & (OHV1atEnd' = OHV1atEnd)
+			+ (main.p_speed1 * main.p_linkeSpurBeiN): (OHV1' = OHV1 + main.speed1) & (OHV1atN' = 1) & (OHV1leftright' = 1)
+				& (OHV1atEnd' = OHV1atEnd) + (main.p_speed1 * (1 - main.p_linkeSpurBeiN)): (OHV1' = OHV1 + main.speed1)
+				& (OHV1atN' = 1) & (OHV1leftright' = 2) & (OHV1atEnd' = OHV1atEnd)
+			+ (main.p_speed2 * main.p_linkeSpurBeiN): (OHV1' = OHV1 + main.speed2) & (OHV1atN' = 1) & (OHV1leftright' = 1)
+				& (OHV1atEnd' = OHV1atEnd) + (main.p_speed2 * (1 - main.p_linkeSpurBeiN)): (OHV1' = OHV1 + main.speed2)
+				& (OHV1atN' = 1) & (OHV1leftright' = 2) & (OHV1atEnd' = OHV1atEnd)
+			+ (main.p_speed3 * main.p_linkeSpurBeiN): (OHV1' = OHV1 + main.speed3) & (OHV1atN' = 1) & (OHV1leftright' = 1)
+				& (OHV1atEnd' = OHV1atEnd) + (main.p_speed3 * (1 - main.p_linkeSpurBeiN)): (OHV1' = OHV1 + main.speed3)
+				& (OHV1atN' = 1) & (OHV1leftright' = 2) & (OHV1atEnd' = OHV1atEnd)
+			+ (main.p_speed4 * main.p_linkeSpurBeiN): (OHV1' = OHV1 + main.speed4) & (OHV1atN' = 1) & (OHV1leftright' = 1)
+				& (OHV1atEnd' = OHV1atEnd) + (main.p_speed4 * (1 - main.p_linkeSpurBeiN)): (OHV1' = OHV1 + main.speed4)
+				& (OHV1atN' = 1) & (OHV1leftright' = 2) & (OHV1atEnd' = OHV1atEnd)
+			+ (main.p_speed5 * main.p_linkeSpurBeiN): (OHV1' = OHV1 + main.speed5) & (OHV1atN' = 1) & (OHV1leftright' = 1)
+				& (OHV1atEnd' = OHV1atEnd) + (main.p_speed5 * (1 - main.p_linkeSpurBeiN)): (OHV1' = OHV1 + main.speed5)
+				& (OHV1atN' = 1) & (OHV1leftright' = 2) & (OHV1atEnd' = OHV1atEnd);
+
+// Fortbewegung in Zone2
+		(OHV1atEnd = 0) & ((OHV1 < main.LaengeStrecke) & (OHV1atN = 1) & !(OHV1 < 10)) -> main.p_stop: (OHV1' = OHV1)
+			& (OHV1atN' = -1) & (OHV1leftright' = OHV1leftright) & (OHV1atEnd' = OHV1atEnd)
+			+ main.p_speed1: (OHV1' = OHV1 + main.speed1) & (OHV1atN' = -1) & (OHV1leftright' = OHV1leftright)
+				& (OHV1atEnd' = OHV1atEnd) + main.p_speed2: (OHV1' = OHV1 + main.speed2) & (OHV1atN' = -1)
+				& (OHV1leftright' = OHV1leftright) & (OHV1atEnd' = OHV1atEnd) + main.p_speed3: (OHV1' = OHV1 + main.speed3)
+				& (OHV1atN' = -1) & (OHV1leftright' = OHV1leftright) & (OHV1atEnd' = OHV1atEnd)
+			+ main.p_speed4: (OHV1' = OHV1 + main.speed4) & (OHV1atN' = -1) & (OHV1leftright' = OHV1leftright)
+				& (OHV1atEnd' = OHV1atEnd) + main.p_speed5: (OHV1' = OHV1 + main.speed5) & (OHV1atN' = -1)
+				& (OHV1leftright' = OHV1leftright) & (OHV1atEnd' = OHV1atEnd);
+
+		(OHV1atEnd = 0) & ((OHV1 < main.LaengeStrecke) & (OHV1atN = -1) & !(OHV1 < 10)) -> main.p_stop: (OHV1' = OHV1)
+			& (OHV1atN' = 1) & (OHV1leftright' = 2) & (OHV1atEnd' = OHV1atEnd) + main.p_speed1: (OHV1' = OHV1 + main.speed1)
+			& (OHV1atN' = OHV1atN) & (OHV1leftright' = OHV1leftright) & (OHV1atEnd' = OHV1atEnd)
+			+ main.p_speed2: (OHV1' = OHV1 + main.speed2) & (OHV1atN' = OHV1atN) & (OHV1leftright' = OHV1leftright)
+				& (OHV1atEnd' = OHV1atEnd) + main.p_speed3: (OHV1' = OHV1 + main.speed3) & (OHV1atN' = OHV1atN)
+				& (OHV1leftright' = OHV1leftright) & (OHV1atEnd' = OHV1atEnd) + main.p_speed4: (OHV1' = OHV1 + main.speed4)
+				& (OHV1atN' = OHV1atN) & (OHV1leftright' = OHV1leftright) & (OHV1atEnd' = OHV1atEnd)
+			+ main.p_speed5: (OHV1' = OHV1 + main.speed5) & (OHV1atN' = OHV1atN) & (OHV1leftright' = OHV1leftright)
+				& (OHV1atEnd' = OHV1atEnd);
+
+// OHV Endposition abh?ngig von durchfahrener Spur an Position N und ob Spurwechsel oder nicht
+		OHV1 >= main.LaengeStrecke & OHV1atEnd = 0 & OHV1leftright = 2 -> (1 - main.p_spurwechselZone2): (OHV1atEnd' = 2)
+			& (OHV1' = OHV1) & (OHV1atN' = OHV1atN) & (OHV1leftright' = OHV1leftright)
+			+ (main.p_spurwechselZone2): (OHV1atEnd' = 1) & (OHV1' = OHV1) & (OHV1atN' = OHV1atN)
+				& (OHV1leftright' = OHV1leftright);
+
+		OHV1 >= main.LaengeStrecke & OHV1atEnd = 0 & OHV1leftright < 2 -> (1 - main.p_spurwechselZone2): (OHV1atEnd' = 1)
+			& (OHV1' = OHV1) & (OHV1atN' = OHV1atN) & (OHV1leftright' = OHV1leftright)
+			+ (main.p_spurwechselZone2): (OHV1atEnd' = 2) & (OHV1' = OHV1) & (OHV1atN' = OHV1atN)
+				& (OHV1leftright' = OHV1leftright);
+
+// OHV komplett durchgefahren und wieder weg
+		!(OHV1 = -2) & !(OHV1atEnd = 0) -> (OHV1' = -2) & (OHV1atN' = OHV1atN) & (OHV1leftright' = OHV1leftright)
+			& (OHV1atEnd' = OHV1atEnd);
+		(OHV1 = -2) -> (OHV1' = -2) & (OHV1atN' = OHV1atN) & (OHV1leftright' = OHV1leftright)
+			& (OHV1atEnd' = OHV1atEnd);
+
 	endcomponent
 
-	component crash
-		state: [0 .. 1] init 0;
-		state = 0 & main.break.state = 0 -> main.p_crash: (state' = 1) + (1 - main.p_crash): (state' = 0);
-		state = 0 & main.break.state = 1 -> main.p_crash_breaking: (state' = 1)
-			+ 1 - main.p_crash_breaking: (state' = 0);
-		state = 1 -> (state' = 1);
+	component ohv2
+		OHV2: [-2 .. 24] init -1; //(LaengeStrecke + speed5 - 1)
+// OHV2leftright speichert, ob OHV auf linker (=1) oder rechter (=2) Spur N passiert. N?tig f?r Spurwechselbedingung
+		OHV2leftright: [0 .. 2] init 0;
+// OHV2atN 0 = noch nicht da, 1 = detected, -1 = wieder weg
+		OHV2atN: [-1 .. 1] init 0;
+// OHV2atEnd 0 = noch nicht da, 1 = kleiner Tunnel, 2 = gro?er Tunnel
+		OHV2atEnd: [0 .. 2] init 0;
+		(OHV2atEnd = 0) & (OHV2 = -1) -> main.p_auftauchenOHV: (OHV2' = 0) & (OHV2atN' = OHV2atN)
+			& (OHV2leftright' = OHV2leftright) & (OHV2atEnd' = OHV2atEnd) + (1 - main.p_auftauchenOHV): (OHV2' = -1)
+			& (OHV2atN' = OHV2atN) & (OHV2leftright' = OHV2leftright) & (OHV2atEnd' = OHV2atEnd);
+
+// Fortbewegung in Zone 1
+		(OHV2atEnd = 0) & ((OHV2 < 10) & !(OHV2 <= -1)) -> main.p_stop: (OHV2' = OHV2) & (OHV2atN' = OHV2atN)
+			& (OHV2leftright' = OHV2leftright) & (OHV2atEnd' = OHV2atEnd) + main.p_speed1: (OHV2' = OHV2 + main.speed1)
+			& (OHV2atN' = OHV2atN) & (OHV2leftright' = OHV2leftright) & (OHV2atEnd' = OHV2atEnd)
+			+ main.p_speed2: (OHV2' = OHV2 + main.speed2) & (OHV2atN' = OHV2atN) & (OHV2leftright' = OHV2leftright)
+				& (OHV2atEnd' = OHV2atEnd) + main.p_speed3: (OHV2' = OHV2 + main.speed3) & (OHV2atN' = OHV2atN)
+				& (OHV2leftright' = OHV2leftright) & (OHV2atEnd' = OHV2atEnd) + main.p_speed4: (OHV2' = OHV2 + main.speed4)
+				& (OHV2atN' = OHV2atN) & (OHV2leftright' = OHV2leftright) & (OHV2atEnd' = OHV2atEnd)
+			+ main.p_speed5: (OHV2' = OHV2 + main.speed5) & (OHV2atN' = OHV2atN) & (OHV2leftright' = OHV2leftright)
+				& (OHV2atEnd' = OHV2atEnd);
+
+// Passieren von N
+		(OHV2atEnd = 0) & ((OHV2 < main.LaengeStrecke) & OHV2atN = 0 & !(OHV2 < 10)) -> main.p_stop: (OHV2' = OHV2)
+			& (OHV2atN' = OHV2atN) & (OHV2leftright' = OHV2leftright) & (OHV2atEnd' = OHV2atEnd)
+			+ (main.p_speed1 * main.p_linkeSpurBeiN): (OHV2' = OHV2 + main.speed1) & (OHV2atN' = 1) & (OHV2leftright' = 1)
+				& (OHV2atEnd' = OHV2atEnd) + (main.p_speed1 * (1 - main.p_linkeSpurBeiN)): (OHV2' = OHV2 + main.speed1)
+				& (OHV2atN' = 1) & (OHV2leftright' = 2) & (OHV2atEnd' = OHV2atEnd)
+			+ (main.p_speed2 * main.p_linkeSpurBeiN): (OHV2' = OHV2 + main.speed2) & (OHV2atN' = 1) & (OHV2leftright' = 1)
+				& (OHV2atEnd' = OHV2atEnd) + (main.p_speed2 * (1 - main.p_linkeSpurBeiN)): (OHV2' = OHV2 + main.speed2)
+				& (OHV2atN' = 1) & (OHV2leftright' = 2) & (OHV2atEnd' = OHV2atEnd)
+			+ (main.p_speed3 * main.p_linkeSpurBeiN): (OHV2' = OHV2 + main.speed3) & (OHV2atN' = 1) & (OHV2leftright' = 1)
+				& (OHV2atEnd' = OHV2atEnd) + (main.p_speed3 * (1 - main.p_linkeSpurBeiN)): (OHV2' = OHV2 + main.speed3)
+				& (OHV2atN' = 1) & (OHV2leftright' = 2) & (OHV2atEnd' = OHV2atEnd)
+			+ (main.p_speed4 * main.p_linkeSpurBeiN): (OHV2' = OHV2 + main.speed4) & (OHV2atN' = 1) & (OHV2leftright' = 1)
+				& (OHV2atEnd' = OHV2atEnd) + (main.p_speed4 * (1 - main.p_linkeSpurBeiN)): (OHV2' = OHV2 + main.speed4)
+				& (OHV2atN' = 1) & (OHV2leftright' = 2) & (OHV2atEnd' = OHV2atEnd)
+			+ (main.p_speed5 * main.p_linkeSpurBeiN): (OHV2' = OHV2 + main.speed5) & (OHV2atN' = 1) & (OHV2leftright' = 1)
+				& (OHV2atEnd' = OHV2atEnd) + (main.p_speed5 * (1 - main.p_linkeSpurBeiN)): (OHV2' = OHV2 + main.speed5)
+				& (OHV2atN' = 1) & (OHV2leftright' = 2) & (OHV2atEnd' = OHV2atEnd);
+
+// Fortbewegung in Zone2
+		(OHV2atEnd = 0) & ((OHV2 < main.LaengeStrecke) & (OHV2atN = 1) & !(OHV2 < 10)) -> main.p_stop: (OHV2' = OHV2)
+			& (OHV2atN' = -1) & (OHV2leftright' = OHV2leftright) & (OHV2atEnd' = OHV2atEnd)
+			+ main.p_speed1: (OHV2' = OHV2 + main.speed1) & (OHV2atN' = -1) & (OHV2leftright' = OHV2leftright)
+				& (OHV2atEnd' = OHV2atEnd) + main.p_speed2: (OHV2' = OHV2 + main.speed2) & (OHV2atN' = -1)
+				& (OHV2leftright' = OHV2leftright) & (OHV2atEnd' = OHV2atEnd) + main.p_speed3: (OHV2' = OHV2 + main.speed3)
+				& (OHV2atN' = -1) & (OHV2leftright' = OHV2leftright) & (OHV2atEnd' = OHV2atEnd)
+			+ main.p_speed4: (OHV2' = OHV2 + main.speed4) & (OHV2atN' = -1) & (OHV2leftright' = OHV2leftright)
+				& (OHV2atEnd' = OHV2atEnd) + main.p_speed5: (OHV2' = OHV2 + main.speed5) & (OHV2atN' = -1)
+				& (OHV2leftright' = OHV2leftright) & (OHV2atEnd' = OHV2atEnd);
+
+		(OHV2atEnd = 0) & ((OHV2 < main.LaengeStrecke) & (OHV2atN = -1) & !(OHV2 < 10)) -> main.p_stop: (OHV2' = OHV2)
+			& (OHV2atN' = OHV2atN) & (OHV2leftright' = OHV2leftright) & (OHV2atEnd' = OHV2atEnd)
+			+ main.p_speed1: (OHV2' = OHV2 + main.speed1) & (OHV2atN' = OHV2atN) & (OHV2leftright' = OHV2leftright)
+				& (OHV2atEnd' = OHV2atEnd) + main.p_speed2: (OHV2' = OHV2 + main.speed2) & (OHV2atN' = OHV2atN)
+				& (OHV2leftright' = OHV2leftright) & (OHV2atEnd' = OHV2atEnd) + main.p_speed3: (OHV2' = OHV2 + main.speed3)
+				& (OHV2atN' = OHV2atN) & (OHV2leftright' = OHV2leftright) & (OHV2atEnd' = OHV2atEnd)
+			+ main.p_speed4: (OHV2' = OHV2 + main.speed4) & (OHV2atN' = OHV2atN) & (OHV2leftright' = OHV2leftright)
+				& (OHV2atEnd' = OHV2atEnd) + main.p_speed5: (OHV2' = OHV2 + main.speed5) & (OHV2atN' = OHV2atN)
+				& (OHV2leftright' = OHV2leftright) & (OHV2atEnd' = OHV2atEnd);
+
+// OHV Endposition abh?ngig von durchfahrener Spur an Position N und ob Spurwechsel oder nicht
+		OHV2 >= main.LaengeStrecke & OHV2atEnd = 0 & OHV2leftright = 2 -> (1 - main.p_spurwechselZone2): (OHV2atEnd' = 2)
+			& (OHV2' = OHV2) & (OHV2atN' = OHV2atN) & (OHV2leftright' = OHV2leftright)
+			+ (main.p_spurwechselZone2): (OHV2atEnd' = 1) & (OHV2' = OHV2) & (OHV2atN' = OHV2atN)
+				& (OHV2leftright' = OHV2leftright);
+
+		OHV2 >= main.LaengeStrecke & OHV2atEnd = 0 & OHV2leftright < 2 -> (1 - main.p_spurwechselZone2): (OHV2atEnd' = 1)
+			& (OHV2' = OHV2) & (OHV2atN' = OHV2atN) & (OHV2leftright' = OHV2leftright)
+			+ (main.p_spurwechselZone2): (OHV2atEnd' = 2) & (OHV2' = OHV2) & (OHV2atN' = OHV2atN)
+				& (OHV2leftright' = OHV2leftright);
+
+// OHV komplett durchgefahren und wieder weg
+		!(OHV2 = -2) & !(OHV2atEnd = 0) -> (OHV2' = -2) & (OHV2atN' = OHV2atN) & (OHV2leftright' = OHV2leftright)
+			& (OHV2atEnd' = OHV2atEnd);
+		(OHV2 = -2) -> (OHV2' = -2) & (OHV2atN' = OHV2atN) & (OHV2leftright' = OHV2leftright)
+			& (OHV2atEnd' = OHV2atEnd);
 	endcomponent
 
-//--------------------------------------------------------------------------------------------
-// mechanic sensor with errorstates wrong and defect
-//--------------------------------------------------------------------------------------------
-//error states
-	failure error_mechSensor_defect
-		occurs perdemand true probability main.p_mechSensor_defect;
-	endfailure
-
-	failure error_mechSensor_wrong
-		occurs perdemand true probability main.p_mechSensor_wrong;
-		recovers perdemand true probability 1 - main.p_mechSensor_wrong;
-	endfailure
-
-//sensor
-	component mechSensor
-		state: [0 .. 2] init 0; // 0 - no crash, 1 - crash, 2 - no signal
-		// behaviour of sensor if not wrong
-		main.crash.state = 0 & !main.error_mechSensor_wrong & !main.error_mechSensor_defect -> (state' = 0);
-		main.crash.state = 1 & !main.error_mechSensor_wrong & !main.error_mechSensor_defect -> (state' = 1);
-		// behaviour of sensor if wrong
-		main.crash.state = 0 & main.error_mechSensor_wrong & !main.error_mechSensor_defect -> (state' = 1);
-		main.crash.state = 1 & main.error_mechSensor_wrong & !main.error_mechSensor_defect -> (state' = 0);
-		// behaviour of sensor if defect
-		main.error_mechSensor_defect -> (state' = 2);
+/////////////////////
+// Timer
+/////////////////////
+	component ti1
+		Ti1: [-1 .. 18] init -1;
+		main.etV -> (Ti1' = main.LaengeTimer);
+		(Ti1 = -1) & !main.etV -> (Ti1' = -1);
+// n?chste Zeile n?tig, um Fall "beide OHVs wieder weg" abzudecken
+		(main.ohv1.OHV1 = -2 & main.ohv2.OHV2 = -2) & !(main.etV | (Ti1 = -1)) -> (Ti1' = Ti1);
+		!((main.ohv1.OHV1 = -2 & main.ohv2.OHV2 = -2) | (main.etV | (Ti1 = -1))) -> (Ti1' = Ti1 - 1);
 	endcomponent
 
-//--------------------------------------------------------------------------------------------
-// magnetic sensor with errorstates wrong and defect
-//--------------------------------------------------------------------------------------------
-//error states
-	failure error_magSensor_defect
-		occurs perdemand true probability main.p_magSensor_defect;
-	endfailure
-
-	failure error_magSensor_wrong
-		occurs perdemand true probability main.p_magSensor_wrong;
-		recovers perdemand true probability 1 - main.p_magSensor_wrong;
-	endfailure
-
-//sensor
-	component magSensor
-		state: [0 .. 2] init 0; // 0 - no crash, 1 - crash, 2 - no signal
-		// behaviour of sensor if not wrong
-		main.crash.state = 0 & !main.error_magSensor_wrong & !main.error_magSensor_defect -> (state' = 0);
-		main.crash.state = 1 & !main.error_magSensor_wrong & !main.error_magSensor_defect -> (state' = 1);
-		// behaviour of sensor if wrong
-		main.crash.state = 0 & main.error_magSensor_wrong & !main.error_magSensor_defect -> (state' = 1);
-		main.crash.state = 1 & main.error_magSensor_wrong & !main.error_magSensor_defect -> (state' = 0);
-		// behaviour of sensor if defect
-		main.error_magSensor_defect -> (state' = 2);
+	component ti2
+		Ti2: [-1 .. 18] init -1;
+		(main.et_N) & (main.co_pre.CO_pre > 0) -> (Ti2' = main.LaengeTimer);
+		(Ti2 = -1) & !((main.et_N) & (main.co_pre.CO_pre > 0)) -> (Ti2' = -1);
+// n?chste Zeile n?tig, um Fall "beide OHVs wieder weg" abzudecken
+		(main.ohv1.OHV1 = -2 & main.ohv2.OHV2 = -2) & !(((main.et_N) & (main.co_pre.CO_pre > 0)) | (Ti2 = -1)) -> (Ti2' = Ti2);
+		!((main.ohv1.OHV1 = -2 & main.ohv2.OHV2 = -2) | (((main.et_N) & (main.co_pre.CO_pre > 0)) | (Ti2 = -1))) -> (Ti2' = Ti2 - 1);
 	endcomponent
 
-//--------------------------------------------------------------------------------------------
-// sensor validation
-//--------------------------------------------------------------------------------------------
-	component SensorValidator
-		state: [0 .. 1] init 0;
-		main.mechSensor.state = 1 & main.magSensor.state = 1 -> choice: (1: (state' = 1));
-		!(main.mechSensor.state = 1 & main.magSensor.state = 1) -> choice: (1: (state' = 0));
+/////////////////////
+// Fehler durch Overtime
+/////////////////////
+	component overtime11
+		Overtime11: [-1 .. 1] init -1;
+		(main.ti1.Ti1 = 0) & (main.ohv1.OHV1 < 10) & (main.ohv1.OHV1 > 0) -> (Overtime11' = 1);
+		Overtime11 = 1 & !((main.ti1.Ti1 = 0) & (main.ohv1.OHV1 < 10) & (main.ohv1.OHV1 > 0)) -> (Overtime11' = 1);
+		!(Overtime11 = 1 | ((main.ti1.Ti1 = 0) & (main.ohv1.OHV1 < 10) & (main.ohv1.OHV1 > 0))) -> (Overtime11' = 0);
 	endcomponent
 
-	component ValidatorSum
-		counter: [0 .. 6] init 0; // max is calculated by detection_interval+1
-		sum: [0 .. 5] init 0; // max is calculated by detection_interval
-		counter < main.detection_interval & sum < main.detection_interval -> (counter' = counter + 1)
-			& (sum' = sum + main.SensorValidator.state);
-		counter < main.detection_interval & sum >= main.detection_interval -> (counter' = counter + 1) & (sum' = sum);
-		counter >= main.detection_interval -> (counter' = 0)
-			& (sum' = main.SensorValidator.state);
+	component overtime12
+		Overtime12: [-1 .. 1] init -1;
+		(main.ti2.Ti2 = 0) & (main.ohv1.OHV1 < LaengeStrecke) & (main.ohv1.OHV1 > 0) -> (Overtime12' = 1);
+		Overtime12 = 1 & !((main.ti2.Ti2 = 0) & (main.ohv1.OHV1 < LaengeStrecke) & (main.ohv1.OHV1 > 0)) -> (Overtime12' = 1);
+		!(Overtime12 = 1 | ((main.ti2.Ti2 = 0) & (main.ohv1.OHV1 < LaengeStrecke) & (main.ohv1.OHV1 > 0))) -> (Overtime12' = 0);
 	endcomponent
 
-//--------------------------------------------------------------------------------------------
-// crash detection with errorstate wrong
-//--------------------------------------------------------------------------------------------
-//crash detector A
-	failure error_crashDetectionA_wrong
-		occurs perdemand true probability main.p_detectorA_wrong;
-		recovers perdemand true probability 1 - main.p_detectorA_wrong;
-	endfailure
-
-//double detection of crash by checking actual state + majority of last "sensorTrash + 1" states (implemented as 5 with lesser trash)
-	component crashDetectionA
-		state: [0 .. 1] init 0;
-		// behavior of detector if not wrong
-		!main.error_crashDetectionA_wrong & main.SensorValidator.state = 1 & main.ValidatorSum.sum > main.sensorTrash - 1 & main.ValidatorSum.counter = main.detection_interval ->
-			(state' = 1);
-		!main.error_crashDetectionA_wrong & (main.SensorValidator.state = 0 | main.ValidatorSum.sum <= main.sensorTrash - 1 | !main.ValidatorSum.counter = main.detection_interval) ->
-			(state' = 0);
-		// behavior of detector if wrong
-		main.error_crashDetectionA_wrong & main.SensorValidator.state = 1 & main.ValidatorSum.sum > main.sensorTrash - 1 & main.ValidatorSum.counter = main.detection_interval ->
-			(state' = 0);
-		main.error_crashDetectionA_wrong & (main.SensorValidator.state = 0 | main.ValidatorSum.sum <= main.sensorTrash - 1 | !main.ValidatorSum.counter = main.detection_interval) ->
-			(state' = 1);
+	component overtime21 //= overtime11[Overtime11 = Overtime21, OHV1 = OHV2]
+		Overtime21: [-1 .. 1] init -1;
+		(main.ti1.Ti1 = 0) & (main.ohv2.OHV2 < 10) & (main.ohv2.OHV2 > 0) -> (Overtime21' = 1);
+		Overtime21 = 1 & !((main.ti1.Ti1 = 0) & (main.ohv2.OHV2 < 10) & (main.ohv2.OHV2 > 0)) -> (Overtime21' = 1);
+		!(Overtime21 = 1 | ((main.ti1.Ti1 = 0) & (main.ohv2.OHV2 < 10) & (main.ohv2.OHV2 > 0))) -> (Overtime21' = 0);
 	endcomponent
 
-//crash detector B
-	failure error_crashDetectionB_wrong
-		occurs perdemand true probability main.p_detectorB_wrong;
-		recovers perdemand true probability 1 - main.p_detectorB_wrong;
-	endfailure
-
-//double detection of crash by checking actual state + majority of last "sensorTrash" + 1 states (implemented as 5 with lesser trash)
-	component crashDetectionB
-		state: [0 .. 1] init 0;
-		// behaviour of detector if not wrong
-		!main.error_crashDetectionB_wrong & main.SensorValidator.state = 1 & main.ValidatorSum.sum > main.sensorTrash - 1 & main.ValidatorSum.counter = main.detection_interval ->
-			(state' = 1);
-		!main.error_crashDetectionB_wrong & (main.SensorValidator.state = 0 | main.ValidatorSum.sum <= main.sensorTrash - 1 | !main.ValidatorSum.counter = main.detection_interval) ->
-			(state' = 0);
-		// behaviour of detector if wrong
-		main.error_crashDetectionB_wrong & main.SensorValidator.state = 1 & main.ValidatorSum.sum > main.sensorTrash - 1 & main.ValidatorSum.counter = main.detection_interval ->
-			(state' = 0);
-		main.error_crashDetectionB_wrong & (main.SensorValidator.state = 0 | main.ValidatorSum.sum <= main.sensorTrash - 1 | !main.ValidatorSum.counter = main.detection_interval) ->
-			(state' = 1);
+	component overtime22 //= overtime12[Overtime12 = Overtime22, OHV1 = OHV2]
+		Overtime22: [-1 .. 1] init -1;
+		(main.ti2.Ti2 = 0) & (main.ohv2.OHV2 < LaengeStrecke) & (main.ohv2.OHV2 > 0) -> (Overtime22' = 1);
+		Overtime22 = 1 & !((main.ti2.Ti2 = 0) & (main.ohv2.OHV2 < LaengeStrecke) & (main.ohv2.OHV2 > 0)) -> (Overtime22' = 1);
+		!(Overtime22 = 1 | ((main.ti2.Ti2 = 0) & (main.ohv2.OHV2 < LaengeStrecke) & (main.ohv2.OHV2 > 0))) -> (Overtime22' = 0);
 	endcomponent
 
-//detection monitor
-	failure error_crashDetectionMonitor_wrong
-		occurs perdemand true probability main.p_detectionMonitor_wrong;
-		recovers perdemand true probability 1 - main.p_detectionMonitor_wrong;
-	endfailure
-
-//crash detection monitor
-	component crashDetectionMonitor
-		state: [0 .. 1] init 0;
-		// behavior of monitor if not wrong
-		!main.error_crashDetectionMonitor_wrong & main.crashDetectionA.state = 1 & main.crashDetectionB.state = 1 ->
-			(state' = 1);
-		!main.error_crashDetectionMonitor_wrong & !(main.crashDetectionA.state = 1 & main.crashDetectionB.state = 1) ->
-			(state' = 0);
-		// behavior of monitor if wrong
-		main.error_crashDetectionMonitor_wrong & main.crashDetectionA.state = 1 & main.crashDetectionB.state = 1 ->
-			(state' = 0);
-		main.error_crashDetectionMonitor_wrong & !(main.crashDetectionA.state = 1 & main.crashDetectionB.state = 1) ->
-			(state' = 1);
+/////////////////////
+// Fehler bei Lichtschranken
+/////////////////////
+	component fehldetektionV
+		FehldetektionV: [0 .. 1] init 0;
+		!(main.ohv1.OHV1 = -2 & main.ohv2.OHV2 = -2) -> (1 - p_fehldetektionV): (FehldetektionV' = 0)
+			+ (p_fehldetektionV): (FehldetektionV' = 1);
+		(main.ohv1.OHV1 = -2 & main.ohv2.OHV2 = -2) -> (FehldetektionV' = 0);
 	endcomponent
 
-//--------------------------------------------------------------------------------------------
-// airbag with errorstate wrong
-//--------------------------------------------------------------------------------------------
-	component error_airbag_defect // demand persistent
-		state: [-1 .. 1] init -1;
-
-		state < 0 -> main.p_airbag_defect: (state' = 1) + 1 - main.p_airbag_defect: (state' = 0);
-
-		(state = 0 & main.crashDetectionMonitor.state = 0) -> (state' = state);
-		(state = 0 & main.crashDetectionMonitor.state = 1) -> main.p_airbag_defect: (state' = 1)
-			+ 1 - main.p_airbag_defect: (state' = 0);
-		(state = 1) -> (state' = 1);
+	component fehldetektionN //= fehldetektionV[FehldetektionV = FehldetektionN, p_fehldetektionV = p_fehldetektionN]
+		FehldetektionN: [0 .. 1] init 0;
+		!(main.ohv1.OHV1 = -2 & main.ohv2.OHV2 = -2) -> (1 - p_fehldetektionN): (FehldetektionN' = 0)
+			+ (p_fehldetektionN): (FehldetektionN' = 1);
+		(main.ohv1.OHV1 = -2 & main.ohv2.OHV2 = -2) -> (FehldetektionN' = 0);
 	endcomponent
 
-	failure error_airbag_selfIgnition
-		occurs perdemand true probability main.p_airbag_selfIgnition;
-	endfailure
-
-	component airbag
-		state: [0 .. 1] init 0;
-
-		!main.error_airbag_selfIgnition & main.crashDetectionMonitor.state = 1 & main.error_airbag_defect.state < 1 ->
-			(state' = 1);
-		!main.error_airbag_selfIgnition & main.crashDetectionMonitor.state = 1 & main.error_airbag_defect.state = 1 ->
-			(state' = 0);
-		!main.error_airbag_selfIgnition & main.crashDetectionMonitor.state = 0 -> (state' = 0);
-		main.error_airbag_selfIgnition -> (state' = 1);
+/////////////////////
+// Fehler bei ODMWna
+/////////////////////
+	component misdetektionODMWna //= fehldetektionV[FehldetektionV = MisdetektionODMWna, p_fehldetektionV = p_misdetektionODMWna]
+		MisdetektionODMWna: [0 .. 1] init 0;
+		!(main.ohv1.OHV1 = -2 & main.ohv2.OHV2 = -2) -> (1 - p_misdetektionODMWna): (MisdetektionODMWna' = 0)
+			+ (p_misdetektionODMWna): (MisdetektionODMWna' = 1);
+		(main.ohv1.OHV1 = -2 & main.ohv2.OHV2 = -2) -> (MisdetektionODMWna' = 0);
 	endcomponent
 
-//--------------------------------------------------------------------------------------------
+	component fehldetektionODMWna //= fehldetektionV[FehldetektionV = FehldetektionODMWna, p_fehldetektionV = p_fehldetektionODMWna]
+		FehldetektionODMWna: [0 .. 1] init 0;
+		!(main.ohv1.OHV1 = -2 & main.ohv2.OHV2 = -2) -> (1 - p_fehldetektionODMWna): (FehldetektionODMWna' = 0)
+			+ (p_fehldetektionODMWna): (FehldetektionODMWna' = 1);
+		(main.ohv1.OHV1 = -2 & main.ohv2.OHV2 = -2) -> (FehldetektionODMWna' = 0);
+	endcomponent
+
+	component hODMWna //= fehldetektionV[FehldetektionV = HODMWna, p_fehldetektionV = p_hohesFahrzeugBeiODMWnaKeinOHV]
+		HODMWna: [0 .. 1] init 0;
+		!(main.ohv1.OHV1 = -2 & main.ohv2.OHV2 = -2) -> (1 - p_hohesFahrzeugBeiODMWnaKeinOHV): (HODMWna' = 0)
+			+ (p_hohesFahrzeugBeiODMWnaKeinOHV): (HODMWna' = 1);
+		(main.ohv1.OHV1 = -2 & main.ohv2.OHV2 = -2) -> (HODMWna' = 0);
+	endcomponent
+
+/////////////////////
+// Fehler bei ODleft
+/////////////////////
+	component misdetektionODleft //= fehldetektionV[FehldetektionV = MisdetektionODleft, p_fehldetektionV = p_misdetektionODleft]
+		MisdetektionODleft: [0 .. 1] init 0;
+		!(main.ohv1.OHV1 = -2 & main.ohv2.OHV2 = -2) -> (1 - p_misdetektionODleft): (MisdetektionODleft' = 0)
+			+ (p_misdetektionODleft): (MisdetektionODleft' = 1);
+		(main.ohv1.OHV1 = -2 & main.ohv2.OHV2 = -2) -> (MisdetektionODleft' = 0);
+	endcomponent
+
+	component fehldetektionODleft //= fehldetektionV[FehldetektionV = FehldetektionODleft, p_fehldetektionV = p_fehldetektionODleft]
+		FehldetektionODleft: [0 .. 1] init 0;
+		!(main.ohv1.OHV1 = -2 & main.ohv2.OHV2 = -2) -> (1 - p_fehldetektionODleft): (FehldetektionODleft' = 0)
+			+ (p_fehldetektionODleft): (FehldetektionODleft' = 1);
+		(main.ohv1.OHV1 = -2 & main.ohv2.OHV2 = -2) -> (FehldetektionODleft' = 0);
+	endcomponent
+
+	component hODleft //= fehldetektionV[FehldetektionV = HODleft, p_fehldetektionV = p_hohesFahrzeugBeiODleftKeinOHV]
+		HODleft: [0 .. 1] init 0;
+		!(main.ohv1.OHV1 = -2 & main.ohv2.OHV2 = -2) -> (1 - p_hohesFahrzeugBeiODleftKeinOHV): (HODleft' = 0)
+			+ (p_hohesFahrzeugBeiODleftKeinOHV): (HODleft' = 1);
+		(main.ohv1.OHV1 = -2 & main.ohv2.OHV2 = -2) -> (HODleft' = 0);
+	endcomponent
+
+/////////////////////
+// Fehler bei ODright
+/////////////////////
+	component misdetektionODright //= fehldetektionV[FehldetektionV = MisdetektionODright, p_fehldetektionV = p_misdetektionODright]
+		MisdetektionODright: [0 .. 1] init 0;
+		!(main.ohv1.OHV1 = -2 & main.ohv2.OHV2 = -2) -> (1 - p_misdetektionODright): (MisdetektionODright' = 0)
+			+ (p_misdetektionODright): (MisdetektionODright' = 1);
+		(main.ohv1.OHV1 = -2 & main.ohv2.OHV2 = -2) -> (MisdetektionODright' = 0);
+	endcomponent
+
+	component fehldetektionODright // = fehldetektionV[FehldetektionV = FehldetektionODright, p_fehldetektionV = p_fehldetektionODright]
+		FehldetektionODright: [0 .. 1] init 0;
+		!(main.ohv1.OHV1 = -2 & main.ohv2.OHV2 = -2) -> (1 - p_fehldetektionODright): (FehldetektionODright' = 0)
+			+ (p_fehldetektionODright): (FehldetektionODright' = 1);
+		(main.ohv1.OHV1 = -2 & main.ohv2.OHV2 = -2) -> (FehldetektionODright' = 0);
+
+	endcomponent
+
+	component hODright //= fehldetektionV[FehldetektionV = HODright, p_fehldetektionV = p_hohesFahrzeugBeiODrightKeinOHV]
+		HODright: [0 .. 1] init 0;
+		!(main.ohv1.OHV1 = -2 & main.ohv2.OHV2 = -2) -> (1 - p_hohesFahrzeugBeiODrightKeinOHV): (HODright' = 0)
+			+ (p_hohesFahrzeugBeiODrightKeinOHV): (HODright' = 1);
+		(main.ohv1.OHV1 = -2 & main.ohv2.OHV2 = -2) -> (HODright' = 0);
+	endcomponent
+
 endcomponent
 
-formula bool H_false_pos := main.crash.state = 0 & main.airbag.state = 1;
-formula bool H_false_pos_2 := main.crash.state = 1 & main.airbag.state = 1;
-formula bool H_false_pos_3 := main.crash.state = 1 & main.airbag.state = 0;
-formula bool H_false_neg := main.airbag_observe.airbag_observe_state = 15;
-formula bool H_false_neg_2 := main.airbag_observe.airbag_observe_state = 16;
-
-component hazard_component
-	state: [0..1] init 0;
-	
-	state = 0 & main.crash.state = 0 & main.airbag.state = 1 -> state' = 1;
-	state = 0 & !(main.crash.state = 0 & main.airbag.state = 1) -> state' =  0;
-	state = 1 -> state' = 1;
-endcomponent
-
-//Hazard für MC
-SPEC G !(hazard_component.state = 1);
-
-//HAZARD H_false_pos;
-//SPEC !F H_false_pos;
-//SPEC !F H_false_pos_2;
-//SPEC !F H_false_neg;
-//SPEC !F H_false_pos_3;
-//SPEC !F H_false_neg_2;
-//SPEC EF(H_false_neg);
-//SPEC Pmax=?[(true U<=100 H_false_pos)];  
+//--SPEC  AG(G683.CO_POST = 1 -> !(G659.TI2 = -1))
+SPEC G! (main.ohv1.OHV1atEnd = 1);
+//SPEC !F (main.hODright.HODright = 2);
+//SPEC !F (main.co_pre.CO_pre = 3);
+//SPEC !F (main.ohv1.OHV1 = 3);
+//SPEC !F (main.ohv1.OHV1atN = 1);
+//SPEC !F(main.ohv1.OHV1atEnd = 1 | main.ohv1.OHV1atEnd = 1);
+//SPEC Pmax=?[F(main.ohv1.OHV1atEnd = 1 | main.ohv1.OHV1atEnd = 1)];
+//SPEC Pmax=?[((true) U<500 (main.ohv1.OHV1atEnd = 1 | main.ohv1.OHV1atEnd = 1))];

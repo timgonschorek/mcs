@@ -10,7 +10,7 @@ class ElbtunnelRuns {
 	@Test
 	public def testResultsSize() {
 		val elbtunnelPath = ConfigPathHelper.getElbtunnelPath("config.xml");
-		val mcs = new MontecarloSimulation.Builder(elbtunnelPath).setSimulationLength(1000).setPathLogging(false).
+		val mcs = new MontecarloSimulation.Builder(elbtunnelPath).setSimulationLength(10000).setPathLogging(false).
 			setPathLength(50).build();
 		val result = mcs.run();
 

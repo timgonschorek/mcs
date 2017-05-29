@@ -1,20 +1,19 @@
 package de.ovgu.cse.montecarlosimulator.backwards
 
+import com.google.common.collect.ArrayListMultimap
+import com.google.common.collect.Multimap
 import de.ovgu.cse.vecs.saml.helper.SamlAstHelper
 import de.ovgu.cse.vecs.saml.modification.smt.SMTFormulaCreator
+import de.ovgu.cse.vecs.saml.saml.Component
 import de.ovgu.cse.vecs.saml.saml.Declaration
 import de.ovgu.cse.vecs.saml.saml.Next
 import de.ovgu.cse.vecs.saml.saml.ProbabilisticAssignment
 import de.ovgu.cse.vecs.saml.saml.StateMachine
 import de.ovgu.cse.vecs.saml.saml.Update
 import de.uni_freiburg.informatik.ultimate.logic.Term
+import java.util.ArrayList
 import java.util.Collection
-import java.util.HashMap
-import java.util.HashSet
-import java.util.LinkedList
 import java.util.List
-import java.util.Map
-import java.util.stream.IntStream
 import java.util.Random
 
 class BackwardsSimulator2 {
@@ -54,71 +53,49 @@ class BackwardsSimulator2 {
 		analyzer.collectApplicableProbabilisticAssignment(ast)
 	}
 
-	def Collection<ProbabilisticAssignment> doSteps(int k) {
+	def List<List<ProbabilisticAssignment>> doSimulationSteps(int runs, int length) {
+		val List<List<ProbabilisticAssignment>> result = new ArrayList
+		for (var run = 0; run < runs; run++) {
+			result += doSteps(length)
+		}
+		result
+	}
+
+	def List<ProbabilisticAssignment> doSteps(int k) {
 		creator.s.push(1)
-		
+
 		val analyzer = new UpdateRuleAnalyzer(creator.s, creator)
-		
-		var Collection<ProbabilisticAssignment> applicableAssignments = new HashSet
-		val Map<Declaration, Integer> currentState = new HashMap
+
+		val List<ProbabilisticAssignment> applicableAssignments = new ArrayList
+		var Multimap<Component, Pair<Update, ProbabilisticAssignment>> applicableTransitions = ArrayListMultimap.create
 		for (var step = 0; step < k; step++) {
-			creator.s.push(1)
 			if (step == 0) {
+				creator.s.push(1)
 				creator.s.assertTerm(spec)
-			} else {
-				
 			}
-			var applicableTransitions = analyzer.calculateApplicableProbAssignsMultiMapForCurrentStep(ast)
 			
-			//select transition and probassign for every component
+			applicableTransitions = analyzer.calculateApplicableProbAssignsMultiMapForCurrentStep(ast)
+			creator.s.pop(1)
 			
-			applicableTransitions.asMap.forEach[component, updates|
-				
+			creator.s.push(1)
+			applicableTransitions.asMap.forEach [ component, updates |
+				val transition = getRandomObject(updates)
+				val conditionTerm = creator.createTerm(transition.key.condition)
+				creator.s.assertTerm(conditionTerm)
+				applicableAssignments.add(transition.value)
 			]
 			
-			creator.s.pop(1)
 		}
-		
-		creator.s.pop(1)
-		
+
+		creator.s.pop(2)
+
 		return applicableAssignments
 	}
 
-	private def List<List<ProbabilisticAssignment>> doSteps(int i, int k, List<ProbabilisticAssignment> hazard,
-		Collection<Collection<Pair<Update, ProbabilisticAssignment>>> applicableRules) {
-		val analyzer = new UpdateRuleAnalyzer(creator.s, creator)
-		val newHazard = new LinkedList
-
-		if (applicableRules.findFirst[e|e.isEmpty] != null) {
-			newHazard.add(hazard)
-			return newHazard
-		}
-
-		applicableRules.forEach [ entry |
-			creator.s.push(1)
-
-			val List<ProbabilisticAssignment> probAssignHazard = new LinkedList
-			probAssignHazard.addAll(hazard)
-			entry.forEach [ updatePair |
-				val updateTermCondition = creator.createTerm(updatePair.key.condition)
-				creator.s.assertTerm(updateTermCondition)
-				probAssignHazard += updatePair.value
-			]
-
-			if (i == k) {
-				newHazard.add(probAssignHazard)
-				creator.s.pop(1)
-			} else {
-				val newApplicableRules = collectApplicableRules(analyzer)
-				creator.s.pop(1)
-				newHazard += doSteps(i + 1, k, probAssignHazard, newApplicableRules)
-			}
-			val asdasd = newHazard
-			print(asdasd)
-
-		]
-
-		return newHazard;
-
+	def private <T> T getRandomObject(Collection<T> from) {
+		var Random rnd = new Random()
+		var int i = rnd.nextInt(from.size())
+		from.toArray().get(i) as T
 	}
+
 }

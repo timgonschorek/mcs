@@ -9,13 +9,15 @@ public class SimulationResult {
     final ConfidenceInterval confidenceInt;
     final Variance           variance;
     int                      sucessfulPaths;
+    final int hazards;
 
     public SimulationResult(ExpectedValue expectedValue, ConfidenceInterval confidenceInt, int paths,
-            Variance variance) {
+            Variance variance, int hazard) {
         this.expectationValue = expectedValue;
         this.confidenceInt = confidenceInt;
         this.sucessfulPaths = paths;
         this.variance = variance;
+        this.hazards = hazard;
     }
 
     public ExpectedValue getExpectationValue() {
@@ -34,6 +36,7 @@ public class SimulationResult {
     public String toString() {
         StringBuffer text = new StringBuffer(String.format("RUNS: %s%n", expectationValue.getEstimator()
                 .getSteps()));
+        text.append(String.format("Hazards: %d%n", hazards));
         text.append(String.format("PATHS: %d%n", getPaths()));
         text.append(String.format("ExpectationValue: %s%n", getExpectationValue()));
         text.append(String.format("Variance: %s%n", this.variance));
@@ -43,7 +46,7 @@ public class SimulationResult {
     }
 
     public String toCSVString() {
-        return String.join(",", expectationValue.getEstimator()
+        return String.join(",", Integer.toString(hazards), expectationValue.getEstimator()
                 .getSteps()
                 .toString(), Integer.toString(getPaths()), getExpectationValue().toString(),
                 getConfidenceInt().toCSVString(), getConfidenceInt().length(getExpectationValue())

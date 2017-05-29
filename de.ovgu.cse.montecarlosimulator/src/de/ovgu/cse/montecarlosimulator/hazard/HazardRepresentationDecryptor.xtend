@@ -3,7 +3,6 @@ package de.ovgu.cse.montecarlosimulator.hazard
 import de.ovgu.cse.vecs.saml.SamlSystem
 import de.ovgu.cse.vecs.saml.exceptions.modification.SamlTransformationException
 import de.ovgu.cse.vecs.saml.helper.parsing.IParseHelper
-import de.ovgu.cse.vecs.saml.modification.translation.saml.ExtendedSamlTranslator
 import de.ovgu.cse.vecs.saml.modification.translation.saml.SamlTranslator
 import de.ovgu.cse.vecs.saml.saml.Declaration
 import de.ovgu.cse.vecs.saml.saml.Expression
@@ -25,6 +24,7 @@ import static extension org.apache.commons.lang.StringUtils.*
 import java.util.Collections
 import java.util.ArrayList
 import org.apache.commons.lang.StringUtils
+import de.ovgu.cse.vecs.saml.modification.transformation.ExtendedSamlTranslator
 
 class HazardRepresentationDecryptor {
 	val SamlSystem system

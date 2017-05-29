@@ -41,7 +41,7 @@ public class LoadFQNHazardTest {
         Sampler s = new Sampler(samlSystem, 1000, 100, samlSystem.getAst()
                 .getSpec(), new BigDecimal("0.99"), false);
 
-        List<SimulationResult> result = s.getResults();
+        List<SimulationResult> result = s.getResults(hazards.size());
         System.out.println(result.get(0));
         assertThat(hazards.size(), is(1));
         assertThat(result.get(0)
