@@ -26,7 +26,7 @@ import de.ovgu.cse.montecarlosimulator.backwards.BackwardsSlicer
 import de.ovgu.cse.montecarlosimulator.backwards.BackwardsSimulator
 
 class BackwardsSlicingWhiteboardTest {
-		IParseHelper parser;
+	IParseHelper parser;
 	StateMachine ast;
 	SMTFormulaCreator creator;
 	BackwardsSlicer slicer;
@@ -44,7 +44,6 @@ class BackwardsSlicingWhiteboardTest {
 		simulator = new BackwardsSimulator(ast)
 	}
 
-
 	@Test
 	def testBackwardSlicing() throws Exception {
 		val probAssigns = slicer.doSteps(4)
@@ -61,7 +60,7 @@ class BackwardsSlicingWhiteboardTest {
 		System.out.println(result.get(0));
 		assertThat(result.get(0).getExpectationValue().expectation.toString, not(is("0")));
 	}
-	
+
 	@Test
 	@Ignore
 	def testBackwardSimulation() throws Exception {

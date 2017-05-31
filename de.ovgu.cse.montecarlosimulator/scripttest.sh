@@ -1,0 +1,32 @@
+cat "running" > STATUS
+java -jar mcs.jar -f airbag_simple.saml -n 1 -r 10000 -l inherit -o results.csv 
+java -jar mcs.jar -f airbag_simple.saml -n 5 -r 10000 -l inherit -o results.csv 
+java -jar mcs.jar -f airbag_simple.saml -n 25 -r 10000 -l inherit -o results.csv 
+java -jar mcs.jar -f airbag_simple.saml -n 1 -r 100 -l inherit -o results.csv 
+java -jar mcs.jar -f airbag_simple.saml -n 5 -r 100 -l inherit -o results.csv 
+java -jar mcs.jar -f airbag_simple.saml -n 25 -r 100 -l inherit -o results.csv 
+java -jar mcs.jar -f airbag_simple.saml -n 1 -r 10000 -l inherit -o results.csv 
+java -jar mcs.jar -f airbag_simple.saml -n 5 -r 10000 -l inherit -o results.csv 
+java -jar mcs.jar -f airbag_simple.saml -n 25 -r 10000 -l inherit -o results.csv 
+java -jar mcs.jar -f airbag_simple.saml -n 1 -r 100 -l inherit -o results.csv 
+java -jar mcs.jar -f airbag_simple.saml -n 5 -r 100 -l inherit -o results.csv 
+java -jar mcs.jar -f airbag_simple.saml -n 25 -r 100 -l inherit -o results.csv 
+java -jar mcs.jar -f airbag_simple.saml -n 1 -r 10000 -l inherit -o results.csv 
+java -jar mcs.jar -f airbag_simple.saml -n 5 -r 10000 -l inherit -o results.csv 
+java -jar mcs.jar -f airbag_simple.saml -n 25 -r 10000 -l inherit -o results.csv 
+java -jar mcs.jar -f airbag_simple.saml -n 1 -r 100 -l inherit -o results.csv 
+java -jar mcs.jar -f airbag_simple.saml -n 5 -r 100 -l inherit -o results.csv 
+java -jar mcs.jar -f airbag_simple.saml -n 25 -r 100 -l inherit -o results.csv 
+java -jar mcs.jar -f airbag_simple.saml -n 1 -r 10000 -l inherit -o results.csv 
+java -jar mcs.jar -f airbag_simple.saml -n 5 -r 10000 -l inherit -o results.csv 
+java -jar mcs.jar -f airbag_simple.saml -n 25 -r 10000 -l inherit -o results.csv 
+java -jar mcs.jar -f airbag_simple.saml -n 1 -r 100 -l inherit -o results.csv 
+java -jar mcs.jar -f airbag_simple.saml -n 5 -r 100 -l inherit -o results.csv 
+java -jar mcs.jar -f airbag_simple.saml -n 25 -r 100 -l inherit -o results.csv 
+java -jar mcs.jar -f airbag_simple.saml -n 1 -r 10000 -l inherit -o results.csv 
+java -jar mcs.jar -f airbag_simple.saml -n 5 -r 10000 -l inherit -o results.csv 
+java -jar mcs.jar -f airbag_simple.saml -n 25 -r 10000 -l inherit -o results.csv 
+java -jar mcs.jar -f airbag_simple.saml -n 1 -r 100 -l inherit -o results.csv 
+java -jar mcs.jar -f airbag_simple.saml -n 5 -r 100 -l inherit -o results.csv 
+java -jar mcs.jar -f airbag_simple.saml -n 25 -r 100 -l inherit -o results.csv 
+cat "finished" > STATUS
