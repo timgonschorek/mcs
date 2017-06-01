@@ -14,7 +14,7 @@ class ElbtunnelRuns {
 			setPathLength(50).build();
 		val result = mcs.run();
 
-		println(result.get(0))
-		assertThat(result.get(0).paths, not(is(0)))
+		println(result.get())
+		assertThat(result.get().paths, not(is(0)))
 	}
 }

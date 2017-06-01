@@ -18,8 +18,8 @@ class PZBRuns {
         Arrays.asList(new File("src/testfiles/pzb.hazard"))).setSimulationLength(200).setPathLogging(false).setPathLength(100).build(); 
     val result = mcs.run(); 
  
-    println(result.get(0)) 
-    assertThat(result.get(0).expectationValue.expectation, not(is(BigDecimal.ZERO))) 
+    println(result.get()) 
+    assertThat(result.get().expectationValue.expectation, not(is(BigDecimal.ZERO))) 
   }
  
 } 

@@ -51,7 +51,7 @@ class BackwardsSlicingWhiteboardTest2 {
 		MontecarloSimulation.reviseAST(oresult);
 		val Sampler s = new Sampler(system, 1000, 100, ast.spec, new BigDecimal("0.99"), false);
 
-		val List<SimulationResult> result = s.getResults(15);
+		val List<SimulationResult> result = s.getResults();
 
 		System.out.println(result.get(0));
 		assertThat(result.get(0).getExpectationValue().expectation.toString, not(is("0")));

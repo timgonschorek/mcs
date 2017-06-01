@@ -59,7 +59,7 @@ public class BackwardsSlicingWhiteboardNew {
 		MontecarloSimulation.reviseAST(oresult);
 		Sampler s = new Sampler(system, 1000, 100, ast.getSpec(), new BigDecimal("0.99"), false);
 
-		List<SimulationResult> result = s.getResults(4);
+		List<SimulationResult> result = s.getResults();
 
 		System.out.println(result.get(0));
 		assertThat(result.get(0).getExpectationValue().getExpectation().toString(), not(is("0")));

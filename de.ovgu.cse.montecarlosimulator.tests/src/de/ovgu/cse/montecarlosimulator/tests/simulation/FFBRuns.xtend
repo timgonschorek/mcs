@@ -18,9 +18,9 @@ class FFBRuns {
 			.setSimulationLength(2_000).setHazardFile(new File("testresources/ffb.hazard")).setPathLogging(false).setPathLength(200).build();
 		val result = mcs.run();
 
-		println(result.get(0))
-		assertThat(result.get(0).paths, not(is(0)))
-		assertThat(result.get(0).expectationValue.expectation.doubleValue, between(0.0000005, 0.0000035))
+		println(result.get())
+		assertThat(result.get().paths, not(is(0)))
+		assertThat(result.get().expectationValue.expectation.doubleValue, between(0.0000005, 0.0000035))
 	}
 	
 	def Matcher<? super Double> between(double min, double max) {

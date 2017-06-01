@@ -13,7 +13,7 @@ import de.ovgu.cse.montecarlosimulator.MontecarloSimulation;
 import de.ovgu.cse.montecarlosimulator.simulator.SimulationResult;
 
 public class MonteCarloWhiteboardTest {
-    List<SimulationResult> result;
+    SimulationResult result;
 
     @Before
     public void startUp() throws Exception {
@@ -23,14 +23,9 @@ public class MonteCarloWhiteboardTest {
                 .setMaxHazardPathAmount(3)
                 .setConfigPath("config.xml")
                 .build();
-        result = mcs.run();
+        result = mcs.run().get();
         System.out.println(result);
 
-    }
-
-    @Test
-    public void testResultsSize() {
-        assertThat(result.size(), is(1));
     }
 
     // TODO Change Expectation Value To Range After Implementation

@@ -46,7 +46,7 @@ class BackwardsSlicingTest {
 		MontecarloSimulation.reviseAST(oresult);
 		val Sampler s = new Sampler(system, 1_000, 30, ast.spec, new BigDecimal("0.99999"), false);
 
-		val result = s.getResults(5);
+		val result = s.getResults();
 		System.out.println(result.get(0).expectationValue.expectation.divide(new BigDecimal("0.00000201999"), 15, RoundingMode.HALF_UP));
 		
 		System.out.println(result.get(0));

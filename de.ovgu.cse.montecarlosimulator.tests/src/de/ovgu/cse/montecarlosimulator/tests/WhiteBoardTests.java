@@ -13,7 +13,7 @@ import de.ovgu.cse.montecarlosimulator.simulator.SimulationResult;
 import de.ovgu.cse.vecs.saml.helper.SamlLogger;
 
 public class WhiteBoardTests {
-    List<SimulationResult> result;
+    SimulationResult result;
 
     @BeforeClass
     public static void startUp() throws IOException {
@@ -25,12 +25,12 @@ public class WhiteBoardTests {
         writer.close();
     }
 
-    private List<SimulationResult> getResult(String model, int runs, int pathLength) throws Exception {
+    private SimulationResult getResult(String model, int runs, int pathLength) throws Exception {
         MontecarloSimulation mcs = new MontecarloSimulation.Builder("testresources/" + model).setSimulationLength(runs)
                 .setPathLength(pathLength)
                 .build();
         SamlLogger.SIMULATOR.info("Finished run for " + model + " run " + runs + " pathLength " + pathLength);
-        return mcs.run();
+        return mcs.run().get();
     }
 
     private void logResults(SimulationResult result, String output, long time, int pathLength) throws IOException {
@@ -49,7 +49,7 @@ public class WhiteBoardTests {
             long millis = System.currentTimeMillis();
             result = getResult("whiteboard.saml", runs[i], 10);
             long time = System.currentTimeMillis() - millis;
-            logResults(result.get(0), "mcResultUnadjusted.txt", time, 1);
+            logResults(result, "mcResultUnadjusted.txt", time, 1);
         }
     }
 
@@ -62,7 +62,7 @@ public class WhiteBoardTests {
                 long millis = System.currentTimeMillis();
                 result = getResult("testmodel.saml", runs[i], pathLengths[j]);
                 long time = System.currentTimeMillis() - millis;
-                logResults(result.get(0), "testmodel_m.txt", time, pathLengths[j]);
+                logResults(result, "testmodel_m.txt", time, pathLengths[j]);
             }
         }
     }
@@ -74,7 +74,7 @@ public class WhiteBoardTests {
             long millis = System.currentTimeMillis();
             result = getResult("testmodel.saml", runs[i], 50);
             long time = System.currentTimeMillis() - millis;
-            logResults(result.get(0), "testmodel.txt", time, 50);
+            logResults(result, "testmodel.txt", time, 50);
         }
     }
 }

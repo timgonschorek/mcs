@@ -16,7 +16,6 @@ import static org.hamcrest.core.Is.is
 import de.ovgu.cse.montecarlosimulator.backwards.BackwardsSimulator
 import de.ovgu.cse.montecarlosimulator.backwards.UpdateRuleAnalyzer
 
-
 class BackwardsParsingWhiteboardTest {
 	IParseHelper parser;
 	StateMachine ast;
