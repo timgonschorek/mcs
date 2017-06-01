@@ -11,12 +11,14 @@ import de.ovgu.cse.vecs.saml.saml.ProbabilisticAssignment;
 public class OptimizationResult extends AdjustedProbabilitySystemResult {
     BigDecimal[] probabilities;
     List<List<Integer>> pt;
+    long time;
 
     public OptimizationResult(BigDecimal[] revisedProbalities, Map<ProbabilisticAssignment, Integer> probassigns,
-            List<List<Integer>> pt) {
+            List<List<Integer>> pt, long time) {
         super(probassigns);
         this.probabilities = revisedProbalities;
         this.pt = pt;
+        this.time = time;
     }
 
     @Override
@@ -32,6 +34,10 @@ public class OptimizationResult extends AdjustedProbabilitySystemResult {
 
     public List<List<Integer>> getPT() {
         return pt;
+    }
+    
+    public long getTime() {
+        return time;
     }
 
     public void setProbabilities(BigDecimal[] probabilities) {

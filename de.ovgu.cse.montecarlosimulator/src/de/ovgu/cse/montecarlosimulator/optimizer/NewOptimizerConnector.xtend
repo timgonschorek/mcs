@@ -138,7 +138,7 @@ class NewOptimizerConnector {
 		SamlLogger.SIMULATOR.info("###############")
 		val fakePt = new ArrayList(1)
 		fakePt.add(pt)
-		return new OptimizationResult(ps, probAssignToIndex, fakePt)
+		return new OptimizationResult(ps, probAssignToIndex, fakePt, 0)
 	}
 
 
