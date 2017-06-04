@@ -88,7 +88,7 @@ public class MontecarloSimulation {
 		this.generatePath = path;
 		this.counterexamples = counterexamples;
 		this.configPath = configPath;
-		this.maxHazardPathAmount = maxHazardPathAmount;
+		this.maxHazardPathAmount = maxHazardPathAmount + 1;
 
 		samlSystem = SimulatorUtils.prepareSamlSystem(samlSystem);
 
@@ -141,10 +141,10 @@ public class MontecarloSimulation {
 
 	public ExperimentResults run() throws ValidationException, SamlFabricationException {
 		if (generatedProbRun) {
-			return ExperimentResults.create(generateRun());
+			return ExperimentResults.create(generateRun(), result.getTime());
 		} else {
 			Sampler sampler = makeSampler();
-			return ExperimentResults.create(sampler.getResults());
+			return ExperimentResults.create(sampler.getResults(), result.getTime());
 		}
 	}
 

@@ -19,7 +19,7 @@ public class SecureShellRunner {
 	}
 
 	public void appendCommand(String command) {
-		_sb.append(command + ";");
+		_sb.append(command);
 	}
 
 	public void run() throws IOException, InterruptedException {
@@ -32,7 +32,8 @@ public class SecureShellRunner {
 		_error = readStream(errStream);
 		_output = readStream(outStream);
 
-		p.waitFor(10, TimeUnit.SECONDS);
+		p.waitFor();
+		
 		_sb = new StringBuilder();
 	}
 

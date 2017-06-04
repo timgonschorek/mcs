@@ -16,4 +16,4 @@ include 'api'
 include 'services:webservice'
 */
 
-rootProject.name = 'montecarlo_deploy'
+rootProject.name = 'de.ovgu.cse.montecarlosimulator.deploy'
