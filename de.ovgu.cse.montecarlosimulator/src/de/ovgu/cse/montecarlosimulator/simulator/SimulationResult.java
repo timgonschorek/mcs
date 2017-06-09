@@ -10,13 +10,16 @@ public class SimulationResult {
 	final Variance variance;
 	int sucessfulPaths;
 	final Long runtime;
+	final String logging;
 
-	public SimulationResult(ExpectedValue expectedValue, ConfidenceInterval confidenceInt, int paths, Variance variance, long runtime) {
+	public SimulationResult(ExpectedValue expectedValue, ConfidenceInterval confidenceInt, int paths, Variance variance,
+			long runtime, String loggingOutput) {
 		this.expectationValue = expectedValue;
 		this.confidenceInt = confidenceInt;
 		this.sucessfulPaths = paths;
 		this.variance = variance;
 		this.runtime = runtime;
+		this.logging = loggingOutput;
 	}
 
 	public ExpectedValue getExpectationValue() {
@@ -43,8 +46,8 @@ public class SimulationResult {
 	}
 
 	public String toCSVString() {
-		return String.join(",", expectationValue.getEstimator().getSteps().toString(),
-				Integer.toString(getPaths()), getExpectationValue().toString(), getConfidenceInt().toCSVString(),
-				getConfidenceInt().length(getExpectationValue()).toString(), runtime.toString());
+		return String.join(",", expectationValue.getEstimator().getSteps().toString(), Integer.toString(getPaths()),
+				getExpectationValue().toString(), getConfidenceInt().toCSVString(),
+				getConfidenceInt().length(getExpectationValue()).toString(), runtime.toString(), logging, System.lineSeparator(), System.lineSeparator());
 	}
 }

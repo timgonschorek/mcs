@@ -26,7 +26,8 @@ class AnalyzeResults {
 		CMAX,
 		CLENGTH,
 		RUNTIME_SIMULATION,
-		RUNTIME_HAZARDS
+		RUNTIME_HAZARDS,
+		ADDITIONAL_OUTPUT
 	}
 
 	public def void addResult(String file) {

@@ -25,6 +25,7 @@ import de.ovgu.cse.vecs.saml.saml.StateMachine;
 import de.ovgu.cse.vecs.saml.simulator.decision.Decision;
 import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistoryState;
 
+@Deprecated
 public class NonParallelSampler {
 	final StateMachine system;
 	final SamlSimulatorConnector simulator;
@@ -81,7 +82,7 @@ public class NonParallelSampler {
 
 		}
 		SimulationResult result = new SimulationResult(calc.getExpectedValue(), calc.getConfidenceInterval(),
-				paths.size(), calc.getVariance(), System.currentTimeMillis() - millis);
+				paths.size(), calc.getVariance(), System.currentTimeMillis() - millis, "");
 		try {
 			calc.stop();
 		} catch (AlreadyStoppedException e) {

@@ -161,7 +161,7 @@ public class ImportanceSamplingTransitionOptimizer {
     // functions to check there value
 
     public void setMaxiter(int maxiter) {
-        this.maxiter = 100;
+        this.maxiter = 50;
     }
 
     public int getMaxiter() {

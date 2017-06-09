@@ -79,8 +79,8 @@ public class Path {
 
 	@Override
 	public String toString() {
-		return String.format("original prob: %s, modified prob: %s, success: %b", originalProb.toString(),
-				modifiedProb.toString(), success);
+		return String.format("original prob: %s, modified prob: %s, success: %b", originalProb.doubleValue(),
+				modifiedProb.doubleValue(), success);
 	}
 
 }

@@ -23,7 +23,7 @@ class ServerSetup {
 		println("prepare folder on sit and ipsums")
 		var File dir = new File(".")
 		for (File file : dir.listFiles()) {
-			if (file.name.endsWith(".saml") || file.name.equals(montecarlojar) || file.name.endsWith(".xml")) {
+			if (file.name.endsWith(".saml") || file.name.equals(montecarlojar) || file.name.endsWith(".xml") || file.name.endsWith(".properties")) {
 				println("  copied " + file.name + " to test folder " + foldername)
 				FileUtils.copyFileToDirectory(file, new File(testfolder))
 				setPermissions(Paths.get(foldername + "/" + file.name))

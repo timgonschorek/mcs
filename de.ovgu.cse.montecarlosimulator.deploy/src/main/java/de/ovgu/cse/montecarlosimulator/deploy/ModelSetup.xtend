@@ -22,9 +22,9 @@ class ModelSetup {
 						val ipsumScript = ipsumModelScripts.get(minimalIpsum).key
 						val ipsumRuns = ipsumModelScripts.get(minimalIpsum).value + Integer.parseInt(run)
 						ipsumScript.append(
-							String.format("java -jar %s/%s -f \"%s/%s.saml\" -n %s -r %s -l %s -o %s; %s",
+							String.format("java -jar %s/%s -f \"%s/%s.saml\" -n %s -r %s -l %s -o %s -p %s; %s",
 								properties.testfolder, properties.montecarlojar, properties.testfolder, model,
-								hazardPathLength, run, pathLength, outputFile, System.lineSeparator))
+								hazardPathLength, run, pathLength, outputFile, properties.pathLogging, System.lineSeparator))
 						ipsumModelScripts.set(minimalIpsum, Pair.of(ipsumScript, ipsumRuns))
 					]
 				]
