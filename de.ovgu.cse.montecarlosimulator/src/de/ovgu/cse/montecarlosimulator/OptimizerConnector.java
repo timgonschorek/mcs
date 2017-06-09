@@ -164,19 +164,19 @@ public class OptimizerConnector {
 		ISTO.ExcuteCalculation();
 
 		SamlLogger.SIMULATOR.info(ISTO.getLog());
-		double[] ps = ISTO.getPs();
+		BigDecimal[] ps = ISTO.getPs();
 
 		SamlLogger.SIMULATOR.info("new p vals");
 		test = "";
 		for (int i = 0; i < ps.length; ++i) {
-			test += ps[i] + ";";
+			test += ps[i].doubleValue() + ";";
 		}
 		SamlLogger.SIMULATOR.info(test);
 
 		test = "";
 		for (int i = 0; i < pt.size(); i++) {
 			for (int j = 0; j < pt.get(i).size(); j++) {
-				test += ps[pt.get(i).get(j)] + " ";
+				test += ps[pt.get(i).get(j)].doubleValue() + " ";
 			}
 			test += System.lineSeparator();
 		}
@@ -185,7 +185,7 @@ public class OptimizerConnector {
 		SamlLogger.SIMULATOR.info(test);
 		SamlLogger.SIMULATOR.info("###############");
 
-		return new OptimizationResult(convertDoubleArray(ps), probAssignToIndex, pt,
+		return new OptimizationResult(ps, probAssignToIndex, pt,
 				System.currentTimeMillis() - millis);
 	}
 

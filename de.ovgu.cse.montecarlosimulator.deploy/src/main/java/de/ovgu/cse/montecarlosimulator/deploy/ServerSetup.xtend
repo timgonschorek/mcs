@@ -5,7 +5,6 @@ import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.Paths
 import java.nio.file.attribute.PosixFilePermission
-import java.util.ArrayList
 import java.util.HashSet
 import java.util.List
 import java.util.Set
@@ -20,7 +19,6 @@ class ServerSetup {
 
 	public def void prepareFolder() {
 		Runtime.getRuntime().exec(#["bash", "-c", "mkdir " + foldername])
-		val List<Pair<StringBuilder, Integer>> ipsumModelScripts = new ArrayList
 
 		println("prepare folder on sit and ipsums")
 		var File dir = new File(".")
@@ -34,10 +32,7 @@ class ServerSetup {
 
 		// prepare folders on ipsum
 		ipsums.forEach [ ipsum |
-			val script = new StringBuilder
 			val ipsumfolder = getIpsumFolder(ipsum)
-			script.append('echo "running" >' + testfolder + '/ipsum' + ipsum + '/STATUS' + System.lineSeparator)
-			ipsumModelScripts += Pair.of(script, 0)
 			Runtime.getRuntime().exec(#["bash", "-c", "mkdir " + ipsumfolder])
 			for (File file : new File(".").listFiles()) {
 				if (file.name.endsWith((".xml"))) {
@@ -47,7 +42,7 @@ class ServerSetup {
 			}
 			val SecureShellRunner ssh = new SecureShellRunner(String.format("cse@ipsum%s.cs.ovgu.de", ipsum))
 			println(
-				"create folders on ipsum" + ipsum
+				"  create folders on ipsum" + ipsum
 			)
 			println("  mkdir " + "/home/cse/montecarlo_deploy/" + foldername)
 			ssh.appendCommand("mkdir " + "/home/cse/montecarlo_deploy/" + foldername + ";")
@@ -72,7 +67,7 @@ class ServerSetup {
 		Files.setPosixFilePermissions(file, perms)
 	}
 
-	def deployTestScript(java.util.List<Pair<StringBuilder, Integer>> ipsumModelScripts) {
+	def deployTestScript(List<Pair<StringBuilder, Integer>> ipsumModelScripts) {
 		ipsums.forEach [ ipsum, index |
 			val script = ipsumModelScripts.get(index).key
 			val ipsumfolder = getIpsumFolder(ipsum)

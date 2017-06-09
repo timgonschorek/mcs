@@ -19,6 +19,12 @@ class MontecarloDeploy {
 
 		Runtime.getRuntime().exec(#["bash", "-c", "mkdir " + foldername])
 		val List<Pair<StringBuilder, Integer>> ipsumModelScripts = new ArrayList
+		// prepare folders on ipsum
+		ipsums.forEach [ ipsum |
+			val script = new StringBuilder
+			script.append('echo "running" >' + testfolder + '/ipsum' + ipsum + '/STATUS' + System.lineSeparator)
+			ipsumModelScripts += Pair.of(script, 0)
+		]
 
 		println("prepare folder on sit and ipsums")
 		serverSetup.prepareFolder()
@@ -30,15 +36,15 @@ class MontecarloDeploy {
 		serverSetup.deployTestScript(ipsumModelScripts)
 
 		println("wait for rsync to complete")
-		Thread.sleep(120000)
+		Thread.sleep(60000)
 		ipsums.forEach [ ipsum, index |
 			val ipsumfolder = getIpsumFolder(ipsum)
 			val SecureShellRunner ssh = new SecureShellRunner(String.format("cse@ipsum%s.cs.ovgu.de", ipsum))
 			println("start run on ipsum " + ipsum)
 			ssh.appendCommand("cd " + ipsumfolder + "; nohup ./run.sh > log.txt &");
 			ssh.run();
-			slackApi.call(new SlackMessage("start test runs on ipsum " + ipsum))
 		]
+		slackApi.call(new SlackMessage("started test runs on ipsums " + ipsums.toList.toString))
 
 		var running = true
 		while (running) {

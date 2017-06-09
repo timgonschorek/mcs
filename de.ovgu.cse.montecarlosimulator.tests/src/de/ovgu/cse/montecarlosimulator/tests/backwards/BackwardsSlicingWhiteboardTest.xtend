@@ -24,6 +24,7 @@ import java.util.ArrayList
 import java.util.stream.Collectors
 import de.ovgu.cse.montecarlosimulator.backwards.BackwardsSlicer
 import de.ovgu.cse.montecarlosimulator.backwards.BackwardsSimulator
+import java.util.Arrays
 
 class BackwardsSlicingWhiteboardTest {
 	IParseHelper parser;
@@ -46,11 +47,12 @@ class BackwardsSlicingWhiteboardTest {
 
 	@Test
 	def testBackwardSlicing() throws Exception {
-		val probAssigns = slicer.doSteps(4)
+		
+		val probAssigns = Arrays.asList(12,10,9,2,0) //slicer.doSteps(8)
 		val hazards = new ArrayList(1)
-		hazards.add(probAssigns.stream.collect(Collectors.toList()))
+		hazards.add(probAssigns)
 
-		val OptimizerConnector connector = OptimizerConnector.create(system).withProbAssignments(hazards)
+		val OptimizerConnector connector = OptimizerConnector.create(system).withParsedPT(hazards)
 		val OptimizationResult oresult = connector.startOptimizer();
 		MontecarloSimulation.reviseAST(oresult);
 		val Sampler s = new Sampler(system, 1000, 100, ast.spec, new BigDecimal("0.99"), false);

@@ -4,6 +4,8 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.stream.IntStream;
 
 import de.ovgu.cse.montecarlosimulator.calculation.Calculator;
@@ -33,6 +35,11 @@ public class Sampler {
 	final List<Spec> specs;
 	boolean logPaths;
 	Types typeSpecs;
+	volatile int count = 0;
+	
+	synchronized void incrementSync() {
+	    count = count + 1;
+	}
 
 	public Sampler(SamlSystem system, int runs, int pathLength, List<Spec> specs, BigDecimal confidenceQuality,
 			boolean logPaths) throws ValidationException {
@@ -64,7 +71,8 @@ public class Sampler {
 
 		Calculator calc = new Calculator(confidenceQuality);
 		List<Path> paths = new ArrayList<>();
-
+		
+		ExecutorService executor = Executors.newFixedThreadPool(2);
 		IntStream.range(0, runs).parallel().forEach(i -> {
 			SamlSimulatorConnector simulator = new SamlSimulatorConnector(system);
 			simulator.reset();
@@ -74,10 +82,11 @@ public class Sampler {
 			if (path.isSuccess())
 				paths.add(path);
 			if (logPaths)
-				SamlLogger.SIMULATOR.info("Finished " + i + " runs");
+				SamlLogger.SIMULATOR.info("Finished " + count + " runs");
 
-			if (!logPaths && i % 200 == 0) {
-				SamlLogger.SIMULATOR.info("Finished " + i + " runs");
+			if (!logPaths && i % (runs/20)  == 0) {
+				executor.submit(this::incrementSync);
+				SamlLogger.SIMULATOR.info("Finished round about " + this.count*5 + "%");
 			}
 			// return path;
 		});
