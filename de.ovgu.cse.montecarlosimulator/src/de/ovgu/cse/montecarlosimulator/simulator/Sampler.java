@@ -3,6 +3,7 @@ package de.ovgu.cse.montecarlosimulator.simulator;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -11,6 +12,7 @@ import java.util.stream.IntStream;
 import de.ovgu.cse.montecarlosimulator.calculation.Calculator;
 import de.ovgu.cse.montecarlosimulator.calculation.Path;
 import de.ovgu.cse.montecarlosimulator.calculation.exceptions.AlreadyStoppedException;
+import de.ovgu.cse.montecarlosimulator.util.ProbabilityExtractor;
 import de.ovgu.cse.vecs.saml.SamlSystem;
 import de.ovgu.cse.vecs.saml.exceptions.language.ValidationException;
 import de.ovgu.cse.vecs.saml.exceptions.simulator.SimulatorException;
@@ -33,17 +35,18 @@ public class Sampler {
 	final int runs;
 	final BigDecimal confidenceQuality;
 	final List<Spec> specs;
+	final Map<ProbabilisticAssignment, Integer> probAssignToPt;
 	boolean logPaths;
 	Types typeSpecs;
 	volatile int count = 0;
-	PathLogging logging = new PathLogging();
+	PathLogging logging;
 
 	synchronized void incrementSync() {
 		count = count + 1;
 	}
 
 	public Sampler(SamlSystem system, int runs, int pathLength, List<Spec> specs, BigDecimal confidenceQuality,
-			boolean logPaths) throws ValidationException {
+			Map<ProbabilisticAssignment, Integer>  probAssignToPt, boolean logPaths) throws ValidationException {
 
 		this.runs = runs;
 		this.specs = specs;
@@ -51,6 +54,18 @@ public class Sampler {
 		this.pathLength = pathLength;
 		this.confidenceQuality = confidenceQuality;
 		this.logPaths = logPaths;
+		this.probAssignToPt = probAssignToPt;
+		this.logging = logPaths ? new PathLogging() : null;
+	}
+	
+	public Sampler(SamlSystem system, int runs, int pathLength, List<Spec> specs, BigDecimal confidenceQuality, boolean logPaths) throws ValidationException {
+		this(system, runs, pathLength, specs, confidenceQuality, getPT(system), logPaths);
+	}
+
+	private static Map<ProbabilisticAssignment, Integer> getPT(SamlSystem system) {
+		ProbabilityExtractor e = new ProbabilityExtractor();
+		e.initPvectors(system);
+		return e.getProbAssignToIndex();
 	}
 
 	public List<SimulationResult> getResults() {
@@ -83,14 +98,14 @@ public class Sampler {
 			if (path.isSuccess())
 				paths.add(path);
 
-			if (!logPaths && i % (runs / 20) == 0) {
+			if (i % (runs / 20) == 0) {
 				executor.submit(this::incrementSync);
 				SamlLogger.SIMULATOR.info("Finished round about " + this.count * 5 + "%");
 			}
 		});
 
 		SimulationResult result = new SimulationResult(calc.getExpectedValue(), calc.getConfidenceInterval(),
-				paths.size(), calc.getVariance(), System.currentTimeMillis() - millis, logging.getOutput());
+				paths.size(), calc.getVariance(), System.currentTimeMillis() - millis, logging.toString());
 
 		try {
 			calc.stop();
@@ -124,13 +139,15 @@ public class Sampler {
 		Decision decision = simulator.simOneStep();
 		SimulatorHistoryState state = simulator.getHistory().getCurrentState();
 		handleSpec(simulator.system.getAst().getSpec().get(0), path, state);
-		calculateStateProb(runIndex, path, state, decision.getProbabilisticAssignments());
+		calculateStateProb(runIndex, path, state, decision.getProbabilisticAssignments(), simulator);
 	}
 
 	private void calculateStateProb(int runIndex, Path path, SimulatorHistoryState state,
-			Set<ProbabilisticAssignment> probAssigns) {
+			Set<ProbabilisticAssignment> probAssigns, SamlSimulatorConnector simulator) {
 		BigDecimal probability = BigDecimal.ONE;
 		BigDecimal probabilityModified = BigDecimal.ONE;
+		
+		StringBuilder ptLogStringBuilder = new StringBuilder();
 
 		for (ProbabilisticAssignment assign : probAssigns) {
 			BigDecimal assignProb = ValueParseHelper.getProbabilityValue(assign);
@@ -147,12 +164,17 @@ public class Sampler {
 				// System.out.println("probability: " +
 				// probability.doubleValue());
 				// System.out.println("");
+				}
+			if (logPaths) {
+				ProbabilityExtractor e = new ProbabilityExtractor();
+				e.initPvectors(simulator.samlSimulator.getSamlSystem());
+				Map<ProbabilisticAssignment, Integer> probAssignToPt = e.getProbAssignToIndex();
+				ptLogStringBuilder.append(";" + probAssignToPt.get(assign));
 			}
 		}
 
 		if (logPaths) {
-			logging.addToPath(runIndex, state.toString());
-			logging.addToPath(runIndex, ";" + probability + ";" + probabilityModified + ";");
+			logging.addToPath(runIndex, ptLogStringBuilder + ";" + probability + ";" + probabilityModified);
 		}
 
 		path.addOriginalProb(probability);

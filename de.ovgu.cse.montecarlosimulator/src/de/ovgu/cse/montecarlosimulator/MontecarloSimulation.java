@@ -54,6 +54,7 @@ public class MontecarloSimulation {
 	private final BigDecimal[] modifiedProbabilities;
 	private boolean generatePath;
 	private final String configPath;
+	private final Map<ProbabilisticAssignment, Integer> probAssignToIndex;
 	OptimizationResult result;
 
 	/**
@@ -91,15 +92,15 @@ public class MontecarloSimulation {
 		this.maxHazardPathAmount = maxHazardPathAmount + 1;
 
 		samlSystem = SimulatorUtils.prepareSamlSystem(samlSystem);
+		ProbabilityExtractor e = new ProbabilityExtractor();
+		e.initPvectors(samlSystem);
+		probAssignToIndex = e.getProbAssignToIndex();
 
 		if (optimize && !isModifiedProbabilityRun(modifiedProbabilities)) {
 			result = runOptimizer();
 			reviseAST(result);
 		} else if (isModifiedProbabilityRun(modifiedProbabilities)) {
 			long millis = System.currentTimeMillis();
-			ProbabilityExtractor e = new ProbabilityExtractor();
-			e.initPvectors(samlSystem);
-			HashMap<ProbabilisticAssignment, Integer> probAssignToIndex = e.getProbAssignToIndex();
 			result = new OptimizationResult(modifiedProbabilities, probAssignToIndex, new ArrayList<>(),
 					System.currentTimeMillis() - millis);
 			reviseAST(result);
@@ -176,7 +177,7 @@ public class MontecarloSimulation {
 
 	private Sampler makeSampler() throws ValidationException {
 		List<Spec> specs = SamlAstHelper.collectAllOfType(samlSystem.getAst(), Spec.class);
-		return new Sampler(samlSystem, simulationLength, pathLength, specs, confidenceQuality, logPaths);
+		return new Sampler(samlSystem, simulationLength, pathLength, specs, confidenceQuality, this.probAssignToIndex, logPaths);
 	}
 
 	/**

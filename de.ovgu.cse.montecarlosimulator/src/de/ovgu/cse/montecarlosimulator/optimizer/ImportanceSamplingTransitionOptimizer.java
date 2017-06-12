@@ -19,7 +19,7 @@ public class ImportanceSamplingTransitionOptimizer {
 			
     // definition of the mathematical problem:
 
-    private int n = -1; // general dimension for the input and output vectors p,
+    private int dimensionOfPVector = -1; // general dimension for the input and output vectors p,
                         // pm, pl, pv and ps
 
     private BigDecimal[] p = null; // vector with all probabilities from the
@@ -83,9 +83,9 @@ public class ImportanceSamplingTransitionOptimizer {
 
     // dimensions which gets extracted from the given input array
 
-    private int m = -1; // number of paths given in the table pt[][], the value
+    private int numberOfPathsInPt = -1; // number of paths given in the table pt[][], the value
                         // gets extracted from pt[][]
-    private int l = -1; // general path length(times the number of components in
+    private int generalPathLength = -1; // general path length(times the number of components in
                         // the VECS model),
                         // the value gets extracted from pt[][]
 
@@ -112,7 +112,7 @@ public class ImportanceSamplingTransitionOptimizer {
     }
 
     public void Init(int n) {
-        this.n = n;
+        this.dimensionOfPVector = n;
     }
 
     public void setP(double[] p) {
@@ -136,14 +136,14 @@ public class ImportanceSamplingTransitionOptimizer {
     }
 
     public void setPt(List<List<Integer>> new_pt) {
-        this.m = new_pt.size();
+        this.numberOfPathsInPt = new_pt.size();
         int max = 0;
         for (List<Integer> new_list : new_pt) {
             if (new_list.size() > max) {
                 max = new_list.size();
             }
         }
-        this.l = max;
+        this.generalPathLength = max;
         this.pt = new_pt;
     }
 
@@ -161,7 +161,7 @@ public class ImportanceSamplingTransitionOptimizer {
     // functions to check there value
 
     public void setMaxiter(int maxiter) {
-        this.maxiter = 50;
+        this.maxiter = 100;
     }
 
     public int getMaxiter() {
@@ -207,7 +207,7 @@ public class ImportanceSamplingTransitionOptimizer {
         BigDecimal h;
 
         // check general dimension value
-        if (this.n <= 0)
+        if (this.dimensionOfPVector <= 0)
             throw new IllegalArgumentException("The general dimension n needs to be greater 0!");
 
         // check existence
@@ -226,15 +226,15 @@ public class ImportanceSamplingTransitionOptimizer {
                 throw new IllegalArgumentException("The input pt2 is not set and Weight is not equal zero!");
 
         // check dimensions
-        if (this.p.length != this.n)
+        if (this.p.length != this.dimensionOfPVector)
             throw new IllegalArgumentException("Dimension of p needs to be equal to n!");
-        if (this.pv.length != this.n)
+        if (this.pv.length != this.dimensionOfPVector)
             throw new IllegalArgumentException("Dimension of pv needs to be equal to n!");
-        if (this.pl.length != this.n)
+        if (this.pl.length != this.dimensionOfPVector)
             throw new IllegalArgumentException("Dimension of pl needs to be equal to n!");
-        if (this.pm.length != this.n)
+        if (this.pm.length != this.dimensionOfPVector)
             throw new IllegalArgumentException("Dimension of pm needs to be equal to n!");
-        if (this.pt.size() != this.m)
+        if (this.pt.size() != this.numberOfPathsInPt)
             throw new IllegalArgumentException("number of path in pt needs to be equal to m!");
         // for (i = 0; i < this.m; i++)
         // if (this.pt[i].length != this.l)
@@ -253,7 +253,7 @@ public class ImportanceSamplingTransitionOptimizer {
 
         // check ranges of values
         // p
-        for (i = 0; i < this.n; i++)
+        for (i = 0; i < this.dimensionOfPVector; i++)
             if ((this.p[i].doubleValue() < 0.0) || (this.p[i].doubleValue() > 1.0))
                 throw new IllegalArgumentException("all values of p needs to be in the range 0.0 to 1.0!");
         // pv
@@ -261,31 +261,31 @@ public class ImportanceSamplingTransitionOptimizer {
         j = 0;
         k = 0;
         l = 0;
-        for (i = 0; i < k + this.n + 1; i++) {
-            if (this.pv[i % this.n] == j + 1) {
+        for (i = 0; i < k + this.dimensionOfPVector + 1; i++) {
+            if (this.pv[i % this.dimensionOfPVector] == j + 1) {
                 j++;
                 k = i;
             }
-            if (this.pv[i % this.n] > l)
-                l = this.pv[i % this.n];
+            if (this.pv[i % this.dimensionOfPVector] > l)
+                l = this.pv[i % this.dimensionOfPVector];
         }
         if (j != l)
             throw new IllegalArgumentException("values needs to be from 1 to number of distributions only!");
         // pl
-        for (i = 0; i < this.n; i++)
+        for (i = 0; i < this.dimensionOfPVector; i++)
             if ((this.pl[i] != 0) && (this.pl[i] != 1))
                 throw new IllegalArgumentException("All values of pl must be either 1 or 0!");
         // pm
-        for (i = 0; i < this.n; i++)
+        for (i = 0; i < this.dimensionOfPVector; i++)
             if ((this.pm[i] < 0.0) || (this.pm[i] > 1.0))
                 throw new IllegalArgumentException("all values of pm needs to be in the range 0.0 to 1.0!");
         // pt
-        for (i = 0; i < this.m; i++)
-            for (j = 0; j < this.l; j++)
+        for (i = 0; i < this.numberOfPathsInPt; i++)
+            for (j = 0; j < this.generalPathLength; j++)
                 if ((this.pt.get(i)
                         .get(j) < 0)
                         || (this.pt.get(i)
-                                .get(j) >= this.n))
+                                .get(j) >= this.dimensionOfPVector))
                     throw new IllegalArgumentException(
                             "values in pt needs to be in the range 0 to dim probabilityvector -1!");
 
@@ -293,7 +293,7 @@ public class ImportanceSamplingTransitionOptimizer {
         if (this.weight != 0.0) {
             for (i = 0; i < this.m2; i++)
                 for (j = 0; j < this.l2; j++)
-                    if ((this.pt2[i][j] < 0) || (this.pt2[i][j] >= this.n))
+                    if ((this.pt2[i][j] < 0) || (this.pt2[i][j] >= this.dimensionOfPVector))
                         throw new IllegalArgumentException(
                                 "values in pt2 needs to be in the range 0 to dim probabilityvector -1!");
 
@@ -304,7 +304,7 @@ public class ImportanceSamplingTransitionOptimizer {
         for (i = 1, k = 0; k == 0; i++) {
             h = BigDecimal.ZERO;
             k = 1;
-            for (j = 0; j < this.n; j++)
+            for (j = 0; j < this.dimensionOfPVector; j++)
                 if (this.pv[j] == i) {
                     k = 0;
                     h = h.add(this.p[j]);
@@ -314,7 +314,7 @@ public class ImportanceSamplingTransitionOptimizer {
                         + " which is not 1.0 with error less than epsP!");
         }
         // p, pm, pl
-        for (i = 0; i < this.n; i++)
+        for (i = 0; i < this.dimensionOfPVector; i++)
             if (this.pl[i] == 1)
                 if (this.pm[i] > this.p[i].doubleValue())
                     throw new IllegalArgumentException(
@@ -329,9 +329,9 @@ public class ImportanceSamplingTransitionOptimizer {
         int i, j;
 
         F = BigDecimal.ZERO;
-        for (i = 0; i < this.m; i++) { // i goes from 0 to the number of paths
+        for (i = 0; i < this.numberOfPathsInPt; i++) { // i goes from 0 to the number of paths
             h1 = BigDecimal.ONE;
-            for (j = 0; j < this.l; j++) { // j goes from 0 to the length of
+            for (j = 0; j < this.generalPathLength; j++) { // j goes from 0 to the length of
                                            // paths minus one ( times the
                                            // number of components in the
                                            // VECS-model)
@@ -361,18 +361,18 @@ public class ImportanceSamplingTransitionOptimizer {
     }
 
     public BigDecimal[] dFUNCdps(BigDecimal[] ps) { // public only for testfunction
-        BigDecimal[] dF = new BigDecimal[this.n];
-        BigDecimal[] S = new BigDecimal[this.m];
-        BigDecimal[][] r = new BigDecimal[this.m][this.n];
+        BigDecimal[] dF = new BigDecimal[this.dimensionOfPVector];
+        BigDecimal[] S = new BigDecimal[this.numberOfPathsInPt];
+        BigDecimal[][] r = new BigDecimal[this.numberOfPathsInPt][this.dimensionOfPVector];
         BigDecimal[] S2 = null;
         BigDecimal[][] r2 = null;
         BigDecimal h;
         int i, j, k;
 
         // calc S
-        for (i = 0; i < this.m; i++) { // i goes from 0 to the number of paths
+        for (i = 0; i < this.numberOfPathsInPt; i++) { // i goes from 0 to the number of paths
             S[i] = new BigDecimal("-1.0");
-            for (j = 0; j < this.l; j++) { // j goes from 0 to the length of
+            for (j = 0; j < this.generalPathLength; j++) { // j goes from 0 to the length of
                                            // paths minus one ( times the
                                            // number of components in the
                                            // VECS-model)
@@ -384,15 +384,15 @@ public class ImportanceSamplingTransitionOptimizer {
             }
         }
         // calc r
-        for (i = 0; i < this.m; i++) {
-            for (j = 0; j < this.n; j++) {
+        for (i = 0; i < this.numberOfPathsInPt; i++) {
+            for (j = 0; j < this.dimensionOfPVector; j++) {
                 r[i][j] = BigDecimal.ZERO;
             }
 
-            for (j = 0; j < this.l; j++) {
+            for (j = 0; j < this.generalPathLength; j++) {
 
                 h = BigDecimal.ONE;
-                for (k = 0; k < this.l; k++) {
+                for (k = 0; k < this.generalPathLength; k++) {
                     if (k != j) {
                         h = h.multiply(ps[this.pt.get(i)
                                 .get(k)], PROBABILITY_CONTEXT);
@@ -405,25 +405,25 @@ public class ImportanceSamplingTransitionOptimizer {
             }
         }
         // product from S and r
-        for (k = 0; k < this.n; k++) {
+        for (k = 0; k < this.dimensionOfPVector; k++) {
             dF[k] = BigDecimal.ZERO;
-            for (i = 0; i < this.m; i++)
+            for (i = 0; i < this.numberOfPathsInPt; i++)
                 dF[k] = dF[k].add(S[i].multiply(r[i][k], PROBABILITY_CONTEXT));
         }
 
         // if weight != 0 than add part from the non-hazard-paths
         if (this.weight != 0.0) {
             S2 = new BigDecimal[this.m2];
-            r2 = new BigDecimal[this.m2][this.n];
+            r2 = new BigDecimal[this.m2][this.dimensionOfPVector];
 
             // calc S2
-            for (i = 0; i < this.m; i++) { // i goes from 0 to the number of
+            for (i = 0; i < this.numberOfPathsInPt; i++) { // i goes from 0 to the number of
                                            // paths
                 S[i] = new BigDecimal(Double.toString(this.weight));
             }
             // calc r2
             for (i = 0; i < this.m2; i++) {
-                for (j = 0; j < this.n; j++) {
+                for (j = 0; j < this.dimensionOfPVector; j++) {
                     r2[i][j] = BigDecimal.ZERO;
                 }
 
@@ -440,7 +440,7 @@ public class ImportanceSamplingTransitionOptimizer {
                 }
             }
             // add product from S2 and r2
-            for (k = 0; k < this.n; k++) {
+            for (k = 0; k < this.dimensionOfPVector; k++) {
                 for (i = 0; i < this.m2; i++)
                     dF[k] = dF[k].add(S2[i].multiply(r2[i][k], PROBABILITY_CONTEXT));
             }
@@ -456,12 +456,12 @@ public class ImportanceSamplingTransitionOptimizer {
         int maxpv = 0;
         int[] anzpv;
         BigDecimal[] sumdF;
-        BigDecimal rdF[] = new BigDecimal[this.n];
+        BigDecimal rdF[] = new BigDecimal[this.dimensionOfPVector];
 
-        for (i = 0; i < this.n; i++)
+        for (i = 0; i < this.dimensionOfPVector; i++)
             rdF[i] = dF[i]; // copy dF
 
-        for (i = 0; i < this.n; i++)
+        for (i = 0; i < this.dimensionOfPVector; i++)
             if (this.pv[i] > maxpv)
                 maxpv = this.pv[i]; // get number of distributions
 
@@ -472,12 +472,12 @@ public class ImportanceSamplingTransitionOptimizer {
             anzpv[i] = 0;
             sumdF[i] = BigDecimal.ZERO;
         }
-        for (i = 0; i < this.n; i++) {
+        for (i = 0; i < this.dimensionOfPVector; i++) {
             anzpv[this.pv[i]]++; // count the number ob entries per distribution
             sumdF[this.pv[i]] =  sumdF[this.pv[i]].add(dF[i]); // add up all the values from the same
                                         // distribution
         }
-        for (i = 0; i < this.n; i++) {
+        for (i = 0; i < this.dimensionOfPVector; i++) {
             rdF[i] = rdF[i].subtract((sumdF[this.pv[i]].divide(new BigDecimal(anzpv[this.pv[i]]), PROBABILITY_CONTEXT))); // subtract the
                                                                // average
                                                                // according to
@@ -492,12 +492,12 @@ public class ImportanceSamplingTransitionOptimizer {
         int maxpv = 0;
         int[] anzpv;
         BigDecimal[] sumdF;
-        BigDecimal rdF[] = new BigDecimal[this.n];
+        BigDecimal rdF[] = new BigDecimal[this.dimensionOfPVector];
 
-        for (i = 0; i < this.n; i++)
+        for (i = 0; i < this.dimensionOfPVector; i++)
             rdF[i] = dF[i];
 
-        for (i = 0; i < this.n; i++)
+        for (i = 0; i < this.dimensionOfPVector; i++)
             if (this.pv[i] > maxpv)
                 maxpv = this.pv[i];
 
@@ -507,13 +507,13 @@ public class ImportanceSamplingTransitionOptimizer {
             anzpv[i] = 0;
             sumdF[i] = BigDecimal.ZERO;
         }
-        for (i = 0; i < this.n; i++)
+        for (i = 0; i < this.dimensionOfPVector; i++)
             if (pl[i] != 0) {
                 anzpv[this.pv[i]]++;
                 sumdF[this.pv[i]] = sumdF[this.pv[i]].add(dF[i]);
             }
 
-        for (i = 0; i < this.n; i++)
+        for (i = 0; i < this.dimensionOfPVector; i++)
             if (anzpv[this.pv[i]] <= 1)
                 rdF[i] = BigDecimal.ZERO;
 
@@ -521,7 +521,7 @@ public class ImportanceSamplingTransitionOptimizer {
                                      // distributions
             if (anzpv[i] > 1) // continue only, if number of changeable
                               // probabilities of this transition is greater 1
-                for (j = 0; j < this.n; j++) // iteration through all transition
+                for (j = 0; j < this.dimensionOfPVector; j++) // iteration through all transition
                                              // probabilities
                     if (this.pv[j] == i) { // do the following only for the
                                            // distribution i
@@ -551,29 +551,29 @@ public class ImportanceSamplingTransitionOptimizer {
 
         boolean finish = false;
 
-        BigDecimal[] a_ps = new BigDecimal[this.n];
+        BigDecimal[] a_ps = new BigDecimal[this.dimensionOfPVector];
         BigDecimal aF;
-        BigDecimal[] dF = new BigDecimal[this.n];
-        BigDecimal[] c_ps = new BigDecimal[this.n];
+        BigDecimal[] dF = new BigDecimal[this.dimensionOfPVector];
+        BigDecimal[] c_ps = new BigDecimal[this.dimensionOfPVector];
         BigDecimal cF;
-        BigDecimal[] c_dF = new BigDecimal[this.n];
-        BigDecimal[] b_ps = new BigDecimal[this.n];
+        BigDecimal[] c_dF = new BigDecimal[this.dimensionOfPVector];
+        BigDecimal[] b_ps = new BigDecimal[this.dimensionOfPVector];
         BigDecimal bF;
-        BigDecimal[] b_dF = new BigDecimal[this.n];
+        BigDecimal[] b_dF = new BigDecimal[this.dimensionOfPVector];
 
-        int[] border = new int[this.n];
-        int[] plR = new int[this.n];
+        int[] border = new int[this.dimensionOfPVector];
+        int[] plR = new int[this.dimensionOfPVector];
 
         checkinput();
 
-        for (i = 0; i < this.n; i++)
+        for (i = 0; i < this.dimensionOfPVector; i++)
             a_ps[i] = this.p[i]; // start initialization
 
         for (i = 0; i < this.maxiter; i++) {
             this.log += "\n\ndo main iteration step no.:" + i;
 
             this.log += "\na_ps= (";
-            for (j = 0; j < this.n; j++)
+            for (j = 0; j < this.dimensionOfPVector; j++)
                 this.log += a_ps[j] + " ";
             this.log += ")";
 
@@ -584,7 +584,7 @@ public class ImportanceSamplingTransitionOptimizer {
             dF = dFUNCdps(a_ps); // calculate the gradient
 
             this.log += "\ndF = (";
-            for (j = 0; j < this.n; j++)
+            for (j = 0; j < this.dimensionOfPVector; j++)
                 this.log += dF[j] + " ";
             this.log += ")";
 
@@ -593,13 +593,13 @@ public class ImportanceSamplingTransitionOptimizer {
             b_dF = just_keep_allnorm(dF);
 
             this.log += "\nb_dF= (";
-            for (j = 0; j < this.n; j++)
+            for (j = 0; j < this.dimensionOfPVector; j++)
                 this.log += b_dF[j] + " ";
             this.log += ")";
 
             // 2) test if a_ps is on the border
 
-            for (j = 0; j < this.n; j++) { // where is a_ps on the border?
+            for (j = 0; j < this.dimensionOfPVector; j++) { // where is a_ps on the border?
                 if (a_ps[j].doubleValue() - this.pm[j] <= 0.0)
                     border[j] = 1; // here 1 if it is on the border
                 else
@@ -608,7 +608,7 @@ public class ImportanceSamplingTransitionOptimizer {
 
             // 3) if border than plR -> 0
 
-            for (j = 0; j < this.n; j++) { // where points -b_dF outward and
+            for (j = 0; j < this.dimensionOfPVector; j++) { // where points -b_dF outward and
                                            // a_ps
                                            // is on the border?
                 if ((border[j] == 1) && (b_dF[j].doubleValue() > 0.0))
@@ -618,33 +618,33 @@ public class ImportanceSamplingTransitionOptimizer {
             }
 
             this.log += "\nplR1= (";
-            for (j = 0; j < this.n; j++)
+            for (j = 0; j < this.dimensionOfPVector; j++)
                 this.log += plR[j] + " ";
             this.log += ")";
 
             // 4) if border or pl==0 -> plR ->0 // this are now the directions
             // which must not change -> dF ->0
 
-            for (j = 0; j < this.n; j++)
+            for (j = 0; j < this.dimensionOfPVector; j++)
                 if (this.pl[j] == 0)
                     plR[j] = 0;
 
             this.log += "\nplR2= (";
-            for (j = 0; j < this.n; j++)
+            for (j = 0; j < this.dimensionOfPVector; j++)
                 this.log += plR[j] + " ";
             this.log += ")";
 
-            // 5) Projektion on constrain and active border and loced directions
+            // 5.1) Projektion on constrain and active border and loced directions
 
             dF = keep_allnorm(dF, plR);
 
             this.log += "\ndF4= (";
-            for (j = 0; j < this.n; j++)
+            for (j = 0; j < this.dimensionOfPVector; j++)
                 this.log += dF[j] + " ";
             this.log += ")";
 
             h = BigDecimal.ZERO;
-            for (j = 0; j < this.n; j++)
+            for (j = 0; j < this.dimensionOfPVector; j++)
                 h = h.add(dF[j].multiply(dF[j], PROBABILITY_CONTEXT)); // calculates the scalar product from the
 
             this.log += "\ndF*dF = " + h;
@@ -655,13 +655,14 @@ public class ImportanceSamplingTransitionOptimizer {
                 break;
             }
 
-            // now search intersection with borders
-            // because sum_i dF[i] = 0.0 there must be an intersection
+            // 5.2) now search intersection with borders
+            // because if sum_i dF[i] = 0.0 there must be an intersection
             maxl = BigDecimal.ZERO;
             maxj = -1;
-            for (j = 0; j < this.n; j++) {
+            for (j = 0; j < this.dimensionOfPVector; j++) {
                 if ((dF[j].doubleValue() == 0.0) || (border[j] == 1))
                     continue;
+                // intersect = df / (a_ps[j] - pm[j])
                 intersect = dF[j].divide(a_ps[j].subtract(new BigDecimal(Double.toString(this.pm[j]))), PROBABILITY_CONTEXT);
                 if (intersect.doubleValue() > maxl.doubleValue()) {
                     maxl = intersect;
@@ -681,11 +682,12 @@ public class ImportanceSamplingTransitionOptimizer {
                 alpha = BigDecimal.ONE.divide(maxl, PROBABILITY_CONTEXT);
                 this.log += "\nalpha=" + alpha;
 
-                for (j = 0; j < this.n; j++)
+                for (j = 0; j < this.dimensionOfPVector; j++)
+                	// c_ps(j) = a_ps(j) - alpha * df(j)
                     c_ps[j] = a_ps[j].subtract(alpha.multiply(dF[j], PROBABILITY_CONTEXT));
 
                 this.log += "\nborder section = c_ps= (";
-                for (j = 0; j < this.n; j++) {
+                for (j = 0; j < this.dimensionOfPVector; j++) {
                     this.log += c_ps[j] + " ";
                 }
                 this.log += ")";
@@ -697,13 +699,13 @@ public class ImportanceSamplingTransitionOptimizer {
 
                 sp = BigDecimal.ZERO;
 
-                for (j = 0; j < this.n; j++) {
+                for (j = 0; j < this.dimensionOfPVector; j++) {
                     sp = sp.add(c_dF[j].multiply(dF[j], PROBABILITY_CONTEXT));
                 }
 
                 if (sp.doubleValue() > 0) {
                     this.log += "\nDo next iteration because minima on search direction is bejond the border.";
-                    for (j = 0; j < this.n; j++)
+                    for (j = 0; j < this.dimensionOfPVector; j++)
                         a_ps[j] = c_ps[j];
                     continue;
                 }
@@ -712,7 +714,7 @@ public class ImportanceSamplingTransitionOptimizer {
 
                 // bracketing
                 med = new BigDecimal("0.5"); // start in the middle
-                for (j = 0; j < this.n; j++)
+                for (j = 0; j < this.dimensionOfPVector; j++)
                     b_ps[j] = a_ps[j].subtract(med.multiply(alpha, PROBABILITY_CONTEXT).multiply(dF[j], PROBABILITY_CONTEXT));
 
                 bF = FUNC(b_ps);
@@ -722,7 +724,7 @@ public class ImportanceSamplingTransitionOptimizer {
                     while (bF.doubleValue() > aF.doubleValue()) {
                         med = med.multiply(new BigDecimal("0.5"), PROBABILITY_CONTEXT);
 
-                        for (j = 0; j < this.n; j++)
+                        for (j = 0; j < this.dimensionOfPVector; j++)
                             b_ps[j] = a_ps[j].subtract(med.multiply(alpha, PROBABILITY_CONTEXT).multiply(dF[j], PROBABILITY_CONTEXT));
 
                         bF = FUNC(b_ps);
@@ -749,7 +751,7 @@ public class ImportanceSamplingTransitionOptimizer {
                     while (bF.doubleValue() > cF.doubleValue()) {
                     	med = med.multiply(new BigDecimal("0.5"), PROBABILITY_CONTEXT);
 
-                        for (j = 0; j < this.n; j++)
+                        for (j = 0; j < this.dimensionOfPVector; j++)
                         	b_ps[j] = c_ps[j].subtract(med.multiply(alpha, PROBABILITY_CONTEXT).multiply(dF[j], PROBABILITY_CONTEXT));
                         bF = FUNC(b_ps);
 
@@ -760,7 +762,7 @@ public class ImportanceSamplingTransitionOptimizer {
                         }
                     }
                     if (Flag == 1) {
-                        for (j = 0; j < this.n; j++)
+                        for (j = 0; j < this.dimensionOfPVector; j++)
                             a_ps[j] = c_ps[j];
                         this.log += "\nDo next iteration because breacketing reveals minima extrem close to border!";
                         continue;
@@ -776,12 +778,12 @@ public class ImportanceSamplingTransitionOptimizer {
 
             // now do the golden ratio search
 
-            for (j = 0; j < this.n; j++)
+            for (j = 0; j < this.dimensionOfPVector; j++)
             	c_ps[j] = a_ps[j].subtract(x1.multiply(alpha, PROBABILITY_CONTEXT).multiply(dF[j], PROBABILITY_CONTEXT));
                 //c_ps[j] = a_ps[j] - x1 * alpha * dF[j];
             f1 = FUNC(c_ps);
 
-            for (j = 0; j < this.n; j++)
+            for (j = 0; j < this.dimensionOfPVector; j++)
             	c_ps[j] = a_ps[j].subtract(x2.multiply(alpha, PROBABILITY_CONTEXT).multiply(dF[j], PROBABILITY_CONTEXT));
             f2 = FUNC(c_ps);
 
@@ -794,7 +796,7 @@ public class ImportanceSamplingTransitionOptimizer {
                     x2 = R.multiply(x1, PROBABILITY_CONTEXT).add(C.multiply(x3, PROBABILITY_CONTEXT));
 
                     f1 = f2;
-                    for (j = 0; j < this.n; j++)
+                    for (j = 0; j < this.dimensionOfPVector; j++)
                     	c_ps[j] = a_ps[j].subtract(x2.multiply(alpha, PROBABILITY_CONTEXT).multiply(dF[j], PROBABILITY_CONTEXT));
                         //c_ps[j] = a_ps[j] - x2 * alpha * dF[j];
                     f2 = FUNC(c_ps);
@@ -805,21 +807,21 @@ public class ImportanceSamplingTransitionOptimizer {
                     x1 = R.multiply(x2, PROBABILITY_CONTEXT).add(C.multiply(x0, PROBABILITY_CONTEXT));
                     f2 = f1;
 
-                    for (j = 0; j < this.n; j++)
+                    for (j = 0; j < this.dimensionOfPVector; j++)
                     	c_ps[j] = a_ps[j].subtract(x1.multiply(alpha, PROBABILITY_CONTEXT).multiply(dF[j], PROBABILITY_CONTEXT));
                         //c_ps[j] = a_ps[j] - x1 * alpha * dF[j];
                     f1 = FUNC(c_ps);
                 }
             }
             if (f2.doubleValue() < f1.doubleValue()) {
-                for (j = 0; j < this.n; j++) {
+                for (j = 0; j < this.dimensionOfPVector; j++) {
                 	a_ps[j] = a_ps[j].subtract(x2.multiply(alpha, PROBABILITY_CONTEXT).multiply(dF[j], PROBABILITY_CONTEXT));
                     //a_ps[j] = a_ps[j] - x2 * alpha * dF[j];
                 }
                 this.log += "\nEnd: x1=" + x1 + "  x2=" + x2 + " f1=" + f1 + " f2=" + f2;
                 this.log += "\nstep=alpha*x2=" + x2.doubleValue() * alpha.doubleValue();
             } else {
-                for (j = 0; j < this.n; j++) {
+                for (j = 0; j < this.dimensionOfPVector; j++) {
                 	a_ps[j] = a_ps[j].subtract(x1.multiply(alpha, PROBABILITY_CONTEXT).multiply(dF[j], PROBABILITY_CONTEXT));
                     //a_ps[j] = a_ps[j] - x1 * alpha * dF[j];
                 }
@@ -834,11 +836,11 @@ public class ImportanceSamplingTransitionOptimizer {
             this.log += "Too few Iteration steps!";
         }
 
-        this.log += "\nn= " + this.n + " m= " + this.m + " l= " + this.l + "\nready";
+        this.log += "\nn= " + this.dimensionOfPVector + " m= " + this.numberOfPathsInPt + " l= " + this.generalPathLength + "\nready";
 
-        this.ps = new BigDecimal[this.n];
+        this.ps = new BigDecimal[this.dimensionOfPVector];
 
-        for (i = 0; i < this.n; i++)
+        for (i = 0; i < this.dimensionOfPVector; i++)
 
             this.ps[i] = a_ps[i];
     }
