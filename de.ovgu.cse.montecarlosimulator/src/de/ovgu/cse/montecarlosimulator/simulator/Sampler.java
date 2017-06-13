@@ -46,7 +46,7 @@ public class Sampler {
 	}
 
 	public Sampler(SamlSystem system, int runs, int pathLength, List<Spec> specs, BigDecimal confidenceQuality,
-			Map<ProbabilisticAssignment, Integer>  probAssignToPt, boolean logPaths) throws ValidationException {
+			Map<ProbabilisticAssignment, Integer> probAssignToPt, boolean logPaths) throws ValidationException {
 
 		this.runs = runs;
 		this.specs = specs;
@@ -57,8 +57,9 @@ public class Sampler {
 		this.probAssignToPt = probAssignToPt;
 		this.logging = logPaths ? new PathLogging() : null;
 	}
-	
-	public Sampler(SamlSystem system, int runs, int pathLength, List<Spec> specs, BigDecimal confidenceQuality, boolean logPaths) throws ValidationException {
+
+	public Sampler(SamlSystem system, int runs, int pathLength, List<Spec> specs, BigDecimal confidenceQuality,
+			boolean logPaths) throws ValidationException {
 		this(system, runs, pathLength, specs, confidenceQuality, getPT(system), logPaths);
 	}
 
@@ -105,11 +106,12 @@ public class Sampler {
 		});
 
 		SimulationResult result = new SimulationResult(calc.getExpectedValue(), calc.getConfidenceInterval(),
-				paths.size(), calc.getVariance(), System.currentTimeMillis() - millis, logging.toString());
+				paths.size(), calc.getVariance(), System.currentTimeMillis() - millis, logging != null ? logging.toString() : "");
 
 		try {
 			calc.stop();
-			logging.stop();
+			if (logging != null)
+				logging.stop();
 		} catch (AlreadyStoppedException e) {
 			e.printStackTrace();
 		}
@@ -123,14 +125,21 @@ public class Sampler {
 				if (path.isSuccess()) {
 					if (logPaths) {
 						logging.addAtBeggining(runIndex,
-								path.fudgeFactor().doubleValue() + ";" + path.getModifiedProb().doubleValue() + ";"
-										+ path.getOriginalProb().doubleValue() + ";");
+								"1;" + path.fudgeFactor().doubleValue() + ";" + path.getModifiedProb().doubleValue()
+										+ ";" + path.getOriginalProb().doubleValue() + ";");
 					}
 					return;
 				}
 			} catch (SimulatorException e) {
 				throw new RuntimeException(e);
 			}
+		}
+		if (!path.isSuccess()) {
+			if (logPaths) {
+				logging.addAtBeggining(runIndex, "0;" + path.fudgeFactor().doubleValue() + ";"
+						+ path.getModifiedProb().doubleValue() + ";" + path.getOriginalProb().doubleValue() + ";");
+			}
+			return;
 		}
 	}
 
@@ -146,8 +155,8 @@ public class Sampler {
 			Set<ProbabilisticAssignment> probAssigns, SamlSimulatorConnector simulator) {
 		BigDecimal probability = BigDecimal.ONE;
 		BigDecimal probabilityModified = BigDecimal.ONE;
-		
-		StringBuilder ptLogStringBuilder = new StringBuilder();
+
+		StringBuilder ptLogStringBuilder = new StringBuilder(";(");
 
 		for (ProbabilisticAssignment assign : probAssigns) {
 			BigDecimal assignProb = ValueParseHelper.getProbabilityValue(assign);
@@ -164,17 +173,18 @@ public class Sampler {
 				// System.out.println("probability: " +
 				// probability.doubleValue());
 				// System.out.println("");
-				}
+			}
 			if (logPaths) {
 				ProbabilityExtractor e = new ProbabilityExtractor();
 				e.initPvectors(simulator.samlSimulator.getSamlSystem());
 				Map<ProbabilisticAssignment, Integer> probAssignToPt = e.getProbAssignToIndex();
-				ptLogStringBuilder.append(";" + probAssignToPt.get(assign));
+				ptLogStringBuilder.append(" " + probAssignToPt.get(assign));
 			}
 		}
 
 		if (logPaths) {
-			logging.addToPath(runIndex, ptLogStringBuilder + ";" + probability + ";" + probabilityModified);
+			logging.addToPath(runIndex,
+					ptLogStringBuilder + ");" + probability.doubleValue() + ";" + probabilityModified.doubleValue());
 		}
 
 		path.addOriginalProb(probability);

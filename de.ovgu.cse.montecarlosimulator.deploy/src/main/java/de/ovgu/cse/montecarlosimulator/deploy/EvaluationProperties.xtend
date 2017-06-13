@@ -17,7 +17,7 @@ class EvaluationProperties {
 	public final val String[] ipsums;
 	public final val String testfolder;
 	public final val String pathLogging;
-	public final val String foldername;
+	public var String foldername;
 	public final val SlackApi slackApi;
 
 	new() {

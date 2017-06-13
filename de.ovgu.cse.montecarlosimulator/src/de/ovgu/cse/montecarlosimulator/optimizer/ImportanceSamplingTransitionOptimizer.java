@@ -161,7 +161,7 @@ public class ImportanceSamplingTransitionOptimizer {
     // functions to check there value
 
     public void setMaxiter(int maxiter) {
-        this.maxiter = 100;
+        this.maxiter = 500;
     }
 
     public int getMaxiter() {
@@ -478,7 +478,10 @@ public class ImportanceSamplingTransitionOptimizer {
                                         // distribution
         }
         for (i = 0; i < this.dimensionOfPVector; i++) {
-            rdF[i] = rdF[i].subtract((sumdF[this.pv[i]].divide(new BigDecimal(anzpv[this.pv[i]]), PROBABILITY_CONTEXT))); // subtract the
+        	BigDecimal sumdFValue = sumdF[this.pv[i]];
+        	BigDecimal divisor = new BigDecimal(anzpv[this.pv[i]]);
+        	BigDecimal subtrahend = sumdF[this.pv[i]].divide(new BigDecimal(anzpv[this.pv[i]]), PROBABILITY_CONTEXT);
+            rdF[i] = rdF[i].subtract(subtrahend); // subtract the
                                                                // average
                                                                // according to
                                                                // the

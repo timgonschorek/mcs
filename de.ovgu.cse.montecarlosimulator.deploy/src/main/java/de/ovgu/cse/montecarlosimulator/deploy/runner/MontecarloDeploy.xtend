@@ -1,7 +1,9 @@
-package de.ovgu.cse.montecarlosimulator.deploy
+package de.ovgu.cse.montecarlosimulator.deploy.runner
 
-import java.nio.file.Files
-import java.nio.file.Paths
+import de.ovgu.cse.montecarlosimulator.deploy.EvaluationProperties
+import de.ovgu.cse.montecarlosimulator.deploy.ModelSetup
+import de.ovgu.cse.montecarlosimulator.deploy.SecureShellRunner
+import de.ovgu.cse.montecarlosimulator.deploy.ServerSetup
 import java.util.ArrayList
 import java.util.List
 import net.gpedro.integrations.slack.SlackMessage
@@ -28,10 +30,10 @@ class MontecarloDeploy {
 
 		println("prepare folder on sit and ipsums")
 		serverSetup.prepareFolder()
-		
+
 		println("prepare the script for the models")
 		ModelSetup.setUpTestScripts(properties, ipsumModelScripts, foldername)
-		
+
 		println("deploy test script on sit and ipsums")
 		serverSetup.deployTestScript(ipsumModelScripts)
 
@@ -66,32 +68,8 @@ class MontecarloDeploy {
 			}
 		}
 
-		ipsums.forEach [ ipsum, index |
-			val ipsumfolder = getIpsumFolder(ipsum)
-			val rsyncOperation = "rsync -rp cse@ipsum" + ipsum + ".cs.ovgu.de:" + ipsumfolder + "/  " + ipsumfolder
-			println(rsyncOperation)
-			Runtime.getRuntime().exec(#["bash", "-c", rsyncOperation])
-		]
-
-		println("wait for rsync to complete")
-		Thread.sleep(300000)
-		val analyzer = new AnalyzeResults
-		ipsums.forEach [ ipsum, index |
-			val ipsumfolder = getIpsumFolder(ipsum)
-			analyzer.addResult(ipsumfolder + "/results.csv")
-		]
-
-		val csvStringResult = analyzer.analyze
-		val pathToResultCSV = Paths.get(testfolder + "/result.csv")
-		Files.write(pathToResultCSV, csvStringResult.toString.bytes)
-
-		val copyToServerCommand = "cp " + pathToResultCSV + " /var/www/html/montecarlo_results/" + foldername +
-			"_results.csv"
-		println(copyToServerCommand)
-		Runtime.getRuntime().exec(#["bash", "-c", copyToServerCommand])
-		slackApi.call(new SlackMessage("tests are finished. results are on sit"))
-		slackApi.call(new SlackMessage("sit.ovgu.de/montecarlo_results/" + foldername + "_results.csv"))
-		println("finished")
+		val analyzeRunner = new AnalyzeRunner
+		analyzeRunner.runAnalyze(foldername)
 
 	// done: 1) create scripts
 	// done: 2) move saml files to ipsum folders
@@ -104,11 +82,4 @@ class MontecarloDeploy {
 	// 7) move results to webserver
 	// 8) slack
 	}
-
-
-
-
-
-
-
 }

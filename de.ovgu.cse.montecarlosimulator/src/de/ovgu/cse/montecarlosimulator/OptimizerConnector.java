@@ -6,6 +6,7 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Map.Entry;
 
 import com.google.common.collect.Multimap;
 
@@ -14,9 +15,12 @@ import de.ovgu.cse.montecarlosimulator.optimizer.ImportanceSamplingTransitionOpt
 import de.ovgu.cse.montecarlosimulator.optimizer.OptimizationResult;
 import de.ovgu.cse.montecarlosimulator.util.ProbabilityExtractor;
 import de.ovgu.cse.vecs.saml.SamlSystem;
+import de.ovgu.cse.vecs.saml.exceptions.modification.SamlTransformationException;
 import de.ovgu.cse.vecs.saml.exceptions.simulator.HazardNotReachableException;
 import de.ovgu.cse.vecs.saml.external.modelchecking.smv.nusmv.structure.NuSMVCounterExample;
 import de.ovgu.cse.vecs.saml.helper.SamlLogger;
+import de.ovgu.cse.vecs.saml.modification.translation.SamlDetailFormatter;
+import de.ovgu.cse.vecs.saml.modification.translation.saml.SamlTranslator;
 import de.ovgu.cse.vecs.saml.saml.ProbabilisticAssignment;
 import de.ovgu.cse.vecs.saml.simulator.ProbAssignmentCalculator;
 
@@ -183,6 +187,19 @@ public class OptimizerConnector {
 
 		SamlLogger.SIMULATOR.info("####### pt-prob-new-prob ########");
 		SamlLogger.SIMULATOR.info(test);
+		SamlLogger.SIMULATOR.info("###############");
+		SamlLogger.SIMULATOR.info("####### probassign to index ########");
+		SamlTranslator translator = new SamlTranslator(system);
+		for (Entry<ProbabilisticAssignment, Integer> key : probAssignToIndex.entrySet()) {
+			StringBuilder out = new StringBuilder();
+			try {
+				translator.translate(key.getKey(), out);
+			} catch (SamlTransformationException e1) {
+				throw new RuntimeException(e1);
+			}
+			SamlLogger.SIMULATOR.info(key.getValue() + " " + out);
+		}
+		
 		SamlLogger.SIMULATOR.info("###############");
 
 		return new OptimizationResult(ps, probAssignToIndex, pt,
