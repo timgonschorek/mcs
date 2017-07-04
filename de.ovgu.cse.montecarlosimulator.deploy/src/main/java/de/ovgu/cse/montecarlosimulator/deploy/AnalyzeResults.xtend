@@ -49,13 +49,19 @@ class AnalyzeResults {
 		val Map<MontecarloResult, List<BigDecimal>> averagedResults = new HashMap
 		experimentResults.asMap.forEach [ resultKey, values |
 			val List<BigDecimal> sums = new ArrayList
-			for (var int i = 0; i < 7; i++) {
+			for (var int i = 0; i < 8; i++) {
 				sums.add(BigDecimal.ZERO)
 			}
 
 			values.forEach [ valueEntry |
 				valueEntry.forEach [ value, index |
-					sums.set(index, sums.get(index).add(new BigDecimal(value)))
+					try {
+						sums.set(index, sums.get(index).add(new BigDecimal(value)))
+					} catch (Exception e) {
+						print(System.lineSeparator + "with number: " + value  + System.lineSeparator)
+						e.printStackTrace
+					}
+					
 				]
 			]
 

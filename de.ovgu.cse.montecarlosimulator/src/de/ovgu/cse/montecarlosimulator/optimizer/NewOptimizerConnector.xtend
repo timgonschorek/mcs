@@ -1,21 +1,14 @@
 package de.ovgu.cse.montecarlosimulator.optimizer
 
-import com.google.common.collect.Multimap
-import de.ovgu.cse.montecarlosimulator.hazard.HazardRepresentationDecryptor
+import de.ovgu.cse.montecarlosimulator.OptimizerConnector
 import de.ovgu.cse.montecarlosimulator.util.ProbabilityExtractor
 import de.ovgu.cse.vecs.saml.SamlSystem
-import de.ovgu.cse.vecs.saml.exceptions.simulator.HazardNotReachableException
-import de.ovgu.cse.vecs.saml.external.modelchecking.smv.nusmv.structure.NuSMVCounterExample
 import de.ovgu.cse.vecs.saml.helper.SamlLogger
 import de.ovgu.cse.vecs.saml.saml.ProbabilisticAssignment
-import de.ovgu.cse.vecs.saml.simulator.ProbAssignmentCalculator
 import java.math.BigDecimal
 import java.util.ArrayList
 import java.util.HashMap
-import java.util.LinkedList
 import java.util.List
-import java.util.Arrays
-import de.ovgu.cse.montecarlosimulator.OptimizerConnector
 
 class NewOptimizerConnector {
 	final package PathSamplingTransitionOptimizer ISTO = new PathSamplingTransitionOptimizer()
@@ -139,30 +132,6 @@ class NewOptimizerConnector {
 		val fakePt = new ArrayList(1)
 		fakePt.add(pt)
 		return new OptimizationResult(ps, probAssignToIndex, fakePt, 0)
-	}
-
-
-	def private List<List<Integer>> createPtByCounterExamples(
-		List<NuSMVCounterExample> counterExamples) throws HazardNotReachableException {
-		var List<List<Integer>> new_pt = new ArrayList()
-		for (var int counterExampleIndex = 0; counterExampleIndex < counterExamples.size(); counterExampleIndex++) {
-			var NuSMVCounterExample counterexample = counterExamples.get(counterExampleIndex)
-			var SamlSystem newSystem = counterexample.getSamlSystem()
-			e.initPvectors(newSystem)
-			val ProbAssignmentCalculator probCalculator = new ProbAssignmentCalculator(counterexample.getHistory(),
-				counterexample.getSamlSystem())
-			val Multimap<Integer, ProbabilisticAssignment> hazard = probCalculator.calculate()
-			val List<ProbabilisticAssignment> probs = new ArrayList(hazard.values())
-			var List<Integer> pt_row = new ArrayList()
-			for (var int stateIndex = 0; stateIndex < probs.size(); stateIndex++) {
-				if (e.getProbAssignToIndex().get(probs.get(stateIndex)) !== null) {
-					var int probabilityIndex = e.getProbAssignToIndex().get(probs.get(stateIndex))
-					pt_row.add(probabilityIndex)
-				}
-			}
-			new_pt.add(pt_row)
-		}
-		return new_pt
 	}
 
 	def private List<Integer> createPtByProbAssigns(List<List<ProbabilisticAssignment>> probAssignmentPaths) {

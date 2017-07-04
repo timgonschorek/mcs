@@ -1,15 +1,14 @@
 package de.ovgu.cse.montecarlosimulator.tests.backwards;
 
+import static org.hamcrest.MatcherAssert.assertThat;
+import static org.hamcrest.core.Is.is;
+import static org.hamcrest.core.IsNot.not;
+
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
 import java.util.stream.Collectors;
-
-import static org.hamcrest.core.Is.is;
-import static org.hamcrest.core.IsNot.not;
-import static org.hamcrest.MatcherAssert.assertThat;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -50,7 +49,7 @@ public class BackwardsSlicingWhiteboardNew {
 
 	@Test
 	public void testBackwardSlicing() throws Exception {
-		Set<ProbabilisticAssignment> probAssigns = slicer.doSteps(10);
+		List<ProbabilisticAssignment> probAssigns = slicer.doSteps(10);
 		List<List<ProbabilisticAssignment>> hazards = new ArrayList<>(1);
 		hazards.add(probAssigns.stream().collect(Collectors.toList()));
 

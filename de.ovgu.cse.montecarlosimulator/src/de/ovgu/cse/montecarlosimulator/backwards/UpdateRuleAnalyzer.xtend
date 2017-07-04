@@ -3,6 +3,7 @@ package de.ovgu.cse.montecarlosimulator.backwards
 import com.google.common.collect.ArrayListMultimap
 import com.google.common.collect.Multimap
 import de.ovgu.cse.vecs.saml.helper.SamlAstHelper
+import de.ovgu.cse.vecs.saml.modification.smt.SMTFormulaCreator
 import de.ovgu.cse.vecs.saml.saml.Component
 import de.ovgu.cse.vecs.saml.saml.ProbabilisticAssignment
 import de.ovgu.cse.vecs.saml.saml.StateMachine
@@ -11,9 +12,11 @@ import de.uni_freiburg.informatik.ultimate.logic.Script
 import de.uni_freiburg.informatik.ultimate.logic.Script.LBool
 import java.util.Collection
 import java.util.HashSet
-import de.ovgu.cse.vecs.saml.modification.smt.SMTFormulaCreator
-import java.util.List
 import java.util.LinkedList
+import java.util.List
+import java.util.Set
+import de.ovgu.cse.vecs.saml.saml.Comparison
+import de.ovgu.cse.vecs.saml.saml.Expression
 
 class UpdateRuleAnalyzer {
 	extension Script s;
@@ -50,6 +53,36 @@ class UpdateRuleAnalyzer {
 				new IllegalStateException
 			}
 		]
+		applicableRules
+	}
+
+	def Multimap<Component, Pair<Update, ProbabilisticAssignment>> calculateApplicableTransitionMultiMapForCurrentStep(
+		Expression condition, StateMachine ast) {
+		val Multimap<Component, Pair<Update, ProbabilisticAssignment>> applicableRules = ArrayListMultimap.create
+		var components = SamlAstHelper.collectAllOfType(ast, Component)
+		push(1)
+		val conditionTerm = createTerm(condition)
+		assertTerm(conditionTerm)
+		
+		components.forEach [ component |
+			val c = component
+			c.content.update.forEach [ u |
+				val probassignments = SamlAstHelper.collectAllOfType(u, ProbabilisticAssignment)
+				for (ProbabilisticAssignment pAssign : probassignments) {
+					if (SamlAstHelper.collectAllOfType(pAssign.nextStateAssignments, ProbabilisticAssignment).empty) {
+						push(1)
+						val updateTerm = createTerm(u, pAssign)
+						assertTerm(updateTerm)
+						val res = checkSat
+						if (res == LBool.SAT) {
+							applicableRules.put(c, Pair.of(u, pAssign))
+						}
+						pop(1)
+					}
+				}
+			]
+		]
+		pop(1)
 		applicableRules
 	}
 
@@ -106,9 +139,9 @@ class UpdateRuleAnalyzer {
 		return headSet
 	}
 
-	def List<ProbabilisticAssignment> collectApplicableProbasssignmentsRules(
+	def List<Pair<Update, ProbabilisticAssignment>> collectApplicableProbasssignmentsRules(
 		Multimap<Component, Update> applicableRules) {
-		val List<ProbabilisticAssignment> resultList = new LinkedList
+		val List<Pair<Update, ProbabilisticAssignment>> resultList = new LinkedList
 
 		applicableRules.asMap.entrySet.forEach [ component |
 			component.value.forEach [ updateRule |
@@ -120,10 +153,9 @@ class UpdateRuleAnalyzer {
 						assertTerm(updateTerm)
 						val res = checkSat
 						if (res == LBool.SAT) {
-							resultList += pAssign
+							resultList += Pair.of(updateRule, pAssign)
 						}
 						pop(1)
-
 					}
 				}
 			]

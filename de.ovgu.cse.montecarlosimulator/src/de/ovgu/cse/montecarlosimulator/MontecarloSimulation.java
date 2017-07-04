@@ -10,6 +10,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ExecutionException;
+import java.util.stream.Collectors;
 
 import de.ovgu.cse.montecarlosimulator.optimizer.OptimizationResult;
 import de.ovgu.cse.montecarlosimulator.probgenerator.GeneratedProbabilityResult;
@@ -145,7 +146,7 @@ public class MontecarloSimulation {
 			return ExperimentResults.create(generateRun(), result.getTime());
 		} else {
 			Sampler sampler = makeSampler();
-			return ExperimentResults.create(sampler.getResults(), result.getTime());
+			return ExperimentResults.create(sampler.getResults(), result != null ? result.getTime() : 0);
 		}
 	}
 
@@ -177,7 +178,8 @@ public class MontecarloSimulation {
 
 	private Sampler makeSampler() throws ValidationException {
 		List<Spec> specs = SamlAstHelper.collectAllOfType(samlSystem.getAst(), Spec.class);
-		return new Sampler(samlSystem, simulationLength, pathLength, specs, confidenceQuality, this.probAssignToIndex, logPaths);
+		return new Sampler(samlSystem, simulationLength, pathLength, specs, confidenceQuality, this.probAssignToIndex,
+				logPaths);
 	}
 
 	/**
@@ -281,6 +283,11 @@ public class MontecarloSimulation {
 
 		public Builder setHazardPaths(List<List<String>> hazards) {
 			this.hazards = hazards;
+			return this;
+		}
+		
+		public Builder setIntegerHazardPaths(List<List<Integer>> hazards) {
+			this.hazards = hazards.stream().map(h -> h.stream().map(s -> s.toString()).collect(Collectors.toList())).collect(Collectors.toList());
 			return this;
 		}
 

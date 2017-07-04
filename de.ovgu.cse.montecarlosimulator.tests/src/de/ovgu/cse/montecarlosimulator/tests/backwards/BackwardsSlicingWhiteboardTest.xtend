@@ -37,7 +37,7 @@ class BackwardsSlicingWhiteboardTest {
 	@Before
 	public def void setUp() {
 		parser = SamlParseHelper.standaloneInstance
-		system = parser.parseURI("testresources/whiteboard_original.saml")
+		system = parser.parseURI("testresources/nps.saml")
 		system = SimulatorUtils.prepareSamlSystem(system);
 		ast = system.ast
 		creator = new SMTFormulaCreator();
@@ -46,13 +46,30 @@ class BackwardsSlicingWhiteboardTest {
 	}
 
 	@Test
-	def testBackwardSlicing() throws Exception {
-		
-		val probAssigns = Arrays.asList(12,10,9,2,0) //slicer.doSteps(8)
+	@Ignore
+	def testGivenIndeces() throws Exception {
+
+		val probAssigns = Arrays.asList(12, 10, 9, 2, 0) // slicer.doSteps(8)
 		val hazards = new ArrayList(1)
 		hazards.add(probAssigns)
 
 		val OptimizerConnector connector = OptimizerConnector.create(system).withParsedPT(hazards)
+		val OptimizationResult oresult = connector.startOptimizer();
+		MontecarloSimulation.reviseAST(oresult);
+		val Sampler s = new Sampler(system, 1000, 100, ast.spec, new BigDecimal("0.99"), false);
+
+		val List<SimulationResult> result = s.getResults();
+
+		System.out.println(result.get(0));
+		assertThat(result.get(0).getExpectationValue().expectation.toString, not(is("0")));
+	}
+
+	@Test
+	def testBackwardSlicing() throws Exception {
+
+		val probAssigns = slicer.doSteps1(3)
+
+		val OptimizerConnector connector = OptimizerConnector.create(system).withProbAssignments(probAssigns)
 		val OptimizationResult oresult = connector.startOptimizer();
 		MontecarloSimulation.reviseAST(oresult);
 		val Sampler s = new Sampler(system, 1000, 100, ast.spec, new BigDecimal("0.99"), false);

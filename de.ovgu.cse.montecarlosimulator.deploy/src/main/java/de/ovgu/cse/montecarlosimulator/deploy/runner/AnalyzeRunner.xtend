@@ -24,15 +24,6 @@ class AnalyzeRunner {
 	def runAnalyze(String foldername) {
 		properties.foldername = foldername
 		print("Begin to Analyze")
-		println("  copy data from ipsums, wait for rsync to complete")
-		properties.ipsums.forEach [ ipsum, index |
-			val ipsumfolder = properties.getIpsumFolder(ipsum)
-			val rsyncOperation = "rsync -rp cse@ipsum" + ipsum + ".cs.ovgu.de:" + ipsumfolder + "/  " + ipsumfolder
-			println(rsyncOperation)
-			Runtime.getRuntime().exec(#["bash", "-c", rsyncOperation])
-		]
-
-		Thread.sleep(150000)
 		val analyzer = new AnalyzeResults
 		properties.ipsums.forEach [ ipsum, index |
 			val ipsumfolder = properties.getIpsumFolder(ipsum)

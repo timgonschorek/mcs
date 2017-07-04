@@ -30,7 +30,7 @@ class BackwardsSlicingTest {
 	@Before
 	public def void setUp() {
 		parser = SamlParseHelper.standaloneInstance
-		system = parser.parseURI("testresources/whiteboard_original.saml")
+		system = parser.parseURI("testresources/nps.saml")
 		system = SimulatorUtils.prepareSamlSystem(system);
 		ast = system.ast
 		creator = new SMTFormulaCreator();
@@ -39,12 +39,12 @@ class BackwardsSlicingTest {
 
 	@Test
 	def testBackwardSimulation() throws Exception {
-		val probAssigns = slicer.doSteps1(12)
+		val probAssigns = slicer.doSteps1(10)
 
 		val NewOptimizerConnector connector = NewOptimizerConnector.create(system).withProbAssignments(probAssigns)
 		val OptimizationResult oresult = connector.startOptimizer();
 		MontecarloSimulation.reviseAST(oresult);
-		val Sampler s = new Sampler(system, 1_000, 30, ast.spec, new BigDecimal("0.99999"), false);
+		val Sampler s = new Sampler(system, 10_000, 30, ast.spec, new BigDecimal("0.99999"), false);
 
 		val result = s.getResults();
 		System.out.println(result.get(0).expectationValue.expectation.divide(new BigDecimal("0.00000201999"), 15, RoundingMode.HALF_UP));

@@ -65,6 +65,7 @@ class PathSamplingTransitionOptimizer {
 				val p_val = p.get(j)
 				val number_probabilities_big_decimal = new BigDecimal(number_probabilities)
 				val average_for_distribution = pt_per_p_count.get(j).divide(count_in_distribution, 10, RoundingMode.HALF_UP)
+				// 1- (p_val) / (number_probabilities_big_decimal - 1) 
 				val transformed_p = BigDecimal.ONE.subtract(p_val).divide(number_probabilities_big_decimal.subtract(BigDecimal.ONE), 10, RoundingMode.HALF_UP)
 				ps += average_for_distribution.add(transformed_p).divide(new BigDecimal(2))
 			} else {

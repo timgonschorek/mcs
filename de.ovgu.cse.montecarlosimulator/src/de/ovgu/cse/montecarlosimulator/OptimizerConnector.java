@@ -4,9 +4,12 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Map;
 import java.util.Map.Entry;
+import java.util.TreeMap;
 
 import com.google.common.collect.Multimap;
 
@@ -18,10 +21,11 @@ import de.ovgu.cse.vecs.saml.SamlSystem;
 import de.ovgu.cse.vecs.saml.exceptions.modification.SamlTransformationException;
 import de.ovgu.cse.vecs.saml.exceptions.simulator.HazardNotReachableException;
 import de.ovgu.cse.vecs.saml.external.modelchecking.smv.nusmv.structure.NuSMVCounterExample;
+import de.ovgu.cse.vecs.saml.helper.SamlAstHelper;
 import de.ovgu.cse.vecs.saml.helper.SamlLogger;
-import de.ovgu.cse.vecs.saml.modification.translation.SamlDetailFormatter;
 import de.ovgu.cse.vecs.saml.modification.translation.saml.SamlTranslator;
 import de.ovgu.cse.vecs.saml.saml.ProbabilisticAssignment;
+import de.ovgu.cse.vecs.saml.saml.Update;
 import de.ovgu.cse.vecs.saml.simulator.ProbAssignmentCalculator;
 
 public class OptimizerConnector {
@@ -31,7 +35,7 @@ public class OptimizerConnector {
 	SamlSystem system;
 
 	ProbabilityExtractor e;
-	HashMap<ProbabilisticAssignment, Integer> probAssignToIndex;
+	Map<ProbabilisticAssignment, Integer> probAssignToIndex;
 
 	public static OptimizerConnector create(SamlSystem system) {
 		OptimizerConnector c = new OptimizerConnector();
@@ -66,7 +70,7 @@ public class OptimizerConnector {
 		return this;
 	}
 
-	public HashMap<ProbabilisticAssignment, Integer> getProbAssignToIndex() {
+	public Map<ProbabilisticAssignment, Integer> getProbAssignToIndex() {
 		return probAssignToIndex;
 	}
 
@@ -190,14 +194,26 @@ public class OptimizerConnector {
 		SamlLogger.SIMULATOR.info("###############");
 		SamlLogger.SIMULATOR.info("####### probassign to index ########");
 		SamlTranslator translator = new SamlTranslator(system);
-		for (Entry<ProbabilisticAssignment, Integer> key : probAssignToIndex.entrySet()) {
-			StringBuilder out = new StringBuilder();
+		Map<Integer, ProbabilisticAssignment> assigns = new TreeMap<>();
+		for (Entry<ProbabilisticAssignment, Integer> entry : probAssignToIndex.entrySet()) {
+			assigns.put(entry.getValue(), entry.getKey());
+		}
+		
+		for (Entry<Integer, ProbabilisticAssignment> key : assigns.entrySet()) {
+			StringBuilder outAssignemtn = new StringBuilder();
 			try {
-				translator.translate(key.getKey(), out);
+				translator.translate(key.getValue(), outAssignemtn);
 			} catch (SamlTransformationException e1) {
 				throw new RuntimeException(e1);
 			}
-			SamlLogger.SIMULATOR.info(key.getValue() + " " + out);
+			Update updateForAssignment = SamlAstHelper.getParentOfType(key.getValue(), Update.class);
+			StringBuilder outUpdate = new StringBuilder();
+			try {
+				translator.translate(updateForAssignment.getCondition(), outUpdate);
+			} catch (SamlTransformationException e1) {
+				throw new RuntimeException(e1);
+			}
+			System.out.println(key.getKey() + " " + outUpdate + "   " + outAssignemtn);
 		}
 		
 		SamlLogger.SIMULATOR.info("###############");

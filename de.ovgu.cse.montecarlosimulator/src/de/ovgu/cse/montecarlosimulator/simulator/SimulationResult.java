@@ -48,6 +48,6 @@ public class SimulationResult {
 	public String toCSVString() {
 		return String.join(",", expectationValue.getEstimator().getSteps().toString(), Integer.toString(getPaths()),
 				getExpectationValue().toString(), getConfidenceInt().toCSVString(),
-				getConfidenceInt().length(getExpectationValue()).toString(), runtime.toString(), logging, System.lineSeparator(), System.lineSeparator());
+				getConfidenceInt().length(getExpectationValue()).toString(), runtime.toString(), logging);
 	}
 }

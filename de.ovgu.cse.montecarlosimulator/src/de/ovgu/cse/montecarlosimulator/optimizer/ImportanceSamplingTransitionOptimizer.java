@@ -68,7 +68,7 @@ public class ImportanceSamplingTransitionOptimizer {
 
     // additional parameters which are needed for the algorithm:
 
-    private int maxiter = 4; // Maximal number of iterations which are done,
+    private int maxiter = 10; // Maximal number of iterations which are done,
                                // if no other stop criteria occur
 
     private double epsL = 1e-15; // minimal distance from the middle point in
@@ -161,7 +161,7 @@ public class ImportanceSamplingTransitionOptimizer {
     // functions to check there value
 
     public void setMaxiter(int maxiter) {
-        this.maxiter = 500;
+        this.maxiter = 10;
     }
 
     public int getMaxiter() {
@@ -825,7 +825,8 @@ public class ImportanceSamplingTransitionOptimizer {
                 this.log += "\nstep=alpha*x2=" + x2.doubleValue() * alpha.doubleValue();
             } else {
                 for (j = 0; j < this.dimensionOfPVector; j++) {
-                	a_ps[j] = a_ps[j].subtract(x1.multiply(alpha, PROBABILITY_CONTEXT).multiply(dF[j], PROBABILITY_CONTEXT));
+                	BigDecimal change = x1.multiply(alpha, PROBABILITY_CONTEXT).multiply(dF[j], PROBABILITY_CONTEXT);
+                	a_ps[j] = a_ps[j].subtract(change);
                     //a_ps[j] = a_ps[j] - x1 * alpha * dF[j];
                 }
                 this.log += "\nEnd: x1=" + x1 + "  x2=" + x2 + " f1=" + f1 + " f2=" + f2;

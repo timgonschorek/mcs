@@ -17,6 +17,7 @@ class EvaluationProperties {
 	public final val String[] ipsums;
 	public final val String testfolder;
 	public final val String pathLogging;
+	public final val String main_folder;
 	public var String foldername;
 	public final val SlackApi slackApi;
 
@@ -24,6 +25,7 @@ class EvaluationProperties {
 		properties = new Properties
 		properties.load(new FileInputStream("evaluation.properties"));
 		models = properties.get("models").toString.split(",")
+		main_folder = properties.get("folder").toString
 		version = properties.get("version").toString
 		montecarlojar = "mcs_" + version.toString + ".jar"
 		runs = properties.get("runs").toString.split(",")
@@ -37,10 +39,10 @@ class EvaluationProperties {
 	}
 
 	private def String getTestFolder(String foldername) {
-		"/home/cse/montecarlo_deploy/" + foldername
+		"/home/cse/" + main_folder + "/" + foldername
 	}
 
 	public def String getIpsumFolder(String ipsum) {
-		"/home/cse/montecarlo_deploy/" + foldername + "/ipsum" + ipsum
+		"/home/cse/" + main_folder + "/" + foldername + "/ipsum" + ipsum
 	}
 }

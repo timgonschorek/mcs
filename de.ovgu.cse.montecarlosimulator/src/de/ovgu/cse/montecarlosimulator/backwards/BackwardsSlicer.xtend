@@ -2,6 +2,7 @@ package de.ovgu.cse.montecarlosimulator.backwards
 
 import com.google.common.collect.Multimap
 import de.ovgu.cse.vecs.saml.helper.SamlAstHelper
+import de.ovgu.cse.vecs.saml.helper.SamlLogger
 import de.ovgu.cse.vecs.saml.modification.smt.SMTFormulaCreator
 import de.ovgu.cse.vecs.saml.saml.Component
 import de.ovgu.cse.vecs.saml.saml.Declaration
@@ -13,9 +14,6 @@ import de.uni_freiburg.informatik.ultimate.logic.Term
 import java.util.Collection
 import java.util.LinkedList
 import java.util.List
-import java.util.Set
-import java.util.HashSet
-import de.ovgu.cse.vecs.saml.helper.SamlLogger
 
 class BackwardsSlicer {
 	StateMachine ast;
@@ -70,23 +68,21 @@ class BackwardsSlicer {
 			val Multimap<Component, Update> applicableTransitions = analyzer.
 				calculateApplicableTransitionMultiMapForCurrentStep(ast)
 			val returnProbAssignsOnPath = analyzer.collectApplicableProbasssignmentsRules(applicableTransitions)
-			returnList.add(returnProbAssignsOnPath)
-			
-			applicableTransitions.asMap.forEach [ component, updates |
-				var disjunctionTerm = creator.s.term("false")
-				for (Update update : updates) {
-					val updateTerm = creator.createTerm(update)
-					disjunctionTerm = creator.s.term("or", disjunctionTerm, updateTerm)
-				}
-				creator.s.assertTerm(disjunctionTerm)
-			]
+			returnList.add(returnProbAssignsOnPath.map[pair|pair.value])
+
+			var disjunctionTerm = creator.s.term("false")
+			for (Pair<Update, ProbabilisticAssignment> pair : returnProbAssignsOnPath) {
+				val updateTerm = creator.createTerm(pair.key, pair.value)
+				disjunctionTerm = creator.s.term("or", disjunctionTerm, updateTerm)
+			}
+			creator.s.assertTerm(disjunctionTerm)
 			SamlLogger.SIMULATOR.info("step " + currentStep + " finished")
 		}
 
 		return returnList
 	}
 
-	def Set<ProbabilisticAssignment> doSteps(int k) {
+	def List<ProbabilisticAssignment> doSteps(int k) {
 		val analyzer = new UpdateRuleAnalyzer(creator.s, creator)
 
 		val declarations0 = parseDeclarations(0)
@@ -95,7 +91,7 @@ class BackwardsSlicer {
 		]
 		creator.s.assertTerm(spec)
 
-		val returnProbAssignsOnPath = new HashSet
+		val returnProbAssignsOnPath = new LinkedList
 
 		for (var int currentStep = 0; currentStep < k; currentStep++) {
 			val declarations = parseDeclarations(currentStep + 1)
@@ -118,7 +114,7 @@ class BackwardsSlicer {
 			]
 		}
 
-		return returnProbAssignsOnPath
+		return returnProbAssignsOnPath.map[pair|pair.value]
 	}
 
 }

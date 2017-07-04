@@ -5,8 +5,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 import java.util.stream.IntStream;
 
 import de.ovgu.cse.montecarlosimulator.calculation.Calculator;
@@ -26,6 +24,7 @@ import de.ovgu.cse.vecs.saml.saml.Not;
 import de.ovgu.cse.vecs.saml.saml.Or;
 import de.ovgu.cse.vecs.saml.saml.ProbabilisticAssignment;
 import de.ovgu.cse.vecs.saml.saml.Spec;
+import de.ovgu.cse.vecs.saml.simulator.ProbAssignmentCalculator;
 import de.ovgu.cse.vecs.saml.simulator.decision.Decision;
 import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistoryState;
 
@@ -38,22 +37,16 @@ public class Sampler {
 	final Map<ProbabilisticAssignment, Integer> probAssignToPt;
 	boolean logPaths;
 	Types typeSpecs;
-	volatile int count = 0;
 	PathLogging logging;
-
-	synchronized void incrementSync() {
-		count = count + 1;
-	}
 
 	public Sampler(SamlSystem system, int runs, int pathLength, List<Spec> specs, BigDecimal confidenceQuality,
 			Map<ProbabilisticAssignment, Integer> probAssignToPt, boolean logPaths) throws ValidationException {
-
 		this.runs = runs;
 		this.specs = specs;
 		this.system = system;
 		this.pathLength = pathLength;
 		this.confidenceQuality = confidenceQuality;
-		this.logPaths = logPaths;
+		this.logPaths = false;
 		this.probAssignToPt = probAssignToPt;
 		this.logging = logPaths ? new PathLogging() : null;
 	}
@@ -89,8 +82,7 @@ public class Sampler {
 		Calculator calc = new Calculator(confidenceQuality);
 		List<Path> paths = new ArrayList<>();
 
-		ExecutorService executor = Executors.newFixedThreadPool(2);
-		IntStream.range(0, runs).parallel().forEach(i -> {
+		IntStream.range(0, runs).forEach(i -> {
 			SamlSimulatorConnector simulator = new SamlSimulatorConnector(system);
 			simulator.reset();
 			Path path = new Path();
@@ -100,13 +92,13 @@ public class Sampler {
 				paths.add(path);
 
 			if (i % (runs / 20) == 0) {
-				executor.submit(this::incrementSync);
-				SamlLogger.SIMULATOR.info("Finished round about " + this.count * 5 + "%");
+				SamlLogger.SIMULATOR.info("Finished round about 10% more");
 			}
 		});
 
 		SimulationResult result = new SimulationResult(calc.getExpectedValue(), calc.getConfidenceInterval(),
-				paths.size(), calc.getVariance(), System.currentTimeMillis() - millis, logging != null ? logging.toString() : "");
+				paths.size(), calc.getVariance(), System.currentTimeMillis() - millis,
+				logging != null ? logging.toString() : "");
 
 		try {
 			calc.stop();
@@ -119,21 +111,30 @@ public class Sampler {
 	}
 
 	private void simulatePath(int runIndex, SamlSimulatorConnector simulator, Spec spec, Path path) {
+		List<List<Double>> allProbs = new ArrayList<>();
 		for (int i = 0; i < pathLength; i++) {
 			try {
-				handleState(runIndex, simulator, spec, path);
+				handleState(runIndex, simulator, spec, path, allProbs);
 				if (path.isSuccess()) {
 					if (logPaths) {
 						logging.addAtBeggining(runIndex,
 								"1;" + path.fudgeFactor().doubleValue() + ";" + path.getModifiedProb().doubleValue()
 										+ ";" + path.getOriginalProb().doubleValue() + ";");
 					}
+					System.out.println(path.fudgeFactor().doubleValue() + " " + path.getOriginalProb().doubleValue()
+							+ " " + path.getModifiedProb().doubleValue());
+					allProbs.forEach(probs -> System.out.println(probs));
+					System.out.println("");
+					
+					//System.out.println(ProbAssignmentCalculator.getAllStates(simulator.getHistory()));
+
 					return;
 				}
 			} catch (SimulatorException e) {
 				throw new RuntimeException(e);
 			}
 		}
+
 		if (!path.isSuccess()) {
 			if (logPaths) {
 				logging.addAtBeggining(runIndex, "0;" + path.fudgeFactor().doubleValue() + ";"
@@ -143,24 +144,26 @@ public class Sampler {
 		}
 	}
 
-	private void handleState(int runIndex, SamlSimulatorConnector simulator, Spec spec, Path path)
+	private void handleState(int runIndex, SamlSimulatorConnector simulator, Spec spec, Path path, List<List<Double>> allProbs)
 			throws SimulatorException {
 		Decision decision = simulator.simOneStep();
 		SimulatorHistoryState state = simulator.getHistory().getCurrentState();
 		handleSpec(simulator.system.getAst().getSpec().get(0), path, state);
-		calculateStateProb(runIndex, path, state, decision.getProbabilisticAssignments(), simulator);
+		calculateStateProb(runIndex, path, state, decision.getProbabilisticAssignments(), simulator, allProbs);
 	}
 
 	private void calculateStateProb(int runIndex, Path path, SimulatorHistoryState state,
-			Set<ProbabilisticAssignment> probAssigns, SamlSimulatorConnector simulator) {
+			Set<ProbabilisticAssignment> probAssigns, SamlSimulatorConnector simulator, List<List<Double>> allProbs) {
 		BigDecimal probability = BigDecimal.ONE;
 		BigDecimal probabilityModified = BigDecimal.ONE;
 
 		StringBuilder ptLogStringBuilder = new StringBuilder(";(");
-
+		List<Double> probsInState = new ArrayList<>();
 		for (ProbabilisticAssignment assign : probAssigns) {
+			 
 			BigDecimal assignProb = ValueParseHelper.getProbabilityValue(assign);
 			probability = probability.multiply(assignProb);
+			probsInState.add(assignProb.doubleValue());
 			if (assign.getModifiedProbability() != null) {
 				BigDecimal assignModProb = assign.getModifiedProbability();
 				probabilityModified = probabilityModified.multiply(assignModProb);
@@ -175,6 +178,7 @@ public class Sampler {
 				// System.out.println("");
 			}
 			if (logPaths) {
+				System.out.println("is logging");
 				ProbabilityExtractor e = new ProbabilityExtractor();
 				e.initPvectors(simulator.samlSimulator.getSamlSystem());
 				Map<ProbabilisticAssignment, Integer> probAssignToPt = e.getProbAssignToIndex();
@@ -189,6 +193,9 @@ public class Sampler {
 
 		path.addOriginalProb(probability);
 		path.addModifiedProb(probabilityModified);
+		probsInState.add(probability.doubleValue());
+		probsInState.add(probabilityModified.doubleValue());
+		allProbs.add(probsInState);
 		// System.out.println("Path: " + path.getOriginalProb().doubleValue() +
 		// " Mod: "+ path.getModifiedProb().doubleValue());
 		// System.out.println("");

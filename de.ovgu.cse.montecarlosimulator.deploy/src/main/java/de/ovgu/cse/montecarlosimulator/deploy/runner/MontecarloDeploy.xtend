@@ -46,6 +46,7 @@ class MontecarloDeploy {
 			ssh.appendCommand("cd " + ipsumfolder + "; nohup ./run.sh > log.txt &");
 			ssh.run();
 		]
+		
 		slackApi.call(new SlackMessage("started test runs on ipsums " + ipsums.toList.toString))
 
 		var running = true
@@ -68,6 +69,16 @@ class MontecarloDeploy {
 			}
 		}
 
+		println("  copy data from ipsums, wait for rsync to complete")
+		properties.ipsums.forEach [ ipsum, index |
+			val ipsumfolder = properties.getIpsumFolder(ipsum)
+			val rsyncOperation = "rsync -rp cse@ipsum" + ipsum + ".cs.ovgu.de:" + ipsumfolder + "/  " + ipsumfolder
+			println(rsyncOperation)
+			Runtime.getRuntime().exec(#["bash", "-c", rsyncOperation])
+		]
+
+		Thread.sleep(150000)
+
 		val analyzeRunner = new AnalyzeRunner
 		analyzeRunner.runAnalyze(foldername)
 
@@ -79,7 +90,7 @@ class MontecarloDeploy {
 	// done 5.1) status reports to slack
 	// done 6) if finished move results to head
 	// done 6) analyze results
-	// 7) move results to webserver
-	// 8) slack
+	// done 7) move results to webserver
+	// done 8) slack
 	}
 }
