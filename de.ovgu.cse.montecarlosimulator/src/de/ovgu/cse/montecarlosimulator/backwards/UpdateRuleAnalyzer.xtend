@@ -2,25 +2,30 @@ package de.ovgu.cse.montecarlosimulator.backwards
 
 import com.google.common.collect.ArrayListMultimap
 import com.google.common.collect.Multimap
+import de.ovgu.cse.montecarlosimulator.util.ProbabilityExtractor
 import de.ovgu.cse.vecs.saml.helper.SamlAstHelper
 import de.ovgu.cse.vecs.saml.modification.smt.SMTFormulaCreator
 import de.ovgu.cse.vecs.saml.saml.Component
+import de.ovgu.cse.vecs.saml.saml.Expression
 import de.ovgu.cse.vecs.saml.saml.ProbabilisticAssignment
+import de.ovgu.cse.vecs.saml.saml.SamlFactory
 import de.ovgu.cse.vecs.saml.saml.StateMachine
 import de.ovgu.cse.vecs.saml.saml.Update
 import de.uni_freiburg.informatik.ultimate.logic.Script
 import de.uni_freiburg.informatik.ultimate.logic.Script.LBool
+import de.uni_freiburg.informatik.ultimate.logic.Term
+import java.util.ArrayList
 import java.util.Collection
 import java.util.HashSet
-import java.util.LinkedList
 import java.util.List
-import java.util.Set
-import de.ovgu.cse.vecs.saml.saml.Comparison
-import de.ovgu.cse.vecs.saml.saml.Expression
+import java.util.Map
+import java.util.Map.Entry
+import de.ovgu.cse.vecs.saml.modification.translation.SamlDetailFormatter
 
 class UpdateRuleAnalyzer {
 	extension Script s;
 	extension SMTFormulaCreator c
+	extension SamlFactory f = SamlFactory.eINSTANCE
 
 	new(Script script, SMTFormulaCreator creator) {
 		s = script
@@ -56,29 +61,27 @@ class UpdateRuleAnalyzer {
 		applicableRules
 	}
 
-	def Multimap<Component, Pair<Update, ProbabilisticAssignment>> calculateApplicableTransitionMultiMapForCurrentStep(
-		Expression condition, StateMachine ast) {
-		val Multimap<Component, Pair<Update, ProbabilisticAssignment>> applicableRules = ArrayListMultimap.create
+	def Multimap<Component, TransitionState> calculateApplicableTransitionMultiMapForCurrentStep(Expression condition,
+		StateMachine ast, List<ProbabilisticAssignment> preOccuringRules) {
+		val Multimap<Component, TransitionState> applicableRules = ArrayListMultimap.create
 		var components = SamlAstHelper.collectAllOfType(ast, Component)
 		push(1)
 		val conditionTerm = createTerm(condition)
 		assertTerm(conditionTerm)
-		
+
 		components.forEach [ component |
 			val c = component
 			c.content.update.forEach [ u |
-				val probassignments = SamlAstHelper.collectAllOfType(u, ProbabilisticAssignment)
+				val probassignments = ProbabilityExtractor.extractFilteredProbabilisticAssignments(u)
 				for (ProbabilisticAssignment pAssign : probassignments) {
-					if (SamlAstHelper.collectAllOfType(pAssign.nextStateAssignments, ProbabilisticAssignment).empty) {
-						push(1)
-						val updateTerm = createTerm(u, pAssign)
-						assertTerm(updateTerm)
-						val res = checkSat
-						if (res == LBool.SAT) {
-							applicableRules.put(c, Pair.of(u, pAssign))
-						}
-						pop(1)
+					push(1)
+					val updateTerm = createTerm(u, pAssign)
+					assertTerm(updateTerm)
+					val res = checkSat
+					if (res == LBool.SAT) {
+						applicableRules.put(c, TransitionState.of(u, preOccuringRules, pAssign))
 					}
+					pop(1)
 				}
 			]
 		]
@@ -141,7 +144,7 @@ class UpdateRuleAnalyzer {
 
 	def List<Pair<Update, ProbabilisticAssignment>> collectApplicableProbasssignmentsRules(
 		Multimap<Component, Update> applicableRules) {
-		val List<Pair<Update, ProbabilisticAssignment>> resultList = new LinkedList
+		val List<Pair<Update, ProbabilisticAssignment>> resultList = new ArrayList
 
 		applicableRules.asMap.entrySet.forEach [ component |
 			component.value.forEach [ updateRule |
@@ -190,4 +193,56 @@ class UpdateRuleAnalyzer {
 		}
 		return applicableProbAssigns
 	}
+
+	def Term parseFailureMode(Map<Component, Boolean> mode, int step) {
+		val old_step = c.step
+		c.force = true
+		c.step = step + 1
+		var resultTerm = term("true")
+		for (Entry<Component, Boolean> entry : mode.entrySet) {
+			val componentDeclarationQualifier = createVariableQualifier => [
+				element = createVariableReference => [
+					ref = entry.key.content.declaration.last
+				]
+			]
+			c.step = step
+			c.step = step + 1
+			val componentDeclarationTermNext = createTerm(componentDeclarationQualifier)
+			var componentTerm = term("true")
+			if (entry.value) {
+				componentTerm = term(">", decimal("1"), componentDeclarationTermNext)
+				//val termCurrent = term("=", decimal("1"), componentDeclarationTermCurrent)
+				//componentTerm = term("or", termNext, term("and", term("not", termNext), termCurrent))
+			// componentTerm = term("=", decimal("1"), componentDeclarationTerm)
+			}
+			resultTerm = term("and", resultTerm, componentTerm)
+		}
+		c.step = old_step
+		c.force = false
+		return resultTerm
+	}
+
+	def boolean checkApplicableRulesForFailureMode(List<Pair<Update, ProbabilisticAssignment>> returnProbAssignsOnPath,
+		Map<Component, Boolean> mode, int step) {
+		push(1)
+		val modeTerm = parseFailureMode(mode, step)
+		assertTerm(modeTerm)
+		for (Pair<Update, ProbabilisticAssignment> pair : returnProbAssignsOnPath) {
+			push(1)
+			val assignmentTerm = createTerm(pair.key, pair.value)
+			assertTerm(assignmentTerm)
+			val res = checkSat
+			if (res != LBool.SAT) {
+				val componentForUpdate = SamlAstHelper.getParentOfType(pair.key.eContainer, Component)
+				if (!componentForUpdate.name.contains("fail_")) {
+					print(SamlDetailFormatter.prettyPrint(pair.key))
+					return true
+				}
+			}
+			pop(1)
+		}
+		pop(1)
+		return false
+	}
+
 }

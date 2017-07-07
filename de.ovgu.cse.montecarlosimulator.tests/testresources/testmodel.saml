@@ -1,30 +1,34 @@
-component component_0
-	declaration_0 : [0..10] init 0;
-	declaration_0 = 0 -> declaration_0' = 1;
-	declaration_0 = 1 -> declaration_0' = 2;
-	declaration_0 = 2 -> declaration_0' = 3;
-	declaration_0 = 3 -> declaration_0' = 4;
-	declaration_0 = 4 -> declaration_0' = 5;
-	declaration_0 = 5 -> declaration_0' = 6;
-	declaration_0 = 6 -> declaration_0' = 7;
-	declaration_0 = 7 -> declaration_0' = 8;
-	declaration_0 = 8 -> declaration_0' = 9;
-	declaration_0 = 9 -> declaration_0' = 10;
-	declaration_0 = 10 -> declaration_0' = 10;
-endcomponent
-component component_1
-	declaration_0 : [0..10] init 0;
-	declaration_0 = 0 -> declaration_0' = 1;
-	declaration_0 = 1 -> declaration_0' = 2;
-	declaration_0 = 2 -> declaration_0' = 3;
-	declaration_0 = 3 -> declaration_0' = 4;
-	declaration_0 = 4 -> declaration_0' = 5;
-	declaration_0 = 5 -> declaration_0' = 6;
-	declaration_0 = 6 -> declaration_0' = 7;
-	declaration_0 = 7 -> declaration_0' = 8;
-	declaration_0 = 8 -> declaration_0' = 9;
-	declaration_0 = 9 -> declaration_0' = 10;
-	declaration_0 = 10 -> declaration_0' = 10;
+component main
+	state: [0 .. 11] init 0;
+
+	state = 0 & !fail_test2 -> 0.01: (state' = 1) + 0.01: (state' = 2) + 0.98: state' = 11;
+	state = 0 & fail_test2 -> state' = 10;
+	state = 0 & !fail_test -> 0.01: (state' = 1) + 0.01: (state' = 2) + 0.98: state' = 11;
+	state = 0 & !fail_test -> state' = 10;
+	state = 1 & !fail_test3 -> state'= 10;
+	state = 1 & fail_test3 -> state' = 2;
+	state = 2 -> state' = 10;
+	state > 2 -> state' = 10;
+	state = 10 -> state' = 11;
 endcomponent
 
-SPEC G !(component_0.declaration_0 = 10 & component_1.declaration_0 = 10);
+component main1
+	state: [0 .. 1] init 0;
+
+	state = 0 & main.state != 2 -> state'=0;
+	state = 1 & main.state = 2 -> state'=1;
+endcomponent
+
+failure fail_test2
+	occurs perdemand true probability 0.00001;
+endfailure
+
+failure fail_test
+	occurs perdemand true probability 0.00000001;
+endfailure
+
+failure fail_test3
+	occurs perdemand true probability 0.01;
+endfailure
+
+SPEC G! (main1.state = 1);

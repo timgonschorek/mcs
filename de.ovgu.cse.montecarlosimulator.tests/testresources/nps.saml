@@ -9,7 +9,7 @@ component Main
 	constant bool diesel_f_enable := true;
 	constant bool tr1_f_enable := true;
 	constant bool tr2_f_enable := true;
-	constant bool dba1_f_enable := false;
+	constant bool dba1_f_enable := true;
 	constant bool dbb1_f_enable := false;
 	constant bool cb1_f_enable := true;
 	constant bool cb2_f_enable := true;

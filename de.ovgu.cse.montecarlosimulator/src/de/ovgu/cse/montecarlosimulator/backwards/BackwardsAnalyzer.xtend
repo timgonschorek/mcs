@@ -1,27 +1,26 @@
 package de.ovgu.cse.montecarlosimulator.backwards
 
-import com.google.common.collect.Multimap
 import de.ovgu.cse.vecs.saml.helper.SamlAstHelper
-import de.ovgu.cse.vecs.saml.helper.SamlLogger
 import de.ovgu.cse.vecs.saml.modification.smt.SMTFormulaCreator
+import de.ovgu.cse.vecs.saml.saml.Comparison
 import de.ovgu.cse.vecs.saml.saml.Component
 import de.ovgu.cse.vecs.saml.saml.Declaration
+import de.ovgu.cse.vecs.saml.saml.Expression
+import de.ovgu.cse.vecs.saml.saml.NewState
 import de.ovgu.cse.vecs.saml.saml.Next
 import de.ovgu.cse.vecs.saml.saml.ProbabilisticAssignment
 import de.ovgu.cse.vecs.saml.saml.StateMachine
 import de.ovgu.cse.vecs.saml.saml.Update
-import de.uni_freiburg.informatik.ultimate.logic.Term
-import java.util.Collection
-import java.util.LinkedList
-import java.util.List
-import de.ovgu.cse.vecs.saml.saml.Comparison
-import java.util.Set
 import de.ovgu.cse.vecs.saml.saml.VariableQualifier
+import de.uni_freiburg.informatik.ultimate.logic.Term
 import java.util.ArrayList
-import de.ovgu.cse.vecs.saml.saml.NewState
-import de.ovgu.cse.vecs.saml.saml.Expression
 import java.util.Arrays
-import de.ovgu.cse.vecs.saml.saml.NextStateAssignment
+import java.util.Collection
+import java.util.Collections
+import java.util.HashSet
+import java.util.List
+import java.util.Set
+import java.math.BigDecimal
 
 class BackwardsAnalyzer {
 	StateMachine ast;
@@ -59,7 +58,6 @@ class BackwardsAnalyzer {
 	}
 
 	def List<List<ProbabilisticAssignment>> doSteps1(int k) {
-		val List<List<ProbabilisticAssignment>> returnList = new LinkedList
 
 		val analyzer = new UpdateRuleAnalyzer(creator.s, creator)
 
@@ -68,73 +66,78 @@ class BackwardsAnalyzer {
 			creator.s.assertTerm(d)
 		]
 
-		val specExpression = ast.spec.get(0).content
-		val rules = calcForCondition(analyzer, (ast.spec.get(0).content as Next).formula)
-		val probAssignList = rules.map [ rule |
-			Arrays.asList(rule.value)
+		val rules = calcForCondition(analyzer, (ast.spec.get(0).content as Next).formula, Collections.emptyList)
+		val probAssignList = rules.head.map [ rule |
+			Arrays.asList(rule.newAssignment)
 		].toList
-		val allRules = rules.map [ rule |
-			rule.value
+		val a = new ArrayList
+		a.addAll(probAssignList)
+		val allRules = rules.head.map [ rule |
+			rule.newAssignment
 		].toSet
-		calcForProbAssigns(analyzer, rules, probAssignList, allRules)
-		rules.forEach [ rule |
-			val rules1 = calcForCondition(analyzer, rule.key.condition)
-		]
-
-		for (var int currentStep = 0; currentStep < k; currentStep++) {
-			val declarations = parseDeclarations(currentStep + 1)
-			declarations.forEach [ d |
-				creator.s.assertTerm(d)
-			]
-
-			creator.step = currentStep
-			val Multimap<Component, Update> applicableTransitions = analyzer.
-				calculateApplicableTransitionMultiMapForCurrentStep(ast)
-			val returnProbAssignsOnPath = analyzer.collectApplicableProbasssignmentsRules(applicableTransitions)
-			returnList.add(returnProbAssignsOnPath.map[pair|pair.value])
-
-			var disjunctionTerm = creator.s.term("false")
-			for (Pair<Update, ProbabilisticAssignment> pair : returnProbAssignsOnPath) {
-				val updateTerm = creator.createTerm(pair.key, pair.value)
-				disjunctionTerm = creator.s.term("or", disjunctionTerm, updateTerm)
-			}
-			creator.s.assertTerm(disjunctionTerm)
-			SamlLogger.SIMULATOR.info("step " + currentStep + " finished")
-		}
-
-		return returnList
+		return calcForProbAssigns(analyzer, rules, 1, 2)
 	}
 
 	def List<List<ProbabilisticAssignment>> calcForProbAssigns(UpdateRuleAnalyzer analyzer,
-		List<Pair<Update, ProbabilisticAssignment>> rules, List<List<ProbabilisticAssignment>> probassigns,
-		Set<ProbabilisticAssignment> allRules) {
+		Set<List<TransitionState>> applicableRules, int currentStep, int bound) {
 
-		val splittedProbAssigns = new ArrayList
-		rules.forEach [ rule |
-			val calculatedRules = calcForCondition(analyzer, rule.key.condition)
-			val filteredCalculatedRules = calculatedRules.filter [ calculatedRule |
-				!allRules.contains(calculatedRule.value)
-			].toList
-			probassigns.forEach [ oldAssigns |
-				filteredCalculatedRules.forEach [ calculatedRule |
-					val newList = new ArrayList
-					newList.addAll(oldAssigns)
-					newList.add(calculatedRule.value)
-					splittedProbAssigns.add(newList)
-					allRules.add(calculatedRule.value)
-				]
+		val probassigns_ = new ArrayList
+		applicableRules.forEach [ rules |
+			rules.forEach [ rule |
+				val calculatedApplicableRulesPerComponent = calcForCondition(analyzer, rule.update.condition,
+					rule.preOccuringRules)
+				val filteredCalculatedRules = calculatedApplicableRulesPerComponent
+//				val filteredCalculatedRules = calculatedApplicableRulesPerComponent.map [ elem |
+//					elem.filter [ calculatedRule |
+//						!allRules.contains(calculatedRule.newAssignment)
+//					].toList
+//				].toSet
+				print(filteredCalculatedRules)
+
+				if (currentStep + 1 == bound) {
+					val x = calcForProbAssigns(analyzer, calculatedApplicableRulesPerComponent, 2, 2)
+					print(x)
+					probassigns_.addAll(x)
+				} else {
+					val List<List<ProbabilisticAssignment>> res = new ArrayList
+					filteredCalculatedRules.forEach [ filteredCalculatedRule |
+						val List<List<ProbabilisticAssignment>> newRes = new ArrayList
+						filteredCalculatedRule.forEach [ filteredTransitionRule |
+							print(res)
+							if (res.empty) {
+								newRes.add(filteredTransitionRule.preOccuringRules)
+							} else {
+								res.forEach [ oldResultRule |
+									if (filteredTransitionRule.newAssignment.probability != null &&
+										!filteredTransitionRule.newAssignment.probability.equals(BigDecimal.ONE)) {
+										val newResultRule = new ArrayList
+										newResultRule.addAll(oldResultRule)
+										newResultRule.addAll(filteredTransitionRule.preOccuringRules)
+										newRes.add(newResultRule)
+									} else {
+										newRes.add(oldResultRule)
+									}
+								]
+							}
+						]
+						res.clear
+						res.addAll(newRes)
+					]
+					probassigns_.addAll(res)
+				}
 			]
+
 		]
-		return splittedProbAssigns
+		return probassigns_
 
 	}
 
-	def List<Pair<Update, ProbabilisticAssignment>> calcForCondition(UpdateRuleAnalyzer analyzer,
-		Expression condition) {
-		val result = analyzer.calculateApplicableTransitionMultiMapForCurrentStep(condition, ast)
+	def Set<List<TransitionState>> calcForCondition(UpdateRuleAnalyzer analyzer, Expression condition,
+		List<ProbabilisticAssignment> preOccuringRules) {
+		val result = analyzer.calculateApplicableTransitionMultiMapForCurrentStep(condition, ast, preOccuringRules)
 		val varQualis = SamlAstHelper.collectAllOfType(condition, VariableQualifier)
 
-		val rules = new ArrayList
+		val rules = new HashSet
 
 		varQualis.forEach [ quali |
 			val variable = quali.element.ref
@@ -142,19 +145,13 @@ class BackwardsAnalyzer {
 				val declaration = variable as Declaration
 				val updateRules = result.get(declaration.eContainer.eContainer as Component)
 				val filteredUpdates = updateRules.filter [ rule |
-					val decls = SamlAstHelper.collectAllOfType(rule.value, NewState)
-					return decls.get(0).ref.equals(declaration) &&
-						decls.get(0).ref != (decls.get(0).eContainer as NextStateAssignment).value
+					val decls = SamlAstHelper.collectAllOfType(rule.newAssignment, NewState)
+					return decls.get(0).ref.equals(declaration)
 				].toList
 
-				rules.addAll(filteredUpdates)
+				rules.add(filteredUpdates)
 			}
 		]
 		rules
 	}
-	
-	//TODO
-	// Bringe Abhängikeiten zu Components in calcForCondition
-	// Merge by Component
-
 }
