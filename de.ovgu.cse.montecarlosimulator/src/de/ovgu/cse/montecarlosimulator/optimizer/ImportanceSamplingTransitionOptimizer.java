@@ -15,7 +15,7 @@ import java.util.List;
  *
  */
 public class ImportanceSamplingTransitionOptimizer {
-	public final static MathContext PROBABILITY_CONTEXT = MathContext.DECIMAL128;
+	public final static MathContext PROBABILITY_CONTEXT = MathContext.DECIMAL64;
 			
     // definition of the mathematical problem:
 
@@ -161,7 +161,7 @@ public class ImportanceSamplingTransitionOptimizer {
     // functions to check there value
 
     public void setMaxiter(int maxiter) {
-        this.maxiter = 10;
+        this.maxiter = 25;
     }
 
     public int getMaxiter() {

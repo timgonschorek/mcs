@@ -12,7 +12,7 @@ import java.math.MathContext;
  *
  */
 public class Path {
-	public final static MathContext PROBABILITY_CONTEXT = MathContext.DECIMAL128;
+	public final static MathContext PROBABILITY_CONTEXT = MathContext.DECIMAL64;
 
 	BigDecimal originalProb = BigDecimal.ONE;
 	BigDecimal modifiedProb = BigDecimal.ONE;

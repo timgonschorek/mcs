@@ -1,0 +1,144 @@
+component Main
+	constant double p_diesel_f := 1E-3; // 1/min
+	constant double p_tr1_f := 5E-6; // 1/min
+	constant double p_tr2_f := 5E-6; // 1/min
+	constant double p_dba1_f := 10E-12; // 1/min
+	constant double p_dbb1_f := 10E-12; // 1/min
+	constant double p_cb1_f := 10E-4; // 1/min
+	constant double p_cb2_f := 10E-4; // 1/min
+	constant bool diesel_f_enable := false;
+	constant bool tr1_f_enable := false;
+	constant bool tr2_f_enable := false;
+	constant bool dba1_f_enable := false;
+	constant bool dbb1_f_enable := false;
+	constant bool cb1_f_enable := true;
+	constant bool cb2_f_enable := false;
+//
+//transformer 1 - starts in active mode
+//
+	failure tr1_fail
+		occurs perdemand tr1_f_enable probability p_tr1_f;
+		//recovers rate 0.9;
+	endfailure
+
+	component tr1
+		Tr1: [0 .. 2] init 1; // 0 - inactive, 1 - active, 2 - inactive, but want to be active
+		!tr1_fail & tr2.Tr2 = 1 -> (Tr1' = 2);
+		!tr1_fail & tr2.Tr2 = 0 -> (Tr1' = 1);
+		tr1_fail -> (Tr1' = 0);
+	endcomponent
+
+//
+//transformer 2 - starts in hibernate mode
+//
+	failure tr2_fail
+		occurs perdemand tr2_f_enable probability p_tr2_f;
+		//recovers rate 0.9;
+	endfailure
+
+	component tr2
+		Tr2: [0 .. 1] init 0;
+		!tr2_fail & tr1.Tr1 = 0 -> (Tr2' = 1);
+		!tr2_fail & tr1.Tr1 > 0 -> (Tr2' = 0);
+		tr2_fail -> (Tr2' = 0);
+	endcomponent
+
+//
+//DBB1 - Hot-Spare Controller for transformers
+//
+	failure dbb1_fail
+		occurs perdemand dbb1_f_enable probability p_dbb1_f;
+		//recovers rate 0.9;
+	endfailure
+
+	component dbb1
+		dbb1: [0 .. 1] init 1;
+		dbb1_observer: [0 .. 1] init 0;
+		!dbb1_fail & dbb1_observer = 1 & tr1.Tr1 =1 & tr2.Tr2 = 0 -> (dbb1' = 1) & (dbb1_observer' = 0);
+		!dbb1_fail & dbb1_observer = 1 & tr1.Tr1 =2 & tr2.Tr2 = 1 -> (dbb1' = 1) & (dbb1_observer' = 0);
+		!dbb1_fail & dbb1_observer = 1 & tr1.Tr1 =1 & tr2.Tr2 = 1 -> (dbb1' = 1) & (dbb1_observer' = 0);
+		!dbb1_fail & dbb1_observer = 1 & tr1.Tr1 =0 & tr2.Tr2 = 1 -> (dbb1' = 1) & (dbb1_observer' = 0);
+		!dbb1_fail & dbb1_observer = 0 & tr1.Tr1 =2 & tr2.Tr2 = 1 -> (dbb1' = 1) & (dbb1_observer' = 0);
+		!dbb1_fail & dbb1_observer = 0 & tr1.Tr1 =0 & tr2.Tr2 = 1 -> (dbb1' = 1) & (dbb1_observer' = 0);
+		!dbb1_fail & dbb1_observer = 0 & tr1.Tr1 =1 & tr2.Tr2 = 0 -> (dbb1' = 1) & (dbb1_observer' = 0);
+!dbb1_fail & dbb1_observer = 0 & tr1.Tr1 = 1 & tr2.Tr2 = 1 -> (dbb1' = 1) & (dbb1_observer' = 0);
+		!dbb1_fail & !(tr1.Tr1 = 1) & !(tr2.Tr2 = 1) & dbb1_observer < 1 -> (dbb1' = 1)
+			& (dbb1_observer' = dbb1_observer + 1);
+		!dbb1_fail & !(tr1.Tr1 = 1) & !(tr2.Tr2 = 1) & dbb1_observer = 1 -> (dbb1' = 0) & (dbb1_observer' = 1);
+		dbb1_fail -> (dbb1' = 0) & (dbb1_observer' = 1);
+	endcomponent
+
+//
+//CB1 - Switch for turbines - starts closed (1)
+//
+	failure cb1_fail
+		occurs perdemand cb1_f_enable probability p_cb1_f;
+		//recovers rate 0.9;
+	endfailure
+
+	component cb1
+		CB1: [0 .. 2] init 1; // 0 - inactive, 1 - active, 2 - inactive, but want to be active
+		!cb1_fail & CB1 = 0 & dbb1.dbb1 = 1 -> (CB1' = 2);
+		!cb1_fail & CB1 = 0 & dbb1.dbb1 = 0 -> (CB1' = 0);
+		!cb1_fail & CB1 = 1 & dbb1.dbb1 = 0 -> (CB1' = 0);
+		!cb1_fail & CB1 = 1 & dbb1.dbb1 = 1 -> (CB1' = 1);
+		!cb1_fail & CB1 = 2 & dbb1.dbb1 = 1 & cb2.CB2 = 0 -> (CB1' = 1);
+		!cb1_fail & CB1 = 2 & dbb1.dbb1 = 1 & cb2.CB2 = 1 -> (CB1' = 2);
+		!cb1_fail & CB1 = 2 & dbb1.dbb1 = 0 -> (CB1' = 0);
+		cb1_fail -> (CB1' = 0);
+	endcomponent
+
+//
+//CB2 - Switch for diesel - starts opened (0)
+//
+	failure cb2_fail
+		occurs perdemand cb2_f_enable probability p_cb2_f;
+		//recovers rate 0.9;
+	endfailure
+
+	component cb2
+		CB2: [0 .. 1] init 0;
+		!cb2_fail & cb1.CB1 = 0 & diesel.Diesel = 1 -> (CB2' = 1);
+		!cb2_fail & cb1.CB1 = 0 & diesel.Diesel = 0 -> (CB2' = 0);
+		!cb2_fail & cb1.CB1 > 0 -> (CB2' = 0);
+		cb2_fail -> (CB2' = 0);
+	endcomponent
+
+//
+//Diesel engine - starts in dormant mode
+//
+	failure diesel_fail
+		occurs perdemand diesel_f_enable probability p_diesel_f;
+		//recovers rate 0.9;
+	endfailure
+
+	component diesel
+		Diesel: [0 .. 1] init 0;
+		!diesel_fail & cb1.CB1 = 1 -> (Diesel' = 0);
+		!diesel_fail & !(cb1.CB1 = 1) -> (Diesel' = 1);
+		diesel_fail -> (Diesel' = 0);
+	endcomponent
+
+//
+//DB1 - Hot-Spare Controller between DBB1 and Diesel
+//
+	failure dba1_fail
+		occurs perdemand dba1_f_enable probability p_dba1_f;
+		//recovers rate 0.9;
+	endfailure
+
+	component dba1
+		dba1: [0 .. 1] init 1;
+		dba1_observer: [0 .. 3] init 0;
+		!dba1_fail & (cb1.CB1 = 1 | cb2.CB2 = 1) -> (dba1' = 1) & (dba1_observer' = 0);
+		!dba1_fail & !(cb1.CB1 = 1) & !(cb2.CB2 = 1) & dba1_observer < 3 -> (dba1' = 1)
+			& (dba1_observer' = dba1_observer + 1);
+		!dba1_fail & !(cb1.CB1 = 1) & !(cb2.CB2 = 1) & dba1_observer = 3 -> (dba1' = 0) & (dba1_observer' = 3);
+		dba1_fail -> (dba1' = 0) & (dba1_observer' = 3);
+	endcomponent
+
+endcomponent
+
+SPEC G!(Main.dba1.dba1_observer = 3);
+//HAZARD (Main.dba1.dba1_observer = 3);
+//SPEC Pmin=?[F<1000(Main.dba1.dba1_observer = 3)]; 

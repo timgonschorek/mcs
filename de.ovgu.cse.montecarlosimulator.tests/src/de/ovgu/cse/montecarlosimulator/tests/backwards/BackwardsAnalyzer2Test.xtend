@@ -31,7 +31,7 @@ class BackwardsAnalyzer2Test {
 	@Before
 	public def void setUp() {
 		parser = SamlParseHelper.standaloneInstance
-		system = parser.parseURI("testresources/nps.saml")
+		system = parser.parseURI("testresources/testmodel.saml")
 		system = SimulatorUtils.prepareSamlSystem(system);
 		ast = system.ast
 		creator = new SMTFormulaCreator();

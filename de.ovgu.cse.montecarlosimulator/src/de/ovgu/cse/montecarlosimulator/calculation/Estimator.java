@@ -14,6 +14,7 @@ public class Estimator {
 	private BigDecimal runs = BigDecimal.ZERO;
 	private BigDecimal totalFactors = BigDecimal.ZERO;
 	private BigDecimal totalSquaredFactors = BigDecimal.ZERO;
+	private BigDecimal revisedFudgeFactor = BigDecimal.ZERO;
 
 	public final BigDecimal getSteps() {
 		return runs;
@@ -38,6 +39,7 @@ public class Estimator {
 		if (path.isSuccess()) {
 			totalFactors = totalFactors.add(path.fudgeFactor());
 			totalSquaredFactors = totalSquaredFactors.add(path.squaredFudgeFactor());
+			revisedFudgeFactor = revisedFudgeFactor.add((path.getOriginalProb().pow(2)).divide(path.getModifiedProb(), Path.PROBABILITY_CONTEXT));
 		}
 	}
 
@@ -49,6 +51,10 @@ public class Estimator {
 	 */
 	public BigDecimal relativeFrequency() {
 		return totalFactors.divide(runs, Path.PROBABILITY_CONTEXT);
+	}
+	
+	public BigDecimal revisedFudgeFactor() {
+		return revisedFudgeFactor;
 	}
 
 	/**
@@ -63,7 +69,7 @@ public class Estimator {
 
 	@Override
 	public String toString() {
-		return String.format("steps: %s, relative frequency: %s, value probabilities: %s", runs.toString(),
+		return String.format("steps: %s, sum of all fudge factors (expectation value): %s, sum of all squard fudge factors: %s", runs.toString(),
 				relativeFrequency().toString(), valuedProbabilites().toString());
 	}
 

@@ -1,14 +1,12 @@
 package de.ovgu.cse.montecarlosimulator.tests.simulation
 
 import de.ovgu.cse.montecarlosimulator.MontecarloSimulation
-import de.ovgu.cse.montecarlosimulator.util.MCConfigPathHelper
-import java.io.File
+import org.hamcrest.Matcher
 import org.junit.Test
 
 import static org.hamcrest.CoreMatchers.*
-import static org.hamcrest.number.OrderingComparison.*
 import static org.hamcrest.MatcherAssert.assertThat
-import org.hamcrest.Matcher
+import static org.hamcrest.number.OrderingComparison.*
 
 class WhiteboardRunsw {
 	@Test

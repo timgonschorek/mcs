@@ -1,138 +1,237 @@
-component Main
-	constant double p_diesel_f := 1E-3; // 1/min
-	constant double p_tr1_f := 5E-6; // 1/min
-	constant double p_tr2_f := 5E-6; // 1/min
-	constant double p_dba1_f := 10E-12; // 1/min
-	constant double p_dbb1_f := 10E-12; // 1/min
-	constant double p_cb1_f := 10E-4; // 1/min
-	constant double p_cb2_f := 10E-4; // 1/min
-	constant bool diesel_f_enable := true;
-	constant bool tr1_f_enable := true;
-	constant bool tr2_f_enable := true;
-	constant bool dba1_f_enable := true;
-	constant bool dbb1_f_enable := false;
-	constant bool cb1_f_enable := true;
-	constant bool cb2_f_enable := true;
-//
-//transformer 1 - starts in active mode
-//
-	failure tr1_fail
-		occurs perdemand tr1_f_enable probability p_tr1_f;
-		recovers rate 0.9;
-	endfailure
+component main
+// car behaviour
+	constant double p_break_begin := 0.0000138888889; // 50 times per hour
+	constant double p_break_ends := 0.0000138888889; // 50 times per hour
+	constant double p_crash := 0.000000000138888889; // 1/1000 times per hour
+	constant double p_crash_breaking := 0.000000000138888889; // 1/500  times per hour
+// sensors
+	constant double p_mechSensor_defect := 0.000000000000277777778; // EN ISO 13849-1 c
+	constant double p_mechSensor_wrong := 0.000000000000277777778; // EN ISO 13849-1 c
+	constant double p_magSensor_defect := 0.000000000000277777778; // EN ISO 13849-1 c
+	constant double p_magSensor_wrong := 0.000000000000277777778; // EN ISO 13849-1 c
+//crash detection
+	constant int detection_interval := 5;
+	constant int sensorTrash := 4;
+	constant double p_detectorA_wrong := 0.000000000000277777778; // EN ISO 13849-1 c
+	constant double p_detectorB_wrong := 0.000000000000277777778; // EN ISO 13849-1 c
+	constant double p_detectionMonitor_wrong := 0.000000000000277777778; // EN ISO 13849-1 c
+//airbag
+	constant double p_airbag_defect := 0.00000000000277777778; // EN ISO 13849-1 e
+	constant double p_airbag_selfIgnition := 0.00000000000277777778; // EN ISO 13849-1 e
+//------------
+// Observer for false pos
+//------------
+	component airbag_observe
+		airbag_observe_state: [0 .. 16] init 0; // 1..4 zaehlen bis Airbag aufgeblasen, 15 Fehler, 16 safe 
+		main.crash.state = 0 & airbag_observe_state = 0 -> choice: (1: (airbag_observe_state' = 0)); // kein crash -> bleib
+		main.crash.state = 1 & airbag_observe_state = 0 -> choice: (1: (airbag_observe_state' = 1)); // beginne zu zaehlen wenn crash
+		main.airbag.state = 0 & airbag_observe_state > 0 & airbag_observe_state < 15 // kein Airbag -> weiterzaehlen
+		-> choice: (1: (airbag_observe_state' = airbag_observe_state + 1));
 
-	component tr1
-		Tr1: [0 .. 2] init 1; // 0 - inactive, 1 - active, 2 - inactive, but want to be active
-		!tr1_fail & tr2.Tr2 = 1 -> (Tr1' = 2);
-		!tr1_fail & tr2.Tr2 = 0 -> (Tr1' = 1);
-		tr1_fail -> (Tr1' = 0);
+		main.airbag.state = 1 & airbag_observe_state > 0 & airbag_observe_state < 15 // Airbag da -> safe state
+		-> choice: (1: (airbag_observe_state' = 16));
+
+		airbag_observe_state = 15 -> choice: (1: (airbag_observe_state' = airbag_observe_state)); // Fehlerstate
+		airbag_observe_state = 16 -> choice: (1: (airbag_observe_state' = airbag_observe_state)); // safe state
 	endcomponent
 
-//
-//transformer 2 - starts in hibernate mode
-//
-	failure tr2_fail
-		occurs perdemand tr2_f_enable probability p_tr2_f;
-		recovers rate 0.9;
-	endfailure
-
-	component tr2
-		Tr2: [0 .. 1] init 0;
-		!tr2_fail & tr1.Tr1 = 0 -> (Tr2' = 1);
-		!tr2_fail & tr1.Tr1 > 0 -> (Tr2' = 0);
-		tr2_fail -> (Tr2' = 0);
+//--------------------------------------------------------------------------------------------
+//car model
+//--------------------------------------------------------------------------------------------
+	component drive
+		state: [0 .. 1] init 1;
+		main.break.state = 0 & main.crash.state = 0 -> (state' = 1);
+		main.break.state = 1 | main.crash.state = 1 -> (state' = 0);
 	endcomponent
 
-//
-//DBB1 - Hot-Spare Controller for transformers
-//
-	failure dbb1_fail
-		occurs perdemand dbb1_f_enable probability p_dbb1_f;
-		recovers rate 0.9;
-	endfailure
-
-	component dbb1
-		dbb1: [0 .. 1] init 1;
-		dbb1_observer: [0 .. 1] init 0;
-
-		!dbb1_fail & tr1.Tr1 = 1 | tr2.Tr2 = 1 -> (dbb1' = 1) & (dbb1_observer' = 0);
-		!dbb1_fail & !(tr1.Tr1 = 1) & !(tr2.Tr2 = 1) & dbb1_observer < 1 -> (dbb1' = 1)
-			& (dbb1_observer' = dbb1_observer + 1);
-		!dbb1_fail & !(tr1.Tr1 = 1) & !(tr2.Tr2 = 1) & dbb1_observer = 1 -> (dbb1' = 0) & (dbb1_observer' = 1);
-		dbb1_fail -> (dbb1' = 0) & (dbb1_observer' = 1);
+	component break // strong breaking
+		state: [0 .. 1] init 0;
+		main.drive.state = 0 & state = 0 -> (state' = 0);
+		main.drive.state = 1 & state = 0 -> main.p_break_begin: (state' = 1) + 1 - main.p_break_begin: (state' = 0);
+		main.break.state = 1 -> main.p_break_ends: (state' = 0) + (1 - main.p_break_ends): (state' = 1);
 	endcomponent
 
-//
-//CB1 - Switch for turbines - starts closed (1)
-//
-	failure cb1_fail
-		occurs perdemand cb1_f_enable probability p_cb1_f;
-		recovers rate 0.9;
-	endfailure
-
-	component cb1
-		CB1: [0 .. 2] init 1; // 0 - inactive, 1 - active, 2 - inactive, but want to be active
-		!cb1_fail & CB1 = 0 & dbb1.dbb1 = 1 -> (CB1' = 2);
-		!cb1_fail & CB1 = 0 & dbb1.dbb1 = 0 -> (CB1' = 0);
-		!cb1_fail & CB1 = 1 & dbb1.dbb1 = 0 -> (CB1' = 0);
-		!cb1_fail & CB1 = 1 & dbb1.dbb1 = 1 -> (CB1' = 1);
-		!cb1_fail & CB1 = 2 & dbb1.dbb1 = 1 & cb2.CB2 = 0 -> (CB1' = 1);
-		!cb1_fail & CB1 = 2 & dbb1.dbb1 = 1 & cb2.CB2 = 1 -> (CB1' = 2);
-		!cb1_fail & CB1 = 2 & dbb1.dbb1 = 0 -> (CB1' = 0);
-		cb1_fail -> (CB1' = 0);
+	component crash
+		state: [0 .. 1] init 0;
+		state = 0 & main.break.state = 0 -> main.p_crash: (state' = 1) + (1 - main.p_crash): (state' = 0);
+		state = 0 & main.break.state = 1 -> main.p_crash_breaking: (state' = 1)
+			+ 1 - main.p_crash_breaking: (state' = 0);
+		state = 1 -> (state' = 1);
 	endcomponent
 
-//
-//CB2 - Switch for diesel - starts opened (0)
-//
-	failure cb2_fail
-		occurs perdemand cb2_f_enable probability p_cb2_f;
-		recovers rate 0.9;
+//--------------------------------------------------------------------------------------------
+// mechanic sensor with errorstates wrong and defect
+//--------------------------------------------------------------------------------------------
+//error states
+	failure error_mechSensor_defect
+		occurs perdemand true probability main.p_mechSensor_defect;
 	endfailure
 
-	component cb2
-		CB2: [0 .. 1] init 0;
-		!cb2_fail & cb1.CB1 = 0 & diesel.Diesel = 1 -> (CB2' = 1);
-		!cb2_fail & cb1.CB1 = 0 & diesel.Diesel = 0 -> (CB2' = 0);
-		!cb2_fail & cb1.CB1 > 0 -> (CB2' = 0);
-		cb2_fail -> (CB2' = 0);
-	endcomponent
-
-//
-//Diesel engine - starts in dormant mode
-//
-	failure diesel_fail
-		occurs perdemand diesel_f_enable probability p_diesel_f;
-		recovers rate 0.9;
+	failure error_mechSensor_wrong
+		occurs perdemand true probability main.p_mechSensor_wrong;
+		recovers perdemand true probability 1 - main.p_mechSensor_wrong;
 	endfailure
 
-	component diesel
-		Diesel: [0 .. 1] init 0;
-		!diesel_fail & cb1.CB1 = 1 -> (Diesel' = 0);
-		!diesel_fail & !(cb1.CB1 = 1) -> (Diesel' = 1);
-		diesel_fail -> (Diesel' = 0);
+//sensor
+	component mechSensor
+		state: [0 .. 2] init 0; // 0 - no crash, 1 - crash, 2 - no signal
+		// behaviour of sensor if not wrong
+		main.crash.state = 0 & !main.error_mechSensor_wrong & !main.error_mechSensor_defect -> (state' = 0);
+		main.crash.state = 1 & !main.error_mechSensor_wrong & !main.error_mechSensor_defect -> (state' = 1);
+		// behaviour of sensor if wrong
+		main.crash.state = 0 & main.error_mechSensor_wrong & !main.error_mechSensor_defect -> (state' = 1);
+		main.crash.state = 1 & main.error_mechSensor_wrong & !main.error_mechSensor_defect -> (state' = 0);
+		// behaviour of sensor if defect
+		main.error_mechSensor_defect -> (state' = 2);
 	endcomponent
 
-//
-//DB1 - Hot-Spare Controller between DBB1 and Diesel
-//
-	failure dba1_fail
-		occurs perdemand dba1_f_enable probability p_dba1_f;
-		recovers rate 0.9;
+//--------------------------------------------------------------------------------------------
+// magnetic sensor with errorstates wrong and defect
+//--------------------------------------------------------------------------------------------
+//error states
+	failure error_magSensor_defect
+		occurs perdemand true probability main.p_magSensor_defect;
 	endfailure
 
-	component dba1
-		dba1: [0 .. 1] init 1;
-		dba1_observer: [0 .. 3] init 0;
-		!dba1_fail & (cb1.CB1 = 1 | cb2.CB2 = 1) -> (dba1' = 1) & (dba1_observer' = 0);
-		!dba1_fail & !(cb1.CB1 = 1) & !(cb2.CB2 = 1) & dba1_observer < 3 -> (dba1' = 1)
-			& (dba1_observer' = dba1_observer + 1);
-		!dba1_fail & !(cb1.CB1 = 1) & !(cb2.CB2 = 1) & dba1_observer = 3 -> (dba1' = 0) & (dba1_observer' = 3);
-		dba1_fail -> (dba1' = 0) & (dba1_observer' = 3);
+	failure error_magSensor_wrong
+		occurs perdemand true probability main.p_magSensor_wrong;
+		recovers perdemand true probability 1 - main.p_magSensor_wrong;
+	endfailure
+
+//sensor
+	component magSensor
+		state: [0 .. 2] init 0; // 0 - no crash, 1 - crash, 2 - no signal
+		// behaviour of sensor if not wrong
+		main.crash.state = 0 & !main.error_magSensor_wrong & !main.error_magSensor_defect -> (state' = 0);
+		main.crash.state = 1 & !main.error_magSensor_wrong & !main.error_magSensor_defect -> (state' = 1);
+		// behaviour of sensor if wrong
+		main.crash.state = 0 & main.error_magSensor_wrong & !main.error_magSensor_defect -> (state' = 1);
+		main.crash.state = 1 & main.error_magSensor_wrong & !main.error_magSensor_defect -> (state' = 0);
+		// behaviour of sensor if defect
+		main.error_magSensor_defect -> (state' = 2);
 	endcomponent
 
+//--------------------------------------------------------------------------------------------
+// sensor validation
+//--------------------------------------------------------------------------------------------
+	component SensorValidator
+		state: [0 .. 1] init 0;
+		main.mechSensor.state = 1 & main.magSensor.state = 1 -> choice: (1: (state' = 1));
+		!(main.mechSensor.state = 1 & main.magSensor.state = 1) -> choice: (1: (state' = 0));
+	endcomponent
+
+	component ValidatorSum
+		counter: [0 .. 6] init 0; // max is calculated by detection_interval+1
+		sum: [0 .. 5] init 0; // max is calculated by detection_interval
+		counter < main.detection_interval & sum < main.detection_interval -> (counter' = counter + 1)
+			& (sum' = sum + main.SensorValidator.state);
+		counter < main.detection_interval & sum >= main.detection_interval -> (counter' = counter + 1) & (sum' = sum);
+		counter >= main.detection_interval -> (counter' = 0)
+			& (sum' = main.SensorValidator.state);
+	endcomponent
+
+//--------------------------------------------------------------------------------------------
+// crash detection with errorstate wrong
+//--------------------------------------------------------------------------------------------
+//crash detector A
+	failure error_crashDetectionA_wrong
+		occurs perdemand true probability main.p_detectorA_wrong;
+		recovers perdemand true probability 1 - main.p_detectorA_wrong;
+	endfailure
+
+//double detection of crash by checking actual state + majority of last "sensorTrash + 1" states (implemented as 5 with lesser trash)
+	component crashDetectionA
+		state: [0 .. 1] init 0;
+		// behavior of detector if not wrong
+		!main.error_crashDetectionA_wrong & main.SensorValidator.state = 1 & main.ValidatorSum.sum > main.sensorTrash - 1 & main.ValidatorSum.counter = main.detection_interval ->
+			(state' = 1);
+		!main.error_crashDetectionA_wrong & (main.SensorValidator.state = 0 | main.ValidatorSum.sum <= main.sensorTrash - 1 | !main.ValidatorSum.counter = main.detection_interval) ->
+			(state' = 0);
+		// behavior of detector if wrong
+		main.error_crashDetectionA_wrong & main.SensorValidator.state = 1 & main.ValidatorSum.sum > main.sensorTrash - 1 & main.ValidatorSum.counter = main.detection_interval ->
+			(state' = 0);
+		main.error_crashDetectionA_wrong & (main.SensorValidator.state = 0 | main.ValidatorSum.sum <= main.sensorTrash - 1 | !main.ValidatorSum.counter = main.detection_interval) ->
+			(state' = 1);
+	endcomponent
+
+//crash detector B
+	failure error_crashDetectionB_wrong
+		occurs perdemand true probability main.p_detectorB_wrong;
+		recovers perdemand true probability 1 - main.p_detectorB_wrong;
+	endfailure
+
+//double detection of crash by checking actual state + majority of last "sensorTrash" + 1 states (implemented as 5 with lesser trash)
+	component crashDetectionB
+		state: [0 .. 1] init 0;
+		// behaviour of detector if not wrong
+		!main.error_crashDetectionB_wrong & main.SensorValidator.state = 1 & main.ValidatorSum.sum > main.sensorTrash - 1 & main.ValidatorSum.counter = main.detection_interval ->
+			(state' = 1);
+		!main.error_crashDetectionB_wrong & (main.SensorValidator.state = 0 | main.ValidatorSum.sum <= main.sensorTrash - 1 | !main.ValidatorSum.counter = main.detection_interval) ->
+			(state' = 0);
+		// behaviour of detector if wrong
+		main.error_crashDetectionB_wrong & main.SensorValidator.state = 1 & main.ValidatorSum.sum > main.sensorTrash - 1 & main.ValidatorSum.counter = main.detection_interval ->
+			(state' = 0);
+		main.error_crashDetectionB_wrong & (main.SensorValidator.state = 0 | main.ValidatorSum.sum <= main.sensorTrash - 1 | !main.ValidatorSum.counter = main.detection_interval) ->
+			(state' = 1);
+	endcomponent
+
+//detection monitor
+	failure error_crashDetectionMonitor_wrong
+		occurs perdemand true probability main.p_detectionMonitor_wrong;
+		recovers perdemand true probability 1 - main.p_detectionMonitor_wrong;
+	endfailure
+
+//crash detection monitor
+	component crashDetectionMonitor
+		state: [0 .. 1] init 0;
+		// behavior of monitor if not wrong
+		!main.error_crashDetectionMonitor_wrong & main.crashDetectionA.state = 1 & main.crashDetectionB.state = 1 ->
+			(state' = 1);
+		!main.error_crashDetectionMonitor_wrong & !(main.crashDetectionA.state = 1 & main.crashDetectionB.state = 1) ->
+			(state' = 0);
+		// behavior of monitor if wrong
+		main.error_crashDetectionMonitor_wrong & main.crashDetectionA.state = 1 & main.crashDetectionB.state = 1 ->
+			(state' = 0);
+		main.error_crashDetectionMonitor_wrong & !(main.crashDetectionA.state = 1 & main.crashDetectionB.state = 1) ->
+			(state' = 1);
+	endcomponent
+
+//--------------------------------------------------------------------------------------------
+// airbag with errorstate wrong
+//--------------------------------------------------------------------------------------------
+	component error_airbag_defect // demand persistent
+		state: [-1 .. 1] init -1;
+
+		state < 0 -> main.p_airbag_defect: (state' = 1) + 1 - main.p_airbag_defect: (state' = 0);
+
+		(state = 0 & main.crashDetectionMonitor.state = 0) -> (state' = state);
+		(state = 0 & main.crashDetectionMonitor.state = 1) -> main.p_airbag_defect: (state' = 1)
+			+ 1 - main.p_airbag_defect: (state' = 0);
+		(state = 1) -> (state' = 1);
+	endcomponent
+
+	failure error_airbag_selfIgnition
+		occurs perdemand true probability main.p_airbag_selfIgnition;
+	endfailure
+
+	component airbag
+		state: [0 .. 1] init 0;
+
+		!main.error_airbag_selfIgnition & main.crashDetectionMonitor.state = 1 & main.error_airbag_defect.state < 1 ->
+			(state' = 1);
+		!main.error_airbag_selfIgnition & main.crashDetectionMonitor.state = 1 & main.error_airbag_defect.state = 1 ->
+			(state' = 0);
+		!main.error_airbag_selfIgnition & main.crashDetectionMonitor.state = 0 -> (state' = 0);
+		main.error_airbag_selfIgnition -> (state' = 1);
+	endcomponent
+
+//--------------------------------------------------------------------------------------------
 endcomponent
 
-SPEC G!(Main.dba1.dba1_observer = 3);
-//SPEC !F (Main.dba1.dba1_observer = 3);
-//SPEC Pmin=?[F<1000(Main.dba1.dba1_observer = 3)]; 
+formula H_false_pos := main.crash.state = 0 & main.airbag.state = 1;
+formula H_false_neg := main.airbag_observe.airbag_observe_state = 15;
+
+HAZARD H_false_pos;
+//SPEC !F (H_false_pos);
+//SPEC EF(H_false_neg);
+//SPEC Pmax=?[(true U<=100 H_false_pos)];  

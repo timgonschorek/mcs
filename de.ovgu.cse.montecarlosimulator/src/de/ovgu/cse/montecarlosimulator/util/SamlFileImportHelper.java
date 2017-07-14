@@ -23,13 +23,13 @@ public class SamlFileImportHelper {
         SamlSystem system = parseHelper.parseURI(file.toURI()
                 .toString());
         StringBuffer transformedSystem = new StringBuffer("");
-        FailureTranslator trans = new FailureTranslator(system);
-        if (trans.isNecessary(null)) {
-            ModificationStack2 stack = new ModificationStack2(system, Modifier.Names.FAILURE);
-            stack.performModifications(transformedSystem);
-            system = parseHelper.parseStringAssumingNoImports(transformedSystem.toString());
-            System.out.println(transformedSystem);
-        }
+//        FailureTranslator trans = new FailureTranslator(system);
+//        if (trans.isNecessary(null)) {
+//            ModificationStack2 stack = new ModificationStack2(system, Modifier.Names.FAILURE);
+//            stack.performModifications(transformedSystem);
+//            system = parseHelper.parseStringAssumingNoImports(transformedSystem.toString());
+//            System.out.println(transformedSystem);
+//        }
         return system;
     }
 

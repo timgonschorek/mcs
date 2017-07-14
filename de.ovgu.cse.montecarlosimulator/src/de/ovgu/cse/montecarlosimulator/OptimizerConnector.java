@@ -118,7 +118,7 @@ public class OptimizerConnector {
 			int rowSize = row.size();
 			for (int i = 0; i < max; i++) {
 				if (i >= rowSize) {
-					row.add(row.get(i - 1));
+					row.add(0);
 				}
 			}
 		}
@@ -192,31 +192,7 @@ public class OptimizerConnector {
 		SamlLogger.SIMULATOR.info("####### pt-prob-new-prob ########");
 		SamlLogger.SIMULATOR.info(test);
 		SamlLogger.SIMULATOR.info("###############");
-		SamlLogger.SIMULATOR.info("####### probassign to index ########");
-		SamlTranslator translator = new SamlTranslator(system);
-		Map<Integer, ProbabilisticAssignment> assigns = new TreeMap<>();
-		for (Entry<ProbabilisticAssignment, Integer> entry : probAssignToIndex.entrySet()) {
-			assigns.put(entry.getValue(), entry.getKey());
-		}
 		
-		for (Entry<Integer, ProbabilisticAssignment> key : assigns.entrySet()) {
-			StringBuilder outAssignemtn = new StringBuilder();
-			try {
-				translator.translate(key.getValue(), outAssignemtn);
-			} catch (SamlTransformationException e1) {
-				throw new RuntimeException(e1);
-			}
-			Update updateForAssignment = SamlAstHelper.getParentOfType(key.getValue(), Update.class);
-			StringBuilder outUpdate = new StringBuilder();
-			try {
-				translator.translate(updateForAssignment.getCondition(), outUpdate);
-			} catch (SamlTransformationException e1) {
-				throw new RuntimeException(e1);
-			}
-			System.out.println(key.getKey() + " " + outUpdate + "   " + outAssignemtn);
-		}
-		
-		SamlLogger.SIMULATOR.info("###############");
 
 		return new OptimizationResult(ps, probAssignToIndex, pt,
 				System.currentTimeMillis() - millis);

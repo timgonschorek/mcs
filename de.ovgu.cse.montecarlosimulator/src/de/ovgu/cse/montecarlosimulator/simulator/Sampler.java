@@ -20,11 +20,11 @@ import de.ovgu.cse.vecs.saml.helper.Types;
 import de.ovgu.cse.vecs.saml.helper.ValueParseHelper;
 import de.ovgu.cse.vecs.saml.saml.Finally;
 import de.ovgu.cse.vecs.saml.saml.Globally;
+import de.ovgu.cse.vecs.saml.saml.Hazard;
 import de.ovgu.cse.vecs.saml.saml.Not;
 import de.ovgu.cse.vecs.saml.saml.Or;
 import de.ovgu.cse.vecs.saml.saml.ProbabilisticAssignment;
 import de.ovgu.cse.vecs.saml.saml.Spec;
-import de.ovgu.cse.vecs.saml.simulator.ProbAssignmentCalculator;
 import de.ovgu.cse.vecs.saml.simulator.decision.Decision;
 import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistoryState;
 
@@ -82,7 +82,7 @@ public class Sampler {
 		Calculator calc = new Calculator(confidenceQuality);
 		List<Path> paths = new ArrayList<>();
 
-		IntStream.range(0, runs).forEach(i -> {
+		IntStream.range(0, runs).parallel().forEach(i -> {
 			SamlSimulatorConnector simulator = new SamlSimulatorConnector(system);
 			simulator.reset();
 			Path path = new Path();
@@ -121,10 +121,10 @@ public class Sampler {
 								"1;" + path.fudgeFactor().doubleValue() + ";" + path.getModifiedProb().doubleValue()
 										+ ";" + path.getOriginalProb().doubleValue() + ";");
 					}
-					System.out.println(path.fudgeFactor().doubleValue() + " " + path.getOriginalProb().doubleValue()
-							+ " " + path.getModifiedProb().doubleValue());
-					allProbs.forEach(probs -> System.out.println(probs));
-					System.out.println("");
+					//System.out.println(path.fudgeFactor().doubleValue() + "," + path.getOriginalProb().doubleValue()
+						//	+ "," + path.getModifiedProb().doubleValue());
+					//allProbs.forEach(probs -> System.out.println(probs));
+					//System.out.println("");
 					
 					//System.out.println(ProbAssignmentCalculator.getAllStates(simulator.getHistory()));
 
@@ -203,11 +203,12 @@ public class Sampler {
 
 	private void handleSpec(Spec spec, Path path, SimulatorHistoryState state) {
 
-		typeSpecs = SamlAstHelper.collectAllOfTypes(spec, Finally.class, Globally.class);
+		typeSpecs = SamlAstHelper.collectAllOfTypes(spec, Finally.class, Globally.class, Hazard.class);
 		for (Finally fnl : typeSpecs.get(Finally.class)) {
 			boolean fmlVal = ValueParseHelper.getBooleanValue(fnl.getFormula());
 			if (fmlVal) {
 				path.success();
+				//System.out.println(state.getTrace());
 			}
 		}
 
@@ -217,6 +218,18 @@ public class Sampler {
 
 			if (fmlVal) {
 				path.success();
+				//System.out.println(state.getTrace());
+			}
+		}
+		
+		for (Hazard haz : typeSpecs.get(Hazard.class)) {
+			boolean fmlVal = ValueParseHelper.getBooleanValue(haz.getContent());
+
+			if (fmlVal && path.fudgeFactor().doubleValue() <= 1.0) {
+				path.success();
+			} else if (fmlVal && path.fudgeFactor().doubleValue() > 1.0) {
+				System.out.println("Fudge Factor " + path.fudgeFactor().doubleValue());
+				System.out.println(state.getTrace());
 			}
 		}
 	}
