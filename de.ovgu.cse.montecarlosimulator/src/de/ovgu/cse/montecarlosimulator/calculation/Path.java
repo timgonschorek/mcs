@@ -12,7 +12,7 @@ import java.math.MathContext;
  *
  */
 public class Path {
-	public final static MathContext PROBABILITY_CONTEXT = MathContext.DECIMAL64;
+	public final static MathContext PROBABILITY_CONTEXT = MathContext.DECIMAL128;
 
 	BigDecimal originalProb = BigDecimal.ONE;
 	BigDecimal modifiedProb = BigDecimal.ONE;
@@ -23,7 +23,7 @@ public class Path {
 		return success;
 	}
 
-	public final void success() {
+	public synchronized final void success() {
 		success = true;
 	}
 
@@ -64,7 +64,7 @@ public class Path {
 	 * 
 	 * @return original probability divided by modified one
 	 */
-	public BigDecimal fudgeFactor() {
+	public synchronized BigDecimal fudgeFactor() {
 		return originalProb.divide(modifiedProb, Path.PROBABILITY_CONTEXT);
 	}
 
@@ -73,7 +73,7 @@ public class Path {
 	 * 
 	 * @return squared result of {@link #fudgeFactor()}
 	 */
-	public BigDecimal squaredFudgeFactor() {
+	public synchronized BigDecimal squaredFudgeFactor() {
 		return fudgeFactor().pow(2);
 	}
 

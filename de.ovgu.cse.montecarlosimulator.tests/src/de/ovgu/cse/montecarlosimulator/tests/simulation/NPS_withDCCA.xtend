@@ -13,10 +13,9 @@ import java.math.BigDecimal
 class NPS_withDCCA {
 	@Test
 	public def testResultsSize() {
-
 		val ffbPath = "testresources/nps.saml";
-		val mcs = new MontecarloSimulation.Builder(ffbPath).setSimulationLength(10_000).setPathLogging(false).
-			setPathLength(15).build();
+		val mcs = new MontecarloSimulation.Builder(ffbPath).setSimulationLength(10_000).setPathLogging(true).
+			setPathLength(16).build();
 		val result = mcs.run();
 
 		println(result.get)
@@ -24,7 +23,6 @@ class NPS_withDCCA {
 		assertThat(0.000233376421535352, between(result.get.confidenceInt.min.doubleValue, result.get.confidenceInt.max .doubleValue))
 	}
 	
-
 	def Matcher<? super Double> between(double min, double max) {
 		allOf(greaterThan(min), lessThan(max))
 	}

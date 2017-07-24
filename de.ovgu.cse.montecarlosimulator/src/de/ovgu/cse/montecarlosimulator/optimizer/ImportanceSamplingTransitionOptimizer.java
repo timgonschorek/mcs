@@ -15,7 +15,7 @@ import java.util.List;
  *
  */
 public class ImportanceSamplingTransitionOptimizer {
-	public final static MathContext PROBABILITY_CONTEXT = MathContext.DECIMAL64;
+	public final static MathContext PROBABILITY_CONTEXT = MathContext.DECIMAL128;
 			
     // definition of the mathematical problem:
 
@@ -380,6 +380,12 @@ public class ImportanceSamplingTransitionOptimizer {
                                          .get(j)];
             	BigDecimal psval = ps[this.pt.get(i)
                                       .get(j)];
+            	if (this.pt.get(i)
+                        .get(j) == 59) {
+//            		System.out.println("59pval " + pval);
+//            		System.out.println("59psval " + psval);
+//            		System.out.println("59sval " + pval.multiply(pval, PROBABILITY_CONTEXT).divide(psval, PROBABILITY_CONTEXT));
+            	}
             	S[i] = S[i].multiply(pval.multiply(pval, PROBABILITY_CONTEXT).divide(psval, PROBABILITY_CONTEXT), PROBABILITY_CONTEXT);
             }
         }
@@ -401,16 +407,29 @@ public class ImportanceSamplingTransitionOptimizer {
                 r[i][this.pt.get(i)
                         .get(j)] = r[i][this.pt.get(i)
                                          .get(j)].add(h);
-
+                if (this.pt.get(i)
+                        .get(j) == 59) {
+            		//System.out.println("59h " + h);
+            	}
             }
         }
         // product from S and r
         for (k = 0; k < this.dimensionOfPVector; k++) {
             dF[k] = BigDecimal.ZERO;
-            for (i = 0; i < this.numberOfPathsInPt; i++)
-                dF[k] = dF[k].add(S[i].multiply(r[i][k], PROBABILITY_CONTEXT));
+            for (i = 0; i < this.numberOfPathsInPt; i++) {
+            	dF[k] = dF[k].add(S[i].multiply(r[i][k], PROBABILITY_CONTEXT));
+            	if (k==59) {
+            		//System.out.println("59rik " + S[i].multiply(r[i][k], PROBABILITY_CONTEXT) + " rik " + r[i][k] + " S " + S[i]);
+            	}
+            	if (k== 60) {
+                    //System.out.println("60rik " + S[i].multiply(r[i][k], PROBABILITY_CONTEXT) + " rik " + r[i][k] + " S " + S[i]);
+            	}
+            }
         }
-
+        
+//        System.out.println("59df " + dF[59]);
+//        System.out.println("60df " + dF[60]);
+        
         // if weight != 0 than add part from the non-hazard-paths
         if (this.weight != 0.0) {
             S2 = new BigDecimal[this.m2];
@@ -446,6 +465,7 @@ public class ImportanceSamplingTransitionOptimizer {
             }
 
         }
+        //System.out.println("");
 
         return dF;
     }
@@ -577,7 +597,7 @@ public class ImportanceSamplingTransitionOptimizer {
 
             this.log += "\na_ps= (";
             for (j = 0; j < this.dimensionOfPVector; j++)
-                this.log += a_ps[j] + " ";
+                this.log += a_ps[j].doubleValue() + " ";
             this.log += ")";
 
             aF = FUNC(a_ps); // calculate the function value
@@ -588,7 +608,7 @@ public class ImportanceSamplingTransitionOptimizer {
 
             this.log += "\ndF = (";
             for (j = 0; j < this.dimensionOfPVector; j++)
-                this.log += dF[j] + " ";
+                this.log += dF[j].doubleValue() + " ";
             this.log += ")";
 
             // 1) Projection on constrain hyperspace
@@ -597,7 +617,7 @@ public class ImportanceSamplingTransitionOptimizer {
 
             this.log += "\nb_dF= (";
             for (j = 0; j < this.dimensionOfPVector; j++)
-                this.log += b_dF[j] + " ";
+                this.log += b_dF[j].doubleValue() + " ";
             this.log += ")";
 
             // 2) test if a_ps is on the border
@@ -687,11 +707,11 @@ public class ImportanceSamplingTransitionOptimizer {
 
                 for (j = 0; j < this.dimensionOfPVector; j++)
                 	// c_ps(j) = a_ps(j) - alpha * df(j)
-                    c_ps[j] = a_ps[j].subtract(alpha.multiply(dF[j], PROBABILITY_CONTEXT));
+                    c_ps[j] = a_ps[j].subtract(alpha.multiply(dF[j], PROBABILITY_CONTEXT), PROBABILITY_CONTEXT);
 
                 this.log += "\nborder section = c_ps= (";
                 for (j = 0; j < this.dimensionOfPVector; j++) {
-                    this.log += c_ps[j] + " ";
+                    this.log += c_ps[j].doubleValue() + " ";
                 }
                 this.log += ")";
 
@@ -703,7 +723,7 @@ public class ImportanceSamplingTransitionOptimizer {
                 sp = BigDecimal.ZERO;
 
                 for (j = 0; j < this.dimensionOfPVector; j++) {
-                    sp = sp.add(c_dF[j].multiply(dF[j], PROBABILITY_CONTEXT));
+                    sp = sp.add(c_dF[j].multiply(dF[j], PROBABILITY_CONTEXT), PROBABILITY_CONTEXT);
                 }
 
                 if (sp.doubleValue() > 0) {

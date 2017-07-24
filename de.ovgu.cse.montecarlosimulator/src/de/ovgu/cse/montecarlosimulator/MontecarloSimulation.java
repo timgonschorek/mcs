@@ -5,19 +5,16 @@ import java.io.IOException;
 import java.lang.reflect.InvocationTargetException;
 import java.math.BigDecimal;
 import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.TreeMap;
 import java.util.Map.Entry;
+import java.util.TreeMap;
 import java.util.concurrent.ExecutionException;
 import java.util.stream.Collectors;
 
 import de.ovgu.cse.montecarlosimulator.optimizer.OptimizationResult;
 import de.ovgu.cse.montecarlosimulator.probgenerator.GeneratedProbabilityResult;
 import de.ovgu.cse.montecarlosimulator.probgenerator.ProbabilityGenerator;
-import de.ovgu.cse.montecarlosimulator.simulator.NonParallelSampler;
 import de.ovgu.cse.montecarlosimulator.simulator.Sampler;
 import de.ovgu.cse.montecarlosimulator.simulator.SimulationResult;
 import de.ovgu.cse.montecarlosimulator.util.ProbabilityExtractor;
@@ -34,7 +31,6 @@ import de.ovgu.cse.vecs.saml.exceptions.uml.SamlFabricationException;
 import de.ovgu.cse.vecs.saml.external.analysis.DCCAAnalyzer;
 import de.ovgu.cse.vecs.saml.external.hazardpath.HazardPathCalculator;
 import de.ovgu.cse.vecs.saml.external.modelchecking.smv.nusmv.structure.NuSMVCounterExample;
-import de.ovgu.cse.vecs.saml.external.modelchecking.smv.nusmv.structure.NuSMVResult;
 import de.ovgu.cse.vecs.saml.external.modelchecking.smv.nuxmv.NuXMVAdaptor;
 import de.ovgu.cse.vecs.saml.helper.ConfigPathHelper;
 import de.ovgu.cse.vecs.saml.helper.SamlAstHelper;
@@ -64,7 +60,7 @@ public class MontecarloSimulation {
 	private final BigDecimal[] modifiedProbabilities;
 	private boolean generatePath;
 	private final String configPath;
-	private final Map<ProbabilisticAssignment, Integer> probAssignToIndex;
+	private Map<ProbabilisticAssignment, Integer> probAssignToIndex;
 	OptimizationResult result;
 	ProbabilityExtractor e;
 
@@ -113,8 +109,13 @@ public class MontecarloSimulation {
 			reviseAST(result);
 		} else if (isModifiedProbabilityRun(modifiedProbabilities)) {
 			long millis = System.currentTimeMillis();
+			samlSystem = SimulatorUtils.prepareSamlSystem(samlSystem);
+			e = new ProbabilityExtractor();
+			e.initPvectors(samlSystem);
+			probAssignToIndex = e.getProbAssignToIndex();
 			result = new OptimizationResult(modifiedProbabilities, probAssignToIndex, new ArrayList<>(),
 					System.currentTimeMillis() - millis);
+			
 			reviseAST(result);
 		}
 	}
@@ -275,11 +276,12 @@ public class MontecarloSimulation {
 		int simulationLength = 10_000;
 		int pathLength = 50;
 		boolean optimize = true;
-		int maxHazardPathSize = 10;
+		int maxHazardPathSize = 30;
 		BigDecimal confidence = new BigDecimal("0.975");
 		List<List<String>> hazards;
 		BigDecimal[] modifiedProbabilities;
 		private List<File> counterexamples;
+		private boolean dcca = false;
 
 		public Builder(String filePath) {
 			this.filePath = filePath;
@@ -367,6 +369,11 @@ public class MontecarloSimulation {
 			this.counterexamples = paths;
 			return this;
 		}
+		
+		public Builder activateDCCA() {
+			this.dcca = true;
+			return this;
+		}
 
 		/**
 		 * @param path
@@ -388,7 +395,7 @@ public class MontecarloSimulation {
 		public MontecarloSimulation build() throws Exception {
 			return new MontecarloSimulation(filePath, simulationLength, pathLength, optimize, maxHazardPathSize,
 					confidence, generatedProbRun, pathLogging, hazards, modifiedProbabilities, path, counterexamples,
-					configPath, true);
+					configPath, dcca);
 		}
 
 	}

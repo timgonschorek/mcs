@@ -91,7 +91,7 @@ public class Sampler {
 			if (path.isSuccess())
 				paths.add(path);
 
-			if (i % (runs / 20) == 0) {
+			if (i % (runs / 10) == 0) {
 				SamlLogger.SIMULATOR.info("Finished round about 10% more");
 			}
 		});
@@ -112,7 +112,7 @@ public class Sampler {
 
 	private void simulatePath(int runIndex, SamlSimulatorConnector simulator, Spec spec, Path path) {
 		List<List<Double>> allProbs = new ArrayList<>();
-		for (int i = 0; i < pathLength; i++) {
+		for (int i = 0; i < pathLength - 1; i++) {
 			try {
 				handleState(runIndex, simulator, spec, path, allProbs);
 				if (path.isSuccess()) {
@@ -120,13 +120,20 @@ public class Sampler {
 						logging.addAtBeggining(runIndex,
 								"1;" + path.fudgeFactor().doubleValue() + ";" + path.getModifiedProb().doubleValue()
 										+ ";" + path.getOriginalProb().doubleValue() + ";");
+
+						
+
 					}
-					//System.out.println(path.fudgeFactor().doubleValue() + "," + path.getOriginalProb().doubleValue()
-						//	+ "," + path.getModifiedProb().doubleValue());
-					//allProbs.forEach(probs -> System.out.println(probs));
-					//System.out.println("");
 					
-					//System.out.println(ProbAssignmentCalculator.getAllStates(simulator.getHistory()));
+					// if (path.fudgeFactor().doubleValue() > 0.10) {
+//					System.out.println(path.fudgeFactor().toPlainString() + ","
+//							+ path.getOriginalProb().doubleValue() + "," + path.getModifiedProb().doubleValue());
+//					allProbs.forEach(probs -> System.out.println(probs));
+					// }
+
+					// System.out.println("");
+
+					// System.out.println(ProbAssignmentCalculator.getAllStates(simulator.getHistory()));
 
 					return;
 				}
@@ -144,12 +151,12 @@ public class Sampler {
 		}
 	}
 
-	private void handleState(int runIndex, SamlSimulatorConnector simulator, Spec spec, Path path, List<List<Double>> allProbs)
-			throws SimulatorException {
+	private void handleState(int runIndex, SamlSimulatorConnector simulator, Spec spec, Path path,
+			List<List<Double>> allProbs) throws SimulatorException {
 		Decision decision = simulator.simOneStep();
 		SimulatorHistoryState state = simulator.getHistory().getCurrentState();
-		handleSpec(simulator.system.getAst().getSpec().get(0), path, state);
 		calculateStateProb(runIndex, path, state, decision.getProbabilisticAssignments(), simulator, allProbs);
+		handleSpec(simulator.system.getAst().getSpec().get(0), path, state);
 	}
 
 	private void calculateStateProb(int runIndex, Path path, SimulatorHistoryState state,
@@ -160,7 +167,7 @@ public class Sampler {
 		StringBuilder ptLogStringBuilder = new StringBuilder(";(");
 		List<Double> probsInState = new ArrayList<>();
 		for (ProbabilisticAssignment assign : probAssigns) {
-			 
+
 			BigDecimal assignProb = ValueParseHelper.getProbabilityValue(assign);
 			probability = probability.multiply(assignProb);
 			probsInState.add(assignProb.doubleValue());
@@ -195,6 +202,9 @@ public class Sampler {
 		path.addModifiedProb(probabilityModified);
 		probsInState.add(probability.doubleValue());
 		probsInState.add(probabilityModified.doubleValue());
+		if (probability.doubleValue() < 0.001) {
+			//System.out.println("hi");
+		}
 		allProbs.add(probsInState);
 		// System.out.println("Path: " + path.getOriginalProb().doubleValue() +
 		// " Mod: "+ path.getModifiedProb().doubleValue());
@@ -208,7 +218,7 @@ public class Sampler {
 			boolean fmlVal = ValueParseHelper.getBooleanValue(fnl.getFormula());
 			if (fmlVal) {
 				path.success();
-				//System.out.println(state.getTrace());
+				// System.out.println(state.getTrace());
 			}
 		}
 
@@ -221,15 +231,25 @@ public class Sampler {
 				//System.out.println(state.getTrace());
 			}
 		}
-		
+
 		for (Hazard haz : typeSpecs.get(Hazard.class)) {
 			boolean fmlVal = ValueParseHelper.getBooleanValue(haz.getContent());
+			
+			//System.out.println("Fudge Factor " + path.fudgeFactor().doubleValue());
+			//System.out.println(state.getTrace());
 
-			if (fmlVal && path.fudgeFactor().doubleValue() <= 1.0) {
+			if (fmlVal && path.fudgeFactor().doubleValue() > 0.10) {
+				
 				path.success();
-			} else if (fmlVal && path.fudgeFactor().doubleValue() > 1.0) {
-				System.out.println("Fudge Factor " + path.fudgeFactor().doubleValue());
-				System.out.println(state.getTrace());
+			} else if (fmlVal && path.fudgeFactor().doubleValue() <= 1.0) {
+				path.success();
+				// System.out.println("Fudge Factor " +
+				// path.fudgeFactor().doubleValue());
+				// System.out.println(state.getTrace());
+			} else if (fmlVal) {
+				//System.out.println("Fudge Factor " + path.fudgeFactor().doubleValue());
+				//System.out.println(state.getTrace());
+				path.success();
 			}
 		}
 	}

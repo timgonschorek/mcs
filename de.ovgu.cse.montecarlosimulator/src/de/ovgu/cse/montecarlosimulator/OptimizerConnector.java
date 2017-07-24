@@ -118,7 +118,7 @@ public class OptimizerConnector {
 			int rowSize = row.size();
 			for (int i = 0; i < max; i++) {
 				if (i >= rowSize) {
-					row.add(0);
+					row.add(row.get(i - 1));
 				}
 			}
 		}
@@ -151,7 +151,7 @@ public class OptimizerConnector {
 
 		double[] pm = new double[e.p().length];
 		for (int i = 0; i < e.p().length; i++) {
-			pm[i] = 0.00000000000000001; // airbag
+			pm[i] = 0.00000000001; // airbag
 			// pm[i] = 0.00000001; // elbtunnel
 		}
 

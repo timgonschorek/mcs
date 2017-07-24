@@ -12,7 +12,7 @@ class WhiteboardRunsw {
 	@Test
 	public def testResultsSize() {
 		val ffbPath = "testresources/whiteboard_original.saml";
-		val mcs = new MontecarloSimulation.Builder(ffbPath).setSimulationLength(500).setPathLogging(false).setMaxHazardPathAmount(3).setPathLength(200).build();
+		val mcs = new MontecarloSimulation.Builder(ffbPath).setSimulationLength(500).setPathLogging(false).setMaxHazardPathAmount(3).setPathLength(10).build();
 		val result = mcs.run();
 
 		println(result.get)
