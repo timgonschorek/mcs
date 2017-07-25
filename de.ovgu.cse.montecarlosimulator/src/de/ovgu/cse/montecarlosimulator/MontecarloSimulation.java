@@ -17,6 +17,7 @@ import de.ovgu.cse.montecarlosimulator.probgenerator.GeneratedProbabilityResult;
 import de.ovgu.cse.montecarlosimulator.probgenerator.ProbabilityGenerator;
 import de.ovgu.cse.montecarlosimulator.simulator.Sampler;
 import de.ovgu.cse.montecarlosimulator.simulator.SimulationResult;
+import de.ovgu.cse.montecarlosimulator.util.DCCALevel;
 import de.ovgu.cse.montecarlosimulator.util.ProbabilityExtractor;
 import de.ovgu.cse.montecarlosimulator.util.SamlFileImportHelper;
 import de.ovgu.cse.vecs.saml.SamlSystem;
@@ -54,7 +55,7 @@ public class MontecarloSimulation {
 	private final BigDecimal confidenceQuality;
 	private final boolean generatedProbRun;
 	private final boolean logPaths;
-	private final boolean dcca;
+	private final DCCALevel dcca;
 	private final List<List<String>> hazards;
 	private final List<File> counterexamples;
 	private final BigDecimal[] modifiedProbabilities;
@@ -84,7 +85,7 @@ public class MontecarloSimulation {
 	private MontecarloSimulation(String filePath, int simulationLength, int pathLength, boolean optimize,
 			int maxHazardPathAmount, BigDecimal confidenceQuality, boolean adjustedRun, boolean logPaths,
 			List<List<String>> hazards, BigDecimal[] modifiedProbabilities, boolean path, List<File> counterexamples,
-			String configPath, boolean dcca) throws Exception {
+			String configPath, DCCALevel dcca) throws Exception {
 		this.samlSystem = SamlFileImportHelper.getSamlSystemFromFile(filePath);
 		this.simulationLength = simulationLength;
 		this.pathLength = pathLength;
@@ -115,7 +116,7 @@ public class MontecarloSimulation {
 			probAssignToIndex = e.getProbAssignToIndex();
 			result = new OptimizationResult(modifiedProbabilities, probAssignToIndex, new ArrayList<>(),
 					System.currentTimeMillis() - millis);
-			
+
 			reviseAST(result);
 		}
 	}
@@ -133,10 +134,18 @@ public class MontecarloSimulation {
 			InvocationTargetException, SimulatorHistoryToShortException, SimulatorException,
 			IncompleteDecisionException, HazardNotReachableException {
 		OptimizerConnector connector;
-		if (hazards == null && dcca) {
+		if (hazards == null && dcca != DCCALevel.NONE) {
 			final String configPath = (this.configPath == null) ? "config.xml" : this.configPath;
-			DCCAAnalyzer analyzer = new DCCAAnalyzer(this.samlSystem,
-					new NuXMVAdaptor(ConfigPathHelper.getNuxmvPath(configPath), null));
+			DCCAAnalyzer analyzer;
+
+			if (dcca == DCCALevel.ALL) {
+				analyzer = new AllCriticalSubsetsDCCAAnalyzer(this.samlSystem,
+						new NuXMVAdaptor(ConfigPathHelper.getNuxmvPath(configPath), null));
+			} else {
+				analyzer = new DCCAAnalyzer(this.samlSystem,
+						new NuXMVAdaptor(ConfigPathHelper.getNuxmvPath(configPath), null));
+			}
+
 			analyzer.performDCCA();
 			List<NuSMVCounterExample> results = analyzer.getDCCANuSMVResults().getResults().stream()
 					.map(result -> (NuSMVCounterExample) result).collect(Collectors.toList());
@@ -171,7 +180,7 @@ public class MontecarloSimulation {
 		}
 
 		SamlLogger.SIMULATOR.info(test);
-		
+
 		SamlLogger.SIMULATOR.info("####### probassign to index ########");
 		SamlTranslator translator = new SamlTranslator(samlSystem);
 		Map<Integer, ProbabilisticAssignment> assigns = new TreeMap<>();
@@ -281,7 +290,7 @@ public class MontecarloSimulation {
 		List<List<String>> hazards;
 		BigDecimal[] modifiedProbabilities;
 		private List<File> counterexamples;
-		private boolean dcca = false;
+		private DCCALevel dcca = DCCALevel.NONE;
 
 		public Builder(String filePath) {
 			this.filePath = filePath;
@@ -369,9 +378,9 @@ public class MontecarloSimulation {
 			this.counterexamples = paths;
 			return this;
 		}
-		
-		public Builder activateDCCA() {
-			this.dcca = true;
+
+		public Builder setDCCALevel(DCCALevel level) {
+			this.dcca = level;
 			return this;
 		}
 

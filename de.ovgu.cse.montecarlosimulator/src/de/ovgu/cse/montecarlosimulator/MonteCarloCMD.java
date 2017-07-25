@@ -20,6 +20,7 @@ import org.apache.commons.cli.ParseException;
 import org.apache.commons.cli.PosixParser;
 
 import de.ovgu.cse.montecarlosimulator.optimizer.OptimizationResult;
+import de.ovgu.cse.montecarlosimulator.util.DCCALevel;
 import de.ovgu.cse.montecarlosimulator.util.SamlFileImportHelper;
 import de.ovgu.cse.vecs.saml.exceptions.SamlException;
 import de.ovgu.cse.vecs.saml.exceptions.simulator.HazardNotReachableException;
@@ -42,6 +43,7 @@ public class MonteCarloCMD {
 	private static final String OPTION_HAZARD = "z";
 	private static final String OPTION_MOD_PROB = "m";
 	private static final String OPTION_CE = "ce";
+	private static final String OPTION_DCCA = "dcca";
 
 	final CommandLineParser cmdParser = new PosixParser();
 	final Options options;
@@ -49,6 +51,7 @@ public class MonteCarloCMD {
 	int length, maxHPAmount;
 	BigDecimal confidence;
 	boolean optimize, enableGen, paths, path;
+	DCCALevel dccaLevel;
 	List<Integer> runs = new ArrayList<>();
 	List<List<String>> hazards;
 	List<File> counterexamplePaths = new ArrayList<>();
@@ -79,6 +82,7 @@ public class MonteCarloCMD {
 
 	private void inputToProperties(CommandLine cmdLine) throws ParseException {
 		this.samlFile = cmdLine.getOptionValue(OPTION_FILE);
+		this.dccaLevel = DCCALevel.lookup(cmdLine.getOptionValue(OPTION_DCCA));
 		this.length = (cmdLine.getOptionValue(OPTION_HP_LENGTH) == null) ? 50
 				: ((Number) cmdLine.getParsedOptionValue(OPTION_HP_LENGTH)).intValue();
 		this.optimize = !cmdLine.hasOption(OPTION_DISABLE_OPT);
@@ -158,7 +162,8 @@ public class MonteCarloCMD {
 				mcs = new MontecarloSimulation.Builder(samlFile).setSimulationLength(run).setPathLength(length)
 						.setMaxHazardPathAmount(maxHPAmount).setOptimize(optimize).setGeneratedProbRun(enableGen)
 						.setPathLogging(paths).setHazardPaths(hazards).setConfidenceQuality(confidence)
-						.setModifiedProbabilities(modifiedProbabilites).setCounterexamples(counterexamplePaths).build();
+						.setModifiedProbabilities(modifiedProbabilites).setCounterexamples(counterexamplePaths)
+						.setDCCALevel(dccaLevel).build();
 
 				if (path) {
 					long time = System.currentTimeMillis() - millis;
@@ -185,7 +190,12 @@ public class MonteCarloCMD {
 		OptionBuilder.withDescription("specifies path to saml file");
 		OptionBuilder.isRequired();
 		OptionBuilder.withLongOpt("file");
+
 		final Option file = OptionBuilder.create(OPTION_FILE);
+		OptionBuilder.withArgName("dcca");
+		OptionBuilder.hasArg();
+		OptionBuilder.withDescription("specifies the dcca level (all, minimal, none). if activated as ");
+		final Option dcca = OptionBuilder.create(OPTION_DCCA);
 		OptionBuilder.withArgName("r");
 		OptionBuilder.withDescription("number of runs");
 		OptionBuilder.hasArgs();
@@ -228,6 +238,7 @@ public class MonteCarloCMD {
 		// options.addOption("s", "enable-slack", false, "enables slack
 		// output");
 		options.addOption(file);
+		options.addOption(dcca);
 		options.addOption(length);
 		options.addOption(runs);
 		options.addOption(ce);

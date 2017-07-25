@@ -8,12 +8,13 @@ import org.junit.Test
 import static org.hamcrest.CoreMatchers.*
 import static org.hamcrest.MatcherAssert.assertThat
 import static org.hamcrest.number.OrderingComparison.*
+import de.ovgu.cse.montecarlosimulator.util.DCCALevel
 
 class AirbagSimpleRuns {
 	@Test
 	public def testResultsSize() {
 		val ffbPath = MCConfigPathHelper.getAirbagSimple("config.xml");
-		val mcs = new MontecarloSimulation.Builder(ffbPath).setMaxHazardPathAmount(25).setSimulationLength(2_000).setPathLogging(false).setPathLength(200).build();
+		val mcs = new MontecarloSimulation.Builder(ffbPath).setMaxHazardPathAmount(25).setDCCALevel(DCCALevel.ALL).setSimulationLength(2_000).setPathLogging(false).setPathLength(200).build();
 		val result = mcs.run();
 
 		println(result.get())
