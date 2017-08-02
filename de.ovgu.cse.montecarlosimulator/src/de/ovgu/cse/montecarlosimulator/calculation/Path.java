@@ -74,7 +74,7 @@ public class Path {
 	 * @return squared result of {@link #fudgeFactor()}
 	 */
 	public synchronized BigDecimal squaredFudgeFactor() {
-		return fudgeFactor().pow(2);
+		return fudgeFactor().pow(2, Path.PROBABILITY_CONTEXT);
 	}
 
 	@Override

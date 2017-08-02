@@ -22,6 +22,10 @@ public class ExperimentResults {
 	public String toCSVString() {
 		return results.get(0).toCSVString() + "," + runtimes.stream().map(Object::toString).collect(Collectors.joining(", "));
 	}
+	
+	public String toString() {
+		return results.get(0).toCSVString() + "," + runtimes.stream().map(Object::toString).collect(Collectors.joining(", "));
+	}
 
 	public SimulationResult get() {
 		return results.get(0);

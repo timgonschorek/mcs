@@ -82,7 +82,7 @@ public class Sampler {
 		Calculator calc = new Calculator(confidenceQuality);
 		List<Path> paths = new ArrayList<>();
 
-		IntStream.range(0, runs).parallel().forEach(i -> {
+		IntStream.range(0, runs).forEach(i -> {
 			SamlSimulatorConnector simulator = new SamlSimulatorConnector(system);
 			simulator.reset();
 			Path path = new Path();
@@ -125,11 +125,11 @@ public class Sampler {
 
 					}
 					
-					// if (path.fudgeFactor().doubleValue() > 0.10) {
-//					System.out.println(path.fudgeFactor().toPlainString() + ","
-//							+ path.getOriginalProb().doubleValue() + "," + path.getModifiedProb().doubleValue());
+					 //if (path.fudgeFactor().doubleValue() > 0.10) {
+					//System.out.println(path.fudgeFactor().toPlainString() + ","
+						//	+ path.getOriginalProb().doubleValue() + "," + path.getModifiedProb().doubleValue());
 //					allProbs.forEach(probs -> System.out.println(probs));
-					// }
+					 //}
 
 					// System.out.println("");
 
@@ -202,9 +202,6 @@ public class Sampler {
 		path.addModifiedProb(probabilityModified);
 		probsInState.add(probability.doubleValue());
 		probsInState.add(probabilityModified.doubleValue());
-		if (probability.doubleValue() < 0.001) {
-			//System.out.println("hi");
-		}
 		allProbs.add(probsInState);
 		// System.out.println("Path: " + path.getOriginalProb().doubleValue() +
 		// " Mod: "+ path.getModifiedProb().doubleValue());

@@ -1,21 +1,23 @@
 package de.ovgu.cse.montecarlosimulator.tests.simulation
 
 import de.ovgu.cse.montecarlosimulator.MontecarloSimulation
+import de.ovgu.cse.montecarlosimulator.util.DCCALevel
 import de.ovgu.cse.montecarlosimulator.util.MCConfigPathHelper
-import java.io.File
+import org.hamcrest.Matcher
 import org.junit.Test
 
 import static org.hamcrest.CoreMatchers.*
-import static org.hamcrest.number.OrderingComparison.*
 import static org.hamcrest.MatcherAssert.assertThat
-import org.hamcrest.Matcher
+import static org.hamcrest.number.OrderingComparison.*
 
 class FFBRuns {
 	@Test
 	public def testResultsSize() {
 		val ffbPath = MCConfigPathHelper.getFFBPath("config.xml");
+		//val mcs = new MontecarloSimulation.Builder(ffbPath)
+			//.setSimulationLength(2_000).setHazardFile(new File("testresources/ffb.hazard")).setPathLogging(false).setPathLength(200).build();
 		val mcs = new MontecarloSimulation.Builder(ffbPath)
-			.setSimulationLength(2_000).setHazardFile(new File("testresources/ffb.hazard")).setPathLogging(false).setPathLength(200).build();
+			.setSimulationLength(2_000).setDCCALevel(DCCALevel.ALL).setPathLogging(false).setPathLength(100).build();
 		val result = mcs.run();
 
 		println(result.get())

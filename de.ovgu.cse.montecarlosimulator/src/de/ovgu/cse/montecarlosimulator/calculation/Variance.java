@@ -36,10 +36,12 @@ public class Variance {
 		if (BigDecimalUtil.compare(estimator.getSteps(), BigDecimal.ONE) <= 0) {
 			return BigDecimal.ZERO;
 		}
-		final BigDecimal relationFreq = estimator.relativeFrequency(); // summe aller fudge factor / RUNS
-		final BigDecimal valuedProbs = estimator.valuedProbabilites(); // summe aller fudge factor ^2 / RUNS
-		final BigDecimal euclidean = valuedProbs.divide(relationFreq.pow(2), Path.PROBABILITY_CONTEXT);
-		return estimator.revisedFudgeFactor().divide(steps.subtract(BigDecimal.ONE), Path.PROBABILITY_CONTEXT);
+		
+		final BigDecimal L = estimator.valuedProbabilites(); // summe aller fudge factor ^2 / RUNS
+		final BigDecimal mu = estimator.relativeFrequency(); // summe aller fudge factor / RUNS
+		
+		return L.subtract(mu.pow(2, Path.PROBABILITY_CONTEXT), Path.PROBABILITY_CONTEXT).divide(steps.subtract(BigDecimal.ONE), Path.PROBABILITY_CONTEXT);
+		//return estimator.revisedFudgeFactor().divide(steps.subtract(BigDecimal.ONE), Path.PROBABILITY_CONTEXT);
 	}
 
 	/**
@@ -48,7 +50,8 @@ public class Variance {
 	 * @return square root of current variance
 	 */
 	public BigDecimal sqrtValue() {
-		return BigDecimalUtil.sqrt(value(), Path.PROBABILITY_CONTEXT);
+		BigDecimal varianceVal = value();
+		return varianceVal.doubleValue() == 0 ? BigDecimal.ZERO :BigDecimalUtil.bigSqrt(value());
 	}
 
 	/**

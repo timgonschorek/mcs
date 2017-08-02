@@ -44,7 +44,8 @@ public class MonteCarloCMD {
 	private static final String OPTION_MOD_PROB = "m";
 	private static final String OPTION_CE = "ce";
 	private static final String OPTION_DCCA = "dcca";
-
+	private static final String OPTION_OPT_ITER = "opt-iter";
+	
 	final CommandLineParser cmdParser = new PosixParser();
 	final Options options;
 	String samlFile, logFile;
@@ -82,7 +83,7 @@ public class MonteCarloCMD {
 
 	private void inputToProperties(CommandLine cmdLine) throws ParseException {
 		this.samlFile = cmdLine.getOptionValue(OPTION_FILE);
-		this.dccaLevel = DCCALevel.lookup(cmdLine.getOptionValue(OPTION_DCCA));
+		this.dccaLevel = DCCALevel.lookup(cmdLine.getOptionValue(OPTION_DCCA) == null ? "none" : cmdLine.getOptionValue(OPTION_DCCA));
 		this.length = (cmdLine.getOptionValue(OPTION_HP_LENGTH) == null) ? 50
 				: ((Number) cmdLine.getParsedOptionValue(OPTION_HP_LENGTH)).intValue();
 		this.optimize = !cmdLine.hasOption(OPTION_DISABLE_OPT);
@@ -129,7 +130,7 @@ public class MonteCarloCMD {
 
 	private void logResults(ExperimentResults results) throws IOException {
 		FileWriter writer = new FileWriter(logFile, true);
-		writer.write(samlFile + "," + maxHPAmount + ",");
+		writer.write(samlFile + "," + maxHPAmount + "," + length + ",");
 		writer.write(results.toCSVString());
 		writer.write(System.lineSeparator());
 

@@ -14,7 +14,7 @@ class AirbagSimpleRuns {
 	@Test
 	public def testResultsSize() {
 		val ffbPath = MCConfigPathHelper.getAirbagSimple("config.xml");
-		val mcs = new MontecarloSimulation.Builder(ffbPath).setMaxHazardPathAmount(25).setDCCALevel(DCCALevel.ALL).setSimulationLength(2_000).setPathLogging(false).setPathLength(200).build();
+		val mcs = new MontecarloSimulation.Builder(ffbPath).setMaxHazardPathAmount(5).setDCCALevel(DCCALevel.NONE).setSimulationLength(2_000).setPathLogging(false).setPathLength(50).build();
 		val result = mcs.run();
 
 		println(result.get())
