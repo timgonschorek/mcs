@@ -32,7 +32,7 @@ class MontecarloDeploy {
 		serverSetup.prepareFolder()
 
 		println("prepare the script for the models")
-		ModelSetup.setUpTestScripts(properties, ipsumModelScripts, foldername)
+		ModelSetup.setUpTestScriptsPathLength(properties, ipsumModelScripts, foldername)
 
 		println("deploy test script on sit and ipsums")
 		serverSetup.deployTestScript(ipsumModelScripts)

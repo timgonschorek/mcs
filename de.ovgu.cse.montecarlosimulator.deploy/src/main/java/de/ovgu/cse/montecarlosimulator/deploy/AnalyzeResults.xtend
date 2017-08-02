@@ -19,6 +19,7 @@ class AnalyzeResults {
 	public enum Header {
 		NAME,
 		HAZARDS,
+		LENGTH,
 		RUNS,
 		SUCCESS,
 		EX,
@@ -34,10 +35,10 @@ class AnalyzeResults {
 		var Reader in = new FileReader(new File(file).absoluteFile)
 		CSVFormat.newFormat(",").withHeader(Header).parse(in).forEach [ record |
 			val montecarloResult = new MontecarloResult(record.get(Header.NAME),
-				Integer.parseInt(record.get(Header.HAZARDS)), Integer.parseInt(record.get(Header.RUNS)))
+				Integer.parseInt(record.get(Header.HAZARDS)), Integer.parseInt(record.get(Header.RUNS)), Integer.parseInt(record.get(Header.LENGTH)))
 			val values = new ArrayList
 			record.forEach [ value, index |
-				if (index > 2) {
+				if (index > 3) {
 					values.add(value)
 				}
 			]
@@ -61,7 +62,6 @@ class AnalyzeResults {
 						print(System.lineSeparator + "with number: " + value  + System.lineSeparator)
 						e.printStackTrace
 					}
-					
 				]
 			]
 

@@ -4,11 +4,13 @@ class MontecarloResult {
 	public val String modelName;
 	public val int hazards;
 	public val int runs;
+	public val int length;
 	
-	new(String modelName, int hazards, int runs) {
+	new(String modelName, int hazards, int runs, int length) {
 		this.modelName = modelName
 		this.hazards = hazards
 		this.runs = runs
+		this.length = length
 	}
 	
 	override hashCode() {
@@ -20,10 +22,10 @@ class MontecarloResult {
 			return false
 		}
 		val otherObject = o as MontecarloResult
-		return otherObject.modelName == modelName && otherObject.runs == runs && otherObject.hazards == hazards
+		return otherObject.modelName == modelName && otherObject.runs == runs && otherObject.hazards == hazards && otherObject.length == length
 	}
 	
 	def String toCSV() {
-		return modelName + ";" + hazards + ";" + runs
+		return modelName + ";" + hazards + ";" + runs + ";" + length
 	}
 }
