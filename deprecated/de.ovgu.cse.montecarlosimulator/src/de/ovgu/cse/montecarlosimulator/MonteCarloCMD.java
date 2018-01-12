@@ -1,0 +1,261 @@
+package de.ovgu.cse.montecarlosimulator;
+
+import java.io.File;
+import java.io.FileWriter;
+import java.io.IOException;
+import java.lang.reflect.InvocationTargetException;
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.concurrent.ExecutionException;
+
+import org.apache.commons.cli.CommandLine;
+import org.apache.commons.cli.CommandLineParser;
+import org.apache.commons.cli.HelpFormatter;
+import org.apache.commons.cli.Option;
+import org.apache.commons.cli.OptionBuilder;
+import org.apache.commons.cli.Options;
+import org.apache.commons.cli.ParseException;
+import org.apache.commons.cli.PosixParser;
+
+import de.ovgu.cse.montecarlosimulator.optimizer.OptimizationResult;
+import de.ovgu.cse.montecarlosimulator.util.DCCALevel;
+import de.ovgu.cse.montecarlosimulator.util.SamlFileImportHelper;
+import de.ovgu.cse.vecs.saml.exceptions.SamlException;
+import de.ovgu.cse.vecs.saml.exceptions.simulator.HazardNotReachableException;
+import de.ovgu.cse.vecs.saml.exceptions.simulator.SimulatorException;
+import de.ovgu.cse.vecs.saml.helper.SamlLogger;
+
+public class MonteCarloCMD {
+
+	private static final String OPTION_HELP = "h";
+	private static final String OPTION_FILE = "f";
+	private static final String OPTION_ENABLE_GEN = "g";
+	private static final String OPTION_DISABLE_OPT = "d";
+	private static final String OPTION_HP_LENGTH = "l";
+	private static final String OPTION_RUNS = "r";
+	private static final String OPTION_LOG = "o";
+	private static final String OPTION_HP_AMOUNT = "n";
+	private static final String OPTION_CONFIDENCE = "c";
+	private static final String OPTION_PATHS = "p";
+	private static final String OPTION_PATH = "generate";
+	private static final String OPTION_HAZARD = "z";
+	private static final String OPTION_MOD_PROB = "m";
+	private static final String OPTION_CE = "ce";
+	private static final String OPTION_DCCA = "dcca";
+	private static final String OPTION_OPT_ITER = "opt-iter";
+	
+	final CommandLineParser cmdParser = new PosixParser();
+	final Options options;
+	String samlFile, logFile;
+	int length, maxHPAmount;
+	BigDecimal confidence;
+	boolean optimize, enableGen, paths, path;
+	DCCALevel dccaLevel;
+	List<Integer> runs = new ArrayList<>();
+	List<List<String>> hazards;
+	List<File> counterexamplePaths = new ArrayList<>();
+	BigDecimal[] modifiedProbabilites;
+
+	public MonteCarloCMD(Options options) {
+		this.options = options;
+	}
+
+	public void run(String... args) throws Exception {
+		try {
+			final CommandLine cmdLine = cmdParser.parse(options, args);
+			if (cmdLine.hasOption("h")) {
+				printHelp();
+			}
+			inputToProperties(cmdLine);
+			createLogFile();
+			simulate();
+
+		} catch (ParseException ex) {
+			System.err.println(String.format("Couldn't parse command line input! %s", ex.getMessage()));
+			printHelp();
+		} catch (IOException e) {
+			System.err.println("Couldn't create log file!");
+			e.printStackTrace();
+		}
+	}
+
+	private void inputToProperties(CommandLine cmdLine) throws ParseException {
+		this.samlFile = cmdLine.getOptionValue(OPTION_FILE);
+		this.dccaLevel = DCCALevel.lookup(cmdLine.getOptionValue(OPTION_DCCA) == null ? "none" : cmdLine.getOptionValue(OPTION_DCCA));
+		this.length = (cmdLine.getOptionValue(OPTION_HP_LENGTH) == null) ? 50
+				: ((Number) cmdLine.getParsedOptionValue(OPTION_HP_LENGTH)).intValue();
+		this.optimize = !cmdLine.hasOption(OPTION_DISABLE_OPT);
+		this.enableGen = cmdLine.hasOption(OPTION_ENABLE_GEN);
+		this.path = cmdLine.hasOption(OPTION_PATH);
+		this.paths = cmdLine.hasOption(OPTION_PATHS);
+		if (cmdLine.getOptionValue(OPTION_RUNS) == null) {
+			runs.add(100);
+		} else {
+			for (String run : cmdLine.getOptionValues(OPTION_RUNS)) {
+				runs.add(Integer.parseInt(run));
+				System.out.println(Integer.parseInt(run));
+			}
+		}
+		if (cmdLine.getOptionValue(OPTION_CE) == null) {
+			counterexamplePaths = Collections.emptyList();
+		} else {
+			for (String pathFile : cmdLine.getOptionValues(OPTION_CE)) {
+				System.out.println(pathFile);
+				File f = new File(pathFile);
+				counterexamplePaths.add(f);
+			}
+		}
+
+		this.maxHPAmount = (cmdLine.getOptionValue(OPTION_HP_AMOUNT) == null) ? 50
+				: ((Number) cmdLine.getParsedOptionValue(OPTION_HP_AMOUNT)).intValue();
+		this.logFile = cmdLine.getOptionValue(OPTION_LOG, "output.txt");
+		this.confidence = (cmdLine.getOptionValue(OPTION_CONFIDENCE) == null) ? new BigDecimal("0.99")
+				: new BigDecimal((String) cmdLine.getParsedOptionValue(OPTION_CONFIDENCE));
+		if (cmdLine.hasOption(OPTION_HAZARD)) {
+			hazards = SamlFileImportHelper.collectHazards(cmdLine.getOptionValue(OPTION_HAZARD), " ");
+		}
+		if (cmdLine.hasOption(OPTION_MOD_PROB)) {
+			modifiedProbabilites = SamlFileImportHelper
+					.collectModifiedProbabilities(cmdLine.getOptionValue(OPTION_MOD_PROB), " ");
+		}
+	}
+
+	private void createLogFile() throws IOException {
+		FileWriter writer = new FileWriter(logFile, true);
+		writer.write("");
+		writer.close();
+	}
+
+	private void logResults(ExperimentResults results) throws IOException {
+		FileWriter writer = new FileWriter(logFile, true);
+		writer.write(samlFile + "," + maxHPAmount + "," + length + ",");
+		writer.write(results.toCSVString());
+		writer.write(System.lineSeparator());
+
+		writer.close();
+	}
+
+	private void logResults(OptimizationResult result) throws IOException {
+		FileWriter writer = new FileWriter(logFile, true);
+		for (List<Integer> resultRow : result.getPT()) {
+			for (Integer resultEntry : resultRow) {
+				writer.write(resultEntry + " ");
+			}
+			writer.write(System.lineSeparator());
+		}
+
+		writer.close();
+	}
+
+	private void printHelp() {
+		HelpFormatter formatter = new HelpFormatter();
+		formatter.printHelp("help", options);
+	}
+
+	private void simulate() throws Exception {
+		for (int run : runs) {
+			MontecarloSimulation mcs;
+			try {
+				long millis = System.currentTimeMillis();
+
+				mcs = new MontecarloSimulation.Builder(samlFile).setSimulationLength(run).setPathLength(length)
+						.setMaxHazardPathAmount(maxHPAmount).setOptimize(optimize).setGeneratedProbRun(enableGen)
+						.setPathLogging(paths).setHazardPaths(hazards).setConfidenceQuality(confidence)
+						.setModifiedProbabilities(modifiedProbabilites).setCounterexamples(counterexamplePaths)
+						.setDCCALevel(dccaLevel).build();
+
+				if (path) {
+					long time = System.currentTimeMillis() - millis;
+					logResults(mcs.getOptimizationResult());
+					SamlLogger.ALL.info("HAZARD PATH GENERATION: " + time);
+				} else {
+					ExperimentResults results = mcs.run();
+					SamlLogger.SIMULATOR.info(results);
+					logResults(results);
+				}
+
+			} catch (NoSuchMethodException | SecurityException | IllegalAccessException | IllegalArgumentException
+					| InvocationTargetException | IOException | InterruptedException | ExecutionException
+					| SamlException | SimulatorException | HazardNotReachableException e) {
+				e.printStackTrace();
+			}
+		}
+	}
+
+	private static Options generateOptions() {
+		final Options options = new Options();
+		OptionBuilder.withArgName("f");
+		OptionBuilder.hasArg();
+		OptionBuilder.withDescription("specifies path to saml file");
+		OptionBuilder.isRequired();
+		OptionBuilder.withLongOpt("file");
+
+		final Option file = OptionBuilder.create(OPTION_FILE);
+		OptionBuilder.withArgName("dcca");
+		OptionBuilder.hasArg();
+		OptionBuilder.withDescription("specifies the dcca level (all, minimal, none). if activated as ");
+		final Option dcca = OptionBuilder.create(OPTION_DCCA);
+		OptionBuilder.withArgName("r");
+		OptionBuilder.withDescription("number of runs");
+		OptionBuilder.hasArgs();
+		OptionBuilder.withLongOpt("runs");
+		final Option runs = OptionBuilder.create(OPTION_RUNS);
+		OptionBuilder.withArgName("ce");
+		OptionBuilder.hasArg();
+		OptionBuilder.withDescription(
+				"specified files containing nuXmv counterexamples, they should match to the given file. otherwise an exception will be thrown");
+		OptionBuilder.withLongOpt("counterexample");
+		final Option ce = OptionBuilder.create(OPTION_CE);
+		OptionBuilder.withArgName("l");
+		OptionBuilder.withDescription("specifies length of hazard path");
+		OptionBuilder.hasArg();
+		OptionBuilder.withType(Number.class);
+		OptionBuilder.withLongOpt("length");
+		final Option length = OptionBuilder.create(OPTION_HP_LENGTH);
+		OptionBuilder.withArgName("n");
+		OptionBuilder.hasArg();
+		OptionBuilder.withDescription("total number of hazard paths");
+		OptionBuilder.withLongOpt("max-hp-length");
+		OptionBuilder.withType(Number.class);
+		final Option maxHPAmount = OptionBuilder.create(OPTION_HP_AMOUNT);
+		OptionBuilder.withArgName("c");
+		OptionBuilder.hasArg();
+		OptionBuilder.withLongOpt("confidence-quality");
+		OptionBuilder.withDescription("specifies confidence quality");
+		OptionBuilder.withType(Number.class);
+		final Option confidence = OptionBuilder.create(OPTION_CONFIDENCE);
+		options.addOption(OPTION_PATHS, "show paths", true, "enable path logging");
+		options.addOption(OPTION_DISABLE_OPT, "disable-optimizer", false, "disables optimizer");
+		options.addOption(OPTION_ENABLE_GEN, "enable-probability-generator", false, "enables probability generator");
+		options.addOption(OPTION_LOG, "log-file", true, "specifies path to log output file");
+		options.addOption(OPTION_HAZARD, "hazard", true, "specifies file containing hazards");
+		options.addOption(OPTION_PATH, "generate path", true,
+				"generates path structure and saves it in defined output path");
+		options.addOption(OPTION_MOD_PROB, "modified probabilities", true,
+				"specifies file with manual specified probabilities for importance sampling");
+		options.addOption(OPTION_HELP, "help", false, "shows all available commands");
+		// options.addOption("s", "enable-slack", false, "enables slack
+		// output");
+		options.addOption(file);
+		options.addOption(dcca);
+		options.addOption(length);
+		options.addOption(runs);
+		options.addOption(ce);
+		options.addOption(maxHPAmount);
+		options.addOption(confidence);
+		return options;
+	}
+
+	public static void main(String[] args) {
+		final MonteCarloCMD cmd = new MonteCarloCMD(generateOptions());
+		try {
+			cmd.run(args);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		System.exit(0);
+	}
+
+}

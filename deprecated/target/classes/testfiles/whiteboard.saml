@@ -1,0 +1,40 @@
+component main
+component CA
+		wbExState: [0..6] init 0;
+
+		formula bool state1 := (wbExState = one_o_one);
+		formula bool state2 := (wbExState = 2);
+
+		constant int one_o_one := 1;
+
+		wbExState = 0 -> 0.99:(wbExState' = 3) + 0.01:(wbExState' = 1);
+		state1 & F_C -> wbExState' = 5;
+		state1 & !F_C -> wbExState' = 2;
+		state2 -> 0.5 :(wbExState' = 3) + 0.5 :(wbExState' = 4);
+		wbExState = 3 -> 1   :(wbExState' = 3);
+		wbExState = 4 -> 0.5 :(wbExState' = 2) + 0.5 :(wbExState' = 3);
+		wbExState = 5 -> 0.01:(wbExState' = 6) + 0.495 :(wbExState' = 1) + 0.495 :(wbExState' = 4);
+		wbExState = 6 -> 1   :(wbExState' = 6);
+	endcomponent
+	failure F_C
+		occurs perdemand main.CA.wbExState = 1 probability 0.02;
+		recovers perdemand main.CA.wbExState = 1 probability 1 - 0.01;
+	endfailure
+	
+	component CB
+		component CC
+			wbExState: [0..6] init 0;
+
+			wbExState = 0 -> wbExState' = 1;
+			wbExState = 1 -> wbExState' = 0;
+		endcomponent
+		
+		wbExState: [0..1] init 0;
+
+		wbExState = 0 -> wbExState' = 1;
+		wbExState = 1 -> wbExState' = 0;
+	endcomponent
+endcomponent
+
+
+SPEC G!(main.CA.wbExState = 6);

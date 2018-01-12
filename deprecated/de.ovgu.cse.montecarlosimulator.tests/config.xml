@@ -1,0 +1,64 @@
+<WorkflowTestConfig>
+	<NuXMVPath>C:\Users\Ben Rabeler\Documents\nuXmv-1.1.1-win64\bin\nuXmv.exe</NuXMVPath> <!--Ben Windows-->
+	<NuXMVPath>C:\Program Files\NuXMV\bin\nuXmv.exe</NuXMVPath>
+	<NuXMVPath>/usr/local/bin/nuxmv</NuXMVPath>
+	<NuXMVPath>C:\Program Files (x86)\nuXmv-1.1.1-win64\bin\nuXmv.exe</NuXMVPath>
+	
+	<NuSMVPath>/home/cse/nusmv/bin/NuSMV</NuSMVPath> <!-- JENKINS -->
+	<NuSMVPath>C:\Program Files (x86)\NuSMV\2.5.4\bin\NuSMV.exe</NuSMVPath> <!--DEFAULT Windows-->
+    <NuSMVPath>/usr/local/bin/nusmv</NuSMVPath>
+    <NuSMVPath>/usr/local/bin/NuSMV</NuSMVPath>
+    <NuSMVPath>/usr/bin/nusmv</NuSMVPath>
+    
+    <!-- LINUX in Path -->
+    <NuSMVPath>C:\Program Files\NuSMV\2.5.4\bin\NuSMV.exe</NuSMVPath>
+	<NuSMVOptions></NuSMVOptions> <!-- unused -->
+	
+	<PRISMPath>/home/cse/prism/bin/prism</PRISMPath> <!-- JENKINS -->
+	<PRISMPath>C:\Program Files (x86)\prism-4.1.beta2\bin\prism.bat</PRISMPath> <!-- DEFAULT Windows -->
+    <PRISMPath>C:\Program Files\prism-4.3.beta\bin\prism.bat</PRISMPath>
+    <PRISMPath>C:\Program Files\prism-4.3.1\bin\prism.bat</PRISMPath>
+    <!-- 32bit PRISM on 64bit WINDOWS -->
+    <PRISMPath>/usr/local/bin/prism</PRISMPath>
+    <PRISMPath>/usr/bin/prism</PRISMPath>
+    <!-- LINUX in Path -->
+    <PRISMPath>C:\Program Files (x86)\prism\bin\prism.bat</PRISMPath>
+	<PRISMOptions></PRISMOptions> <!-- unused -->
+	
+	<Elbtunnel>C:\Users\Ben Rabeler\Documents\saml_elbtunnel\elbtunnel.saml</Elbtunnel> <!--Ben Windows-->
+	<Elbtunnel>/home/bamboo/repos/saml_elbtunnel/elbtunnel.saml</Elbtunnel>
+	<Elbtunnel>/home/cse/saml_elbtunnel/elbtunnel.saml</Elbtunnel>
+	<Elbtunnel>C:\Users\Philipp\git\saml_elbtunnel\elbtunnel.saml</Elbtunnel>
+	<Elbtunnel>~/projects/saml/saml_elbtunnel/elbtunnel.saml</Elbtunnel>
+	<Elbtunnel>C:\Users\filax\Desktop\saml_elbtunnel\elbtunnel.saml</Elbtunnel>
+	
+	<Funkfahrbetrieb>C:\Users\Ben Rabeler\Documents\saml_funkfahrbetrieb\FFB.saml</Funkfahrbetrieb> <!--Ben Windows-->
+	<Funkfahrbetrieb>/home/cse/saml_funkfahrbetrieb/FFB.saml</Funkfahrbetrieb>
+	<Funkfahrbetrieb>~/projects/saml/saml_funkfahrbetrieb/FFB.saml</Funkfahrbetrieb>
+	<Funkfahrbetrieb>C:\Users\filax\Desktop\saml_funkfahrbetrieb\FFB.saml</Funkfahrbetrieb>
+	
+	<AirbagModel>C:\Users\Ben Rabeler\Documents\saml_airbag\airbag-model.saml</AirbagModel> <!--Ben Windows-->
+	<AirbagModel>C:\Users\Philipp\git\saml_airbag\airbag-model.saml</AirbagModel>
+	<AirbagModel>/home/bamboo/repos/saml_airbag/airbag-model.saml</AirbagModel>
+	<AirbagModel>/home/cse/saml_airbag/airbag-model.saml</AirbagModel>
+	<AirbagModel>~/projects/saml/saml_airbag/airbag-model.saml</AirbagModel>
+	<AirbagModel>C:\Users\filax\Desktop\saml_airbag\airbag-model.saml</AirbagModel>
+	
+	<AirbagSimple>C:\Users\Ben Rabeler\Documents\saml_airbag\airbag_simple.saml</AirbagSimple> <!--Ben Windows-->
+	<AirbagSimple>C:\Users\Philipp\git\saml_airbag\airbag_simple.saml</AirbagSimple>
+	<AirbagSimple>/home/bamboo/repos/saml_airbag/airbag_simple.saml</AirbagSimple>
+	<AirbagSimple>/home/cse/saml_airbag/airbag_simple.saml</AirbagSimple> 
+	<AirbagSimple>~/projects/saml/saml_airbag/airbag_simple.saml</AirbagSimple>
+	<AirbagSimple>C:\Users\filax\Desktop\saml_airbag\airbag_simple.saml</AirbagSimple>
+	
+	<PZB>C:\Users\Ben Rabeler\Documents\saml_pzb_model\pzb_saml\</PZB><!--Ben Windows-->
+	<PZB>C:\Users\Philipp\git\saml_pzb_model\pzb_saml\</PZB>
+	<PZB>/home/bamboo/repos/saml_pzb_model/pzb_saml/</PZB>
+	<PZB>/home/cse/saml_pzb_model/pzb_saml/</PZB>
+	<PZB>~/projects/saml/saml_pzb_model/pzb_saml/</PZB>
+	
+	<ETCS>C:\Users\Ben Rabeler\Documents\saml_etcs_model.git\saml\Model\Behavioral Model\Use Cases\</ETCS><!--Ben Windows-->
+	<ETCS>C:\Users\Philipp\git\saml_etcs_model\saml\Model\Behavioral Model\Use Cases\</ETCS>
+	<ETCS>/home/cse/saml_etcs_model/saml/Model/Behavioral Model/Use Cases/</ETCS> 
+	<ETCS>~/projects/saml/saml_etcs_model/saml/Model/Behavioral Model/Use Cases/</ETCS>
+</WorkflowTestConfig>

@@ -1,0 +1,316 @@
+
+===========================================
+finished in: 3379
+path Length: 20
+RUNS: 10
+PATHS: 0
+ExpectationValue: 0
+Variance: estimator: steps: 10, relative frequency: 0, value probabilities: 0, variance: 0
+ConfidenceInterval: min: 0, max: 0
+IntervalLength: 0===========================================
+===========================================
+finished in: 471
+path Length: 25
+RUNS: 10
+PATHS: 0
+ExpectationValue: 0
+Variance: estimator: steps: 10, relative frequency: 0, value probabilities: 0, variance: 0
+ConfidenceInterval: min: 0, max: 0
+IntervalLength: 0===========================================
+===========================================
+finished in: 1457
+path Length: 50
+RUNS: 10
+PATHS: 0
+ExpectationValue: 0
+Variance: estimator: steps: 10, relative frequency: 0, value probabilities: 0, variance: 0
+ConfidenceInterval: min: 0, max: 0
+IntervalLength: 0===========================================
+===========================================
+finished in: 3611
+path Length: 75
+RUNS: 10
+PATHS: 0
+ExpectationValue: 0
+Variance: estimator: steps: 10, relative frequency: 0, value probabilities: 0, variance: 0
+ConfidenceInterval: min: 0, max: 0
+IntervalLength: 0===========================================
+===========================================
+finished in: 7657
+path Length: 100
+RUNS: 10
+PATHS: 0
+ExpectationValue: 0
+Variance: estimator: steps: 10, relative frequency: 0, value probabilities: 0, variance: 0
+ConfidenceInterval: min: 0, max: 0
+IntervalLength: 0===========================================
+===========================================
+finished in: 595
+path Length: 20
+RUNS: 100
+PATHS: 0
+ExpectationValue: 0
+Variance: estimator: steps: 100, relative frequency: 0, value probabilities: 0, variance: 0
+ConfidenceInterval: min: 0, max: 0
+IntervalLength: 0===========================================
+===========================================
+finished in: 626
+path Length: 25
+RUNS: 100
+PATHS: 0
+ExpectationValue: 0
+Variance: estimator: steps: 100, relative frequency: 0, value probabilities: 0, variance: 0
+ConfidenceInterval: min: 0, max: 0
+IntervalLength: 0===========================================
+===========================================
+finished in: 1622
+path Length: 50
+RUNS: 100
+PATHS: 0
+ExpectationValue: 0
+Variance: estimator: steps: 100, relative frequency: 0, value probabilities: 0, variance: 0
+ConfidenceInterval: min: 0, max: 0
+IntervalLength: 0===========================================
+===========================================
+finished in: 4175
+path Length: 75
+RUNS: 100
+PATHS: 0
+ExpectationValue: 0
+Variance: estimator: steps: 100, relative frequency: 0, value probabilities: 0, variance: 0
+ConfidenceInterval: min: 0, max: 0
+IntervalLength: 0===========================================
+===========================================
+finished in: 8130
+path Length: 100
+RUNS: 100
+PATHS: 0
+ExpectationValue: 0
+Variance: estimator: steps: 100, relative frequency: 0, value probabilities: 0, variance: 0
+ConfidenceInterval: min: 0, max: 0
+IntervalLength: 0===========================================
+===========================================
+finished in: 1170
+path Length: 20
+RUNS: 1000
+PATHS: 0
+ExpectationValue: 0
+Variance: estimator: steps: 1000, relative frequency: 0, value probabilities: 0, variance: 0
+ConfidenceInterval: min: 0, max: 0
+IntervalLength: 0===========================================
+===========================================
+finished in: 1415
+path Length: 25
+RUNS: 1000
+PATHS: 0
+ExpectationValue: 0
+Variance: estimator: steps: 1000, relative frequency: 0, value probabilities: 0, variance: 0
+ConfidenceInterval: min: 0, max: 0
+IntervalLength: 0===========================================
+===========================================
+finished in: 3529
+path Length: 50
+RUNS: 1000
+PATHS: 0
+ExpectationValue: 0
+Variance: estimator: steps: 1000, relative frequency: 0, value probabilities: 0, variance: 0
+ConfidenceInterval: min: 0, max: 0
+IntervalLength: 0===========================================
+===========================================
+finished in: 5505
+path Length: 75
+RUNS: 1000
+PATHS: 0
+ExpectationValue: 0
+Variance: estimator: steps: 1000, relative frequency: 0, value probabilities: 0, variance: 0
+ConfidenceInterval: min: 0, max: 0
+IntervalLength: 0===========================================
+===========================================
+finished in: 6851
+path Length: 100
+RUNS: 1000
+PATHS: 0
+ExpectationValue: 0
+Variance: estimator: steps: 1000, relative frequency: 0, value probabilities: 0, variance: 0
+ConfidenceInterval: min: 0, max: 0
+IntervalLength: 0===========================================
+===========================================
+finished in: 1032
+path Length: 20
+RUNS: 2500
+PATHS: 0
+ExpectationValue: 0
+Variance: estimator: steps: 2500, relative frequency: 0, value probabilities: 0, variance: 0
+ConfidenceInterval: min: 0, max: 0
+IntervalLength: 0===========================================
+===========================================
+finished in: 2367
+path Length: 25
+RUNS: 2500
+PATHS: 0
+ExpectationValue: 0
+Variance: estimator: steps: 2500, relative frequency: 0, value probabilities: 0, variance: 0
+ConfidenceInterval: min: 0, max: 0
+IntervalLength: 0===========================================
+===========================================
+finished in: 3937
+path Length: 50
+RUNS: 2500
+PATHS: 0
+ExpectationValue: 0
+Variance: estimator: steps: 2500, relative frequency: 0, value probabilities: 0, variance: 0
+ConfidenceInterval: min: 0, max: 0
+IntervalLength: 0===========================================
+===========================================
+finished in: 8524
+path Length: 75
+RUNS: 2500
+PATHS: 0
+ExpectationValue: 0
+Variance: estimator: steps: 2500, relative frequency: 0, value probabilities: 0, variance: 0
+ConfidenceInterval: min: 0, max: 0
+IntervalLength: 0===========================================
+===========================================
+finished in: 10308
+path Length: 100
+RUNS: 2500
+PATHS: 0
+ExpectationValue: 0
+Variance: estimator: steps: 2500, relative frequency: 0, value probabilities: 0, variance: 0
+ConfidenceInterval: min: 0, max: 0
+IntervalLength: 0===========================================
+===========================================
+finished in: 2507
+path Length: 20
+RUNS: 5000
+PATHS: 0
+ExpectationValue: 0
+Variance: estimator: steps: 5000, relative frequency: 0, value probabilities: 0, variance: 0
+ConfidenceInterval: min: 0, max: 0
+IntervalLength: 0===========================================
+===========================================
+finished in: 3491
+path Length: 25
+RUNS: 5000
+PATHS: 0
+ExpectationValue: 0
+Variance: estimator: steps: 5000, relative frequency: 0, value probabilities: 0, variance: 0
+ConfidenceInterval: min: 0, max: 0
+IntervalLength: 0===========================================
+===========================================
+finished in: 6244
+path Length: 50
+RUNS: 5000
+PATHS: 0
+ExpectationValue: 0
+Variance: estimator: steps: 5000, relative frequency: 0, value probabilities: 0, variance: 0
+ConfidenceInterval: min: 0, max: 0
+IntervalLength: 0===========================================
+===========================================
+finished in: 16073
+path Length: 75
+RUNS: 5000
+PATHS: 0
+ExpectationValue: 0
+Variance: estimator: steps: 5000, relative frequency: 0, value probabilities: 0, variance: 0
+ConfidenceInterval: min: 0, max: 0
+IntervalLength: 0===========================================
+===========================================
+finished in: 25144
+path Length: 100
+RUNS: 5000
+PATHS: 0
+ExpectationValue: 0
+Variance: estimator: steps: 5000, relative frequency: 0, value probabilities: 0, variance: 0
+ConfidenceInterval: min: 0, max: 0
+IntervalLength: 0===========================================
+===========================================
+finished in: 3963
+path Length: 20
+RUNS: 7500
+PATHS: 0
+ExpectationValue: 0
+Variance: estimator: steps: 7500, relative frequency: 0, value probabilities: 0, variance: 0
+ConfidenceInterval: min: 0, max: 0
+IntervalLength: 0===========================================
+===========================================
+finished in: 4264
+path Length: 25
+RUNS: 7500
+PATHS: 0
+ExpectationValue: 0
+Variance: estimator: steps: 7500, relative frequency: 0, value probabilities: 0, variance: 0
+ConfidenceInterval: min: 0, max: 0
+IntervalLength: 0===========================================
+===========================================
+finished in: 10029
+path Length: 50
+RUNS: 7500
+PATHS: 0
+ExpectationValue: 0
+Variance: estimator: steps: 7500, relative frequency: 0, value probabilities: 0, variance: 0
+ConfidenceInterval: min: 0, max: 0
+IntervalLength: 0===========================================
+===========================================
+finished in: 22023
+path Length: 75
+RUNS: 7500
+PATHS: 0
+ExpectationValue: 0
+Variance: estimator: steps: 7500, relative frequency: 0, value probabilities: 0, variance: 0
+ConfidenceInterval: min: 0, max: 0
+IntervalLength: 0===========================================
+===========================================
+finished in: 26435
+path Length: 100
+RUNS: 7500
+PATHS: 0
+ExpectationValue: 0
+Variance: estimator: steps: 7500, relative frequency: 0, value probabilities: 0, variance: 0
+ConfidenceInterval: min: 0, max: 0
+IntervalLength: 0===========================================
+===========================================
+finished in: 5905
+path Length: 20
+RUNS: 10000
+PATHS: 0
+ExpectationValue: 0
+Variance: estimator: steps: 10000, relative frequency: 0, value probabilities: 0, variance: 0
+ConfidenceInterval: min: 0, max: 0
+IntervalLength: 0===========================================
+===========================================
+finished in: 4355
+path Length: 25
+RUNS: 10000
+PATHS: 0
+ExpectationValue: 0
+Variance: estimator: steps: 10000, relative frequency: 0, value probabilities: 0, variance: 0
+ConfidenceInterval: min: 0, max: 0
+IntervalLength: 0===========================================
+===========================================
+finished in: 9057
+path Length: 50
+RUNS: 10000
+PATHS: 0
+ExpectationValue: 0
+Variance: estimator: steps: 10000, relative frequency: 0, value probabilities: 0, variance: 0
+ConfidenceInterval: min: 0, max: 0
+IntervalLength: 0===========================================
+===========================================
+finished in: 22053
+path Length: 75
+RUNS: 10000
+PATHS: 0
+ExpectationValue: 0
+Variance: estimator: steps: 10000, relative frequency: 0, value probabilities: 0, variance: 0
+ConfidenceInterval: min: 0, max: 0
+IntervalLength: 0===========================================
+===========================================
+finished in: 24644
+path Length: 100
+RUNS: 10000
+PATHS: 0
+ExpectationValue: 0
+Variance: estimator: steps: 10000, relative frequency: 0, value probabilities: 0, variance: 0
+ConfidenceInterval: min: 0, max: 0
+IntervalLength: 0===========================================

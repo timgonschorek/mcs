@@ -1,0 +1,527 @@
+*** This is nuXmv 1.0.1 (compiled on Mon Nov 17 16:49:54 2014) 
+*** Copyright (c) 2014, Fondazione Bruno Kessler 
+ 
+*** For more information on nuXmv see https://nuxmv.fbk.eu 
+*** or email to <nuxmv@list.fbk.eu>. 
+*** Please report bugs at https://nuxmv.fbk.eu/bugs 
+*** (click on "Login Anonymously" to access) 
+*** Alternatively write to <nuxmv@list.fbk.eu>. 
+ 
+*** This version of nuXmv is linked to NuSMV 2.5.trunk. 
+*** For more information on NuSMV see <http://nusmv.fbk.eu> 
+*** or email to <nusmv-users@list.fbk.eu>. 
+*** Copyright (C) 2010-2014, Fondazione Bruno Kessler 
+ 
+*** This version of nuXmv is linked to the CUDD library version 2.4.1 
+*** Copyright (c) 1995-2004, Regents of the University of Colorado 
+ 
+*** This version of nuXmv is linked to the MiniSat SAT solver.  
+*** See http://minisat.se/MiniSat.html 
+*** Copyright (c) 2003-2006, Niklas Een, Niklas Sorensson 
+*** Copyright (c) 2007-2010, Niklas Sorensson 
+ 
+*** This version of nuXmv is linked to MathSAT 
+*** Copyright (C) 2014 by Fondazione Bruno Kessler 
+*** Copyright (C) 2014 by University of Trento 
+*** See http://mathsat.fbk.eu 
+ 
+Warning: cannot assign value 40 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__Indusi__COMP__IndusiImpl__COMP__zaehlerUeW.sek 
+Warning: cannot assign value 4 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__Indusi__COMP__IndusiImpl__COMP__zeit1000Hz.state 
+Warning: cannot assign value 16 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__Indusi__COMP__IndusiImpl__COMP__zeitrestr.state 
+Warning: cannot assign value 6 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__Indusi__COMP__IndusiImpl__COMP__zeitWT.state 
+Warning: cannot assign value 21 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__ZaehlerFahrt.zaehler 
+Warning: cannot assign value 56 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__Geschwindigkeit.v 
+Warning: cannot assign value -2 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__Geschwindigkeit.v 
+Warning: cannot assign value 55 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__Geschwindigkeit.v 
+Warning: cannot assign value -1 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__Geschwindigkeit.v 
+Warning: cannot assign value 57 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__Geschwindigkeit.v 
+Warning: cannot assign value -3 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__Geschwindigkeit.v 
+Warning: cannot assign value 58 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__Geschwindigkeit.v 
+Warning: cannot assign value 59 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__Geschwindigkeit.v 
+Warning: cannot assign value -4 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__Geschwindigkeit.v 
+Warning: cannot assign value -5 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__Geschwindigkeit.v 
+Warning: cannot assign value 60 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__Geschwindigkeit.v 
+Warning: cannot assign value -6 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__Geschwindigkeit.v 
+Warning: cannot assign value 1502 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__Position.p 
+Warning: cannot assign value 1518 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__Position.p 
+Warning: cannot assign value 1510 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__Position.p 
+Warning: cannot assign value 1514 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__Position.p 
+Warning: cannot assign value 1522 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__Position.p 
+Warning: cannot assign value 1506 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__Position.p 
+Warning: cannot assign value 1516 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__Position.p 
+Warning: cannot assign value 1524 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__Position.p 
+Warning: cannot assign value 1508 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__Position.p 
+Warning: cannot assign value 1512 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__Position.p 
+Warning: cannot assign value 1520 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__Position.p 
+Warning: cannot assign value 1504 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__Position.p 
+Warning: cannot assign value 1501 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__Position.p 
+Warning: cannot assign value 1517 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__Position.p 
+Warning: cannot assign value 1525 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__Position.p 
+Warning: cannot assign value 1509 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__Position.p 
+Warning: cannot assign value 1513 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__Position.p 
+Warning: cannot assign value 1521 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__Position.p 
+Warning: cannot assign value 1505 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__Position.p 
+Warning: cannot assign value 1515 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__Position.p 
+Warning: cannot assign value 1523 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__Position.p 
+Warning: cannot assign value 1507 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__Position.p 
+Warning: cannot assign value 1511 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__Position.p 
+Warning: cannot assign value 1519 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__Position.p 
+Warning: cannot assign value 1503 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__Position.p 
+Warning: cannot assign value 1534 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__Position.p 
+Warning: cannot assign value 1526 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__Position.p 
+Warning: cannot assign value 1530 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__Position.p 
+Warning: cannot assign value 1538 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__Position.p 
+Warning: cannot assign value 1532 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__Position.p 
+Warning: cannot assign value 1540 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__Position.p 
+Warning: cannot assign value 1528 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__Position.p 
+Warning: cannot assign value 1536 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__Position.p 
+Warning: cannot assign value 1533 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__Position.p 
+Warning: cannot assign value 1541 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__Position.p 
+Warning: cannot assign value 1529 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__Position.p 
+Warning: cannot assign value 1537 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__Position.p 
+Warning: cannot assign value 1531 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__Position.p 
+Warning: cannot assign value 1539 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__Position.p 
+Warning: cannot assign value 1527 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__Position.p 
+Warning: cannot assign value 1535 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__Position.p 
+Warning: cannot assign value 1542 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__Position.p 
+Warning: cannot assign value 1546 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__Position.p 
+Warning: cannot assign value 1548 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__Position.p 
+Warning: cannot assign value 1544 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__Position.p 
+Warning: cannot assign value 1549 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__Position.p 
+Warning: cannot assign value 1545 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__Position.p 
+Warning: cannot assign value 1547 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__Position.p 
+Warning: cannot assign value 1543 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__Position.p 
+Warning: cannot assign value 1550 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__Position.p 
+Warning: cannot assign value 1552 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__Position.p 
+Warning: cannot assign value 1553 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__Position.p 
+Warning: cannot assign value 1551 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__Position.p 
+Warning: cannot assign value 1554 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__Position.p 
+Warning: at line 21 CASE expression might contain not exhaustive conditions. 
+Use the BDD-based engine to check all CASEs as current version cannot check 
+exhaustivity of boolean CASEs by using Bounded Model Checking. 
+ 
+Warning: at line 544 CASE expression might contain not exhaustive conditions. 
+Use the BDD-based engine to check all CASEs as current version cannot check 
+exhaustivity of boolean CASEs by using Bounded Model Checking. 
+ 
+Warning: at line 556 CASE expression might contain not exhaustive conditions. 
+Use the BDD-based engine to check all CASEs as current version cannot check 
+exhaustivity of boolean CASEs by using Bounded Model Checking. 
+ 
+Warning: at line 519 CASE expression might contain not exhaustive conditions. 
+Use the BDD-based engine to check all CASEs as current version cannot check 
+exhaustivity of boolean CASEs by using Bounded Model Checking. 
+ 
+Warning: at line 507 CASE expression might contain not exhaustive conditions. 
+Use the BDD-based engine to check all CASEs as current version cannot check 
+exhaustivity of boolean CASEs by using Bounded Model Checking. 
+ 
+Warning: at line 495 CASE expression might contain not exhaustive conditions. 
+Use the BDD-based engine to check all CASEs as current version cannot check 
+exhaustivity of boolean CASEs by using Bounded Model Checking. 
+ 
+Warning: at line 483 CASE expression might contain not exhaustive conditions. 
+Use the BDD-based engine to check all CASEs as current version cannot check 
+exhaustivity of boolean CASEs by using Bounded Model Checking. 
+ 
+Warning: at line 471 CASE expression might contain not exhaustive conditions. 
+Use the BDD-based engine to check all CASEs as current version cannot check 
+exhaustivity of boolean CASEs by using Bounded Model Checking. 
+ 
+Warning: at line 459 CASE expression might contain not exhaustive conditions. 
+Use the BDD-based engine to check all CASEs as current version cannot check 
+exhaustivity of boolean CASEs by using Bounded Model Checking. 
+ 
+Warning: at line 447 CASE expression might contain not exhaustive conditions. 
+Use the BDD-based engine to check all CASEs as current version cannot check 
+exhaustivity of boolean CASEs by using Bounded Model Checking. 
+ 
+Warning: at line 435 CASE expression might contain not exhaustive conditions. 
+Use the BDD-based engine to check all CASEs as current version cannot check 
+exhaustivity of boolean CASEs by using Bounded Model Checking. 
+ 
+Warning: at line 423 CASE expression might contain not exhaustive conditions. 
+Use the BDD-based engine to check all CASEs as current version cannot check 
+exhaustivity of boolean CASEs by using Bounded Model Checking. 
+ 
+Warning: at line 411 CASE expression might contain not exhaustive conditions. 
+Use the BDD-based engine to check all CASEs as current version cannot check 
+exhaustivity of boolean CASEs by using Bounded Model Checking. 
+ 
+Warning: at line 398 CASE expression might contain not exhaustive conditions. 
+Use the BDD-based engine to check all CASEs as current version cannot check 
+exhaustivity of boolean CASEs by using Bounded Model Checking. 
+ 
+Warning: at line 385 CASE expression might contain not exhaustive conditions. 
+Use the BDD-based engine to check all CASEs as current version cannot check 
+exhaustivity of boolean CASEs by using Bounded Model Checking. 
+ 
+Warning: at line 373 CASE expression might contain not exhaustive conditions. 
+Use the BDD-based engine to check all CASEs as current version cannot check 
+exhaustivity of boolean CASEs by using Bounded Model Checking. 
+ 
+Warning: at line 359 CASE expression might contain not exhaustive conditions. 
+Use the BDD-based engine to check all CASEs as current version cannot check 
+exhaustivity of boolean CASEs by using Bounded Model Checking. 
+ 
+Warning: at line 346 CASE expression might contain not exhaustive conditions. 
+Use the BDD-based engine to check all CASEs as current version cannot check 
+exhaustivity of boolean CASEs by using Bounded Model Checking. 
+ 
+Warning: at line 333 CASE expression might contain not exhaustive conditions. 
+Use the BDD-based engine to check all CASEs as current version cannot check 
+exhaustivity of boolean CASEs by using Bounded Model Checking. 
+ 
+Warning: at line 320 CASE expression might contain not exhaustive conditions. 
+Use the BDD-based engine to check all CASEs as current version cannot check 
+exhaustivity of boolean CASEs by using Bounded Model Checking. 
+ 
+Warning: at line 307 CASE expression might contain not exhaustive conditions. 
+Use the BDD-based engine to check all CASEs as current version cannot check 
+exhaustivity of boolean CASEs by using Bounded Model Checking. 
+ 
+Warning: at line 295 CASE expression might contain not exhaustive conditions. 
+Use the BDD-based engine to check all CASEs as current version cannot check 
+exhaustivity of boolean CASEs by using Bounded Model Checking. 
+ 
+Warning: at line 283 CASE expression might contain not exhaustive conditions. 
+Use the BDD-based engine to check all CASEs as current version cannot check 
+exhaustivity of boolean CASEs by using Bounded Model Checking. 
+ 
+Warning: at line 271 CASE expression might contain not exhaustive conditions. 
+Use the BDD-based engine to check all CASEs as current version cannot check 
+exhaustivity of boolean CASEs by using Bounded Model Checking. 
+ 
+Warning: at line 259 CASE expression might contain not exhaustive conditions. 
+Use the BDD-based engine to check all CASEs as current version cannot check 
+exhaustivity of boolean CASEs by using Bounded Model Checking. 
+ 
+Warning: at line 245 CASE expression might contain not exhaustive conditions. 
+Use the BDD-based engine to check all CASEs as current version cannot check 
+exhaustivity of boolean CASEs by using Bounded Model Checking. 
+ 
+Warning: at line 231 CASE expression might contain not exhaustive conditions. 
+Use the BDD-based engine to check all CASEs as current version cannot check 
+exhaustivity of boolean CASEs by using Bounded Model Checking. 
+ 
+Warning: at line 204 CASE expression might contain not exhaustive conditions. 
+Use the BDD-based engine to check all CASEs as current version cannot check 
+exhaustivity of boolean CASEs by using Bounded Model Checking. 
+ 
+Warning: at line 191 CASE expression might contain not exhaustive conditions. 
+Use the BDD-based engine to check all CASEs as current version cannot check 
+exhaustivity of boolean CASEs by using Bounded Model Checking. 
+ 
+Warning: at line 176 CASE expression might contain not exhaustive conditions. 
+Use the BDD-based engine to check all CASEs as current version cannot check 
+exhaustivity of boolean CASEs by using Bounded Model Checking. 
+ 
+Warning: at line 162 CASE expression might contain not exhaustive conditions. 
+Use the BDD-based engine to check all CASEs as current version cannot check 
+exhaustivity of boolean CASEs by using Bounded Model Checking. 
+ 
+Warning: at line 146 CASE expression might contain not exhaustive conditions. 
+Use the BDD-based engine to check all CASEs as current version cannot check 
+exhaustivity of boolean CASEs by using Bounded Model Checking. 
+ 
+Warning: at line 129 CASE expression might contain not exhaustive conditions. 
+Use the BDD-based engine to check all CASEs as current version cannot check 
+exhaustivity of boolean CASEs by using Bounded Model Checking. 
+ 
+Warning: at line 116 CASE expression might contain not exhaustive conditions. 
+Use the BDD-based engine to check all CASEs as current version cannot check 
+exhaustivity of boolean CASEs by using Bounded Model Checking. 
+ 
+Warning: at line 102 CASE expression might contain not exhaustive conditions. 
+Use the BDD-based engine to check all CASEs as current version cannot check 
+exhaustivity of boolean CASEs by using Bounded Model Checking. 
+ 
+Warning: at line 88 CASE expression might contain not exhaustive conditions. 
+Use the BDD-based engine to check all CASEs as current version cannot check 
+exhaustivity of boolean CASEs by using Bounded Model Checking. 
+ 
+Warning: at line 74 CASE expression might contain not exhaustive conditions. 
+Use the BDD-based engine to check all CASEs as current version cannot check 
+exhaustivity of boolean CASEs by using Bounded Model Checking. 
+ 
+Warning: at line 60 CASE expression might contain not exhaustive conditions. 
+Use the BDD-based engine to check all CASEs as current version cannot check 
+exhaustivity of boolean CASEs by using Bounded Model Checking. 
+ 
+Warning: at line 34 CASE expression might contain not exhaustive conditions. 
+Use the BDD-based engine to check all CASEs as current version cannot check 
+exhaustivity of boolean CASEs by using Bounded Model Checking. 
+ 
+Warning: at line 47 CASE expression might contain not exhaustive conditions. 
+Use the BDD-based engine to check all CASEs as current version cannot check 
+exhaustivity of boolean CASEs by using Bounded Model Checking. 
+ 
+Warning: at line 217 CASE expression might contain not exhaustive conditions. 
+Use the BDD-based engine to check all CASEs as current version cannot check 
+exhaustivity of boolean CASEs by using Bounded Model Checking. 
+ 
+Warning: at line 532 CASE expression might contain not exhaustive conditions. 
+Use the BDD-based engine to check all CASEs as current version cannot check 
+exhaustivity of boolean CASEs by using Bounded Model Checking. 
+ 
+-- no counterexample found with bound 0 
+-- no counterexample found with bound 1 
+-- no counterexample found with bound 2 
+-- no counterexample found with bound 3 
+-- no counterexample found with bound 4 
+-- no counterexample found with bound 5 
+-- no counterexample found with bound 6 
+-- no counterexample found with bound 7 
+-- no counterexample found with bound 8 
+-- no counterexample found with bound 9 
+-- no counterexample found with bound 10 
+-- no counterexample found with bound 11 
+-- no counterexample found with bound 12 
+-- no counterexample found with bound 13 
+-- no counterexample found with bound 14 
+-- no counterexample found with bound 15 
+-- no counterexample found with bound 16 
+-- no counterexample found with bound 17 
+-- no counterexample found with bound 18 
+-- no counterexample found with bound 19 
+-- no counterexample found with bound 20 
+-- no counterexample found with bound 21 
+-- no counterexample found with bound 22 
+-- no counterexample found with bound 23 
+-- no counterexample found with bound 24 
+-- no counterexample found with bound 25 
+-- no counterexample found with bound 26 
+-- no counterexample found with bound 27 
+-- no counterexample found with bound 28 
+-- specification  G !((SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__position_return > 1406 & SystemEisenbahn__COMP__Strecke__COMP__GleismagnetImpl__COMP__istWirksamHz2000_return = TRUE) & !SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__Bremse__COMP__ZwangsbremsungImpl__COMP__vollzieheZwangsbremse)    is false 
+-- as demonstrated by the following execution sequence 
+Trace Description: BMC Counterexample  
+Trace Type: Counterexample  
+  -> State: 1.1 <- 
+    __INITCOMP__.state = 1 
+    SystemEisenbahn__COMP__Strecke__COMP__UmgebungImpl__COMP__M1000HznichtErkannt.fail__state = -1 
+    SystemEisenbahn__COMP__Strecke__COMP__UmgebungImpl__COMP__M500HznichtErkannt.fail__state = -1 
+    SystemEisenbahn__COMP__Strecke__COMP__UmgebungImpl__COMP__M2000HznichtErkannt.fail__state = -1 
+    SystemEisenbahn__COMP__Strecke__COMP__UmgebungImpl__COMP__bleibtStehen.state = 0 
+    SystemEisenbahn__COMP__Strecke__COMP__UmgebungImpl__COMP__magnet.state = 0 
+    SystemEisenbahn__COMP__Strecke__COMP__GleismagnetImpl__COMP__GleisMagnet500Hz.state = 0 
+    SystemEisenbahn__COMP__Strecke__COMP__GleismagnetImpl__COMP__GleisMagnet1000Hz.state = 0 
+    SystemEisenbahn__COMP__Strecke__COMP__GleismagnetImpl__COMP__GleisMagnet2000Hz.state = 0 
+    SystemEisenbahn__COMP__Strecke__COMP__VorsignalImpl__COMP__signal.kommando = 0 
+    SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__aufMagnet.state = 0 
+    SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__Position.p = 0 
+    SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__Geschwindigkeit.v = 40 
+    SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__Beschleunigung.a = 0 
+    SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__ZaehlerFahrt.zaehler = 0 
+    SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__Bremse__COMP__ZwangsbremsungImpl__COMP__fehlerhafteAnsteuerung.fail__state = -1 
+    SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__Fahrzeugmagnete__COMP__FahrzeugmagneteImpl__COMP__Hz1000.state = 0 
+    SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__Fahrzeugmagnete__COMP__FahrzeugmagneteImpl__COMP__Hz500.state = 0 
+    SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__Fahrzeugmagnete__COMP__FahrzeugmagneteImpl__COMP__Hz2000.state = 0 
+    SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__Indusi__COMP__IndusiImpl__COMP__zeitWT.state = 0 
+    SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__Indusi__COMP__IndusiImpl__COMP__zeitrestr.state = 0 
+    SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__Indusi__COMP__IndusiImpl__COMP__zeit1000Hz.state = 0 
+    SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__Indusi__COMP__IndusiImpl__COMP__zaehlerUeW.sek = 0 
+    SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__Indusi__COMP__IndusiImpl__COMP__streckeSeitWT.state = 0 
+    SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__Indusi__COMP__IndusiImpl__COMP__WTbereitsGedrueckt.state = 0 
+    SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__Indusi__COMP__IndusiImpl__COMP__zwangsbr.state = 0 
+    SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__Indusi__COMP__IndusiImpl__COMP__ZW_mit_Selbstaufhebung.state = 0 
+    SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__Indusi__COMP__IndusiImpl__COMP__SignalMerken.speicher = 1 
+    SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__Indusi__COMP__KonfigurationImpl__COMP__zugart_festlegen.zug = 0 
+    SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__MenschMaschineInterface__COMP__MenschMaschineInterfaceImpl__COMP__PZBStoerschalter.state = 1 
+    SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__MenschMaschineInterface__COMP__MenschMaschineInterfaceImpl__COMP__PZBHauptschalter.state = 0 
+    SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__MenschMaschineInterface__COMP__MenschMaschineInterfaceImpl__COMP__Uef55.wert = 0 
+    SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__MenschMaschineInterface__COMP__MenschMaschineInterfaceImpl__COMP__Uef70.wert = 0 
+    SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__MenschMaschineInterface__COMP__MenschMaschineInterfaceImpl__COMP__Uef85.wert = 0 
+    SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__MenschMaschineInterface__COMP__MenschMaschineInterfaceImpl__COMP__Melder500Hz.wert = 0 
+    SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__MenschMaschineInterface__COMP__MenschMaschineInterfaceImpl__COMP__Melder1000Hz.wert = 0 
+    SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__MenschMaschineInterface__COMP__MenschMaschineInterfaceImpl__COMP__Befehl40.wert = 0 
+    SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__MenschMaschineInterface__COMP__MenschMaschineInterfaceImpl__COMP__PZBok.wert = 2 
+    SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__MenschMaschineInterface__COMP__MenschMaschineInterfaceImpl__COMP__Sr.wert = 0 
+    SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__MenschMaschineInterface__COMP__MenschMaschineInterfaceImpl__COMP__Gr.wert = 0 
+    SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__Odometrie__COMP__OdometrieImpl__COMP__fehlerhafteGeschwindigkeitsermittlung.fail__state = -1 
+    Actors__COMP__TfImpl__COMP__taster.state = 0 
+    Actors__COMP__TfImpl__COMP__schalter.state = 0 
+    SystemEisenbahn__COMP__pzbZugart = 0 
+    SystemEisenbahn__COMP__Strecke__COMP__UmgebungImpl__COMP__MagnetUeberfahren = FALSE 
+    SystemEisenbahn__COMP__Strecke__COMP__UmgebungImpl__COMP__StehtAufMagnet = FALSE 
+    SystemEisenbahn__COMP__Strecke__COMP__UmgebungImpl__COMP__Magnet = 0 
+    SystemEisenbahn__COMP__Strecke__COMP__UmgebungImpl__COMP__posm1 = 200 
+    SystemEisenbahn__COMP__Strecke__COMP__UmgebungImpl__COMP__posm2 = 1200 
+    SystemEisenbahn__COMP__Strecke__COMP__UmgebungImpl__COMP__posm3 = 1400 
+    SystemEisenbahn__COMP__Strecke__COMP__UmgebungImpl__COMP__AufMagnet1 = FALSE 
+    SystemEisenbahn__COMP__Strecke__COMP__UmgebungImpl__COMP__AufMagnet2 = FALSE 
+    SystemEisenbahn__COMP__Strecke__COMP__UmgebungImpl__COMP__AufMagnet3 = FALSE 
+    SystemEisenbahn__COMP__Strecke__COMP__UmgebungImpl__COMP__timeout = FALSE 
+    SystemEisenbahn__COMP__Strecke__COMP__UmgebungImpl__COMP__M1000HznichtErkannt__COMP__M1000HznichtErkannt__fails = FALSE 
+    SystemEisenbahn__COMP__Strecke__COMP__UmgebungImpl__COMP__M500HznichtErkannt__COMP__M500HznichtErkannt__fails = FALSE 
+    SystemEisenbahn__COMP__Strecke__COMP__UmgebungImpl__COMP__M2000HznichtErkannt__COMP__M2000HznichtErkannt__fails = FALSE 
+    SystemEisenbahn__COMP__Strecke__COMP__GleismagnetImpl__COMP__istWirksamHz500_return = FALSE 
+    SystemEisenbahn__COMP__Strecke__COMP__GleismagnetImpl__COMP__istWirksamHz1000_return = FALSE 
+    SystemEisenbahn__COMP__Strecke__COMP__GleismagnetImpl__COMP__istWirksamHz2000_return = FALSE 
+    SystemEisenbahn__COMP__Strecke__COMP__GleismagnetImpl__COMP__istWirksamHz500 = TRUE 
+    SystemEisenbahn__COMP__Strecke__COMP__GleismagnetImpl__COMP__istWirksamHz1000 = TRUE 
+    SystemEisenbahn__COMP__Strecke__COMP__GleismagnetImpl__COMP__istWirksamHz2000 = TRUE 
+    SystemEisenbahn__COMP__Strecke__COMP__GleismagnetImpl__COMP__schalteUnwirksam500 = FALSE 
+    SystemEisenbahn__COMP__Strecke__COMP__GleismagnetImpl__COMP__schalteUnwirksam1000 = FALSE 
+    SystemEisenbahn__COMP__Strecke__COMP__GleismagnetImpl__COMP__schalteUnwirksam2000 = FALSE 
+    SystemEisenbahn__COMP__Strecke__COMP__GleismagnetImpl__COMP__schalteWirksam500 = TRUE 
+    SystemEisenbahn__COMP__Strecke__COMP__GleismagnetImpl__COMP__schalteWirksam1000 = TRUE 
+    SystemEisenbahn__COMP__Strecke__COMP__GleismagnetImpl__COMP__schalteWirksam2000 = TRUE 
+    SystemEisenbahn__COMP__Strecke__COMP__GleismagnetImpl__COMP__timeout = FALSE 
+    SystemEisenbahn__COMP__Strecke__COMP__GleismagnetImpl__COMP__GleisMagnet500Hz__COMP__istWirksam = FALSE 
+    SystemEisenbahn__COMP__Strecke__COMP__GleismagnetImpl__COMP__GleisMagnet1000Hz__COMP__istWirksam = FALSE 
+    SystemEisenbahn__COMP__Strecke__COMP__GleismagnetImpl__COMP__GleisMagnet2000Hz__COMP__istWirksam = FALSE 
+    SystemEisenbahn__COMP__Strecke__COMP__VorsignalImpl__COMP__emitSignalbegriff_return = 0 
+readded tests for case studies
+
+Ben Rabeler
+authored3.4.2017 @ 14:01
+commit:181e85
+parent:4c27d9
+7 modified
+4 added
+Name
+Full Path
+src/de/ovgu/cse/montecarlosimulator
+/OptimizerConnector.java
+src/de/ovgu/cse/montecarlosimulator/optimizer
+/ImportanceSamplingTransitionOptimizer.java
+src/de/ovgu/cse/montecarlosimulator/optimizer
+/NewOptimizerConnector.xtend
+src/de/ovgu/cse/montecarlosimulator/tests
+/HazardPathCalculatorTest.java
+src/de/ovgu/cse/montecarlosimulator/tests
+/ISTOtest.java
+src/de/ovgu/cse/montecarlosimulator/tests/simulation
+/ElbtunnelRuns.xtend
+src/de/ovgu/cse/montecarlosimulator/tests/simulation
+/FFBRuns.xtend
+src/de/ovgu/cse/montecarlosimulator/tests/simulation
+/PZBRuns.xtend
+src/de/ovgu/cse/montecarlosimulator/util
+/MCConfigPathHelper.java
+src/de/ovgu/cse/montecarlosimulator/util
+/ProbabilityExtractor.java
+src/testfiles
+/pzb.hazard
+File History: src/testfiles/pzb.hazard
+Diff ViewFile View
+Show blame details
+readded tests for case studies
+vor 8 Tagen by Ben Rabeler
+181e85
+ADDED src/testfiles/pzb.hazard
+End of History
+181e85
+1
+*** This is nuXmv 1.0.1 (compiled on Mon Nov 17 16:49:54 2014)
+2
+*** Copyright (c) 2014, Fondazione Bruno Kessler
+3
+4
+*** For more information on nuXmv see https://nuxmv.fbk.eu
+5
+*** or email to <nuxmv@list.fbk.eu>.
+6
+*** Please report bugs at https://nuxmv.fbk.eu/bugs
+7
+*** (click on "Login Anonymously" to access)
+8
+*** Alternatively write to <nuxmv@list.fbk.eu>.
+9
+10
+*** This version of nuXmv is linked to NuSMV 2.5.trunk.
+11
+*** For more information on NuSMV see <http://nusmv.fbk.eu>
+12
+*** or email to <nusmv-users@list.fbk.eu>.
+13
+*** Copyright (C) 2010-2014, Fondazione Bruno Kessler
+14
+15
+*** This version of nuXmv is linked to the CUDD library version 2.4.1
+16
+*** Copyright (c) 1995-2004, Regents of the University of Colorado
+17
+18
+*** This version of nuXmv is linked to the MiniSat SAT solver. 
+19
+*** See http://minisat.se/MiniSat.html
+20
+*** Copyright (c) 2003-2006, Niklas Een, Niklas Sorensson
+21
+*** Copyright (c) 2007-2010, Niklas Sorensson
+22
+23
+*** This version of nuXmv is linked to MathSAT
+24
+*** Copyright (C) 2014 by Fondazione Bruno Kessler
+25
+*** Copyright (C) 2014 by University of Trento
+26
+*** See http://mathsat.fbk.eu
+27
+28
+Warning: cannot assign value 40 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__Indusi__COMP__IndusiImpl__COMP__zaehlerUeW.sek
+29
+Warning: cannot assign value 4 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__Indusi__COMP__IndusiImpl__COMP__zeit1000Hz.state
+30
+Warning: cannot assign value 16 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__Indusi__COMP__IndusiImpl__COMP__zeitrestr.state
+31
+Warning: cannot assign value 6 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__Indusi__COMP__IndusiImpl__COMP__zeitWT.state
+32
+Warning: cannot assign value 21 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__ZaehlerFahrt.zaehler
+33
+Warning: cannot assign value 56 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__Geschwindigkeit.v
+34
+Warning: cannot assign value -2 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__Geschwindigkeit.v
+35
+Warning: cannot assign value 55 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__Geschwindigkeit.v
+36
+Warning: cannot assign value -1 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__Geschwindigkeit.v
+37
+Warning: cannot assign value 57 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__Geschwindigkeit.v
+38
+Warning: cannot assign value -3 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__Geschwindigkeit.v
+39
+Warning: cannot assign value 58 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__Geschwindigkeit.v
+40
+Warning: cannot assign value 59 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__Geschwindigkeit.v
+41
+Warning: cannot assign value -4 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__Geschwindigkeit.v
+42
+Warning: cannot assign value -5 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__Geschwindigkeit.v
+43
+Warning: cannot assign value 60 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__Geschwindigkeit.v
+44
+Warning: cannot assign value -6 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__Geschwindigkeit.v
+45
+Warning: cannot assign value 1502 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__Position.p
+46
+Warning: cannot assign value 1518 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__Position.p
+47
+Warning: cannot assign value 1510 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__Position.p
+48
+Warning: cannot assign value 1514 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__Position.p
+49
+Warning: cannot assign value 1522 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__Position.p
+50
+Warning: cannot assign value 1506 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__Position.p
+51
+Warning: cannot assign value 1516 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__Position.p
+52
+Warning: cannot assign value 1524 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__Position.p
+53
+Warning: cannot assign value 1508 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__Position.p
+54
+Warning: cannot assign value 1512 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__Position.p
+55
+Warning: cannot assign value 1520 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__Position.p
+56
+Warning: cannot assign value 1504 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__Position.p
+57
+Warning: cannot assign value 1501 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__Position.p
+58
+Warning: cannot assign value 1517 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__Position.p
+59
+Warning: cannot assign value 1525 to variable SystemEisenbahn__COMP__Zug__COMP__Tfz__COMP__TfzImpl__COMP__Position.p
