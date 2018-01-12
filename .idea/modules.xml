@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="ProjectModuleManager">
+    <modules>
+      <module fileurl="file://$PROJECT_DIR$/de.ovgu.cse.montecarlosimulator/de.ovgu.cse.montecarlosimulator.iml" filepath="$PROJECT_DIR$/de.ovgu.cse.montecarlosimulator/de.ovgu.cse.montecarlosimulator.iml" />
+      <module fileurl="file://$PROJECT_DIR$/../vecs/de.ovgu.cse.vecs.saml/de.ovgu.cse.vecs.saml.iml" filepath="$PROJECT_DIR$/../vecs/de.ovgu.cse.vecs.saml/de.ovgu.cse.vecs.saml.iml" />
+      <module fileurl="file://$PROJECT_DIR$/de.ovgu.cse.montecarlosimulator.tests/src/test/generated-sources/generated-sources.iml" filepath="$PROJECT_DIR$/de.ovgu.cse.montecarlosimulator.tests/src/test/generated-sources/generated-sources.iml" />
+      <module fileurl="file://$PROJECT_DIR$/montecarlosimulator.iml" filepath="$PROJECT_DIR$/montecarlosimulator.iml" />
+    </modules>
+  </component>
+</project>
