@@ -1,0 +1,9 @@
+<component name="libraryTable">
+  <library name="de.ovgu.cse.vecs.saml-3.1.0-SNAPSHOT">
+    <CLASSES>
+      <root url="jar://$PROJECT_DIR$/../vecs/de.ovgu.cse.vecs.saml/target/de.ovgu.cse.vecs.saml-3.1.0-SNAPSHOT.jar!/" />
+    </CLASSES>
+    <JAVADOC />
+    <SOURCES />
+  </library>
+</component>
