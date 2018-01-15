@@ -11,10 +11,13 @@ import de.ovgu.cse.vecs.saml.exceptions.SamlException;
 import java.io.IOException;
 
 public class MCS {
-    SamlSystem activeSamlSystem;
+    private SamlSystem activeSamlSystem;
     MCS(){
-}
+    }
 
+    SamlSystem getActiveSamlSystem(){
+        return this.activeSamlSystem;
+    }
 
     public void loadFile(String filePath){
         try {
@@ -24,6 +27,7 @@ public class MCS {
         } catch (SamlException e) {
             e.printStackTrace();
         }
+        SamlFileHelper.prepareSamlSystem(activeSamlSystem);
     }
 
     /**
@@ -34,7 +38,7 @@ public class MCS {
         String sampledProbs  ="";
         ISamplePathGenerator pathGenerator;
         switch (heuristic){
-            case SimpleModelCheck: pathGenerator = new SimpleModelCheck();
+            case SimpleModelCheck: pathGenerator = new SimpleModelCheck(getActiveSamlSystem());
             case FailureBased:
                 break;
             case ProbabilityWeighted:

@@ -1,9 +1,16 @@
 package de.ovgu.cse.montecarlosimulator.heuristics.path;
-import de.ovgu.cse.montecarlosimulator.heuristics.path.ISamplePathGenerator;
+
+import de.ovgu.cse.vecs.saml.SamlSystem;
+import de.ovgu.cse.vecs.saml.exceptions.SamlException;
+import de.ovgu.cse.vecs.saml.helper.modification.ModificationStack2;
+import de.ovgu.cse.vecs.saml.helper.modification.Modifier;
+import de.ovgu.cse.vecs.saml.modification.translation.saml.FailureTranslator;
+
+import java.io.IOException;
 
 public class SimpleModelCheck implements ISamplePathGenerator{
 
-    public SimpleModelCheck(){
+    public SimpleModelCheck(SamlSystem system){
 
     }
     public void getSamplePaths(){}
