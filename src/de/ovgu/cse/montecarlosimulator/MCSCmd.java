@@ -1,0 +1,7 @@
+package de.ovgu.cse.montecarlosimulator;
+
+public class MCSCmd {
+    public static void main(String[] args) {
+        System.out.println("This is the new MonteCarlo Simulator Version 0.0.1");
+    }
+}
