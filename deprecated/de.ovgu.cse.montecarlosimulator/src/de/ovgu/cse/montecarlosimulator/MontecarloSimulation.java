@@ -135,6 +135,7 @@ public class MontecarloSimulation {
 			IncompleteDecisionException, HazardNotReachableException {
 		OptimizerConnector connector;
 		if (hazards == null && dcca != DCCALevel.NONE) {
+			//seaching for the config contianing information about corresponding tools etc.
 			final String configPath = (this.configPath == null) ? "config.xml" : this.configPath;
 			DCCAAnalyzer analyzer;
 
@@ -157,19 +158,22 @@ public class MontecarloSimulation {
 			HazardPathCalculator calculator = HazardPathCalculator
 					.create(samlSystem, ConfigPathHelper.getNuxmvPath(configPath)).withPathLength(pathLength)
 					.withMaximumHazards(maxHazardPathAmount);
+			//get the counter example
 			List<NuSMVCounterExample> counterExamples;
 			if (isCounterexampleGiven(counterexamples)) {
 				counterExamples = calculator.getHazardPaths(counterexamples);
 			} else {
 				counterExamples = calculator.getHazardPaths();
 			}
-
+			//initialisert das System und
 			connector = OptimizerConnector.create(samlSystem).withCounterexamples(counterExamples);
 		} else {
 			samlSystem = SimulatorUtils.prepareSamlSystem(samlSystem);
 			maxHazardPathAmount = hazards.size();
 			connector = OptimizerConnector.create(samlSystem).withUnparsedPT(hazards);
 		}
+
+
 		OptimizationResult result = connector.startOptimizer();
 		e = new ProbabilityExtractor();
 		e.initPvectors(samlSystem);

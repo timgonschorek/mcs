@@ -27,11 +27,20 @@ public class SamlFileHelper {
         return system;
     }
 
+    /**
+     * This method is responsable for the preparation of the <code>SamlSystem</code>. Therefore, it transforms the given
+     * saml system on a level that is processable by the followed methods. This includes the transformation of the system
+     * into a handlable format (no open imports, no interfaces, no failure components etc. ==> in particular we use the
+     * OptiBWMCJNI transformer).
+     *
+     * @param system
+     */
     public static void  prepareSamlSystem(SamlSystem system) {
         FailureTranslator trans = new FailureTranslator(system);
         StringBuffer transformedSystem = new StringBuffer("");
         if (trans.isNecessary(null)) {
-            ModificationStack2 stack = new ModificationStack2(system, Modifier.Names.FAILURE);
+            ModificationStack2 stack = new ModificationStack2(system, Modifier.Names.BWMCJNI);
+            //TODO: den transformer anpassen und einen passenden Modifier OptiBMCJNI erstellen
             try {
                 stack.performModifications(transformedSystem);
             } catch (IOException e) {
@@ -41,5 +50,27 @@ public class SamlFileHelper {
             }
             System.out.println(transformedSystem);
         }
+    }
+
+
+    /**
+     * Generates the ready to use <code>SamlSystem</code> for the ongoing processment. It loads the file and transfroms
+     * the saml model into a processable language level.
+     *
+     * @param filePath  path to the file to be processed.
+     * @return
+     */
+    public SamlSystem loadFile(String filePath){
+        SamlSystem activeSamlSystem = null;
+        try {
+            activeSamlSystem = SamlFileHelper.getSamlSystemFromFile(filePath);
+        } catch (IOException e) {
+            e.printStackTrace();
+        } catch (SamlException e) {
+            e.printStackTrace();
+        }
+        SamlFileHelper.prepareSamlSystem(activeSamlSystem);
+
+        return activeSamlSystem;
     }
 }
