@@ -40,7 +40,9 @@ public class PathStep{
 
         for (ProbabilisticAssignment prob : m_decision.getProbabilisticAssignments()) {
             m_originalStateProb = m_originalStateProb.multiply(ValueParseHelper.getProbabilityValue(prob));
-            m_samplingStateProb = m_samplingStateProb.multiply(prob.getModifiedProbability());
+            if(prob.getModifiedProbability() != null){
+                m_samplingStateProb = m_samplingStateProb.multiply(prob.getModifiedProbability());
+            }//else nothing happens since 1 is returned which is the neutral element for the multiplication
         }
     }
 

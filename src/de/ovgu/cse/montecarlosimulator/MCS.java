@@ -4,6 +4,9 @@ import de.ovgu.cse.montecarlosimulator.heuristics.Heuristics;
 import de.ovgu.cse.montecarlosimulator.heuristics.path.ISamplePathGenerator;
 import de.ovgu.cse.montecarlosimulator.heuristics.path.SimpleModelCheck;
 import de.ovgu.cse.montecarlosimulator.optimizer.ImportanceSamplingTransitionOptimizer;
+import de.ovgu.cse.montecarlosimulator.sampling.BigDecimalUtil;
+import de.ovgu.cse.montecarlosimulator.sampling.Path;
+import de.ovgu.cse.montecarlosimulator.sampling.Sampler;
 import de.ovgu.cse.montecarlosimulator.utils.SamlFileHelper;
 import de.ovgu.cse.vecs.saml.SamlSystem;
 import de.ovgu.cse.vecs.saml.exceptions.SamlException;
@@ -24,6 +27,8 @@ import de.ovgu.cse.vecs.saml.simulator.decision.DecisionStrategy;
 import de.ovgu.cse.vecs.saml.simulator.decision.RandomDecisionStrategy;
 import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistory;
 import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistoryState;
+import org.apache.commons.math3.distribution.NormalDistribution;
+import org.apache.commons.math3.stat.descriptive.SummaryStatistics;
 import org.eclipse.emf.common.util.EList;
 import org.eclipse.xtext.EcoreUtil2;
 import org.eclipse.xtext.nodemodel.util.NodeModelUtils;
@@ -33,7 +38,11 @@ import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.*;
+
+import static java.math.RoundingMode.FLOOR;
+
 
 public class MCS {
     private SamlSystem activeSamlSystem;
@@ -68,29 +77,29 @@ public class MCS {
 //        System.out.println(modelAsJSon);
 //
 //        System.out.println("probs");
-//        for(int i=0; i < 6; i++)
+//        for(int i=0; i < arraySize; i++)
 //            System.out.println(probs[i].toEngineeringString());
 //
 //        System.out.println("probCorrespondingAssId");
-//        for(int i=0; i < 6; i++)
+//        for(int i=0; i < arraySize; i++)
 //            System.out.println(probCorrespondingAssId[i]);
 //
 //        System.out.println("probChangable");
-//        for(int i=0; i < 6; i++) {
+//        for(int i=0; i < arraySize; i++) {
 //            System.out.println(probChangable[i]);
 //            probChangable[i]=1;
 //        }
 
-//        BigDecimal[] p = {new BigDecimal(0.5), new BigDecimal(0.5), new BigDecimal(0.1), new BigDecimal(0.9), new BigDecimal(1)}; // vector with all probabilities from the
-//        // original model
+        BigDecimal[] p = {new BigDecimal(0.5), new BigDecimal(0.5), new BigDecimal(0.1), new BigDecimal(0.9), new BigDecimal(1)}; // vector with all probabilities from the
+        // original model
 //
-        int[] pv = {1,1,2,2}; // all those indices with probabilities from the
+        int[] pv = {1,1}; // all those indices with probabilities from the
 
 //        int[] pl = {1,1,1,1,0};
 //
-        double[] pm = new double[4];
+        double[] pm = new double[arraySize];
 //TODO: beim Erstellen des Modells nur Ass zählen, die später mit optimiert werden sollen
-        for(int i = 0; i < 4; i++) {
+        for(int i = 0; i < arraySize; i++) {
             pm[i] = 0.0000000000001; // airbag
             // pm[i] = 0.00000001; // elbtunnel
         }
@@ -105,14 +114,62 @@ public class MCS {
         ISTO.setPm(pm);
         List<List<Integer>> pt = new ArrayList<List<Integer>>();
         ArrayList<Integer> pt1 = new ArrayList<Integer>();
+
         pt1.add(0); //models the path to be optimized !take care!!! of the number. The value is the idx of the
         pt1.add(0);
         pt1.add(0);
-        pt1.add(2);
-        pt1.add(2);
+        pt1.add(0);
+        pt1.add(0);
+        pt1.add(0);
+        pt1.add(0);
+        pt1.add(0);
+        pt1.add(0);
+
+        ArrayList<Integer> pt2 = new ArrayList<Integer>();
+
+        pt2.add(0); //models the path to be optimized !take care!!! of the number. The value is the idx of the
+        pt2.add(0);
+        pt2.add(0);
+        pt2.add(0);
+        pt2.add(0);
+        pt2.add(0);
+        pt2.add(1);
+        pt2.add(0);
+        pt2.add(0);
+
+        ArrayList<Integer> pt3 = new ArrayList<Integer>();
+
+        pt3.add(0); //models the path to be optimized !take care!!! of the number. The value is the idx of the
+        pt3.add(0);
+        pt3.add(1);
+        pt3.add(0);
+        pt3.add(0);
+        pt3.add(0);
+        pt3.add(0);
+        pt3.add(0);
+        pt3.add(0);
+
+        ArrayList<Integer> pt4 = new ArrayList<Integer>();
+
+        pt4.add(0); //models the path to be optimized !take care!!! of the number. The value is the idx of the
+        pt4.add(0);
+        pt4.add(0);
+        pt4.add(0);
+        pt4.add(0);
+        pt4.add(0);
+        pt4.add(1);
+        pt4.add(0);
+        pt4.add(0);
+
+        ArrayList<Integer> pt5 = new ArrayList<Integer>();
 
 
         pt.add(pt1);
+        pt.add(pt2);
+        pt.add(pt3);
+        pt.add(pt4);
+        pt.add(pt5);
+
         ISTO.setPt(pt);
         ISTO.setMaxiter(20);
         ISTO.setepsF(1e-200);
@@ -131,42 +188,51 @@ public class MCS {
         System.out.println(test);
 
         System.out.println("probToID");
-        for(int i=0; i < 4; i++)
+        for(int i=0; i < arraySize; i++)
             System.out.println(probID[i].toString());
-
+        int paths = 1000;
         //generate new probabilistic distribution
+        Sampler sampler = new Sampler(activeSamlSystem);
+        ArrayList<Path> sampledPaths = sampler.generateSamplePathS(21, paths);
 
-        Simulator samlSimulator = null;
-        SamlSystem system;
-        system = new SamlSystem(activeSamlSystem);
-        System.out.println(EcoreUtil2.getAllContentsOfType(system.getAst(), ProbabilisticAssignment.class).size());
-        System.out.println(EcoreUtil2.getAllContentsOfType(system.getAst(), NextStateAssignment.class).size());
-        for(NextStateAssignment pa : EcoreUtil2.getAllContentsOfType(system.getAst(), NextStateAssignment.class))
-            if(EcoreUtil2.getAllContentsOfType(pa, NondeterministicAssignment.class).size() > 0)
-                System.out.println("ERROR!");
-        try {
-            samlSimulator = new InterpretedSimulator(system);
-        } catch (ValidationException e) {
-            e.printStackTrace();
+        BigDecimal probL = new BigDecimal(0);
+        BigDecimal samplingprobSum = new BigDecimal(0);
+        BigDecimal probRatio = new BigDecimal(0);
+        SummaryStatistics stats = new SummaryStatistics();
+
+        for (Path pa : sampledPaths){
+//            System.out.println("PathProb: " + pa.getPathProb());
+            probL = probL.add(pa.getPathProb());
+            samplingprobSum = samplingprobSum.add(pa.getSamplingPathProb());
+            probRatio = probRatio.add(pa.getRatioOfProbs());
         }
-        DecisionStrategy strategy = new RandomDecisionStrategy();
-        samlSimulator.setDecisionStrategy(strategy);
-        samlSimulator.getCurrentState()
-                .setInteractionPoint(true);
-        for (int i=0; i <40; i++) {
-            Decision decision = samlSimulator.getDecisionStrategy()
-                    .makeDecision(samlSimulator.getActiveUpdates());
-
-
-            try {
-                samlSimulator.next(decision);
-            } catch (IncompleteDecisionException e) {
-                e.printStackTrace();
-            }
-            System.out.println(samlSimulator.getCurrentState());
-
+        probRatio = probRatio.divide(new BigDecimal(paths));
+        BigDecimal variance = new BigDecimal(0);
+        for (Path pa : sampledPaths){
+            variance = variance.subtract(probRatio).pow(2);
         }
+        System.out.println("ProbSum: " + probL.toEngineeringString());
+        System.out.println("Sampling Probsum: " + samplingprobSum.toEngineeringString());
+        System.out.println("Ratio Probsum: " + probRatio.toEngineeringString());
+        System.out.println("Prob: " + probL.divide(samplingprobSum, FLOOR).toEngineeringString());
+        System.out.println("Variance: " + variance.toEngineeringString());
+        NormalDistribution nd = new NormalDistribution();
+        BigDecimal sd = BigDecimalUtil.bigSqrt(variance);
+
+        BigDecimal dInterval = sd.divide(new BigDecimal(Math.sqrt((double)paths)),FLOOR).multiply(new BigDecimal(nd.inverseCumulativeProbability(0.975)));
+        System.out.println("[ " + probRatio.subtract(dInterval).toEngineeringString() + " , " + probRatio.add(dInterval).toEngineeringString() + " ]");
+//        Simulator samlSimulator = null;
+//        SamlSystem system;
+//        system = new SamlSystem(activeSamlSystem);
+//        System.out.println(EcoreUtil2.getAllContentsOfType(system.getAst(), ProbabilisticAssignment.class).size());
+//        System.out.println(EcoreUtil2.getAllContentsOfType(system.getAst(), NextStateAssignment.class).size());
+//        for(NextStateAssignment pa : EcoreUtil2.getAllContentsOfType(system.getAst(), NextStateAssignment.class))
+//            if(EcoreUtil2.getAllContentsOfType(pa, NondeterministicAssignment.class).size() > 0)
+//                System.out.println("ERROR!");
+
     }
+
+
     /**
      * Ablauf des Programms:
      * - Datei parsen und übersetzen

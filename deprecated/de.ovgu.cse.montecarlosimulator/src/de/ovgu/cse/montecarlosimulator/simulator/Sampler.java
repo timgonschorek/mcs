@@ -62,6 +62,7 @@ public class Sampler {
 		return e.getProbAssignToIndex();
 	}
 
+
 	public List<SimulationResult> getResults() {
 		List<SimulationResult> results = new ArrayList<>();
 		for (Spec spec : specs) {
