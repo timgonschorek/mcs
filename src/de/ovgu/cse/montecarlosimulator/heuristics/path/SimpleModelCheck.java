@@ -13,5 +13,9 @@ public class SimpleModelCheck implements ISamplePathGenerator{
     public SimpleModelCheck(SamlSystem system){
 
     }
-    public void getSamplePaths(){}
+
+    @Override
+    public void getSamplePaths(String fileName) {
+
+    }
 }

@@ -93,7 +93,6 @@ public class Path {
                 m_isHazardPath = true;
                 return idx;
             }
-
         }
         return idx;
     }

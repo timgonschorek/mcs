@@ -221,34 +221,8 @@ public class MCS {
 
         BigDecimal dInterval = sd.divide(new BigDecimal(Math.sqrt((double)paths)),FLOOR).multiply(new BigDecimal(nd.inverseCumulativeProbability(0.975)));
         System.out.println("[ " + probRatio.subtract(dInterval).toEngineeringString() + " , " + probRatio.add(dInterval).toEngineeringString() + " ]");
-//        Simulator samlSimulator = null;
-//        SamlSystem system;
-//        system = new SamlSystem(activeSamlSystem);
-//        System.out.println(EcoreUtil2.getAllContentsOfType(system.getAst(), ProbabilisticAssignment.class).size());
-//        System.out.println(EcoreUtil2.getAllContentsOfType(system.getAst(), NextStateAssignment.class).size());
-//        for(NextStateAssignment pa : EcoreUtil2.getAllContentsOfType(system.getAst(), NextStateAssignment.class))
-//            if(EcoreUtil2.getAllContentsOfType(pa, NondeterministicAssignment.class).size() > 0)
-//                System.out.println("ERROR!");
 
     }
-
-
-    /**
-     * Ablauf des Programms:
-     * - Datei parsen und übersetzen
-     * - von hier aus das OptiTool mit JSON-String starten
-     * - bei der Übersetzung der Probassignemnts aufpassen und doppelte vorkommen filtern
-     * - beim Erstellen des JSon Strings gleich die für die Optimierung notwendigen p-Vectoren erstellen und ID für die einzelnen ProbAss vergeben
-     * - => Anzahl der Probs auf den Pfaden bestimmen und Optimierung anwerfen
-     * - die Datei dann an das Opti-Tool übergeben
-     * - sobald wir die neuen Pfad haben, wird das Modell gesampelt ==> Anbindung des "normalen ModelChecking tools" + Anbindung des optiizer-basierten Werkzeugs
-     * - für die statistische Auswertung nutzen wir java-Statistik-Bibliotheken
-     *
-     * @return
-     */
-
-
-
 
 
     /**
