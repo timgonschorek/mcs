@@ -1,11 +1,11 @@
 <component name="libraryTable">
   <library name="satdcca">
     <CLASSES>
-      <root url="jar://$PROJECT_DIR$/../satdcca/out/artifacts/satdcca_jar/satdcca.jar!/" />
+      <root url="jar://$PROJECT_DIR$/lib/satdcca.jar!/" />
     </CLASSES>
     <JAVADOC />
     <SOURCES>
-      <root url="jar://$PROJECT_DIR$/../satdcca/out/artifacts/satdcca_jar/satdcca.jar!/src" />
+      <root url="jar://$PROJECT_DIR$/lib/satdcca.jar!/src" />
     </SOURCES>
   </library>
 </component>
