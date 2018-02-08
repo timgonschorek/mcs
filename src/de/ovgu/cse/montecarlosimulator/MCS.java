@@ -163,17 +163,6 @@ public class MCS {
 
         ArrayList<Integer> pt5 = new ArrayList<Integer>();
 
-        pt5.add(0); //models the path to be optimized !take care!!! of the number. The value is the idx of the
-        pt5.add(0);
-        pt5.add(0);
-        pt5.add(0);
-        pt5.add(0);
-        pt5.add(0);
-        pt5.add(1);
-        pt5.add(0);
-        pt5.add(0);
-
-
 
         pt.add(pt1);
         pt.add(pt2);
