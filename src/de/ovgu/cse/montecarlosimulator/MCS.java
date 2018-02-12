@@ -56,7 +56,8 @@ public class MCS {
     }
 
     public void sampleModel(String filePath, StringBuilder debug){
-
+        int param_pathLength = 30;
+        int param_noSamples = 100000;
         try {
             activeSamlSystem = SamlFileHelper.getSamlSystemFromFile(filePath);
         } catch (IOException e) {
@@ -104,7 +105,7 @@ public class MCS {
 
 
         ISamplePathGenerator generator = new SatDccaGenerator();
-        List<List<Integer>> pt = generator.getSamplePaths(filePath, activeSamlSystem, probID, debug);
+        List<List<Integer>> pt = generator.getSamplePaths(activeSamlSystem, probID, debug);
 //        List<List<Integer>> pt = new ArrayList<>();
 
         //BigDecimal[] p = {new BigDecimal(0.5), new BigDecimal(0.5), new BigDecimal(0.1), new BigDecimal(0.9), new BigDecimal(1)}; // vector with all probabilities from the
@@ -115,7 +116,7 @@ public class MCS {
 //        int[] pl = {1,1,1,1,0};
 //
         double[] pm = new double[arraySize];
-//TODO: beim Erstellen des Modells nur Ass zählen, die später mit optimiert werden sollen
+        //TODO: beim Erstellen des Modells nur Ass zählen, die später mit optimiert werden sollen
         for(int i = 0; i < arraySize; i++) {
             pm[i] = 0.0000000000001; // airbag
             // pm[i] = 0.00000001; // elbtunnel
@@ -151,10 +152,9 @@ public class MCS {
         System.out.println("probToID");
         for(int i=0; i < arraySize; i++)
             System.out.println(probID[i].toString());
-        int paths = 100000;
         //generate new probabilistic distribution
         Sampler sampler = new Sampler(transformed);
-        ArrayList<Path> sampledPaths = sampler.generateSamplePathS(21, paths);
+        ArrayList<Path> sampledPaths = sampler.generateSamplePathS(param_pathLength, param_noSamples);
 
         BigDecimal probL = new BigDecimal(0);
         BigDecimal samplingprobSum = new BigDecimal(0);
@@ -167,11 +167,13 @@ public class MCS {
             samplingprobSum = samplingprobSum.add(pa.getSamplingPathProb());
             probRatio = probRatio.add(pa.getRatioOfProbs());
         }
-        probRatio = probRatio.divide(new BigDecimal(paths));
+        probRatio = probRatio.divide(new BigDecimal(param_noSamples));
         BigDecimal variance = new BigDecimal(0);
+
         for (Path pa : sampledPaths){
             variance = variance.subtract(probRatio).pow(2);
         }
+
         System.out.println("ProbSum: " + probL.toEngineeringString());
         System.out.println("Sampling Probsum: " + samplingprobSum.toEngineeringString());
         System.out.println("Ratio Probsum: " + probRatio.toEngineeringString());
@@ -180,9 +182,8 @@ public class MCS {
         NormalDistribution nd = new NormalDistribution();
         BigDecimal sd = BigDecimalUtil.bigSqrt(variance);
 
-        BigDecimal dInterval = sd.divide(new BigDecimal(Math.sqrt((double)paths)),FLOOR).multiply(new BigDecimal(nd.inverseCumulativeProbability(0.975)));
+        BigDecimal dInterval = sd.divide(new BigDecimal(Math.sqrt((double)param_noSamples)),FLOOR).multiply(new BigDecimal(nd.inverseCumulativeProbability(0.975)));
         System.out.println("[ " + probRatio.subtract(dInterval).toEngineeringString() + " , " + probRatio.add(dInterval).toEngineeringString() + " ]");
-
     }
 
 

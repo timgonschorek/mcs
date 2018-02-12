@@ -18,7 +18,7 @@ public class SimpleModelCheck implements ISamplePathGenerator{
 
 
     @Override
-    public List<List<Integer>> getSamplePaths(String fileName, SamlSystem activeSamlSystem, ProbabilisticAssignment[] probID, StringBuilder debug) {
+    public List<List<Integer>> getSamplePaths(SamlSystem activeSamlSystem, ProbabilisticAssignment[] probID, StringBuilder debug) {
         return null;
     }
 }
