@@ -7,24 +7,37 @@ import de.ovgu.cse.vecs.saml.external.modelchecking.smv.nusmv.structure.NuSMVCou
 import de.ovgu.cse.vecs.saml.helper.SamlAstHelper;
 import de.ovgu.cse.vecs.saml.saml.*;
 import de.ovgu.cse.vecs.saml.saml.impl.*;
+import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistoryState;
 import de.uni_freiburg.informatik.ultimate.logic.*;
 import de.uni_freiburg.informatik.ultimate.smtinterpol.smtlib2.SMTInterpol;
+import org.eclipse.xtext.Assignment;
 import org.eclipse.xtext.EcoreUtil2;
 
 import java.lang.reflect.Array;
+import java.math.BigDecimal;
+import java.math.BigInteger;
 import java.util.*;
 
 public class SMTInterpolConnector {
     private Script m_script;
     private LinkedList<Declaration> m_requiredStateVars;
+    private LinkedList<String> m_alreadyDeclared;
+    private LinkedList<String> m_alreadyDeclaredDash;
     private Map<ProbabilisticAssignment, Integer> m_probID;
+    private int m_trID = 0;
+    private int m_dummyProbID = 0;
     private boolean m_alreadyInit = false;
+
     public SMTInterpolConnector(SamlSystem samlSystem, ProbabilisticAssignment[] probID){
         m_script = new SMTInterpol();
+
         m_script.setOption(":interactive-mode", true);
+        m_script.setOption(":produce-assignments", true);
         m_probID = new HashMap<>();
+        m_alreadyDeclared = new LinkedList<>();
+        m_alreadyDeclaredDash = new LinkedList<>();
         //we have to look the staff up so change from an array into a hash map
-        for(int i=0; i<m_probID.size(); i++){
+        for(int i=0; i<probID.length; i++){
             m_probID.put(probID[i], new Integer(i));
         }
 
@@ -34,21 +47,80 @@ public class SMTInterpolConnector {
         init(samlSystem, this.m_script);
     }
 
-    public int[] retrieveProbAssignments(NuSMVCounterExample ce){
-        int[] probs = new int[this.m_probID.size()];
-        return probs;
+    public List<Integer> retrieveProbAssignments(NuSMVCounterExample ce) {
+        int[] probs = new int[m_probID.size()];
+        SimulatorHistoryState state = ce.getHistory().getCurrentState();
+        while (state.getPreviousState() != null) {
+            this.m_script.push(1);
+
+            addState(state, true, this.m_script);
+            state = state.getPreviousState();
+            addState(state, false, this.m_script);
+            this.m_script.checkSat();
+//            this.m_script.getAssignment().getTrueAssignments().forEach(e -> System.out.println(e));
+//            System.out.println(this.m_script.getAssignment().getTrueAssignments().iterator().next());
+//            System.out.println(this.m_script.getAssignment().getFalseAssignments().iterator().next());
+            System.out.println(this.m_script.getAssignment().getNumFalseAssignments());
+            System.out.println(this.m_script.getAssignment().getNumTrueAssignments());
+//            System.out.println(this.m_script.getAssignment().getFalseAssignments());
+            System.out.println("True Assignments:");
+            this.m_script.getAssignment().getTrueAssignments().forEach(a -> System.out.println(a.toString()));
+            System.out.println("<--True Assignments\n");
+            // we have to transform the Iterable<String> from assignments into a list because we need to lookup whether for an occuring probassign the corresponding condition is within the list
+            List<String> trueAssignments = new LinkedList<>();
+            this.m_script.getAssignment().getTrueAssignments().forEach(a -> trueAssignments.add(a));
+            for (String a : this.m_script.getAssignment().getTrueAssignments()) {
+                if (a.contains("p_")){//is a probabilistic assignment
+                    System.out.println(a.substring(0,a.indexOf("p_")));
+                    System.out.println(a.substring(a.indexOf("p_")));
+                    if(trueAssignments.contains(a.substring(0,a.indexOf("p_")))){
+                        probs[Integer.parseInt(a.substring(a.indexOf("p_")+2))] = probs[Integer.parseInt(a.substring(a.indexOf("p_")+2))] + 1;
+                    }
+                }
+            }
+            this.m_script.pop(1);
+            this.m_alreadyDeclaredDash.clear();
+        }
+        LinkedList<Integer> ret = new LinkedList<>();
+        for (int i = 0; i < probs.length; i++){
+            ret.add(new Integer(probs[i]));
+        }
+        return ret;
+    }
+
+    private void addState(SimulatorHistoryState state, boolean nextState, Script s){
+        String sfx = "";
+        if (nextState)
+            sfx="_dash";
+
+        for(Map.Entry<Declaration, BigDecimal> valuation : state.getNumericStateValues().entrySet()){
+            String fqn = SamlAstHelper.getFQN(valuation.getKey()) + sfx;
+//            if(!this.m_alreadyDeclaredDash.contains(fqn)) {
+//                s.declareFun(fqn, new Sort[0], s.sort("Int"));
+//                this.m_alreadyDeclaredDash.add(fqn);
+//            }
+            s.assertTerm(s.term("=", s.term(fqn), s.numeral(valuation.getValue().toBigInteger())));
+        }
     }
 
     private void init(SamlSystem system, Script s){
-        for (Update u: EcoreUtil2.getAllContentsOfType(system.getAst(), Update.class)){
-            s.assertTerm(addToScript(u, s));
+        List<Term> tmpUpd = new LinkedList<>();
+        for (Component c : EcoreUtil2.getAllContentsOfType(system.getAst(), Component.class)){
+            for (Update u : EcoreUtil2.getAllContentsOfType(c, Update.class)) {
+                tmpUpd.add(addToScript(u, s));
+            }
+            s.assertTerm(s.term("or", tmpUpd.toArray(new Term[tmpUpd.size()])));
+            tmpUpd.clear();
         }
         this.m_alreadyInit = true;
     }
 
 
     private Term addToScript(Update src, Script s) {
-        return s.term("and", addToScript(src.getCondition(), s), addToScript(src.getAssignments(), s));
+        Annotation a = new Annotation(":named", "c_" + this.m_trID++);
+        Term condition = addToScript(src.getCondition(), s);
+        condition = s.annotate(condition, a);
+        return s.term("and", condition, addToScript(src.getAssignments(), s));
     }
 
 
@@ -68,8 +140,8 @@ public class SMTInterpolConnector {
         if (src instanceof NondeterministicAssignment) {
             return addToScript((NondeterministicAssignment) src, s);
         }
-        if (src instanceof ProbabilisticAssignment) {
-            return addToScript((ProbabilisticAssignment) src, s);
+        if (src instanceof ProbabilisticAssignments) {
+            return addToScript((ProbabilisticAssignments) src, s);
         }
         if (src instanceof NextStateAssignments) {
             return addToScript((NextStateAssignments) src, s);
@@ -114,9 +186,13 @@ public class SMTInterpolConnector {
         }
 
         Term nextAss = addToScript(src.getNextStateAssignments(), s);
+        Annotation a;
         if(src.getProbability() != null){   // probability available
-            nextAss = s.annotate(nextAss, new Annotation("p_" + m_probID.get(src).toString(), m_probID.get(src).intValue()));
+            a = new Annotation(":named", "c_" + this.m_trID + "p_" + m_probID.get(src).toString());
+        }else{
+            a = new Annotation(":named", "c_" + this.m_trID + "p_" + Integer.toString(m_dummyProbID++));
         }
+        nextAss = s.annotate(nextAss, a);
         return nextAss;
     }
 
@@ -157,7 +233,10 @@ public class SMTInterpolConnector {
     private Term addToScript(NewState src, Script s) {
         m_requiredStateVars.add(src.getRef());
         String fqn = SamlAstHelper.getFQN(src.getRef()) + "_dash";
-        s.declareFun(fqn, new Sort[0],s.sort("Int"));
+        if(!this.m_alreadyDeclared.contains(fqn)) {
+            s.declareFun(fqn, new Sort[0], s.sort("Int"));
+            this.m_alreadyDeclared.add(fqn);
+        }
         return s.term(fqn);
     }
 
@@ -450,7 +529,12 @@ public class SMTInterpolConnector {
         if(tmpNode instanceof Declaration) {
             m_requiredStateVars.add((Declaration) tmpNode);
         }
-        s.declareFun(SamlAstHelper.getFQN(src.getElement().getRef()), new Sort[0], sort);
+        String fqn = SamlAstHelper.getFQN(src.getElement().getRef());
+        if(!this.m_alreadyDeclared.contains(fqn)) {
+            s.declareFun(fqn, new Sort[0], sort);
+            this.m_alreadyDeclared.add(fqn);
+        }
+
         return s.term(SamlAstHelper.getFQN(src.getElement().getRef()));
     }
 

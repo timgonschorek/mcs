@@ -35,7 +35,7 @@ public class SamlFileHelper {
      *
      * @param system
      */
-    public static void  prepareSamlSystem(SamlSystem system) {
+    public static SamlSystem prepareSamlSystem(SamlSystem system) {
         FailureTranslator trans = new FailureTranslator(system);
         StringBuffer transformedSystem = new StringBuffer("");
         if (trans.isNecessary(null)) {
@@ -49,7 +49,9 @@ public class SamlFileHelper {
                 e.printStackTrace();
             }
             System.out.println(transformedSystem);
+            return stack.getLastSamlSystem();
         }
+        return system;
     }
 
 

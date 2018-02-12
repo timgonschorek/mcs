@@ -2,11 +2,13 @@ package de.ovgu.cse.montecarlosimulator;
 
 import de.ovgu.cse.montecarlosimulator.heuristics.Heuristics;
 import de.ovgu.cse.montecarlosimulator.heuristics.path.ISamplePathGenerator;
+import de.ovgu.cse.montecarlosimulator.heuristics.path.SatDccaGenerator;
 import de.ovgu.cse.montecarlosimulator.heuristics.path.SimpleModelCheck;
 import de.ovgu.cse.montecarlosimulator.optimizer.ImportanceSamplingTransitionOptimizer;
 import de.ovgu.cse.montecarlosimulator.sampling.BigDecimalUtil;
 import de.ovgu.cse.montecarlosimulator.sampling.Path;
 import de.ovgu.cse.montecarlosimulator.sampling.Sampler;
+import de.ovgu.cse.montecarlosimulator.utils.SMTInterpolConnector;
 import de.ovgu.cse.montecarlosimulator.utils.SamlFileHelper;
 import de.ovgu.cse.vecs.saml.SamlSystem;
 import de.ovgu.cse.vecs.saml.exceptions.SamlException;
@@ -15,6 +17,7 @@ import de.ovgu.cse.vecs.saml.exceptions.simulator.IncompleteDecisionException;
 import de.ovgu.cse.vecs.saml.exceptions.simulator.InvalidCallbackException;
 import de.ovgu.cse.vecs.saml.exceptions.simulator.SimulatorException;
 import de.ovgu.cse.vecs.saml.external.jniAdaptor.JniAdaptor;
+import de.ovgu.cse.vecs.saml.external.modelchecking.smv.nusmv.structure.NuSMVCounterExample;
 import de.ovgu.cse.vecs.saml.helper.ValueParseHelper;
 import de.ovgu.cse.vecs.saml.saml.*;
 import de.ovgu.cse.vecs.saml.saml.impl.ProbabilisticAssignmentImpl;
@@ -44,12 +47,16 @@ import java.util.*;
 import static java.math.RoundingMode.FLOOR;
 
 
+/**
+ *
+ */
 public class MCS {
     private SamlSystem activeSamlSystem;
     MCS(){
     }
 
-    public void sampleModel(String filePath){
+    public void sampleModel(String filePath, StringBuilder debug){
+
         try {
             activeSamlSystem = SamlFileHelper.getSamlSystemFromFile(filePath);
         } catch (IOException e) {
@@ -59,41 +66,51 @@ public class MCS {
             e.printStackTrace();
         }
 
-        int arraySize = 0;//EcoreUtil2.getAllContentsOfType(activeSamlSystem.getAst(), ProbabilisticAssignmentImpl.class).size();
+        SamlSystem transformed = SamlFileHelper.prepareSamlSystem(activeSamlSystem);
 
-        List<ProbabilisticAssignment> tmpProbAss = EcoreUtil2.getAllContentsOfType(activeSamlSystem.getAst(), ProbabilisticAssignment.class);
-        for(ProbabilisticAssignment tmpProb : tmpProbAss){
-            if(!tmpProb.isIgnored()){// && !ValueParseHelper.getProbabilityValue(tmpProb).equals(new BigDecimal(1))){
-                arraySize++;
+        //count the number of probabilistic transitions that are really part of the model but not a wraper for parenthesis
+        int arraySize = 0;//EcoreUtil2.getAllContentsOfType(activeSamlSystem.getAst(), ProbabilisticAssignmentImpl.class).size();
+        int trIdx = 1; // we have to start with one since this is required by the ISTO
+
+        List<ProbabilisticAssignments> tmpProbAsS = EcoreUtil2.getAllContentsOfType(transformed.getAst(), ProbabilisticAssignments.class);
+        List<ProbabilisticAssignment> realProbs = new ArrayList<>();
+        List<Integer> correlations = new ArrayList<>();
+        List<BigDecimal> probabilities = new ArrayList<>();
+        for(ProbabilisticAssignments tmpProbA : tmpProbAsS){
+            if(!tmpProbA.isIgnored()){// && !ValueParseHelper.getProbabilityValue(tmpProb).equals(new BigDecimal(1))){
+                for (ProbabilisticAssignment tmpProb : tmpProbA.getProbabilisticAssignment()) {
+                    if(!tmpProb.isIgnored()) {
+                        realProbs.add(tmpProb);
+                        correlations.add(trIdx);
+                        probabilities.add(ValueParseHelper.getProbabilityValue(tmpProb));
+                        arraySize++;
+                    }
+                }
+                trIdx++;
             }
         }
+        //TODO: debug über Ausgabedatei für die einzelnen Pfade!!!
+        //unfortunately we have to have an array of the correct size
+        ProbabilisticAssignment[] probID = realProbs.toArray(new ProbabilisticAssignment[arraySize]);
+        BigDecimal[] probs = probabilities.toArray(new BigDecimal[arraySize]);
+        int[] probCorrespondingAssId = new int[arraySize];correlations.toArray(new Integer[arraySize]);
 
-        System.out.println("Prob Count: " + arraySize);
-        BigDecimal[] probs = new BigDecimal[arraySize];
-        int[] probCorrespondingAssId = new int[arraySize];
         int[] probChangable = new int[arraySize];
-        ProbabilisticAssignment[] probID = new ProbabilisticAssignment[arraySize];
-        String modelAsJSon = JniAdaptor.getModelAsJsonStringFromSamlSystem(activeSamlSystem, probs, probCorrespondingAssId, probChangable, probID);
-//        System.out.println(modelAsJSon);
-//
-//        System.out.println("probs");
-//        for(int i=0; i < arraySize; i++)
-//            System.out.println(probs[i].toEngineeringString());
-//
-//        System.out.println("probCorrespondingAssId");
-//        for(int i=0; i < arraySize; i++)
-//            System.out.println(probCorrespondingAssId[i]);
-//
-//        System.out.println("probChangable");
-//        for(int i=0; i < arraySize; i++) {
-//            System.out.println(probChangable[i]);
-//            probChangable[i]=1;
-//        }
 
-        BigDecimal[] p = {new BigDecimal(0.5), new BigDecimal(0.5), new BigDecimal(0.1), new BigDecimal(0.9), new BigDecimal(1)}; // vector with all probabilities from the
+        for (int i=0; i < arraySize; i++){
+            probCorrespondingAssId[i] = correlations.get(i).intValue();
+            probChangable[i] = 1;   // we cann change all probabilities
+        }
+
+
+        ISamplePathGenerator generator = new SatDccaGenerator();
+        List<List<Integer>> pt = generator.getSamplePaths(filePath, activeSamlSystem, probID, debug);
+//        List<List<Integer>> pt = new ArrayList<>();
+
+        //BigDecimal[] p = {new BigDecimal(0.5), new BigDecimal(0.5), new BigDecimal(0.1), new BigDecimal(0.9), new BigDecimal(1)}; // vector with all probabilities from the
         // original model
 //
-        int[] pv = {1,1}; // all those indices with probabilities from the
+//        int[] pv = {1,1}; // all those indices with probabilities from the
 
 //        int[] pl = {1,1,1,1,0};
 //
@@ -109,66 +126,10 @@ public class MCS {
         // output vectors p, pm, pl, pv and ps
 
         ISTO.setP(probs); // vector with all probabilities from the original model
-        ISTO.setPv(pv);//probCorrespondingAssId);
+        ISTO.setPv(probCorrespondingAssId);
         ISTO.setPl(probChangable);
         ISTO.setPm(pm);
-        List<List<Integer>> pt = new ArrayList<List<Integer>>();
-        ArrayList<Integer> pt1 = new ArrayList<Integer>();
 
-        pt1.add(0); //models the path to be optimized !take care!!! of the number. The value is the idx of the
-        pt1.add(0);
-        pt1.add(0);
-        pt1.add(0);
-        pt1.add(0);
-        pt1.add(0);
-        pt1.add(0);
-        pt1.add(0);
-        pt1.add(0);
-
-        ArrayList<Integer> pt2 = new ArrayList<Integer>();
-
-        pt2.add(0); //models the path to be optimized !take care!!! of the number. The value is the idx of the
-        pt2.add(0);
-        pt2.add(0);
-        pt2.add(0);
-        pt2.add(0);
-        pt2.add(0);
-        pt2.add(1);
-        pt2.add(0);
-        pt2.add(0);
-
-        ArrayList<Integer> pt3 = new ArrayList<Integer>();
-
-        pt3.add(0); //models the path to be optimized !take care!!! of the number. The value is the idx of the
-        pt3.add(0);
-        pt3.add(1);
-        pt3.add(0);
-        pt3.add(0);
-        pt3.add(0);
-        pt3.add(0);
-        pt3.add(0);
-        pt3.add(0);
-
-        ArrayList<Integer> pt4 = new ArrayList<Integer>();
-
-        pt4.add(0); //models the path to be optimized !take care!!! of the number. The value is the idx of the
-        pt4.add(0);
-        pt4.add(0);
-        pt4.add(0);
-        pt4.add(0);
-        pt4.add(0);
-        pt4.add(1);
-        pt4.add(0);
-        pt4.add(0);
-
-        ArrayList<Integer> pt5 = new ArrayList<Integer>();
-
-
-        pt.add(pt1);
-        pt.add(pt2);
-        pt.add(pt3);
-        pt.add(pt4);
-        pt.add(pt5);
 
         ISTO.setPt(pt);
         ISTO.setMaxiter(20);
@@ -190,9 +151,9 @@ public class MCS {
         System.out.println("probToID");
         for(int i=0; i < arraySize; i++)
             System.out.println(probID[i].toString());
-        int paths = 1000;
+        int paths = 100000;
         //generate new probabilistic distribution
-        Sampler sampler = new Sampler(activeSamlSystem);
+        Sampler sampler = new Sampler(transformed);
         ArrayList<Path> sampledPaths = sampler.generateSamplePathS(21, paths);
 
         BigDecimal probL = new BigDecimal(0);

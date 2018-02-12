@@ -48,6 +48,10 @@ public class SpecificationEvaluator {
 
     private void setSpec(Spec spec){
         ISamlNode tmpSpec = spec.getContent();
+        if(tmpSpec instanceof Next){
+            tmpSpec = ((Next)tmpSpec).getFormula();
+        }
+
         if (tmpSpec instanceof BoundedFinally) {
             m_script.assertTerm(addToScript(((BoundedFinallyImpl)tmpSpec).getFormula(), m_script));
             return;
@@ -63,6 +67,11 @@ public class SpecificationEvaluator {
         }
         if( tmpSpec instanceof Globally) {
             m_script.assertTerm(m_script.term("not", addToScript(((GloballyImpl)tmpSpec).getFormula(), m_script)));
+            return;
+        }
+
+        if( tmpSpec instanceof Hazard){
+            m_script.assertTerm(addToScript(((Hazard)tmpSpec).getContent(), m_script));
             return;
         }
 

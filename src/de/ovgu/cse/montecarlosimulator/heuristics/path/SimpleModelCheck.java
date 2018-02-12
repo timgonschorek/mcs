@@ -5,8 +5,10 @@ import de.ovgu.cse.vecs.saml.exceptions.SamlException;
 import de.ovgu.cse.vecs.saml.helper.modification.ModificationStack2;
 import de.ovgu.cse.vecs.saml.helper.modification.Modifier;
 import de.ovgu.cse.vecs.saml.modification.translation.saml.FailureTranslator;
+import de.ovgu.cse.vecs.saml.saml.ProbabilisticAssignment;
 
 import java.io.IOException;
+import java.util.List;
 
 public class SimpleModelCheck implements ISamplePathGenerator{
 
@@ -14,8 +16,9 @@ public class SimpleModelCheck implements ISamplePathGenerator{
 
     }
 
-    @Override
-    public void getSamplePaths(String fileName) {
 
+    @Override
+    public List<List<Integer>> getSamplePaths(String fileName, SamlSystem activeSamlSystem, ProbabilisticAssignment[] probID, StringBuilder debug) {
+        return null;
     }
 }

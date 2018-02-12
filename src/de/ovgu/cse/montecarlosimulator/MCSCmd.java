@@ -5,6 +5,7 @@ public class MCSCmd {
         System.out.println("This is the new MonteCarlo Simulator Version 0.0.1");
         MCS mcs = new MCS();
 //        mcs.sampleModel("C:\\Users\\Tim\\runtime-EclipseApplication\\optiSMTTest\\optiSMTTest.saml");
-        mcs.sampleModel("C:\\Users\\Tim Gonschorek\\Desktop\\optiSMTTest.saml");
+        StringBuilder debug = new StringBuilder();
+        mcs.sampleModel("C:\\Users\\Tim Gonschorek\\Documents\\repos\\saml_models\\saml_nuclear-power-supply\\dsn2018\\powerSupply_bare2017.saml", debug);
     }
 }
