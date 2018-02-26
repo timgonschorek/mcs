@@ -2,6 +2,7 @@ package de.ovgu.cse.montecarlosimulator;
 
 import de.ovgu.cse.montecarlosimulator.heuristics.Heuristics;
 import de.ovgu.cse.montecarlosimulator.heuristics.path.ISamplePathGenerator;
+import de.ovgu.cse.montecarlosimulator.heuristics.path.LoadPaths;
 import de.ovgu.cse.montecarlosimulator.heuristics.path.SatDccaGenerator;
 import de.ovgu.cse.montecarlosimulator.heuristics.path.SimpleModelCheck;
 import de.ovgu.cse.montecarlosimulator.optimizer.ImportanceSamplingTransitionOptimizer;
@@ -18,6 +19,7 @@ import de.ovgu.cse.vecs.saml.exceptions.simulator.InvalidCallbackException;
 import de.ovgu.cse.vecs.saml.exceptions.simulator.SimulatorException;
 import de.ovgu.cse.vecs.saml.external.jniAdaptor.JniAdaptor;
 import de.ovgu.cse.vecs.saml.external.modelchecking.smv.nusmv.structure.NuSMVCounterExample;
+import de.ovgu.cse.vecs.saml.helper.SamlAstHelper;
 import de.ovgu.cse.vecs.saml.helper.ValueParseHelper;
 import de.ovgu.cse.vecs.saml.saml.*;
 import de.ovgu.cse.vecs.saml.saml.impl.ProbabilisticAssignmentImpl;
@@ -51,13 +53,21 @@ import static java.math.RoundingMode.FLOOR;
  *
  */
 public class MCS {
+    public enum PathGenOption{
+        MODELCHECK,
+        SATDCCA,
+        LOADPATHS
+    }
     private SamlSystem activeSamlSystem;
     MCS(){
     }
 
-    public void sampleModel(String filePath, StringBuilder debug){
-        int param_pathLength = 30;
-        int param_noSamples = 100000;
+    public void sampleModel(String filePath, StringBuilder debug, PathGenOption pathOption){
+        int param_pathLength = 60;
+        int param_noSamples = 10000;
+
+
+
         try {
             activeSamlSystem = SamlFileHelper.getSamlSystemFromFile(filePath);
         } catch (IOException e) {
@@ -69,6 +79,19 @@ public class MCS {
 
         SamlSystem transformed = SamlFileHelper.prepareSamlSystem(activeSamlSystem);
 
+        ISamplePathGenerator generator = new SatDccaGenerator();
+        switch(pathOption){
+            case MODELCHECK:
+                generator = new SimpleModelCheck(transformed);
+                break;
+            case SATDCCA:
+                generator = new SatDccaGenerator();
+                break;
+            case LOADPATHS:
+                generator = new LoadPaths(filePath);
+                break;
+        }
+
         //count the number of probabilistic transitions that are really part of the model but not a wraper for parenthesis
         int arraySize = 0;//EcoreUtil2.getAllContentsOfType(activeSamlSystem.getAst(), ProbabilisticAssignmentImpl.class).size();
         int trIdx = 1; // we have to start with one since this is required by the ISTO
@@ -77,14 +100,23 @@ public class MCS {
         List<ProbabilisticAssignment> realProbs = new ArrayList<>();
         List<Integer> correlations = new ArrayList<>();
         List<BigDecimal> probabilities = new ArrayList<>();
+        int k  =0;
         for(ProbabilisticAssignments tmpProbA : tmpProbAsS){
             if(!tmpProbA.isIgnored()){// && !ValueParseHelper.getProbabilityValue(tmpProb).equals(new BigDecimal(1))){
                 for (ProbabilisticAssignment tmpProb : tmpProbA.getProbabilisticAssignment()) {
                     if(!tmpProb.isIgnored()) {
                         realProbs.add(tmpProb);
+                        StringBuffer tmp = new StringBuffer();
+                        try {
+                            SamlAstHelper.serializeSamlAst(tmpProb, tmp);
+                        } catch (IOException e) {
+                            e.printStackTrace();
+                        }
+                        System.out.println("p_" + k + ": " + tmp);
                         correlations.add(trIdx);
                         probabilities.add(ValueParseHelper.getProbabilityValue(tmpProb));
                         arraySize++;
+                        k++;
                     }
                 }
                 trIdx++;
@@ -93,6 +125,9 @@ public class MCS {
         //TODO: debug über Ausgabedatei für die einzelnen Pfade!!!
         //unfortunately we have to have an array of the correct size
         ProbabilisticAssignment[] probID = realProbs.toArray(new ProbabilisticAssignment[arraySize]);
+
+        System.out.println("<- ProbIDs");
+
         BigDecimal[] probs = probabilities.toArray(new BigDecimal[arraySize]);
         int[] probCorrespondingAssId = new int[arraySize];correlations.toArray(new Integer[arraySize]);
 
@@ -104,9 +139,14 @@ public class MCS {
         }
 
 
-        ISamplePathGenerator generator = new SatDccaGenerator();
-        List<List<Integer>> pt = generator.getSamplePaths(activeSamlSystem, probID, debug);
-//        List<List<Integer>> pt = new ArrayList<>();
+        List<List<Integer>> pt = null;
+        pt = generator.getSamplePaths(activeSamlSystem, transformed, probID, debug, true);
+        for (List<Integer> p : pt) {
+            p.stream().forEach(s -> System.out.print(s));
+            System.out.println("\n");
+        }
+        //        List<List<Integer>> pt = new ArrayList<>();
+
 
         //BigDecimal[] p = {new BigDecimal(0.5), new BigDecimal(0.5), new BigDecimal(0.1), new BigDecimal(0.9), new BigDecimal(1)}; // vector with all probabilities from the
         // original model
@@ -149,10 +189,10 @@ public class MCS {
         }
         System.out.println(test);
 
-        System.out.println("probToID");
-        for(int i=0; i < arraySize; i++)
-            System.out.println(probID[i].toString());
-        //generate new probabilistic distribution
+//        System.out.println("probToID");
+//        for(int i=0; i < arraySize; i++)
+//            System.out.println(probID[i].toString());
+//        //generate new probabilistic distribution
         Sampler sampler = new Sampler(transformed);
         ArrayList<Path> sampledPaths = sampler.generateSamplePathS(param_pathLength, param_noSamples);
 

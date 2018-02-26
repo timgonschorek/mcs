@@ -41,7 +41,7 @@ public class Sampler {
     }
 
     public void generateSamplePath(int pathLength){
-        Path samplPath = new Path();
+        Path samplPath = new Path(this.m_evaluator);
 
         try {
             m_samlSimulator = new InterpretedSimulator(new SamlSystem(m_samlSystem));
@@ -51,19 +51,23 @@ public class Sampler {
             e.printStackTrace();
         }
 
-        for (int i=0; i <= pathLength; i++) { //leq since we normally have an additional starting state due to the init component
-            Decision decision = m_samlSimulator.getDecisionStrategy().makeDecision(m_samlSimulator.getActiveUpdates());
+        int i=0;
+        Decision decision;
+        do{//leq since we normally have an additional starting state due to the init component
+            decision = m_samlSimulator.getDecisionStrategy().makeDecision(m_samlSimulator.getActiveUpdates());
             try {
                 m_samlSimulator.next(decision);
             } catch (IncompleteDecisionException e) {
                 e.printStackTrace();
             }
+            i++;
             //TODO: prüfen was passiert, wenn wir die Decission anpassen
-            samplPath.addStep(m_samlSimulator.getCurrentState(), decision);
-        }
-        System.out.println(m_samlSimulator.getHistory().getCurrentState() + "\n");
-        samplPath.closePath(getEvaluator());
-        m_sampledPaths.add(samplPath);
+        }while(i <= pathLength && samplPath.addStep(m_samlSimulator.getCurrentState(), decision));
+
+//        System.out.println(m_samlSimulator.getHistory().getCurrentState() + "\n");
+        if(samplPath.isHazardPath())
+            m_sampledPaths.add(samplPath);
+
         m_samlSimulator = null;
     }
 }

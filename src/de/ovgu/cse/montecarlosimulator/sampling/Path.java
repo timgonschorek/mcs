@@ -25,11 +25,13 @@ public class Path {
     private BigDecimal m_ratio;
     private Boolean m_pathClosed = false;
     private Boolean m_isHazardPath = false;
+    private SpecificationEvaluator m_evaluator;
 
-    public Path(){
-        m_pathSteps = new ArrayList<PathStep>();
-        m_originalPathProb = new BigDecimal(1);
-        m_samplingPathProb = new BigDecimal(1);
+    public Path(SpecificationEvaluator evaluator){
+        this.m_pathSteps = new ArrayList<PathStep>();
+        this.m_originalPathProb = new BigDecimal(1);
+        this.m_samplingPathProb = new BigDecimal(1);
+        this.m_evaluator = evaluator;
     }
 
 
@@ -45,12 +47,22 @@ public class Path {
 
     public BigDecimal getRatioOfProbs(){  return getPathProb().divide(m_samplingPathProb, RoundingMode.FLOOR); }
 
+    public SpecificationEvaluator getEvaluator(){return this.m_evaluator;}
 
-    public void addStep(SimulatorHistoryState state, Decision decision){
-        PathStep curStep = new PathStep(state, decision);
-        m_originalPathProb = m_originalPathProb.multiply(curStep.getOriginalProbability());
-        m_samplingPathProb = m_samplingPathProb.multiply(curStep.getSamplingProbability());
-        m_pathSteps.add(curStep);
+    public boolean isHazardPath(){return this.m_isHazardPath;}
+
+    public boolean addStep(SimulatorHistoryState state, Decision decision){
+        if(!m_evaluator.checkState(state)) {
+            PathStep curStep = new PathStep(state, decision);
+            this.m_originalPathProb = this.m_originalPathProb.multiply(curStep.getOriginalProbability());
+            this.m_samplingPathProb = this.m_samplingPathProb.multiply(curStep.getSamplingProbability());
+            this.m_pathSteps.add(curStep);
+            return true;
+        }else{
+            this.m_pathClosed = true;
+            this.m_isHazardPath = true;
+            return false;
+        }
     }
 
 
@@ -58,20 +70,22 @@ public class Path {
      * This method is used to close the path, i.e., no more steps are added and the calculation of probabilities etc. can
      * be started.
      */
-    public void closePath(SpecificationEvaluator evaluator){
+    @Deprecated
+    public boolean closePath(SpecificationEvaluator evaluator){
 
-        m_pathClosed = true;
+        this.m_pathClosed = true;
         int step = evaluatePath(evaluator);
         if(step < m_pathSteps.size()-1){
-            m_originalPathProb = new BigDecimal(1);
-            m_samplingPathProb = new BigDecimal(1);
+            this.m_originalPathProb = new BigDecimal(1);
+            this.m_samplingPathProb = new BigDecimal(1);
             for (int i = 0; i <= step; i++){
-                m_originalPathProb = m_originalPathProb.multiply(m_pathSteps.get(i).getOriginalProbability());
-                m_samplingPathProb = m_samplingPathProb.multiply(m_pathSteps.get(i).getSamplingProbability());
+                this.m_originalPathProb = this.m_originalPathProb.multiply(this.m_pathSteps.get(i).getOriginalProbability());
+                this.m_samplingPathProb = this.m_samplingPathProb.multiply(this.m_pathSteps.get(i).getSamplingProbability());
             }
         }
 
         m_ratio = m_originalPathProb.divide(m_samplingPathProb, RoundingMode.FLOOR);
+        return this.m_isHazardPath;
     }
 
     public BigDecimal getPathProb() {
@@ -86,6 +100,7 @@ public class Path {
      * TODO: extend to more complec PCTL formulas ==> Has to be done within SpecificationEvaluator
      * @param evaluator smt script for verifying Spec and Path
      */
+    @Deprecated
     private int evaluatePath(SpecificationEvaluator evaluator){
         int idx = 0;
         for (; idx < m_pathSteps.size(); idx++){

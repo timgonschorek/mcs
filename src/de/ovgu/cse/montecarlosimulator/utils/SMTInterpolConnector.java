@@ -33,6 +33,8 @@ public class SMTInterpolConnector {
 
         m_script.setOption(":interactive-mode", true);
         m_script.setOption(":produce-assignments", true);
+        m_script.setOption(":verbosity", 0);
+
         m_probID = new HashMap<>();
         m_alreadyDeclared = new LinkedList<>();
         m_alreadyDeclaredDash = new LinkedList<>();
@@ -50,66 +52,95 @@ public class SMTInterpolConnector {
     public List<Integer> retrieveProbAssignments(NuSMVCounterExample ce) {
         int[] probs = new int[m_probID.size()];
         SimulatorHistoryState state = ce.getHistory().getCurrentState();
+        int k = 0;
         while (state.getPreviousState() != null) {
+            System.out.println("*************************************");
+            System.out.println("Step " + k++);
             this.m_script.push(1);
 
             addState(state, true, this.m_script);
             state = state.getPreviousState();
             addState(state, false, this.m_script);
             this.m_script.checkSat();
-//            this.m_script.getAssignment().getTrueAssignments().forEach(e -> System.out.println(e));
-//            System.out.println(this.m_script.getAssignment().getTrueAssignments().iterator().next());
-//            System.out.println(this.m_script.getAssignment().getFalseAssignments().iterator().next());
-            System.out.println(this.m_script.getAssignment().getNumFalseAssignments());
-            System.out.println(this.m_script.getAssignment().getNumTrueAssignments());
+
+//            System.out.println(this.m_script.getAssignment().getNumFalseAssignments());
+//            System.out.println(this.m_script.getAssignment().getNumTrueAssignments());
 //            System.out.println(this.m_script.getAssignment().getFalseAssignments());
             System.out.println("True Assignments:");
-            this.m_script.getAssignment().getTrueAssignments().forEach(a -> System.out.println(a.toString()));
+            this.m_script.getAssignment().getTrueAssignments().forEach(a -> System.out.print(a.toString() + " , "));
             System.out.println("<--True Assignments\n");
             // we have to transform the Iterable<String> from assignments into a list because we need to lookup whether for an occuring probassign the corresponding condition is within the list
             List<String> trueAssignments = new LinkedList<>();
             this.m_script.getAssignment().getTrueAssignments().forEach(a -> trueAssignments.add(a));
+
+            System.out.println("Valid Prob Ass:");
             for (String a : this.m_script.getAssignment().getTrueAssignments()) {
                 if (a.contains("p_")){//is a probabilistic assignment
-                    System.out.println(a.substring(0,a.indexOf("p_")));
-                    System.out.println(a.substring(a.indexOf("p_")));
+//                    System.out.println(a.substring(0,a.indexOf("p_")));
+//                    System.out.println(a.substring(a.indexOf("p_")));
                     if(trueAssignments.contains(a.substring(0,a.indexOf("p_")))){
+                        System.out.print(a + ", ");
                         probs[Integer.parseInt(a.substring(a.indexOf("p_")+2))] = probs[Integer.parseInt(a.substring(a.indexOf("p_")+2))] + 1;
                     }
                 }
             }
+            System.out.println("\n");
             this.m_script.pop(1);
             this.m_alreadyDeclaredDash.clear();
         }
+
+        System.out.println("ProbArray: ");
         LinkedList<Integer> ret = new LinkedList<>();
         for (int i = 0; i < probs.length; i++){
             ret.add(new Integer(probs[i]));
+            System.out.print(probs[i] + " , ");
         }
+        System.out.println();
         return ret;
     }
 
-    private void addState(SimulatorHistoryState state, boolean nextState, Script s){
+    private void  addState(SimulatorHistoryState state, boolean nextState, Script s){
         String sfx = "";
-        if (nextState)
-            sfx="_dash";
-
+        if (nextState) {
+            sfx = "_dash";
+            System.out.println("Next State: ");
+        }else{
+            System.out.println("current state: ");
+        }
+        StringBuffer varName = new StringBuffer();
+        StringBuffer val = new StringBuffer();
+        StringBuffer out = new StringBuffer();
         for(Map.Entry<Declaration, BigDecimal> valuation : state.getNumericStateValues().entrySet()){
             String fqn = SamlAstHelper.getFQN(valuation.getKey()) + sfx;
+
+            if (fqn.contains("fmObs")) {
+                continue;
+            }
 //            if(!this.m_alreadyDeclaredDash.contains(fqn)) {
 //                s.declareFun(fqn, new Sort[0], s.sort("Int"));
 //                this.m_alreadyDeclaredDash.add(fqn);
 //            }
             s.assertTerm(s.term("=", s.term(fqn), s.numeral(valuation.getValue().toBigInteger())));
+            varName.append(fqn).append("\t").append(", ");
+            val.append(valuation.getValue().toBigInteger()).append("\t").append(", ");
         }
+        out.append(varName).append("\n");
+        out.append(val).append("\n");
+        System.out.println(out);
+
     }
 
     private void init(SamlSystem system, Script s){
         List<Term> tmpUpd = new LinkedList<>();
-        for (Component c : EcoreUtil2.getAllContentsOfType(system.getAst(), Component.class)){
+        for (Component c : EcoreUtil2.getAllContentsOfType(system.getAst(), Component.class)) {
             for (Update u : EcoreUtil2.getAllContentsOfType(c, Update.class)) {
                 tmpUpd.add(addToScript(u, s));
             }
-            s.assertTerm(s.term("or", tmpUpd.toArray(new Term[tmpUpd.size()])));
+            if (tmpUpd.size() <= 1){
+                s.assertTerm(tmpUpd.get(0));
+            }else{
+                s.assertTerm(s.term("or", tmpUpd.toArray(new Term[tmpUpd.size()])));
+            }
             tmpUpd.clear();
         }
         this.m_alreadyInit = true;
@@ -120,7 +151,8 @@ public class SMTInterpolConnector {
         Annotation a = new Annotation(":named", "c_" + this.m_trID++);
         Term condition = addToScript(src.getCondition(), s);
         condition = s.annotate(condition, a);
-        return s.term("and", condition, addToScript(src.getAssignments(), s));
+        Term ass = addToScript(src.getAssignments(), s);
+        return s.term("and", condition, ass);
     }
 
 
@@ -225,7 +257,8 @@ public class SMTInterpolConnector {
             }
             return addToScript(tmp, s);
         }
-
+        Term test = addToScript(src.getValue(), s);
+        Term newS = addToScript(src.getNewState(), s);
         return s.term("=", addToScript(src.getNewState(), s), addToScript(src.getValue(), s));
     }
 
@@ -510,7 +543,7 @@ public class SMTInterpolConnector {
         Sort sort = s.sort("Int");
         ISamlNode tmpNode = src.getElement().getRef();
         if(tmpNode instanceof Constant) {
-            if (((Constant)tmpNode).getDataType() instanceof BoolDataType){
+            if (((Constant)tmpNode).getDataType() instanceof BoolDataType || ((Constant)tmpNode).getDataType()==null){
                 sort = s.sort("Bool");
             }
             if (((Constant)tmpNode).getDataType() instanceof DoubleDataType){
@@ -519,10 +552,10 @@ public class SMTInterpolConnector {
         }
 
         if(tmpNode instanceof Formula) {
-            if (((Constant)tmpNode).getDataType() instanceof BoolDataType){
+            if (((Formula)tmpNode).getDataType() instanceof BoolDataType || ((Formula)tmpNode).getDataType()==null){
                 sort = s.sort("Bool");
             }
-            if (((Constant)tmpNode).getDataType() instanceof DoubleDataType){
+            if (((Formula)tmpNode).getDataType() instanceof DoubleDataType){
                 sort = s.sort("Real");
             }
         }

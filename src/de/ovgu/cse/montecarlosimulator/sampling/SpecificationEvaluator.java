@@ -19,6 +19,8 @@ public class SpecificationEvaluator {
         m_spec = spec;
         m_script = new SMTInterpol();
         m_script.setOption(":interactive-mode", true);
+        m_script.setOption(":verbosity", 0);
+        m_script.setOption(":print-success", false);
 
         m_script.setLogic(Logics.QF_UFLIRA);
         m_requiredStateVars = new LinkedList<Declaration>();
@@ -80,15 +82,16 @@ public class SpecificationEvaluator {
 
     }
 
+    /**
+     *
+     * @param state
+     * @return  true if the specification is fulfilled, fals otherwise
+     */
     public boolean checkState(SimulatorHistoryState state){
         m_script.push(1);
-//        for (Map.Entry<Declaration,BigDecimal>it : state.getNumericStateValues().entrySet() ){
         for(Declaration decl : m_requiredStateVars){
-//            System.out.println(SamlAstHelper.getFQN(decl));
-//            System.out.println(state.getNumericStateValues().get(decl));
             m_script.assertTerm(m_script.term("=", m_script.term(SamlAstHelper.getFQN(decl)), m_script.decimal(state.getNumericStateValues().get(decl))));
         }
-//        System.out.println(m_script.getAssertions());
         try {
             switch (m_script.checkSat()) {
                 case UNSAT:
