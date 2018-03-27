@@ -78,8 +78,6 @@ public class SpecificationEvaluator {
         }
 
         throw new UnsupportedOperationException();
-
-
     }
 
     /**
@@ -117,7 +115,6 @@ public class SpecificationEvaluator {
 /*
  * PARSE EXPRESSIONS
  */
-
     public Term addToScript(Expression src, Script s) {
 
         if( src instanceof BoolLiteral ){
@@ -266,135 +263,132 @@ public class SpecificationEvaluator {
 
 
 
-    public Term addToScript(And src, Script s) {
+    private Term addToScript(And src, Script s) {
         return s.term("and", addToScript(src.getLeft(), s), addToScript(src.getRight(), s));
     }
 
 
-    public Term addToScript(Not src, Script s) {
+    private Term addToScript(Not src, Script s) {
         return s.term("not", addToScript(src.getExpr(), s));
     }
 
 
-    public Term addToScript(AllGlobally src, Script script) {
+    private Term addToScript(AllGlobally src, Script script) {
         throw new UnsupportedOperationException();
     }
 
-    public Term addToScript(ExistsGlobally src, Script script) {
-        throw new UnsupportedOperationException();
-    }
-
-
-
-    public Term addToScript(AllFinally src, Script script) {
+    private Term addToScript(ExistsGlobally src, Script script) {
         throw new UnsupportedOperationException();
     }
 
 
-
-    public Term addToScript(ExistsFinally src, Script script) {
-        throw new UnsupportedOperationException();
-    }
-
-
-    public Term addToScript(AllNext src, Script script) {
+    private Term addToScript(AllFinally src, Script script) {
         throw new UnsupportedOperationException();
     }
 
 
 
-    public Term addToScript(ExistsNext src, Script script) {
+    private Term addToScript(ExistsFinally src, Script script) {
         throw new UnsupportedOperationException();
     }
 
 
-    public Term addToScript(AllUntil src, Script script) {
+    private Term addToScript(AllNext src, Script script) {
         throw new UnsupportedOperationException();
     }
 
 
-    public Term addToScript(ExistsUntil src, Script script) {
+
+    private Term addToScript(ExistsNext src, Script script) {
         throw new UnsupportedOperationException();
     }
 
 
-    public Term addToScript(BoundedUntil src, Script script) {
+    private Term addToScript(AllUntil src, Script script) {
         throw new UnsupportedOperationException();
     }
 
 
-    public Term addToScript(PathUntil src, Script script) {
+    private Term addToScript(ExistsUntil src, Script script) {
         throw new UnsupportedOperationException();
     }
 
 
-    public Term addToScript(BoundedFinally src, Script script) {
+    private Term addToScript(BoundedUntil src, Script script) {
         throw new UnsupportedOperationException();
     }
 
 
-    public Term addToScript(Finally src, Script script) {
+    private Term addToScript(PathUntil src, Script script) {
         throw new UnsupportedOperationException();
     }
 
 
-    public Term addToScript(BoundedGlobally src, Script script) {
+    private Term addToScript(BoundedFinally src, Script script) { throw new UnsupportedOperationException(); }
+
+
+    private Term addToScript(Finally src, Script script) {
         throw new UnsupportedOperationException();
     }
 
 
-    public Term addToScript(Globally src, Script script) {
+    private Term addToScript(BoundedGlobally src, Script script) {
         throw new UnsupportedOperationException();
     }
 
 
-    public Term addToScript(Next src, Script script) {
+    private Term addToScript(Globally src, Script script) {
         throw new UnsupportedOperationException();
     }
 
-    public Term addToScript(Comparison src, Script s) {
+
+    private Term addToScript(Next src, Script script) {
+        throw new UnsupportedOperationException();
+    }
+
+    private Term addToScript(Comparison src, Script s) {
         return s.term(src.getRelation().getLiteral(), addToScript(src.getLeft(), s), addToScript(src.getRight(), s));
     }
 
 
-    public Term addToScript(MinMaxMin src, Script s) {
+    private Term addToScript(MinMaxMin src, Script s) {
         throw new UnsupportedOperationException();
     }
 
 
-    public Term addToScript(MinMaxMax src, Script s) {
+    private Term addToScript(MinMaxMax src, Script s) {
         throw new UnsupportedOperationException();
     }
 
 
-    public Term addToScript(Plus src, Script s) {
+    private Term addToScript(Plus src, Script s) {
         return s.term("+", addToScript(src.getLeft(), s), addToScript(src.getRight(), s));
     }
 
 
-    public Term addToScript(Minus src, Script s) {
+    private Term addToScript(Minus src, Script s) {
         return s.term("-", addToScript(src.getLeft(), s), addToScript(src.getRight(), s));
     }
 
 
 
-    public Term addToScript(Multi src, Script s) {
+    private Term addToScript(Multi src, Script s) {
         return s.term("*", addToScript(src.getLeft(), s), addToScript(src.getRight(), s));
     }
 
 
-    public Term addToScript(Div src, Script s) {
+    private Term addToScript(Div src, Script s) {
         System.err.println("Division in Specification discovered! Please check functionality!!!");
         return s.term("/", addToScript(src.getLeft(), s), addToScript(src.getRight(), s));
     }
 
 
-    public Term addToScript(UnaryMinus src, Script s) {
+    private Term addToScript(UnaryMinus src, Script s) {
         return s.term("-", addToScript(src.getExpr(), s));
     }
 
 
-    public Term addToScript(VariableQualifier src, Script s){
+    private Term addToScript(VariableQualifier src, Script s){
         Sort sort = s.sort("Int");
         ISamlNode tmpNode = src.getElement().getRef();
         if(tmpNode instanceof Constant) {
@@ -423,12 +417,12 @@ public class SpecificationEvaluator {
     }
 
 
-    public Term addToScript(NumberLiteral src, Script s) {
+    private Term addToScript(NumberLiteral src, Script s) {
         return s.decimal(src.getNumericValue());
     }
 
 
-    public Term addToScript(BoolLiteral src, Script s) {
+    private Term addToScript(BoolLiteral src, Script s) {
         if(src.getBooleanValue()) {
             return s.term("true");
         }else {

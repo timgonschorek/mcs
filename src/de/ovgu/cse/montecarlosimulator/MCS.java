@@ -101,6 +101,8 @@ public class MCS {
         List<Integer> correlations = new ArrayList<>();
         List<BigDecimal> probabilities = new ArrayList<>();
         int k  =0;
+
+//retreieve information on probabilistic assignments from the system model
         for(ProbabilisticAssignments tmpProbA : tmpProbAsS){
             if(!tmpProbA.isIgnored()){// && !ValueParseHelper.getProbabilityValue(tmpProb).equals(new BigDecimal(1))){
                 for (ProbabilisticAssignment tmpProb : tmpProbA.getProbabilisticAssignment()) {
@@ -138,7 +140,6 @@ public class MCS {
             probChangable[i] = 1;   // we cann change all probabilities
         }
 
-
         List<List<Integer>> pt = null;
         pt = generator.getSamplePaths(activeSamlSystem, transformed, probID, debug, true);
         for (List<Integer> p : pt) {
@@ -158,72 +159,73 @@ public class MCS {
         double[] pm = new double[arraySize];
         //TODO: beim Erstellen des Modells nur Ass zählen, die später mit optimiert werden sollen
         for(int i = 0; i < arraySize; i++) {
-            pm[i] = 0.0000000000001; // airbag
+            pm[i] = 0.000001; // airbag
             // pm[i] = 0.00000001; // elbtunnel
         }
-        ImportanceSamplingTransitionOptimizer ISTO = new ImportanceSamplingTransitionOptimizer();
-        // #############################
-        ISTO.Init(arraySize); // general dimension for the input and
-        // output vectors p, pm, pl, pv and ps
-
-        ISTO.setP(probs); // vector with all probabilities from the original model
-        ISTO.setPv(probCorrespondingAssId);
-        ISTO.setPl(probChangable);
-        ISTO.setPm(pm);
-
-
-        ISTO.setPt(pt);
-        ISTO.setMaxiter(20);
-        ISTO.setepsF(1e-200);
-        ISTO.checkinput();
-        System.out.println("Start");
-        ISTO.ExcuteCalculation();
-
-        BigDecimal[] ps = ISTO.getPs();
-
-        String test = "";
-
-        for (int i = 0; i < ps.length; ++i) {
-            test += ps[i].doubleValue() + ";";
-            probID[i].setModifiedProbability(ps[i]);
-        }
-        System.out.println(test);
-
-//        System.out.println("probToID");
-//        for(int i=0; i < arraySize; i++)
-//            System.out.println(probID[i].toString());
-//        //generate new probabilistic distribution
-        Sampler sampler = new Sampler(transformed);
-        ArrayList<Path> sampledPaths = sampler.generateSamplePathS(param_pathLength, param_noSamples);
-
-        BigDecimal probL = new BigDecimal(0);
-        BigDecimal samplingprobSum = new BigDecimal(0);
-        BigDecimal probRatio = new BigDecimal(0);
-        SummaryStatistics stats = new SummaryStatistics();
-
-        for (Path pa : sampledPaths){
-//            System.out.println("PathProb: " + pa.getPathProb());
-            probL = probL.add(pa.getPathProb());
-            samplingprobSum = samplingprobSum.add(pa.getSamplingPathProb());
-            probRatio = probRatio.add(pa.getRatioOfProbs());
-        }
-        probRatio = probRatio.divide(new BigDecimal(param_noSamples));
-        BigDecimal variance = new BigDecimal(0);
-
-        for (Path pa : sampledPaths){
-            variance = variance.subtract(probRatio).pow(2);
-        }
-
-        System.out.println("ProbSum: " + probL.toEngineeringString());
-        System.out.println("Sampling Probsum: " + samplingprobSum.toEngineeringString());
-        System.out.println("Ratio Probsum: " + probRatio.toEngineeringString());
-        System.out.println("Prob: " + probL.divide(samplingprobSum, FLOOR).toEngineeringString());
-        System.out.println("Variance: " + variance.toEngineeringString());
-        NormalDistribution nd = new NormalDistribution();
-        BigDecimal sd = BigDecimalUtil.bigSqrt(variance);
-
-        BigDecimal dInterval = sd.divide(new BigDecimal(Math.sqrt((double)param_noSamples)),FLOOR).multiply(new BigDecimal(nd.inverseCumulativeProbability(0.975)));
-        System.out.println("[ " + probRatio.subtract(dInterval).toEngineeringString() + " , " + probRatio.add(dInterval).toEngineeringString() + " ]");
+//        ImportanceSamplingTransitionOptimizer ISTO = new ImportanceSamplingTransitionOptimizer();
+//        // #############################
+//        ISTO.Init(arraySize); // general dimension for the input and
+//        // output vectors p, pm, pl, pv and ps
+//
+//        ISTO.setP(probs); // vector with all probabilities from the original model
+//        ISTO.setPv(probCorrespondingAssId);
+//        ISTO.setPl(probChangable);
+//        ISTO.setPm(pm);
+//
+//
+//        ISTO.setPt(pt);
+//        ISTO.setMaxiter(20);
+//        ISTO.setepsF(1e-200);
+//        ISTO.checkinput();
+//        System.out.println("Start");
+//        ISTO.ExcuteCalculation();
+//
+//        BigDecimal[] ps = ISTO.getPs();
+//
+//        String test = "";
+//
+//        for (int i = 0; i < ps.length; ++i) {
+//            test += ps[i].doubleValue() + ";";
+//            probID[i].setModifiedProbability(ps[i]);
+//        }
+//        System.out.println(test);
+//
+////        System.out.println("probToID");
+////        for(int i=0; i < arraySize; i++)
+////            System.out.println(probID[i].toString());
+////        //generate new probabilistic distribution
+//
+//        Sampler sampler = new Sampler(transformed);
+//        ArrayList<Path> sampledPaths = sampler.generateSamplePathS(param_pathLength, param_noSamples);
+//
+//        BigDecimal probL = new BigDecimal(0);
+//        BigDecimal samplingprobSum = new BigDecimal(0);
+//        BigDecimal probRatio = new BigDecimal(0);
+//        SummaryStatistics stats = new SummaryStatistics();
+//
+//        for (Path pa : sampledPaths){
+////            System.out.println("PathProb: " + pa.getPathProb());
+//            probL = probL.add(pa.getPathProb());
+//            samplingprobSum = samplingprobSum.add(pa.getSamplingPathProb());
+//            probRatio = probRatio.add(pa.getRatioOfProbs());
+//        }
+//        probRatio = probRatio.divide(new BigDecimal(param_noSamples));
+//        BigDecimal variance = new BigDecimal(0);
+//
+//        for (Path pa : sampledPaths){
+//            variance = variance.subtract(probRatio).pow(2);
+//        }
+//
+//        System.out.println("ProbSum: " + probL.toEngineeringString());
+//        System.out.println("Sampling Probsum: " + samplingprobSum.toEngineeringString());
+//        System.out.println("Ratio Probsum: " + probRatio.toEngineeringString());
+//        System.out.println("Prob: " + probL.divide(samplingprobSum, FLOOR).toEngineeringString());
+//        System.out.println("Variance: " + variance.toEngineeringString());
+//        NormalDistribution nd = new NormalDistribution();
+//        BigDecimal sd = BigDecimalUtil.bigSqrt(variance);
+//
+//        BigDecimal dInterval = sd.divide(new BigDecimal(Math.sqrt((double)param_noSamples)),FLOOR).multiply(new BigDecimal(nd.inverseCumulativeProbability(0.975)));
+//        System.out.println("[ " + probRatio.subtract(dInterval).toEngineeringString() + " , " + probRatio.add(dInterval).toEngineeringString() + " ]");
     }
 
 

@@ -23,8 +23,6 @@ import java.util.List;
 
 public class SatDccaGenerator implements ISamplePathGenerator {
 
-
-
     @Override
     public List<List<Integer>> getSamplePaths(SamlSystem activeSamlSystem, SamlSystem transformed, ProbabilisticAssignment[] probID, StringBuilder debug, boolean printPath) {
         SatDcca dccaAnalyzer = new SatDcca();
@@ -33,9 +31,7 @@ public class SatDccaGenerator implements ISamplePathGenerator {
         try {
             //copy saml system since we do not want to have the observer within the sampling model
             hazardPaths = dccaAnalyzer.executeDcca(new SamlSystem(activeSamlSystem), debug);
-        } catch (SamlValidationException e) {
-            e.printStackTrace();
-        } catch (SamlTransformationException e) {
+        } catch (SamlValidationException | SamlTransformationException e) {
             e.printStackTrace();
         }
         System.out.println(debug);
@@ -66,7 +62,6 @@ public class SatDccaGenerator implements ISamplePathGenerator {
         return hazardPathProbs;
     }
 
-    //TODO: warum zur Hölle Pfade??? AHHH
     private List<Integer> generateProbRelatedPaths(NuSMVCounterExample ce, SamlSystem activeSamlSystem, ProbabilisticAssignment[] probID){
         SMTInterpolConnector con = new SMTInterpolConnector(activeSamlSystem, probID);
         return con.retrieveProbAssignments(ce);
