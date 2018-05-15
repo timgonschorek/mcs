@@ -7,8 +7,15 @@
     <groupId>groupId</groupId>
     <artifactId>montecarlosimulator</artifactId>
     <version>1.0-SNAPSHOT</version>
-
+    <properties>
+        <src.dir>src\main\</src.dir>
+        <testsrc.dir>src\test</testsrc.dir>
+        <testresrc.dir>src\test\resources</testresrc.dir>
+    </properties>
     <build>
+        <testSourceDirectory>${testsrc.dir}</testSourceDirectory>
+        <sourceDirectory>${src.dir}</sourceDirectory>
+        <!--testResources>${testresrc.dir}</testResources-->
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
@@ -25,6 +32,36 @@
             <groupId>com.opencsv</groupId>
             <artifactId>opencsv</artifactId>
             <version>4.1</version>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter-api</artifactId>
+            <version>5.1.0</version>
+            <scope>compile</scope>
+        </dependency>
+        <dependency>
+            <groupId>de.ovgu.cse.vecs</groupId>
+            <artifactId>satdcca</artifactId>
+            <version>1.0-SNAPSHOT</version>
+            <scope>compile</scope>
+        </dependency>
+        <dependency>
+            <groupId>de.ovgu.cse.vecs</groupId>
+            <artifactId>satdcca</artifactId>
+            <version>1.0-SNAPSHOT</version>
+            <scope>compile</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter-api</artifactId>
+            <version>5.1.0</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.jetbrains</groupId>
+            <artifactId>annotations</artifactId>
+            <version>RELEASE</version>
+            <scope>compile</scope>
         </dependency>
     </dependencies>
 </project>

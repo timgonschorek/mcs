@@ -3,6 +3,7 @@
   <component name="ProjectModuleManager">
     <modules>
       <module fileurl="file://$PROJECT_DIR$/montecarlosimulator.iml" filepath="$PROJECT_DIR$/montecarlosimulator.iml" />
+      <module fileurl="file://$PROJECT_DIR$/satdcca.iml" filepath="$PROJECT_DIR$/satdcca.iml" />
     </modules>
   </component>
 </project>

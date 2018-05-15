@@ -97,7 +97,7 @@ public class SpecificationEvaluator {
                     m_script.pop(1);
                     return false;
                 case SAT:
-//                    System.out.println("sat");
+                    System.out.println("sat");
                     m_script.pop(1);
                     return true;
                 case UNKNOWN:

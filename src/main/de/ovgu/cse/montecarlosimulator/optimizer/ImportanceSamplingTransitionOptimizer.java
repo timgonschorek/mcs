@@ -73,7 +73,7 @@ public class ImportanceSamplingTransitionOptimizer {
 
     private double epsL = 1e-15; // minimal distance from the middle point in
                                 // minimum-bracketing from 0 or 1
-    private double epsF = 1e-100; // minimal allowed square of the modified
+    private BigDecimal epsF = new BigDecimal( "1e-100"); // minimal allowed square of the modified
                                  // gradient dF
     private double epsG = 1e-15; // minimal length in the golden section search
     private double epsP = 1e-8; // minimal allowed difference from 1.0 from a
@@ -107,7 +107,7 @@ public class ImportanceSamplingTransitionOptimizer {
     // input functions for defining the mathematical problem
     // some formal input error gets checked within them
 
-    public void setepsF(double epsF) {
+    public void setepsF(BigDecimal epsF) {
         this.epsF = epsF;
     }
 
@@ -184,11 +184,11 @@ public class ImportanceSamplingTransitionOptimizer {
         return epsL;
     }
 
-    public void setEpsF(double epsF) {
+    public void setEpsF(BigDecimal epsF) {
         this.epsF = epsF;
     }
 
-    public double getEpsF() {
+    public BigDecimal getEpsF() {
         return epsF;
     }
 
@@ -680,7 +680,7 @@ public class ImportanceSamplingTransitionOptimizer {
 
             this.log += "\ndF*dF = " + h;
 
-            if (h.doubleValue() < this.epsF) {
+            if (h.compareTo(this.epsF) == -1) {
                 this.log += "\n\nStop Iteration because:dF*dF too small!\n";
                 finish = true;
                 break;

@@ -1,5 +1,6 @@
 package de.ovgu.cse.montecarlosimulator.utils;
 
+import com.google.common.collect.Iterables;
 import com.google.gson.JsonObject;
 import de.ovgu.cse.vecs.saml.ISamlNode;
 import de.ovgu.cse.vecs.saml.SamlSystem;
@@ -27,6 +28,7 @@ public class SMTInterpolConnector {
     private int m_trID = 0;
     private int m_dummyProbID = 0;
     private boolean m_alreadyInit = false;
+    private StringBuilder m_smtProg = new StringBuilder();
 
     public SMTInterpolConnector(SamlSystem samlSystem, ProbabilisticAssignment[] probID){
         m_script = new SMTInterpol();
@@ -47,6 +49,7 @@ public class SMTInterpolConnector {
         m_requiredStateVars = new LinkedList<Declaration>();
 
         init(samlSystem, this.m_script);
+        System.out.println("Test");
     }
 
     public List<Integer> retrieveProbAssignments(NuSMVCounterExample ce) {
@@ -54,8 +57,8 @@ public class SMTInterpolConnector {
         SimulatorHistoryState state = ce.getHistory().getCurrentState();
         int k = 0;
         while (state.getPreviousState() != null) {
-            System.out.println("*************************************");
-            System.out.println("Step " + k++);
+//            System.out.println("*************************************");
+//            System.out.println("Step " + k++);
             this.m_script.push(1);
 
             addState(state, true, this.m_script);
@@ -66,25 +69,27 @@ public class SMTInterpolConnector {
 //            System.out.println(this.m_script.getAssignment().getNumFalseAssignments());
 //            System.out.println(this.m_script.getAssignment().getNumTrueAssignments());
 //            System.out.println(this.m_script.getAssignment().getFalseAssignments());
-            System.out.println("True Assignments:");
-            this.m_script.getAssignment().getTrueAssignments().forEach(a -> System.out.print(a.toString() + " , "));
-            System.out.println("<--True Assignments\n");
+//            System.out.println("True Assignments:");
+//            Iterables.filter(this.m_script.getAssignment().getTrueAssignments(), a -> !a.contains("p")).forEach( b -> System.out.print(b.toString() + " , "));
+//            System.out.println();
+//            Iterables.filter(this.m_script.getAssignment().getTrueAssignments(), a -> a.contains("p")).forEach( b -> System.out.print(b.toString() + " , "));
+//            System.out.println("<--True Assignments\n");
             // we have to transform the Iterable<String> from assignments into a list because we need to lookup whether for an occuring probassign the corresponding condition is within the list
             List<String> trueAssignments = new LinkedList<>();
             this.m_script.getAssignment().getTrueAssignments().forEach(a -> trueAssignments.add(a));
 
-            System.out.println("Valid Prob Ass:");
+//            System.out.println("Valid Prob Ass:");
             for (String a : this.m_script.getAssignment().getTrueAssignments()) {
                 if (a.contains("p_")){//is a probabilistic assignment
 //                    System.out.println(a.substring(0,a.indexOf("p_")));
 //                    System.out.println(a.substring(a.indexOf("p_")));
                     if(trueAssignments.contains(a.substring(0,a.indexOf("p_")))){
-                        System.out.print(a + ", ");
+//                        System.out.print(a + ", ");
                         probs[Integer.parseInt(a.substring(a.indexOf("p_")+2))] = probs[Integer.parseInt(a.substring(a.indexOf("p_")+2))] + 1;
                     }
                 }
             }
-            System.out.println("\n");
+//            System.out.println("\n");
             this.m_script.pop(1);
             this.m_alreadyDeclaredDash.clear();
         }
@@ -148,7 +153,7 @@ public class SMTInterpolConnector {
 
 
     private Term addToScript(Update src, Script s) {
-        Annotation a = new Annotation(":named", "c_" + this.m_trID++);
+        Annotation a = new Annotation(":named", "c_" + ++this.m_trID);
         Term condition = addToScript(src.getCondition(), s);
         condition = s.annotate(condition, a);
         Term ass = addToScript(src.getAssignments(), s);
@@ -329,6 +334,7 @@ public class SMTInterpolConnector {
         if( src instanceof BoundedGlobally ){
             return addToScript((BoundedGloballyImpl)src, s);
         }
+
         if( src instanceof Finally ){
             return addToScript((FinallyImpl)src, s);
         }

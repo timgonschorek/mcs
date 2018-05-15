@@ -56,6 +56,7 @@ public class Path {
             PathStep curStep = new PathStep(state, decision);
             this.m_originalPathProb = this.m_originalPathProb.multiply(curStep.getOriginalProbability());
             this.m_samplingPathProb = this.m_samplingPathProb.multiply(curStep.getSamplingProbability());
+            System.out.println(curStep.getState().toString());
             this.m_pathSteps.add(curStep);
             return true;
         }else{

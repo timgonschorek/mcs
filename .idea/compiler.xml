@@ -7,10 +7,13 @@
         <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
         <outputRelativeToContentRoot value="true" />
         <module name="montecarlosimulator" />
+        <module name="satdcca" />
       </profile>
     </annotationProcessing>
     <bytecodeTargetLevel target="1.8">
+      <module name="de.ovgu.cse.vecs.saml" target="7" />
       <module name="montecarlosimulator" target="1.8" />
+      <module name="satdcca" target="1.8" />
     </bytecodeTargetLevel>
   </component>
 </project>
