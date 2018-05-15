@@ -343,10 +343,12 @@ public class ImportanceSamplingTransitionOptimizer {
                                            // paths minus one ( times the
                                            // number of components in the
                                            // VECS-model)
-            	BigDecimal pval = this.p[this.pt.get(i)
-                                         .get(j)];
-            	BigDecimal psval = ps[this.pt.get(i)
-                                      .get(j)];
+//            	BigDecimal pval = this.p[this.pt.get(i)
+//                                         .get(j)];
+                BigDecimal pval = this.p[j].pow(this.pt.get(i).get(j));
+
+
+                BigDecimal psval = ps[j].pow(this.pt.get(i).get(j));
             	h1 = h1.multiply(pval.multiply(pval, PROBABILITY_CONTEXT).divide(psval, PROBABILITY_CONTEXT), PROBABILITY_CONTEXT);
             }
             F = F.add(h1);
@@ -384,16 +386,21 @@ public class ImportanceSamplingTransitionOptimizer {
                                            // paths minus one ( times the
                                            // number of components in the
                                            // VECS-model)
-            	BigDecimal pval = this.p[this.pt.get(i)
-                                         .get(j)];
-            	BigDecimal psval = ps[this.pt.get(i)
-                                      .get(j)];
-            	if (this.pt.get(i)
-                        .get(j) == 59) {
-//            		System.out.println("59pval " + pval);
-//            		System.out.println("59psval " + psval);
-//            		System.out.println("59sval " + pval.multiply(pval, PROBABILITY_CONTEXT).divide(psval, PROBABILITY_CONTEXT));
-            	}
+//            	BigDecimal pval = this.p[this.pt.get(i)
+//                                         .get(j)];
+//            	BigDecimal psval = ps[this.pt.get(i)
+//                                      .get(j)];
+//
+                BigDecimal pval = this.p[j].pow(this.pt.get(i).get(j));
+
+                BigDecimal psval = ps[j].pow(this.pt.get(i).get(j));
+
+//                if (this.pt.get(i)
+//                        .get(j) == 59) {
+////            		System.out.println("59pval " + pval);
+////            		System.out.println("59psval " + psval);
+////            		System.out.println("59sval " + pval.multiply(pval, PROBABILITY_CONTEXT).divide(psval, PROBABILITY_CONTEXT));
+//            	}
             	S[i] = S[i].multiply(pval.multiply(pval, PROBABILITY_CONTEXT).divide(psval, PROBABILITY_CONTEXT), PROBABILITY_CONTEXT);
             }
         }

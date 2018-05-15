@@ -285,7 +285,7 @@ public class NpsStateMachine {
 
     void update__INITICOMP__(){
         if(true) {
-            setVarVal( __INITCOMP____state, 1);
+            setVarVal( __INITCOMP____state, 0);
         }
     }
 
@@ -372,12 +372,12 @@ public class NpsStateMachine {
     }
 
     void update__diesel(){
-	if(get__INITCOMP____state() == 0 && ((!formula__diesel_fail__COMP__diesel_fail__fails) & (formula__dbb1__COMP__fail))) {
+	if(get__INITCOMP____state() == 0 && ((!formula__diesel_fail__COMP__diesel_fail__fails) && (formula__dbb1__COMP__fail))) {
         setVarVal(idx__diesel__st, 1);
         return;
 	}
 
-	if(get__INITCOMP____state() == 0 && ((formula__diesel_fail__COMP__diesel_fail__fails) | ((!formula__dbb1__COMP__fail) & (getdba1__obs() > 0)))) {
+	if(get__INITCOMP____state() == 0 && ((formula__diesel_fail__COMP__diesel_fail__fails) || ((!formula__dbb1__COMP__fail) & (getdba1__obs() > 0)))) {
         setVarVal(idx__diesel__st, 0);
         return;
 	}

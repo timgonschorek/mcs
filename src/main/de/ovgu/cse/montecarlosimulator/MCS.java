@@ -137,7 +137,10 @@ public class MCS {
 //
         for (int i=0; i < arraySize; i++){
             probCorrespondingAssId[i] = correlations.get(i).intValue();
+            //           if(i % 4 < 2)
             probChangable[i] = 1;   // we can change all probabilities
+//            else
+//                probChangable[i] = 0;
         }
 //
         List<List<Integer>> pt = new LinkedList<>();
@@ -233,12 +236,12 @@ public class MCS {
         for (int i = 0; i < 100000; i++){
             NpsStateMachine path = new NpsStateMachine(ps);
             BigDecimal t = path.run(100);
-//            System.out.println(i + ": " + t.toString());
+            System.out.println(i + ": " + t.toString());
             sum = sum.add(t);
         }
 
         System.out.println("Accumulated Prob: " + sum);
-        System.out.println("Relative Prob: " + sum.divide(new BigDecimal(1000)).toString());
+        System.out.println("Relative Prob: " + sum.divide(new BigDecimal(100000)).toString());
 //        System.out.println("probToID");
 //        for(int i=0; i < arraySize; i++)
 //            System.out.println(probID[i].toString());
