@@ -224,7 +224,7 @@ public class NpsStateMachine {
     boolean formula__dbb1__COMP__power = getTr1__Tr1() == 1 || getTr2__Tr2() == 1;
     boolean formula__dbb1__COMP__fail  = getdbb1__obs() == 3;
     boolean formula__diesel__COMP__on = getdiesel__st() == 1;
-    boolean formula__dba1__COMP__power = ((formula__dbb1__COMP__power & getcb1_CB1() == 1) || (formula__diesel__COMP__on && (getcb2__CB2() == 1)));
+    boolean formula__dba1__COMP__power = ((formula__dbb1__COMP__power && getcb1_CB1() == 1) || (formula__diesel__COMP__on && (getcb2__CB2() == 1)));
     boolean formula__tr1_fail__COMP__tr1_fail__fails = gettr1_fail__fail__state() == 1;
     boolean formula__tr2_fail__COMP__tr2_fail__fails = gettr2_fail__fail__state() == 1;
     boolean formula__cb1_fail__COMP__cb1_fail__fails = getcb1_fail__fail__state() == 1;
@@ -325,12 +325,12 @@ public class NpsStateMachine {
     }
 
     void update__dbb1(){
-        if(get__INITCOMP____state() == 0 && (formula__dba1__COMP__power | (formula__dbb1__COMP__power))) {
+        if(get__INITCOMP____state() == 0 && (formula__dba1__COMP__power || (formula__dbb1__COMP__power))) {
             setVarVal(idx__dbb1__obs, 0);
             return;
         }
 
-        if(get__INITCOMP____state() == 0 && (((!formula__dbb1__COMP__power) & (!formula__dba1__COMP__power)) & (!(getdbb1__obs() == 3)))){
+        if(get__INITCOMP____state() == 0 && (((!formula__dbb1__COMP__power) && (!formula__dba1__COMP__power)) && (!(getdbb1__obs() == 3)))){
             setVarVal(idx__dbb1__obs, getdbb1__obs() + 1);
             return;
         }
@@ -340,12 +340,12 @@ public class NpsStateMachine {
     }
 
     void update__cb1() {
-        if (get__INITCOMP____state() == 0 && (((!formula__cb1_fail__COMP__cb1_fail__fails) & (formula__dbb1__COMP__power)) & ((getcb1_CB1() == 1) | (getcb2__CB2() == 0)))){
+        if (get__INITCOMP____state() == 0 && (((!formula__cb1_fail__COMP__cb1_fail__fails) && (formula__dbb1__COMP__power)) && ((getcb1_CB1() == 1) || (getcb2__CB2() == 0)))){
             setVarVal(idx__cb1_CB1, 1);
 //            (get__INITCOMP____state() == 0) & ((((dbb1__COMP__power) & (!(cb2.CB2 = 0))) | ((!dbb1__COMP__power) & (!dbb1__COMP__fail))) | (cb1_fail__COMP__cb1_fail__fails)) -> CB1' = CB1;
             return;
         }
-        if (get__INITCOMP____state() == 0 && (((!formula__cb1_fail__COMP__cb1_fail__fails) & (!formula__dbb1__COMP__power)) & (formula__dbb1__COMP__fail))){
+        if (get__INITCOMP____state() == 0 && (((!formula__cb1_fail__COMP__cb1_fail__fails) && (!formula__dbb1__COMP__power)) && (formula__dbb1__COMP__fail))){
             setVarVal(idx__cb1_CB1, 0);
             return;
         }
@@ -357,11 +357,11 @@ public class NpsStateMachine {
 
 
     void update__cb2(){
-	    if(get__INITCOMP____state() == 0 && (((!formula__cb2_fail__COMP__cb2_fail__fails) & (getcb1_CB1() == 0)) & (formula__diesel__COMP__on))) {
+	    if(get__INITCOMP____state() == 0 && (((!formula__cb2_fail__COMP__cb2_fail__fails) && (getcb1_CB1() == 0)) && (formula__diesel__COMP__on))) {
             setVarVal(idx__cb2__CB2, 1);
             return;
 	    }
-	    if(get__INITCOMP____state() == 0 && (((!formula__cb2_fail__COMP__cb2_fail__fails) & (getcb1_CB1() > 0)) | (!formula__diesel__COMP__on))) {
+	    if(get__INITCOMP____state() == 0 && (((!formula__cb2_fail__COMP__cb2_fail__fails)&& (getcb1_CB1() > 0)) || (!formula__diesel__COMP__on))) {
             setVarVal(idx__cb2__CB2, 0);
             return;
         }
@@ -377,7 +377,7 @@ public class NpsStateMachine {
         return;
 	}
 
-	if(get__INITCOMP____state() == 0 && ((formula__diesel_fail__COMP__diesel_fail__fails) || ((!formula__dbb1__COMP__fail) & (getdba1__obs() > 0)))) {
+	if(get__INITCOMP____state() == 0 && ((formula__diesel_fail__COMP__diesel_fail__fails) || ((!formula__dbb1__COMP__fail) && (getdba1__obs() > 0)))) {
         setVarVal(idx__diesel__st, 0);
         return;
 	}
@@ -439,7 +439,7 @@ public class NpsStateMachine {
 
 
     void update__tr2_fail(){
-        if(gettr2_fail__fail__state() == 0 || (gettr2_fail__fail__state() == -1) & (getTr1__Tr1() > 0)){
+        if(gettr2_fail__fail__state() == 0 || (gettr2_fail__fail__state() == -1) && (getTr1__Tr1() > 0)){
             BigDecimal turn =  new BigDecimal(dice.nextDouble());
             if ( turn.compareTo(sampled_p_Tr2_fail__pt5) == -1){
                 setVarVal(idx__tr2_fail__fail__state, 1);
@@ -501,7 +501,7 @@ public class NpsStateMachine {
     }
 
     void update__cb2_fail(){
- 	    if (getcb2_fail__fail__state() == 0 | getcb2_fail__fail__state() == -1){
+ 	    if (getcb2_fail__fail__state() == 0 || getcb2_fail__fail__state() == -1){
             BigDecimal turn =  new BigDecimal(dice.nextDouble());
             if ( turn.compareTo(sampled_p_cb2_fail__pt13) == -1){
                 setVarVal(idx__cb2_fail__fail__state, 1);

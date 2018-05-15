@@ -232,17 +232,22 @@ public class MCS {
         System.out.println(test);
 
         BigDecimal sum = new BigDecimal(0);
-
+        int hits = 0;
         for (int i = 0; i < 100000; i++){
             NpsStateMachine path = new NpsStateMachine(ps);
-            BigDecimal t = path.run(100);
-            System.out.println(i + ": " + t.toString());
+            BigDecimal t = path.run(7);
+   //         System.out.println(i + ": " + t.toString());
+            if (t.compareTo(new BigDecimal(0)) > 0){
+                hits ++;
+            }
+
             sum = sum.add(t);
         }
 
         System.out.println("Accumulated Prob: " + sum);
         System.out.println("Relative Prob: " + sum.divide(new BigDecimal(100000)).toString());
-//        System.out.println("probToID");
+        System.out.println("Hits: " + hits);
+        //        System.out.println("probToID");
 //        for(int i=0; i < arraySize; i++)
 //            System.out.println(probID[i].toString());
 //        //generate new probabilistic distribution
