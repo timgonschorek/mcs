@@ -111,11 +111,11 @@ public class NpsStateMachine {
     private  int getdiesel_fail__fail__state(){ return m_stateVal[idx__diesel_fail__fail__state][m_stateValPtr]; }
 
 //    final double dt = 1/3600;
-    final BigDecimal dt = new BigDecimal(0.000277777);
+    final BigDecimal dt = new BigDecimal(1);//0.000277777);
 
 // Transitions Tr1_fail
 
-    final BigDecimal p_tr1_f = new BigDecimal(0.000005);
+    final BigDecimal p_tr1_f = new BigDecimal(0.5);//000005);
 
     final BigDecimal p_Tr1_fail__pt1 = p_tr1_f.multiply(dt);
     BigDecimal sampled_p_Tr1_fail__pt1 = new BigDecimal(0);
@@ -161,7 +161,7 @@ public class NpsStateMachine {
     BigDecimal L_p_Tr2_fail__pt8 ;
 
 // Transitions CB1_failure
-    final BigDecimal p_cb_f = new BigDecimal(0.000001);
+    final BigDecimal p_cb_f = new BigDecimal(0.1);//000001);
 
     final BigDecimal p_cb1_fail__pt9 = p_cb_f.multiply(dt);
     BigDecimal sampled_p_cb1_fail__pt9 = new BigDecimal(0);
@@ -201,7 +201,7 @@ public class NpsStateMachine {
     BigDecimal L_p_cb2_fail__pt16 ;
 
 // Transitions Diesel_failure
-    final BigDecimal p_d_f = new BigDecimal(0.0005);
+    final BigDecimal p_d_f = new BigDecimal(0.5);//0005);
     final BigDecimal p_d_fail__pt17 = p_d_f.multiply(dt);
     BigDecimal sampled_p_d_fail__pt17 = new BigDecimal(0);
     BigDecimal L_p_d_fail__pt17 ;
@@ -267,6 +267,16 @@ public class NpsStateMachine {
     }
 
     void update(){
+        formula__dbb1__COMP__power = getTr1__Tr1() == 1 || getTr2__Tr2() == 1;
+        formula__dbb1__COMP__fail  = getdbb1__obs() == 3;
+        formula__diesel__COMP__on = getdiesel__st() == 1;
+        formula__dba1__COMP__power = ((formula__dbb1__COMP__power && getcb1_CB1() == 1) || (formula__diesel__COMP__on && (getcb2__CB2() == 1)));
+        formula__tr1_fail__COMP__tr1_fail__fails = gettr1_fail__fail__state() == 1;
+        formula__tr2_fail__COMP__tr2_fail__fails = gettr2_fail__fail__state() == 1;
+        formula__cb1_fail__COMP__cb1_fail__fails = getcb1_fail__fail__state() == 1;
+        formula__cb2_fail__COMP__cb2_fail__fails = getcb2_fail__fail__state() == 1;
+        formula__diesel_fail__COMP__diesel_fail__fails = getdiesel_fail__fail__state() == 1;
+
         update__INITICOMP__();
         update__tr1();
         update__tr1_fail();
