@@ -1,6 +1,7 @@
 package de.ovgu.cse.montecarlosimulator.sampling.NpsSampler;
 
 import java.math.BigDecimal;
+import java.math.MathContext;
 import java.math.RoundingMode;
 import java.util.Random;
 import java.util.stream.DoubleStream;
@@ -31,34 +32,34 @@ public class NpsStateMachine {
         this.sampled_p_d_fail__pt19 = pt[18];
         this.sampled_p_d_fail__pt20 = pt[19];
 
-        this.L_p_Tr1_fail__pt1 = p_Tr1_fail__pt1.divide(sampled_p_Tr1_fail__pt1,15, RoundingMode.HALF_UP);
-        this.L_p_Tr1_fail__pt2 = p_Tr1_fail__pt2.divide(sampled_p_Tr1_fail__pt2, 15, RoundingMode.HALF_UP);
-        this.L_p_Tr1_fail__pt3 = p_Tr1_fail__pt3.divide(sampled_p_Tr1_fail__pt3, 15, RoundingMode.HALF_UP);
-        this.L_p_Tr1_fail__pt4 = p_Tr1_fail__pt4.divide(sampled_p_Tr1_fail__pt4, 15, RoundingMode.HALF_UP);
-        this.L_p_Tr2_fail__pt5 = p_Tr2_fail__pt5.divide(sampled_p_Tr2_fail__pt5, 15, RoundingMode.HALF_UP);
-        this.L_p_Tr2_fail__pt6 = p_Tr2_fail__pt6.divide(sampled_p_Tr2_fail__pt6, 15, RoundingMode.HALF_UP);
-        this.L_p_Tr2_fail__pt7 = p_Tr2_fail__pt7.divide(sampled_p_Tr2_fail__pt7, 15, RoundingMode.HALF_UP);
-        this.L_p_Tr2_fail__pt8 = p_Tr2_fail__pt8.divide(sampled_p_Tr2_fail__pt8, 15, RoundingMode.HALF_UP);
-        this.L_p_cb1_fail__pt9 = p_cb1_fail__pt9.divide(sampled_p_cb1_fail__pt9, 15, RoundingMode.HALF_UP);
-        this.L_p_cb1_fail__pt10 = p_cb1_fail__pt10.divide(sampled_p_cb1_fail__pt10, 15, RoundingMode.HALF_UP);
-        this.L_p_cb1_fail__pt11 = p_cb1_fail__pt11.divide(sampled_p_cb1_fail__pt11, 15, RoundingMode.HALF_UP);
-        this.L_p_cb1_fail__pt12 = p_cb1_fail__pt12.divide(sampled_p_cb1_fail__pt12, 15, RoundingMode.HALF_UP);
-        this.L_p_cb2_fail__pt13 = p_cb2_fail__pt13.divide(sampled_p_cb2_fail__pt13, 15, RoundingMode.HALF_UP);
-        this.L_p_cb2_fail__pt14 = p_cb2_fail__pt14.divide(sampled_p_cb2_fail__pt14, 15, RoundingMode.HALF_UP);
+        this.L_p_Tr1_fail__pt1 = p_Tr1_fail__pt1.divide(sampled_p_Tr1_fail__pt1, MathContext.DECIMAL128);
+        this.L_p_Tr1_fail__pt2 = p_Tr1_fail__pt2.divide(sampled_p_Tr1_fail__pt2, MathContext.DECIMAL128);
+        this.L_p_Tr1_fail__pt3 = p_Tr1_fail__pt3.divide(sampled_p_Tr1_fail__pt3, MathContext.DECIMAL128);
+        this.L_p_Tr1_fail__pt4 = p_Tr1_fail__pt4.divide(sampled_p_Tr1_fail__pt4, MathContext.DECIMAL128);
+        this.L_p_Tr2_fail__pt5 = p_Tr2_fail__pt5.divide(sampled_p_Tr2_fail__pt5, MathContext.DECIMAL128);
+        this.L_p_Tr2_fail__pt6 = p_Tr2_fail__pt6.divide(sampled_p_Tr2_fail__pt6, MathContext.DECIMAL128);
+        this.L_p_Tr2_fail__pt7 = p_Tr2_fail__pt7.divide(sampled_p_Tr2_fail__pt7, MathContext.DECIMAL128);
+        this.L_p_Tr2_fail__pt8 = p_Tr2_fail__pt8.divide(sampled_p_Tr2_fail__pt8, MathContext.DECIMAL128);
+        this.L_p_cb1_fail__pt9 = p_cb1_fail__pt9.divide(sampled_p_cb1_fail__pt9, MathContext.DECIMAL128);
+        this.L_p_cb1_fail__pt10 = p_cb1_fail__pt10.divide(sampled_p_cb1_fail__pt10, MathContext.DECIMAL128);
+        this.L_p_cb1_fail__pt11 = p_cb1_fail__pt11.divide(sampled_p_cb1_fail__pt11, MathContext.DECIMAL128);
+        this.L_p_cb1_fail__pt12 = p_cb1_fail__pt12.divide(sampled_p_cb1_fail__pt12, MathContext.DECIMAL128);
+        this.L_p_cb2_fail__pt13 = p_cb2_fail__pt13.divide(sampled_p_cb2_fail__pt13, MathContext.DECIMAL128);
+        this.L_p_cb2_fail__pt14 = p_cb2_fail__pt14.divide(sampled_p_cb2_fail__pt14, MathContext.DECIMAL128);
 
-        this.L_p_cb2_fail__pt15 = p_cb2_fail__pt15.divide(sampled_p_cb2_fail__pt15, 15, RoundingMode.HALF_UP);
+        this.L_p_cb2_fail__pt15 = p_cb2_fail__pt15.divide(sampled_p_cb2_fail__pt15, MathContext.DECIMAL128);
 
-        this.L_p_cb2_fail__pt16 = p_cb2_fail__pt16.divide(sampled_p_cb2_fail__pt16, 15, RoundingMode.HALF_UP);
+        this.L_p_cb2_fail__pt16 = p_cb2_fail__pt16.divide(sampled_p_cb2_fail__pt16, MathContext.DECIMAL128);
 
 // Transitions Diesel_failure
 
-        this.L_p_d_fail__pt17 = p_d_fail__pt17.divide(sampled_p_d_fail__pt17, 15, RoundingMode.HALF_UP);
+        this.L_p_d_fail__pt17 = p_d_fail__pt17.divide(sampled_p_d_fail__pt17,MathContext.DECIMAL128);
 
-        this.L_p_d_fail__pt18 = p_d_fail__pt18.divide(sampled_p_d_fail__pt18, 15, RoundingMode.HALF_UP);
+        this.L_p_d_fail__pt18 = p_d_fail__pt18.divide(sampled_p_d_fail__pt18, MathContext.DECIMAL128);
 
-        this.L_p_d_fail__pt19 = p_d_fail__pt19.divide(sampled_p_d_fail__pt19, 15, RoundingMode.HALF_UP);
+        this.L_p_d_fail__pt19 = p_d_fail__pt19.divide(sampled_p_d_fail__pt19, MathContext.DECIMAL128);
 
-        this.L_p_d_fail__pt20 = p_d_fail__pt20.divide(sampled_p_d_fail__pt20, 15, RoundingMode.HALF_UP);
+        this.L_p_d_fail__pt20 = p_d_fail__pt20.divide(sampled_p_d_fail__pt20, MathContext.DECIMAL128);
 
         setVarValInit(__INITCOMP____state, 1);
         setVarValInit(idx__tr1__Tr1, 1);
@@ -77,7 +78,7 @@ public class NpsStateMachine {
     private BigDecimal path_prob_ratio = new BigDecimal(1);
     private double m_haz = 0;
     private void addProbRation(BigDecimal prob){
-        path_prob_ratio = prob.multiply(path_prob_ratio);
+        path_prob_ratio = prob.multiply(path_prob_ratio, MathContext.DECIMAL128);
     }
 
     // VARIABLE Pointers
@@ -115,7 +116,7 @@ public class NpsStateMachine {
 
 // Transitions Tr1_fail
 
-    final BigDecimal p_tr1_f = new BigDecimal(0.5);//000005);
+    final BigDecimal p_tr1_f = new BigDecimal(0.00005);
 
     final BigDecimal p_Tr1_fail__pt1 = p_tr1_f.multiply(dt);
     BigDecimal sampled_p_Tr1_fail__pt1 = new BigDecimal(0);
@@ -161,7 +162,7 @@ public class NpsStateMachine {
     BigDecimal L_p_Tr2_fail__pt8 ;
 
 // Transitions CB1_failure
-    final BigDecimal p_cb_f = new BigDecimal(0.1);//000001);
+    final BigDecimal p_cb_f = new BigDecimal(0.00001);
 
     final BigDecimal p_cb1_fail__pt9 = p_cb_f.multiply(dt);
     BigDecimal sampled_p_cb1_fail__pt9 = new BigDecimal(0);
@@ -201,7 +202,7 @@ public class NpsStateMachine {
     BigDecimal L_p_cb2_fail__pt16 ;
 
 // Transitions Diesel_failure
-    final BigDecimal p_d_f = new BigDecimal(0.5);//0005);
+    final BigDecimal p_d_f = new BigDecimal(0.005);
     final BigDecimal p_d_fail__pt17 = p_d_f.multiply(dt);
     BigDecimal sampled_p_d_fail__pt17 = new BigDecimal(0);
     BigDecimal L_p_d_fail__pt17 ;

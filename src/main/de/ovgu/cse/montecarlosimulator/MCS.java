@@ -44,6 +44,8 @@ import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.math.BigDecimal;
+import java.math.BigInteger;
+import java.math.MathContext;
 import java.math.RoundingMode;
 import java.util.*;
 
@@ -199,7 +201,7 @@ public class MCS {
         double[] pm = new double[arraySize];
         //TODO: beim Erstellen des Modells nur Ass zählen, die später mit optimiert werden sollen
         for(int i = 0; i < arraySize; i++) {
-            pm[i] = 0.0000000000001; // airbag
+            pm[i] = 0.001; // airbag
             // pm[i] = 0.00000001; // elbtunnel
         }
         ImportanceSamplingTransitionOptimizer ISTO = new ImportanceSamplingTransitionOptimizer();
@@ -231,22 +233,39 @@ public class MCS {
         }
         System.out.println(test);
 
-        BigDecimal sum = new BigDecimal(0);
-        int hits = 0;
-        for (int i = 0; i < 100000; i++){
-            NpsStateMachine path = new NpsStateMachine(ps);
-            BigDecimal t = path.run(100);
-   //         System.out.println(i + ": " + t.toString());
-            if (t.compareTo(new BigDecimal(0)) > 0){
-                hits ++;
+        for(int c = 1; c <= 10; c++) {
+            System.out.println("RUN: " + c + " *********************");
+            BigDecimal sum = new BigDecimal(0);
+            List<BigDecimal> props = new LinkedList<>();
+            BigDecimal var = new BigDecimal(0);
+            int hits = 0;
+            for (int i = 0; i < 100000; i++) {
+                NpsStateMachine path = new NpsStateMachine(ps);
+                BigDecimal t = path.run(100);
+
+                if(i % 10000 == 0)
+                    System.out.println(i + ": " + sum.setScale(32, RoundingMode.HALF_EVEN).toString());
+
+                if (t.compareTo(new BigDecimal(0)) > 0) {
+                    hits++;
+                }
+
+                sum = sum.add(t);
+                props.add(t);
             }
 
-            sum = sum.add(t);
+            System.out.println("Accumulated Prob: " + sum.setScale(20,RoundingMode.HALF_UP).toString());
+            BigDecimal relProp = sum.divide(new BigDecimal(100000)).setScale(32,RoundingMode.HALF_EVEN);
+            System.out.println("Relative Prob: " + relProp.toString());
+            System.out.println("Hits: " + hits);
+            Iterator <BigDecimal>it = props.iterator();
+            while( it.hasNext()){
+                var = var.add((it.next().subtract(relProp)).pow(2));
+            }
+            System.out.println("Varianz Sum: " + var.toString());
+            System.out.println("Varianz: " + var.divide(new BigDecimal(99999), MathContext.DECIMAL128).toString());
         }
 
-        System.out.println("Accumulated Prob: " + sum.setScale(20,RoundingMode.HALF_UP).toString());
-        System.out.println("Relative Prob: " + sum.divide(new BigDecimal(100000)).setScale(20,RoundingMode.HALF_UP).toString());
-        System.out.println("Hits: " + hits);
         //        System.out.println("probToID");
 //        for(int i=0; i < arraySize; i++)
 //            System.out.println(probID[i].toString());

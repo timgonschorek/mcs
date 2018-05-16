@@ -332,13 +332,18 @@ public class ImportanceSamplingTransitionOptimizer {
 
     // help functions for the calculation
 
+    /**
+     * calculate the function value for the optimization goal. In this context, this is p_origin / p_sampled
+     * @param ps    vector containing current transitioin probabilities
+     * @return  return the function value corresponding to the passed probability vector
+     */
     public BigDecimal FUNC(BigDecimal[] ps) { // public only for testfunction
-        BigDecimal F, h1, h2;
+        BigDecimal F, pathRatioL, h2;
         int i, j;
 
         F = BigDecimal.ZERO;
         for (i = 0; i < this.numberOfPathsInPt; i++) { // i goes from 0 to the number of paths
-            h1 = BigDecimal.ONE;
+            pathRatioL = BigDecimal.ONE;
             for (j = 0; j < this.generalPathLength; j++) { // j goes from 0 to the length of
                                            // paths minus one ( times the
                                            // number of components in the
@@ -346,14 +351,14 @@ public class ImportanceSamplingTransitionOptimizer {
 //            	BigDecimal pval = this.p[this.pt.get(i)
 //                                         .get(j)];
                 BigDecimal pval = this.p[j].pow(this.pt.get(i).get(j));
-
-
                 BigDecimal psval = ps[j].pow(this.pt.get(i).get(j));
-            	h1 = h1.multiply(pval.multiply(pval, PROBABILITY_CONTEXT).divide(psval, PROBABILITY_CONTEXT), PROBABILITY_CONTEXT);
+
+                pathRatioL = pathRatioL.multiply(pval.multiply(pval, PROBABILITY_CONTEXT).divide(psval, PROBABILITY_CONTEXT), PROBABILITY_CONTEXT);
             }
-            F = F.add(h1);
+            F = F.add(pathRatioL);
         }
         if (this.weight != 0.0) {
+            assert false;
             for (i = 0; i < this.m2; i++) { // i goes from 0 to the number of
                                             // paths
                 h2 = new BigDecimal(Double.toString(this.weight));
@@ -392,7 +397,6 @@ public class ImportanceSamplingTransitionOptimizer {
 //                                      .get(j)];
 //
                 BigDecimal pval = this.p[j].pow(this.pt.get(i).get(j));
-
                 BigDecimal psval = ps[j].pow(this.pt.get(i).get(j));
 
 //                if (this.pt.get(i)
@@ -433,11 +437,11 @@ public class ImportanceSamplingTransitionOptimizer {
             dF[k] = BigDecimal.ZERO;
             for (i = 0; i < this.numberOfPathsInPt; i++) {
             	dF[k] = dF[k].add(S[i].multiply(r[i][k], PROBABILITY_CONTEXT));
-            	if (k==59) {
-            		//System.out.println("59rik " + S[i].multiply(r[i][k], PROBABILITY_CONTEXT) + " rik " + r[i][k] + " S " + S[i]);
-            	}
-            	if (k== 60) {
-                    //System.out.println("60rik " + S[i].multiply(r[i][k], PROBABILITY_CONTEXT) + " rik " + r[i][k] + " S " + S[i]);
+//            	if (k==59) {
+//            		//System.out.println("59rik " + S[i].multiply(r[i][k], PROBABILITY_CONTEXT) + " rik " + r[i][k] + " S " + S[i]);
+//            	}
+//            	if (k== 60) {
+//                    //System.out.println("60rik " + S[i].multiply(r[i][k], PROBABILITY_CONTEXT) + " rik " + r[i][k] + " S " + S[i]);
             	}
             }
         }
@@ -591,21 +595,22 @@ public class ImportanceSamplingTransitionOptimizer {
 
         BigDecimal[] a_ps = new BigDecimal[this.dimensionOfPVector];
         BigDecimal aF;
-        BigDecimal[] dF = new BigDecimal[this.dimensionOfPVector];
+        BigDecimal[] dF;// = new BigDecimal[this.dimensionOfPVector];
         BigDecimal[] c_ps = new BigDecimal[this.dimensionOfPVector];
         BigDecimal cF;
-        BigDecimal[] c_dF = new BigDecimal[this.dimensionOfPVector];
+        BigDecimal[] c_dF;// = new BigDecimal[this.dimensionOfPVector];
         BigDecimal[] b_ps = new BigDecimal[this.dimensionOfPVector];
         BigDecimal bF;
-        BigDecimal[] b_dF = new BigDecimal[this.dimensionOfPVector];
+        BigDecimal[] b_dF;// = new BigDecimal[this.dimensionOfPVector];
 
         int[] border = new int[this.dimensionOfPVector];
         int[] plR = new int[this.dimensionOfPVector];
 
         checkinput();
 
-        for (i = 0; i < this.dimensionOfPVector; i++)
-            a_ps[i] = this.p[i]; // start initialization
+        //for (i = 0; i < this.dimensionOfPVector; i++) {
+            a_ps = this.p.clone(); // start initialization
+        //}
 
         for (i = 0; i < this.maxiter; i++) {
             this.log += "\n\ndo main iteration step no.:" + i;
@@ -615,7 +620,7 @@ public class ImportanceSamplingTransitionOptimizer {
                 this.log += a_ps[j].doubleValue() + " ";
             this.log += ")";
 
-            aF = FUNC(a_ps); // calculate the function value
+            aF = FUNC(a_ps); // calculate the current minimization target function value
 
             this.log += "\naF= " + aF;
 
