@@ -384,52 +384,32 @@ public class ImportanceSamplingTransitionOptimizer {
         BigDecimal h;
         int i, j, k;
 
-        // calc S
+        // calc sum s of the fraction for L = p / ps
         for (i = 0; i < this.numberOfPathsInPt; i++) { // i goes from 0 to the number of paths
             S[i] = new BigDecimal("-1.0");
-            for (j = 0; j < this.generalPathLength; j++) { // j goes from 0 to the length of
-                                           // paths minus one ( times the
-                                           // number of components in the
-                                           // VECS-model)
-//            	BigDecimal pval = this.p[this.pt.get(i)
-//                                         .get(j)];
-//            	BigDecimal psval = ps[this.pt.get(i)
-//                                      .get(j)];
-//
+            for (j = 0; j < this.generalPathLength; j++) {
+//            	BigDecimal pval = this.p[this.pt.get(i).get(j)];
+//            	BigDecimal psval = ps[this.pt.get(i).get(j)];
                 BigDecimal pval = this.p[j].pow(this.pt.get(i).get(j));
                 BigDecimal psval = ps[j].pow(this.pt.get(i).get(j));
-
-//                if (this.pt.get(i)
-//                        .get(j) == 59) {
-////            		System.out.println("59pval " + pval);
-////            		System.out.println("59psval " + psval);
-////            		System.out.println("59sval " + pval.multiply(pval, PROBABILITY_CONTEXT).divide(psval, PROBABILITY_CONTEXT));
-//            	}
-            	S[i] = S[i].multiply(pval.multiply(pval, PROBABILITY_CONTEXT).divide(psval, PROBABILITY_CONTEXT), PROBABILITY_CONTEXT);
+//            	Das sollte doch eigentlich eine Summe sein???
+//                S[i] = S[i].multiply(pval.multiply(pval, PROBABILITY_CONTEXT).divide(psval, PROBABILITY_CONTEXT), PROBABILITY_CONTEXT);
+                S[i] = S[i].add(pval.multiply(pval, PROBABILITY_CONTEXT).divide(psval, PROBABILITY_CONTEXT), PROBABILITY_CONTEXT);
             }
         }
-        // calc r
+
         for (i = 0; i < this.numberOfPathsInPt; i++) {
             for (j = 0; j < this.dimensionOfPVector; j++) {
                 r[i][j] = BigDecimal.ZERO;
             }
-
             for (j = 0; j < this.generalPathLength; j++) {
-
                 h = BigDecimal.ONE;
                 for (k = 0; k < this.generalPathLength; k++) {
                     if (k != j) {
-                        h = h.multiply(ps[this.pt.get(i)
-                                .get(k)], PROBABILITY_CONTEXT);
+                        h = h.multiply(ps[this.pt.get(i).get(k)], PROBABILITY_CONTEXT);
                     }
                 }
-                r[i][this.pt.get(i)
-                        .get(j)] = r[i][this.pt.get(i)
-                                         .get(j)].add(h);
-                if (this.pt.get(i)
-                        .get(j) == 59) {
-            		//System.out.println("59h " + h);
-            	}
+                r[i][this.pt.get(i).get(j)] = r[i][this.pt.get(i).get(j)].add(h);
             }
         }
         // product from S and r
@@ -437,18 +417,8 @@ public class ImportanceSamplingTransitionOptimizer {
             dF[k] = BigDecimal.ZERO;
             for (i = 0; i < this.numberOfPathsInPt; i++) {
             	dF[k] = dF[k].add(S[i].multiply(r[i][k], PROBABILITY_CONTEXT));
-//            	if (k==59) {
-//            		//System.out.println("59rik " + S[i].multiply(r[i][k], PROBABILITY_CONTEXT) + " rik " + r[i][k] + " S " + S[i]);
-//            	}
-//            	if (k== 60) {
-//                    //System.out.println("60rik " + S[i].multiply(r[i][k], PROBABILITY_CONTEXT) + " rik " + r[i][k] + " S " + S[i]);
-            	}
             }
         }
-        
-//        System.out.println("59df " + dF[59]);
-//        System.out.println("60df " + dF[60]);
-        
         // if weight != 0 than add part from the non-hazard-paths
         if (this.weight != 0.0) {
             S2 = new BigDecimal[this.m2];
@@ -464,7 +434,6 @@ public class ImportanceSamplingTransitionOptimizer {
                 for (j = 0; j < this.dimensionOfPVector; j++) {
                     r2[i][j] = BigDecimal.ZERO;
                 }
-
                 for (j = 0; j < this.l2; j++) {
 
                     h = BigDecimal.ONE;
@@ -474,7 +443,6 @@ public class ImportanceSamplingTransitionOptimizer {
                         }
                     }
                     r2[i][this.pt2[i][j]] = r2[i][this.pt2[i][j]].add(h);
-
                 }
             }
             // add product from S2 and r2
@@ -482,11 +450,8 @@ public class ImportanceSamplingTransitionOptimizer {
                 for (i = 0; i < this.m2; i++)
                     dF[k] = dF[k].add(S2[i].multiply(r2[i][k], PROBABILITY_CONTEXT));
             }
-
         }
-        //System.out.println("");
-
-        return dF;
+       return dF;
     }
 
     private BigDecimal[] just_keep_allnorm(BigDecimal[] dF) { // and use the vector
@@ -536,12 +501,13 @@ public class ImportanceSamplingTransitionOptimizer {
         BigDecimal[] sumdF;
         BigDecimal rdF[] = new BigDecimal[this.dimensionOfPVector];
 
-        for (i = 0; i < this.dimensionOfPVector; i++)
+        for (i = 0; i < this.dimensionOfPVector; i++) {
             rdF[i] = dF[i];
-
-        for (i = 0; i < this.dimensionOfPVector; i++)
+        }
+        for (i = 0; i < this.dimensionOfPVector; i++) {
             if (this.pv[i] > maxpv)
                 maxpv = this.pv[i];
+        }
 
         anzpv = new int[maxpv + 1];
         sumdF = new BigDecimal[maxpv + 1];
@@ -632,7 +598,6 @@ public class ImportanceSamplingTransitionOptimizer {
             this.log += ")";
 
             // 1) Projection on constrain hyperspace
-
             b_dF = just_keep_allnorm(dF);
 
             this.log += "\nb_dF= (";
