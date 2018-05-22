@@ -344,10 +344,7 @@ public class ImportanceSamplingTransitionOptimizer {
         F = BigDecimal.ZERO;
         for (i = 0; i < this.numberOfPathsInPt; i++) { // i goes from 0 to the number of paths
             pathRatioL = BigDecimal.ONE;
-            for (j = 0; j < this.generalPathLength; j++) { // j goes from 0 to the length of
-                                           // paths minus one ( times the
-                                           // number of components in the
-                                           // VECS-model)
+            for (j = 0; j < this.generalPathLength; j++) {
 //            	BigDecimal pval = this.p[this.pt.get(i)
 //                                         .get(j)];
                 BigDecimal pval = this.p[j].pow(this.pt.get(i).get(j));
@@ -393,8 +390,8 @@ public class ImportanceSamplingTransitionOptimizer {
                 BigDecimal pval = this.p[j].pow(this.pt.get(i).get(j));
                 BigDecimal psval = ps[j].pow(this.pt.get(i).get(j));
 //            	Das sollte doch eigentlich eine Summe sein???
-//                S[i] = S[i].multiply(pval.multiply(pval, PROBABILITY_CONTEXT).divide(psval, PROBABILITY_CONTEXT), PROBABILITY_CONTEXT);
-                S[i] = S[i].add(pval.multiply(pval, PROBABILITY_CONTEXT).divide(psval, PROBABILITY_CONTEXT), PROBABILITY_CONTEXT);
+                S[i] = S[i].multiply(pval.multiply(pval, PROBABILITY_CONTEXT).divide(psval, PROBABILITY_CONTEXT), PROBABILITY_CONTEXT);
+  //              S[i] = S[i].add(pval.multiply(pval, PROBABILITY_CONTEXT).divide(psval, PROBABILITY_CONTEXT), PROBABILITY_CONTEXT);
             }
         }
 
@@ -479,11 +476,11 @@ public class ImportanceSamplingTransitionOptimizer {
         for (i = 0; i < this.dimensionOfPVector; i++) {
             anzpv[this.pv[i]]++; // count the number ob entries per distribution
             sumdF[this.pv[i]] =  sumdF[this.pv[i]].add(dF[i]); // add up all the values from the same
-                                        // distribution
+                                                                // distribution
         }
         for (i = 0; i < this.dimensionOfPVector; i++) {
-        	BigDecimal sumdFValue = sumdF[this.pv[i]];
-        	BigDecimal divisor = new BigDecimal(anzpv[this.pv[i]]);
+//        	BigDecimal sumdFValue = sumdF[this.pv[i]];
+//        	BigDecimal divisor = new BigDecimal(anzpv[this.pv[i]]);
         	BigDecimal subtrahend = sumdF[this.pv[i]].divide(new BigDecimal(anzpv[this.pv[i]]), PROBABILITY_CONTEXT);
             rdF[i] = rdF[i].subtract(subtrahend); // subtract the
                                                                // average
@@ -515,32 +512,34 @@ public class ImportanceSamplingTransitionOptimizer {
             anzpv[i] = 0;
             sumdF[i] = BigDecimal.ZERO;
         }
-        for (i = 0; i < this.dimensionOfPVector; i++)
+        for (i = 0; i < this.dimensionOfPVector; i++) {
             if (pl[i] != 0) {
                 anzpv[this.pv[i]]++;
                 sumdF[this.pv[i]] = sumdF[this.pv[i]].add(dF[i]);
             }
-
-        for (i = 0; i < this.dimensionOfPVector; i++)
+        }
+        for (i = 0; i < this.dimensionOfPVector; i++) {
             if (anzpv[this.pv[i]] <= 1)
                 rdF[i] = BigDecimal.ZERO;
-
-        for (i = 1; i <= maxpv; i++) // iteration through all transition
-                                     // distributions
-            if (anzpv[i] > 1) // continue only, if number of changeable
-                              // probabilities of this transition is greater 1
-                for (j = 0; j < this.dimensionOfPVector; j++) // iteration through all transition
-                                             // probabilities
+        }
+        for (i = 1; i <= maxpv; i++) { // iteration through all transition
+                                        // distributions
+            if (anzpv[i] > 1){ // continue only, if number of changeable
+                // probabilities of this transition is greater 1
+                for (j = 0; j < this.dimensionOfPVector; j++) { // iteration through all transition
+                    // probabilities
                     if (this.pv[j] == i) { // do the following only for the
                                            // distribution i
                         if (pl[j] != 0) { // do the following only if they are
-                                          // allowed to change
-                        	rdF[j] = rdF[j].subtract((sumdF[i].divide(new BigDecimal(anzpv[i]), PROBABILITY_CONTEXT)));
+                                            // allowed to change
+                            rdF[j] = rdF[j].subtract((sumdF[i].divide(new BigDecimal(anzpv[i]), PROBABILITY_CONTEXT)));
                         } else { // now those which are not allowed to change
                             rdF[j] = BigDecimal.ZERO;
                         }
                     }
-
+                }
+            }
+        }
         return rdF;
     }
 
@@ -598,7 +597,7 @@ public class ImportanceSamplingTransitionOptimizer {
             this.log += ")";
 
             // 1) Projection on constrain hyperspace
-            b_dF = just_keep_allnorm(dF);
+            b_dF = just_keep_allnorm(dF);   //normierung der Werte, sodass die Abweichung der Werte vom Mittelwert übrig bleibt => Zentrierung und nicht normierung, oder?
 
             this.log += "\nb_dF= (";
             for (j = 0; j < this.dimensionOfPVector; j++)
@@ -607,7 +606,7 @@ public class ImportanceSamplingTransitionOptimizer {
 
             // 2) test if a_ps is on the border
 
-            for (j = 0; j < this.dimensionOfPVector; j++) { // where is a_ps on the border?
+            for (j = 0; j < this.dimensionOfPVector; j++) { // where is a_ps underneath the minimal value?
                 if (a_ps[j].doubleValue() - this.pm[j] <= 0.0)
                     border[j] = 1; // here 1 if it is on the border
                 else
@@ -644,7 +643,7 @@ public class ImportanceSamplingTransitionOptimizer {
 
             // 5.1) Projektion on constrain and active border and loced directions
 
-            dF = keep_allnorm(dF, plR);
+            dF = keep_allnorm(dF, plR); //plR == 1 => value can be changed, otherwise do not change
 
             this.log += "\ndF4= (";
             for (j = 0; j < this.dimensionOfPVector; j++)
