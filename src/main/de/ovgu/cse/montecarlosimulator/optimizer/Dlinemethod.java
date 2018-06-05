@@ -1,0 +1,44 @@
+package de.ovgu.cse.montecarlosimulator.optimizer;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.List;
+
+public class Dlinemethod {
+    protected BigDecimal[] p = new BigDecimal[1], xi = new BigDecimal[1];
+    int n;
+    BigDecimal bMin = new BigDecimal(1e-9);
+    BigDecimal bMax = BigDecimal.ONE.subtract(bMin);
+    int[] p_distMap;
+    protected BigDecimal linmin(List<int[]> witnessPaths){
+        BigDecimal ax, xx, xmin;
+        n = p.length;
+        Df1dim df1dim = new Df1dim(p, xi, witnessPaths, this.p_distMap);
+        ax = BigDecimal.ZERO;
+        xx = new BigDecimal(10);
+        DBrent dBrent = new DBrent();
+        dBrent.bracket(ax, xx, p, witnessPaths, df1dim);
+        xmin = dBrent.minimize(df1dim);
+
+        System.out.println("Call DLine linmin with scalar: " + xmin);
+        for(int i=0; i < n; i++){
+//            if(i % 4 == 0) {
+                System.out.print("i: " + i + " xi:= " + xi[i].setScale(9, RoundingMode.HALF_EVEN).toString() + "  --  ");
+                xi[i] = xi[i].multiply(xmin);
+                System.out.print(xi[i].setScale(9, RoundingMode.HALF_EVEN).toString() + "  --  ");
+                if ( p[i].add(xi[i]).compareTo(bMin) > 0 && p[i].add(xi[i]).compareTo(bMax) < 0) {
+                    p[i] = p[i].add(xi[i]);
+                } else if( p[i].add(xi[i]).compareTo(bMin) < 1) {
+                    p[i] = bMin;
+                } else if( p[i].add(xi[i]).compareTo(bMax) > -1) {
+                    p[i] = bMax;
+                }
+                System.out.println("pi: " + p[i].setScale(9, RoundingMode.HALF_EVEN).toString());
+//            }else if(i % 4 == 1) {
+//                p[i] = BigDecimal.ONE.subtract(p[i-1]);
+//            }
+        }
+        System.out.println("*****************************************");
+        return dBrent.fmin;
+    }
+}

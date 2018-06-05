@@ -5,6 +5,7 @@ import de.ovgu.cse.montecarlosimulator.heuristics.path.ISamplePathGenerator;
 import de.ovgu.cse.montecarlosimulator.heuristics.path.LoadPaths;
 import de.ovgu.cse.montecarlosimulator.heuristics.path.SatDccaGenerator;
 import de.ovgu.cse.montecarlosimulator.heuristics.path.SimpleModelCheck;
+import de.ovgu.cse.montecarlosimulator.optimizer.Frprmn;
 import de.ovgu.cse.montecarlosimulator.optimizer.ImportanceSamplingTransitionOptimizer;
 import de.ovgu.cse.montecarlosimulator.sampling.BigDecimalUtil;
 import de.ovgu.cse.montecarlosimulator.sampling.NpsSampler.NpsStateMachine;
@@ -145,8 +146,8 @@ public class MCS {
 //                probChangable[i] = 0;
         }
 //
-        List<List<Integer>> pt = new LinkedList<>();
-
+        //List<List<Integer>> pt = new LinkedList<>();
+        List<int[]> pt = new LinkedList<>();
         // ToDo: nach Tests wieder einfügen!!!
         //pt = generator.getSamplePaths(activeSamlSystem, transformed, probID, debug, true);
 //        pt.add(Arrays.asList(new Integer(1) , new Integer(1) , new Integer(1) , new Integer(5) ,
@@ -154,11 +155,18 @@ public class MCS {
 //                             new Integer(1) , new Integer(4) , new Integer(1) , new Integer(2) ,
 //                             new Integer(0) , new Integer(8) , new Integer(0) , new Integer(0) ,
 //                             new Integer(0) , new Integer(2) , new Integer(0) , new Integer(0)));
-        pt.add(Arrays.asList(new Integer(1) , new Integer(0) , new Integer(0) , new Integer(0) ,
-                new Integer(1) , new Integer(0) , new Integer(0) , new Integer(0) ,
-                new Integer(1) , new Integer(0) , new Integer(0) , new Integer(0) ,
-                new Integer(0) , new Integer(0) , new Integer(0) , new Integer(0) ,
-                new Integer(0) , new Integer(0) , new Integer(0) , new Integer(0)));
+//
+//        pt.add(Arrays.asList(new Integer(1) , new Integer(0) , new Integer(0) , new Integer(0) ,
+//                new Integer(1) , new Integer(0) , new Integer(0) , new Integer(0) ,
+//                new Integer(1) , new Integer(0) , new Integer(0) , new Integer(0) ,
+//                new Integer(0) , new Integer(0) , new Integer(0) , new Integer(0) ,
+//                new Integer(0) , new Integer(0) , new Integer(0) , new Integer(0)));
+        int[] t = {1 , 0 , 0 , 0 ,
+                1 , 0 , 0 , 0 ,
+                1 , 0 , 0 , 0 ,
+                0 , 8 , 0 , 0 ,
+                0 , 8 , 0 , 0 };
+        pt.add(t);
 
 
 
@@ -167,27 +175,42 @@ public class MCS {
 //                new Integer(0) , new Integer(0) , new Integer(8) , new Integer(0) ,
 //                new Integer(1) , new Integer(5) , new Integer(1) , new Integer(1) ,
 //                new Integer(0) , new Integer(2) , new Integer(0) , new Integer(0)));
-        pt.add(Arrays.asList(new Integer(1) , new Integer(0) , new Integer(0) , new Integer(0) ,
-                new Integer(1) , new Integer(0) , new Integer(0) , new Integer(0) ,
-                new Integer(0) , new Integer(0) , new Integer(0) , new Integer(0) ,
-                new Integer(1) , new Integer(0) , new Integer(0) , new Integer(0) ,
-                new Integer(0) , new Integer(0) , new Integer(0) , new Integer(0)));
+//        pt.add(Arrays.asList(new Integer(1) , new Integer(0) , new Integer(0) , new Integer(0) ,
+//                new Integer(1) , new Integer(0) , new Integer(0) , new Integer(0) ,
+//                new Integer(0) , new Integer(0) , new Integer(0) , new Integer(0) ,
+//                new Integer(1) , new Integer(0) , new Integer(0) , new Integer(0) ,
+//                new Integer(0) , new Integer(0) , new Integer(0) , new Integer(0)));
+
+        int[] t2 = {1 , 0 , 0 , 0 ,
+                    1 , 0 , 0 , 0 ,
+                    0 , 8 , 0 , 0 ,
+                    1 , 0 , 0 , 0 ,
+                    0 , 8 , 0 , 0 };
+        pt.add(t2);
 
 //        pt.add(Arrays.asList(new Integer(1) , new Integer(1) , new Integer(1) , new Integer(5) ,
 //                new Integer(1) , new Integer(1) , new Integer(1) , new Integer(4) ,
 //                new Integer(0) , new Integer(8) , new Integer(0) , new Integer(0) ,
 //                new Integer(0) , new Integer(8) , new Integer(0) , new Integer(0) ,
 //                new Integer(1) , new Integer(1) , new Integer(1) , new Integer(3)));
-        pt.add(Arrays.asList(new Integer(1) , new Integer(0) , new Integer(0) , new Integer(0) ,
-                new Integer(1) , new Integer(0) , new Integer(0) , new Integer(0) ,
-                new Integer(0) , new Integer(0) , new Integer(0) , new Integer(0) ,
-                new Integer(0) , new Integer(0) , new Integer(0) , new Integer(0) ,
-                new Integer(1) , new Integer(0) , new Integer(0) , new Integer(0)));
+//        pt.add(Arrays.asList(new Integer(1) , new Integer(0) , new Integer(0) , new Integer(0) ,
+//                new Integer(1) , new Integer(0) , new Integer(0) , new Integer(0) ,
+//                new Integer(0) , new Integer(0) , new Integer(0) , new Integer(0) ,
+//                new Integer(0) , new Integer(0) , new Integer(0) , new Integer(0) ,
+//                new Integer(1) , new Integer(0) , new Integer(0) , new Integer(0)));
 
-        for (List<Integer> p : pt) {
-            p.stream().forEach(s -> System.out.print(s));
-            System.out.println("\n");
-        }
+        int[] t3 = {1 , 0 , 0 , 0 ,
+                    1 , 0 , 0 , 0 ,
+                    0 , 8 , 0 , 0 ,
+                    1 , 0 , 0 , 0 ,
+                    0 , 8 , 0 , 0 };
+        pt.add(t3);
+
+
+//        for (int[] p : pt) {
+//            p.stream().forEach(s -> System.out.print(s));
+//            System.out.println("\n");
+//        }
         //        List<List<Integer>> pt = new ArrayList<>();
 
 
@@ -204,67 +227,76 @@ public class MCS {
             pm[i] = 0.001; // airbag
             // pm[i] = 0.00000001; // elbtunnel
         }
-        ImportanceSamplingTransitionOptimizer ISTO = new ImportanceSamplingTransitionOptimizer();
-//        // #############################
-        ISTO.Init(arraySize); // general dimension for the input and
-//        // output vectors p, pm, pl, pv and ps
+
+        System.out.println(MathContext.DECIMAL128.getPrecision());
+
+        Frprmn opti = new Frprmn();
+
+        BigDecimal[] sampled = opti.minimize(probs, pt, probCorrespondingAssId);
+
+        for(int i=0; i < sampled.length; i++)
+            System.out.println(sampled[i].toString());
+//        ImportanceSamplingTransitionOptimizer ISTO = new ImportanceSamplingTransitionOptimizer();
+////        // #############################
+//        ISTO.Init(arraySize); // general dimension for the input and
+////        // output vectors p, pm, pl, pv and ps
+////
+//        ISTO.setP(probs); // vector with all probabilities from the original model
+//        ISTO.setPv(probCorrespondingAssId);
+//        ISTO.setPl(probChangable);
+//        ISTO.setPm(pm);
+////
+////
+//        ISTO.setPt(pt);
+//        ISTO.setMaxiter(200);
+//        ISTO.setepsF(new BigDecimal("1e-1000"));
+//        ISTO.checkinput();
+//        System.out.println("Start");
+//        ISTO.ExcuteCalculation();
 //
-        ISTO.setP(probs); // vector with all probabilities from the original model
-        ISTO.setPv(probCorrespondingAssId);
-        ISTO.setPl(probChangable);
-        ISTO.setPm(pm);
+//        BigDecimal[] ps = ISTO.getPs();
 //
+//        System.out.println(ISTO.getLog());
+//        String test = "";
 //
-        ISTO.setPt(pt);
-        ISTO.setMaxiter(200);
-        ISTO.setepsF(new BigDecimal("1e-1000"));
-        ISTO.checkinput();
-        System.out.println("Start");
-        ISTO.ExcuteCalculation();
-
-        BigDecimal[] ps = ISTO.getPs();
-
-        System.out.println(ISTO.getLog());
-        String test = "";
-
-        for (int i = 0; i < ps.length; ++i) {
-            test += ps[i].doubleValue() + ";";
-            probID[i].setModifiedProbability(ps[i]);
-        }
-        System.out.println(test);
-
-        for(int c = 1; c <= 10; c++) {
-            System.out.println("RUN: " + c + " *********************");
-            BigDecimal sum = new BigDecimal(0);
-            List<BigDecimal> props = new LinkedList<>();
-            BigDecimal var = new BigDecimal(0);
-            int hits = 0;
-            for (int i = 0; i < 100000; i++) {
-                NpsStateMachine path = new NpsStateMachine(ps);
-                BigDecimal t = path.run(100);
-
-                if(i % 10000 == 0)
-                    System.out.println(i + ": " + sum.setScale(32, RoundingMode.HALF_EVEN).toString());
-
-                if (t.compareTo(new BigDecimal(0)) > 0) {
-                    hits++;
-                }
-
-                sum = sum.add(t);
-                props.add(t);
-            }
-
-            System.out.println("Accumulated Prob: " + sum.setScale(20,RoundingMode.HALF_UP).toString());
-            BigDecimal relProp = sum.divide(new BigDecimal(100000)).setScale(32,RoundingMode.HALF_EVEN);
-            System.out.println("Relative Prob: " + relProp.toString());
-            System.out.println("Hits: " + hits);
-            Iterator <BigDecimal>it = props.iterator();
-            while( it.hasNext()){
-                var = var.add((it.next().subtract(relProp)).pow(2));
-            }
-            System.out.println("Varianz Sum: " + var.toString());
-            System.out.println("Varianz: " + var.divide(new BigDecimal(99999), MathContext.DECIMAL128).toString());
-        }
+//        for (int i = 0; i < ps.length; ++i) {
+//            test += ps[i].doubleValue() + ";";
+//            probID[i].setModifiedProbability(ps[i]);
+//        }
+//        System.out.println(test);
+//
+//        for(int c = 1; c <= 10; c++) {
+//            System.out.println("RUN: " + c + " *********************");
+//            BigDecimal sum = new BigDecimal(0);
+//            List<BigDecimal> props = new LinkedList<>();
+//            BigDecimal var = new BigDecimal(0);
+//            int hits = 0;
+//            for (int i = 0; i < 100000; i++) {
+//                NpsStateMachine path = new NpsStateMachine(ps);
+//                BigDecimal t = path.run(100);
+//
+//                if(i % 10000 == 0)
+//                    System.out.println(i + ": " + sum.setScale(32, RoundingMode.HALF_EVEN).toString());
+//
+//                if (t.compareTo(new BigDecimal(0)) > 0) {
+//                    hits++;
+//                }
+//
+//                sum = sum.add(t);
+//                props.add(t);
+//            }
+//
+//            System.out.println("Accumulated Prob: " + sum.setScale(20,RoundingMode.HALF_UP).toString());
+//            BigDecimal relProp = sum.divide(new BigDecimal(100000)).setScale(32,RoundingMode.HALF_EVEN);
+//            System.out.println("Relative Prob: " + relProp.toString());
+//            System.out.println("Hits: " + hits);
+//            Iterator <BigDecimal>it = props.iterator();
+//            while( it.hasNext()){
+//                var = var.add((it.next().subtract(relProp)).pow(2));
+//            }
+//            System.out.println("Varianz Sum: " + var.toString());
+//            System.out.println("Varianz: " + var.divide(new BigDecimal(99999), MathContext.DECIMAL128).toString());
+//        }
 
         //        System.out.println("probToID");
 //        for(int i=0; i < arraySize; i++)
