@@ -25,7 +25,7 @@ public class DBrent extends BracketMethod {
         dw = dv = dx = df1dim.dfuncd(x);
 
         for(int iter=0; iter < ITMAX; iter++){
-            xm = new BigDecimal(0.5).multiply(b.subtract(a));
+            xm = new BigDecimal(0.5).multiply(b.add(a));
             tol1 = tol.multiply(x.abs()).add(ZEPS);
             tol2 = new BigDecimal(2).multiply(tol1);
 
