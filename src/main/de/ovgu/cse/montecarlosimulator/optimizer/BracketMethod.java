@@ -99,11 +99,6 @@ public class BracketMethod {
         }
     }
 
-//    private void swap(BigDecimal[] a, BigDecimal[] b){
-//        BigDecimal[] tmp = a.clone();
-//        a = b.clone();
-//        b = tmp.clone();
-//    }
 
     private void swap(BigDecimal a, BigDecimal b){
         BigDecimal tmp = new BigDecimal(a.toString());
@@ -111,50 +106,6 @@ public class BracketMethod {
         b = tmp;
     }
 
-//    private BigDecimal[] add(BigDecimal[] sum1, BigDecimal[] sum2){
-//        BigDecimal [] ret = new BigDecimal[sum1.length];
-//
-//        for (int i=0; i < sum2.length; i++){
-//            ret[i] = sum1[i].subtract(sum2[i]);
-//        }
-//        return ret;
-//    }
-//
-//    private BigDecimal[] subtract(BigDecimal[] minuend, BigDecimal[] subtrahend){
-//        BigDecimal [] ret = new BigDecimal[minuend.length];
-//
-//        for (int i=0; i < subtrahend.length; i++){
-//            ret[i] = minuend[i].subtract(subtrahend[i]);
-//        }
-//        return ret;
-//    }
-//    private BigDecimal[] multiply(BigDecimal[] factor1, BigDecimal[] factor2){
-//        BigDecimal [] ret = new BigDecimal[factor1.length];
-//
-//        for (int i=0; i < factor2.length; i++){
-//            ret[i] = factor1[i].multiply(factor2[i]);
-//        }
-//        return ret;
-//    }
-//
-//    private BigDecimal[] multiply(BigDecimal[] factor, BigDecimal scalar){
-//        BigDecimal [] ret = new BigDecimal[factor.length];
-//
-//        for (int i=0; i < factor.length; i++){
-//            ret[i] = factor[i].multiply(scalar);
-//        }
-//        return ret;
-//    }
-//
-//    private void shft2(BigDecimal[] a, BigDecimal[] b, BigDecimal[] c){
-//        a=b;
-//        b=c;
-//    }
-//
-//    private void shft2(BigDecimal a, BigDecimal b, BigDecimal c){
-//        a=b;
-//        b=c;
-//    }
 
     private void shft3(BigDecimal a, BigDecimal b, BigDecimal c, BigDecimal d){
         a=new BigDecimal(b.toString());

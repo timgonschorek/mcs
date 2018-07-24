@@ -164,8 +164,8 @@ public class MCS {
         int[] t = {1 , 0 , 0 , 0 ,
                 1 , 0 , 0 , 0 ,
                 1 , 0 , 0 , 0 ,
-                0 , 8 , 0 , 0 ,
-                0 , 8 , 0 , 0 };
+                0 , 1 , 0 , 0 ,
+                0 , 1 , 0 , 0 };
         pt.add(t);
 
 
@@ -183,9 +183,9 @@ public class MCS {
 
         int[] t2 = {1 , 0 , 0 , 0 ,
                     1 , 0 , 0 , 0 ,
-                    0 , 8 , 0 , 0 ,
+                    0 , 1 , 0 , 0 ,
                     1 , 0 , 0 , 0 ,
-                    0 , 8 , 0 , 0 };
+                    0 , 1 , 0 , 0 };
         pt.add(t2);
 
 //        pt.add(Arrays.asList(new Integer(1) , new Integer(1) , new Integer(1) , new Integer(5) ,
@@ -201,9 +201,9 @@ public class MCS {
 
         int[] t3 = {1 , 0 , 0 , 0 ,
                     1 , 0 , 0 , 0 ,
-                    0 , 8 , 0 , 0 ,
-                    1 , 0 , 0 , 0 ,
-                    0 , 8 , 0 , 0 };
+                    0 , 1 , 0 , 0 ,
+                    0 , 1 , 0 , 0 ,
+                    1 , 0 , 0 , 0 };
         pt.add(t3);
 
 
