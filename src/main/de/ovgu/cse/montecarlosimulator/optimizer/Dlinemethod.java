@@ -14,7 +14,7 @@ public class Dlinemethod {
         BigDecimal ax, xx, xmin;
         n = p.length;
         Df1dim df1dim = new Df1dim(p, xi, witnessPaths, this.p_distMap);
-        ax = BigDecimal.ZERO;
+        ax = new BigDecimal(-10);
         xx = new BigDecimal(10);
         DBrent dBrent = new DBrent();
         dBrent.bracket(ax, xx, p, witnessPaths, df1dim);

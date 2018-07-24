@@ -164,8 +164,8 @@ public class MCS {
         int[] t = {1 , 0 , 0 , 0 ,
                 1 , 0 , 0 , 0 ,
                 1 , 0 , 0 , 0 ,
-                0 , 8 , 0 , 0 ,
-                0 , 8 , 0 , 0 };
+                0 , 0 , 0 , 0 ,
+                0 , 0 , 0 , 0 };
         pt.add(t);
 
 
@@ -183,9 +183,9 @@ public class MCS {
 
         int[] t2 = {1 , 0 , 0 , 0 ,
                     1 , 0 , 0 , 0 ,
-                    0 , 8 , 0 , 0 ,
+                    0 , 1 , 0 , 0 ,
                     1 , 0 , 0 , 0 ,
-                    0 , 8 , 0 , 0 };
+                    0 , 1 , 0 , 0 };
         pt.add(t2);
 
 //        pt.add(Arrays.asList(new Integer(1) , new Integer(1) , new Integer(1) , new Integer(5) ,
@@ -201,9 +201,9 @@ public class MCS {
 
         int[] t3 = {1 , 0 , 0 , 0 ,
                     1 , 0 , 0 , 0 ,
-                    0 , 8 , 0 , 0 ,
+                    0 , 1 , 0 , 0 ,
                     1 , 0 , 0 , 0 ,
-                    0 , 8 , 0 , 0 };
+                    0 , 1 , 0 , 0 };
         pt.add(t3);
 
 
@@ -263,8 +263,7 @@ public class MCS {
 //            test += ps[i].doubleValue() + ";";
 //            probID[i].setModifiedProbability(ps[i]);
 //        }
-//        System.out.println(test);
-//
+
 //        for(int c = 1; c <= 10; c++) {
 //            System.out.println("RUN: " + c + " *********************");
 //            BigDecimal sum = new BigDecimal(0);
@@ -272,18 +271,18 @@ public class MCS {
 //            BigDecimal var = new BigDecimal(0);
 //            int hits = 0;
 //            for (int i = 0; i < 100000; i++) {
-//                NpsStateMachine path = new NpsStateMachine(ps);
-//                BigDecimal t = path.run(100);
+//                NpsStateMachine path = new NpsStateMachine(sampled);
+//                BigDecimal t1 = path.run(100);
 //
 //                if(i % 10000 == 0)
 //                    System.out.println(i + ": " + sum.setScale(32, RoundingMode.HALF_EVEN).toString());
 //
-//                if (t.compareTo(new BigDecimal(0)) > 0) {
+//                if (t1.compareTo(new BigDecimal(0)) > 0) {
 //                    hits++;
 //                }
 //
-//                sum = sum.add(t);
-//                props.add(t);
+//                sum = sum.add(t1);
+//                props.add(t1);
 //            }
 //
 //            System.out.println("Accumulated Prob: " + sum.setScale(20,RoundingMode.HALF_UP).toString());
