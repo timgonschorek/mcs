@@ -47,6 +47,7 @@ class SatDccaGeneratorTest {
         pt = generator.getSamplePaths(activeSamlSystem, transformed, probID, debug, true);
 
         System.out.println(pt);
+
     }
 
     @Test

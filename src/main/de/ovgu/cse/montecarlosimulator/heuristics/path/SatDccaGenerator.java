@@ -26,10 +26,21 @@ import java.util.List;
 
 
 public class SatDccaGenerator implements ISamplePathGenerator {
+    private String toolPath = "nuXmv.exe";
+    private SatDcca.ToolOption tool = SatDcca.ToolOption.NUXMV;
+
+    public SatDccaGenerator(){
+
+    }
+
+    public SatDccaGenerator(SatDcca.ToolOption option, String toolPath){
+        this.tool = option;
+        this.toolPath = toolPath;
+    }
 
     @Override
     public List<List<Integer>> getSamplePaths(SamlSystem activeSamlSystem, SamlSystem transformed, ProbabilisticAssignment[] probID, StringBuilder debug, boolean printPath) {
-        SatDcca dccaAnalyzer = new SatDcca();
+        SatDcca dccaAnalyzer = new SatDcca(tool, toolPath);
 //        NuSMVCounterExample ex = new NuSMVCounterExample();
         List<SatDccaResult> ret = new LinkedList<>();
         List<NuSMVCounterExample> hazardPaths = new LinkedList<>();

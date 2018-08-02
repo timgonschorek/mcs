@@ -13,6 +13,7 @@ import de.ovgu.cse.montecarlosimulator.sampling.Path;
 import de.ovgu.cse.montecarlosimulator.sampling.Sampler;
 import de.ovgu.cse.montecarlosimulator.utils.SMTInterpolConnector;
 import de.ovgu.cse.montecarlosimulator.utils.SamlFileHelper;
+import de.ovgu.cse.satdcca.SatDcca;
 import de.ovgu.cse.vecs.saml.SamlSystem;
 import de.ovgu.cse.vecs.saml.exceptions.SamlException;
 import de.ovgu.cse.vecs.saml.exceptions.language.ValidationException;
@@ -62,11 +63,12 @@ public class MCS {
         SATDCCA,
         LOADPATHS
     }
+
     private SamlSystem activeSamlSystem;
     MCS(){
     }
 
-    public void sampleModel(String filePath, StringBuilder debug, PathGenOption pathOption){
+    public void sampleModel(String filePath, StringBuilder debug, PathGenOption pathOption, SatDcca.ToolOption option, final String toolPath){
         int param_pathLength = 10;
         int param_noSamples = 1000;
 //translate the system
@@ -84,7 +86,8 @@ public class MCS {
                 generator = new SimpleModelCheck(transformed);
                 break;
             case SATDCCA:
-                generator = new SatDccaGenerator();
+
+                generator = new SatDccaGenerator(option, toolPath);
                 break;
             case LOADPATHS:
                 generator = new LoadPaths(filePath);
@@ -94,44 +97,15 @@ public class MCS {
 //        //TODO: debug über Ausgabedatei für die einzelnen Pfade!!!
 //        //unfortunately we have to have an array of the correct size
 //count the number of probabilistic transitions that are really part of the model but not a wraper for parenthesis
-        int arraySize = 0;//EcoreUtil2.getAllContentsOfType(activeSamlSystem.getAst(), ProbabilisticAssignmentImpl.class).size();
-        int trIdx = 1; // we have to start with one since this is required by the ISTO
 
-        List<ProbabilisticAssignments> tmpProbAsS = EcoreUtil2.getAllContentsOfType(transformed.getAst(), ProbabilisticAssignments.class);
-        List<ProbabilisticAssignment> realProbs = new ArrayList<>();
-        List<Integer> correlations = new ArrayList<>();
-        List<BigDecimal> probabilities = new ArrayList<>();
-        int k  =0;
+        ProbabilisticAssignmentRetriever retriever = new ProbabilisticAssignmentRetriever(transformed);
+        retriever.retrieveProbabilisticAssignments();
 
-        //retreieve information on probabilistic assignments from the system model
-        for(ProbabilisticAssignments tmpProbA : tmpProbAsS){
-            if(!tmpProbA.isIgnored()){// && !ValueParseHelper.getProbabilityValue(tmpProb).equals(new BigDecimal(1))){
-                for (ProbabilisticAssignment tmpProb : tmpProbA.getProbabilisticAssignment()) {
-                    if(!tmpProb.isIgnored()) {
-                        realProbs.add(tmpProb);
-                        StringBuffer tmp = new StringBuffer();
-                        try {
-                            SamlAstHelper.serializeSamlAst(tmpProb, tmp);
-                        } catch (IOException e) {
-                            e.printStackTrace();
-                        }
-                        System.out.println("p_" + k + ": " + tmp);
-                        correlations.add(trIdx);
-                        probabilities.add(ValueParseHelper.getProbabilityValue(tmpProb));
-                        arraySize++;
-                        k++;
-                    }
-                }
-                trIdx++;
-            }
-        }
-        ProbabilisticAssignment[] probID = new ProbabilisticAssignment[arraySize];//realProbs.toArray(new ProbabilisticAssignment[arraySize]);
-        k = 0;
-        for (ProbabilisticAssignment p: realProbs) {
-            probID[k++] = p;
-        }
-//        System.out.println("<- ProbIDs");
-//
+        List<BigDecimal> probabilities = retriever.getProbabilities();
+        List<Integer> correlations = retriever.getCorrelations();
+        int arraySize = retriever.getNumProbabilisticAss();
+        ProbabilisticAssignment[] probID = retriever.getProbID();
+
         BigDecimal[] probs = probabilities.toArray(new BigDecimal[arraySize]);
         int[] probCorrespondingAssId = new int[arraySize];
         correlations.toArray(new Integer[arraySize]);
@@ -146,10 +120,11 @@ public class MCS {
 //                probChangable[i] = 0;
         }
 //
-        //List<List<Integer>> pt = new LinkedList<>();
-        List<int[]> pt = new LinkedList<>();
+        List<List<Integer>> pt = new LinkedList<>();
+        //List<int[]> pt = new LinkedList<>();
         // ToDo: nach Tests wieder einfügen!!!
-        //pt = generator.getSamplePaths(activeSamlSystem, transformed, probID, debug, true);
+        pt = generator.getSamplePaths(activeSamlSystem, transformed, probID, debug, true);
+        /*
 //        pt.add(Arrays.asList(new Integer(1) , new Integer(1) , new Integer(1) , new Integer(5) ,
 //                             new Integer(1) , new Integer(1) , new Integer(1) , new Integer(4) ,
 //                             new Integer(1) , new Integer(4) , new Integer(1) , new Integer(2) ,
@@ -223,6 +198,7 @@ public class MCS {
 
 //        int[] pl = {1,1,1,1,0};
 //
+        */
         double[] pm = new double[arraySize];
         //TODO: beim Erstellen des Modells nur Ass zählen, die später mit optimiert werden sollen
         for(int i = 0; i < arraySize; i++) {
@@ -234,7 +210,21 @@ public class MCS {
 
         Frprmn opti = new Frprmn();
 
-        BigDecimal[] sampled = opti.minimize(probs, pt, probCorrespondingAssId);
+        //Convert pt (List<List<Integer>>) to pt_int (List<int[]>)
+        List<int[]> pt_int = new ArrayList<>();
+        for(List<Integer> pt_list: pt){
+            int i = 0;
+            int[] buffer = new int[pt_list.size()];
+            for(Integer val: pt_list){
+                buffer[i] = val;
+                i++;
+            }
+            pt_int.add(buffer);
+        }
+
+        System.out.println(pt_int);
+
+        BigDecimal[] sampled = opti.minimize(probs, pt_int, probCorrespondingAssId);
 
         for(int i=0; i < sampled.length; i++)
             System.out.println(sampled[i].toString());
@@ -266,38 +256,38 @@ public class MCS {
 //            probID[i].setModifiedProbability(ps[i]);
 //        }
 
-//        for(int c = 1; c <= 10; c++) {
-//            System.out.println("RUN: " + c + " *********************");
-//            BigDecimal sum = new BigDecimal(0);
-//            List<BigDecimal> props = new LinkedList<>();
-//            BigDecimal var = new BigDecimal(0);
-//            int hits = 0;
-//            for (int i = 0; i < 100000; i++) {
-//                NpsStateMachine path = new NpsStateMachine(sampled);
-//                BigDecimal t1 = path.run(100);
-//
-//                if(i % 10000 == 0)
-//                    System.out.println(i + ": " + sum.setScale(32, RoundingMode.HALF_EVEN).toString());
-//
-//                if (t1.compareTo(new BigDecimal(0)) > 0) {
-//                    hits++;
-//                }
-//
-//                sum = sum.add(t1);
-//                props.add(t1);
-//            }
-//
-//            System.out.println("Accumulated Prob: " + sum.setScale(20,RoundingMode.HALF_UP).toString());
-//            BigDecimal relProp = sum.divide(new BigDecimal(100000)).setScale(32,RoundingMode.HALF_EVEN);
-//            System.out.println("Relative Prob: " + relProp.toString());
-//            System.out.println("Hits: " + hits);
-//            Iterator <BigDecimal>it = props.iterator();
-//            while( it.hasNext()){
-//                var = var.add((it.next().subtract(relProp)).pow(2));
-//            }
-//            System.out.println("Varianz Sum: " + var.toString());
-//            System.out.println("Varianz: " + var.divide(new BigDecimal(99999), MathContext.DECIMAL128).toString());
-//        }
+        for(int c = 1; c <= 10; c++) {
+            System.out.println("RUN: " + c + " *********************");
+            BigDecimal sum = new BigDecimal(0);
+            List<BigDecimal> props = new LinkedList<>();
+            BigDecimal var = new BigDecimal(0);
+            int hits = 0;
+            for (int i = 0; i < 100000; i++) {
+                NpsStateMachine path = new NpsStateMachine(sampled);
+                BigDecimal t1 = path.run(100);
+
+                if(i % 10000 == 0)
+                    System.out.println(i + ": " + sum.setScale(32, RoundingMode.HALF_EVEN).toString());
+
+                if (t1.compareTo(new BigDecimal(0)) > 0) {
+                    hits++;
+                }
+
+                sum = sum.add(t1);
+                props.add(t1);
+            }
+
+            System.out.println("Accumulated Prob: " + sum.setScale(20,RoundingMode.HALF_UP).toString());
+            BigDecimal relProp = sum.divide(new BigDecimal(100000)).setScale(32,RoundingMode.HALF_EVEN);
+            System.out.println("Relative Prob: " + relProp.toString());
+            System.out.println("Hits: " + hits);
+            Iterator <BigDecimal>it = props.iterator();
+            while( it.hasNext()){
+                var = var.add((it.next().subtract(relProp)).pow(2));
+            }
+            System.out.println("Varianz Sum: " + var.toString());
+            System.out.println("Varianz: " + var.divide(new BigDecimal(99999), MathContext.DECIMAL128).toString());
+        }
 
         //        System.out.println("probToID");
 //        for(int i=0; i < arraySize; i++)
