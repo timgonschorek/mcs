@@ -19,12 +19,7 @@ public class Frprmn extends Dlinemethod{
         BigDecimal gg, dgg;
         int n = pp.length;
         p = pp.clone();
-//        for(int i=0; i < p.length; i++){
-//            if(i % 4 == 0){
-//                p[i] = bMax;
-//                p[i+1] = bMin;
-//            }
-//        }
+
         BigDecimal[] g = new BigDecimal[n];
         BigDecimal[] h = new BigDecimal[n];
 
@@ -75,12 +70,12 @@ public class Frprmn extends Dlinemethod{
 
             for(int i=0; i <n;i++){
 //                if(i%4 == 0) {
-                    System.out.println("i: " + i + "   ++++++++++++++++++++++++++");
-                    System.out.print("xi: " + xi[i] + " -- ");
-                    g[i] = xi[i].negate();
-                    System.out.print("gi: " + g[i].setScale(9, RoundingMode.HALF_EVEN).toString() + " -- hi: " + h[i].setScale(9, RoundingMode.HALF_EVEN).toString() + " -- gam: " + gam.setScale(20, RoundingMode.HALF_EVEN).toString() + " -- ");
-                    xi[i] = h[i] = g[i].add(gam.multiply(h[i]));
-                    System.out.println("xi+1: " + xi[i].setScale(9, RoundingMode.HALF_EVEN).toString());
+//              System.out.println("i: " + i + "   ++++++++++++++++++++++++++");
+                System.out.print("xi: " + xi[i] + " -- ");
+                g[i] = xi[i].negate();
+                System.out.print("gi: " + g[i].setScale(9, RoundingMode.HALF_EVEN).toString() + " -- hi: " + h[i].setScale(9, RoundingMode.HALF_EVEN).toString() + " -- gam: " + gam.setScale(20, RoundingMode.HALF_EVEN).toString() + " -- ");
+                xi[i] = h[i] = g[i].add(gam.multiply(h[i]));
+                System.out.println("xi+1: " + xi[i].setScale(9, RoundingMode.HALF_EVEN).toString());
 //                }
             }
             // <== update xi
