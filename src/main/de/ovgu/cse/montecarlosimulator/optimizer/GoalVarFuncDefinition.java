@@ -36,24 +36,6 @@ public class GoalVarFuncDefinition {
         return varSum;
     }
 
-//    public static BigDecimal funVariance(BigDecimal[] p, BigDecimal pSampled, List<int[]> witnessPaths) {
-//        BigDecimal numerator = new BigDecimal(1);
-//        BigDecimal denominator = new BigDecimal(1);
-//        BigDecimal varSum = new BigDecimal(0);
-//
-//        for (int[] witness : witnessPaths){
-//            for (int i = 0; i <= p.length; i++) {
-//                numerator = numerator.multiply(p[i].pow(witness[i]));
-//                denominator = denominator.multiply((pSampled.multiply(p[i])).pow(witness[i]));
-//            }
-//            varSum = varSum.add(numerator.pow(2).divide(denominator, MathContext.DECIMAL128));
-//            numerator = new BigDecimal(1);
-//            denominator = new BigDecimal(1);
-//        }
-//
-//        return varSum;
-//    }
-
 
     /**
      * This represents the gradient of the variance function
@@ -114,32 +96,4 @@ public class GoalVarFuncDefinition {
         return derivatives;
     }
 
-//    public static BigDecimal[] dfunVariance(BigDecimal[] p, BigDecimal scalar, List<int[]> witnessPaths) {
-//        BigDecimal numerator = new BigDecimal(1);
-//        BigDecimal denominator = new BigDecimal(1);
-//        BigDecimal[] derivatives = new BigDecimal[p.length];
-//        BigDecimal partialNumerator = new BigDecimal(0); // if not set should lead to division by zero
-//
-//        for (int k=0; k < p.length; k++){
-//            derivatives[k] = new BigDecimal(0);
-//            for (int[] witness : witnessPaths) {
-//                for (int i = 0; i < p.length; i++) {
-//                    numerator = numerator.multiply(p[i].pow(witness[i]));
-//                }
-//                for (int i = 0; i < p.length; i++) {
-//                    if (i == k) {
-//                        denominator = denominator.multiply(p[i].multiply(scalar).pow(witness[i] - 1));
-//                        int factor = witness[i]*(-1);
-//                        partialNumerator = numerator.multiply(new BigDecimal(factor));
-//                    } else {
-//                        denominator = denominator.multiply(p[i].multiply(scalar).pow(witness[i]));
-//                    }
-//                }
-//                derivatives[k] = derivatives[k].add(partialNumerator.pow(2).divide(denominator, MathContext.DECIMAL128));
-//                numerator = new BigDecimal(1);
-//                denominator = new BigDecimal(1);
-//            }
-//        }
-//        return derivatives;
-//    }
 }

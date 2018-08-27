@@ -1,5 +1,7 @@
 package de.ovgu.cse.montecarlosimulator.optimizer;
 
+import de.ovgu.cse.montecarlosimulator.optimizer.goalfunc.Df1dim;
+
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.List;
@@ -14,15 +16,14 @@ public class Dlinemethod {
         BigDecimal ax, xx, xmin;
         n = p.length;
         Df1dim df1dim = new Df1dim(p, xi, witnessPaths, this.p_distMap);
-//<<<<<<< HEAD
+
+        //initial values for bracketing search
         ax = new BigDecimal(-10);
         xx = new BigDecimal(10);
-//=======
-//        ax = new BigDecimal(0);
-//        xx = new BigDecimal(1);
-//>>>>>>> 7c19a90ce86315921bd8e4c5a00135052aa2acbf
+
         DBrent dBrent = new DBrent();
         dBrent.bracket(ax, xx, p, witnessPaths, df1dim);
+
         xmin = dBrent.minimize(df1dim);
 
         System.out.println("Call DLine linmin with scalar: " + xmin);

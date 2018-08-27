@@ -1,8 +1,9 @@
 package de.ovgu.cse.montecarlosimulator.optimizer;
 
+import de.ovgu.cse.montecarlosimulator.optimizer.goalfunc.Df1dim;
+
 import java.math.BigDecimal;
 import java.math.MathContext;
-import java.util.List;
 
 public class DBrent extends BracketMethod {
 
@@ -10,12 +11,13 @@ public class DBrent extends BracketMethod {
     final BigDecimal tol = new BigDecimal(1e-9);
 
     public BigDecimal minimize(Df1dim df1dim){
-        final int ITMAX = 100;
+        final int ITMAX = 10;
         BigDecimal ZEPS = new BigDecimal(1e-14); //MathContext.DECIMAL128.getPrecision() == 34
         boolean ok1, ok2;
         BigDecimal a,b, d = BigDecimal.ZERO, d1, d2, du, dv, dw, dx, e = BigDecimal.ZERO;
         BigDecimal fu, fv, fw, fx, olde, tol1 = BigDecimal.ZERO, tol2 = BigDecimal.ZERO, u, u1, u2, v, w, x, xm = BigDecimal.ZERO;
 
+        // a gets smaller and b larger value of ax and cx
         a = ax.min(cx);
         b = ax.max(cx);
 
@@ -138,7 +140,6 @@ public class DBrent extends BracketMethod {
         fmin = fx;
         xmin = x;
         return xmin;
-        //return BigDecimal.ONE.negate();
     }
 
 }

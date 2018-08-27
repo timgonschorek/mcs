@@ -1,5 +1,7 @@
 package de.ovgu.cse.montecarlosimulator.optimizer;
 
+import de.ovgu.cse.montecarlosimulator.optimizer.goalfunc.Df1dim;
+
 import java.math.BigDecimal;
 import java.math.MathContext;
 import java.util.List;
@@ -106,16 +108,16 @@ public class BracketMethod {
         b = tmp;
     }
 
-
-    private void shft3(BigDecimal a, BigDecimal b, BigDecimal c, BigDecimal d){
-        a=new BigDecimal(b.toString());
-        b=new BigDecimal(c.toString());;
-        c=new BigDecimal(d.toString());;
-    }
-
-    protected void mov3(BigDecimal a, BigDecimal b, BigDecimal c, BigDecimal d, BigDecimal e, BigDecimal f){
-        a=new BigDecimal(d.toString());
-        b=new BigDecimal(e.toString());;
-        c=new BigDecimal(f.toString());;
-    }
+//
+//    private void shft3(BigDecimal a, BigDecimal b, BigDecimal c, BigDecimal d){
+//        a=new BigDecimal(b.toString());
+//        b=new BigDecimal(c.toString());;
+//        c=new BigDecimal(d.toString());;
+//    }
+//
+//    protected void mov3(BigDecimal a, BigDecimal b, BigDecimal c, BigDecimal d, BigDecimal e, BigDecimal f){
+//        a=new BigDecimal(d.toString());
+//        b=new BigDecimal(e.toString());;
+//        c=new BigDecimal(f.toString());;
+//    }
 }
