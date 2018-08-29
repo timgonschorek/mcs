@@ -11,7 +11,7 @@ public class BracketMethod {
     private BigDecimal fa = new BigDecimal(0), fb = new BigDecimal(0), fc = new BigDecimal(0);
 
     private final BigDecimal GOLD = new BigDecimal(1.618034);
-    private final BigDecimal GLIMIT = new BigDecimal(100);
+    private final BigDecimal GLIMIT = new BigDecimal(2);
     private final BigDecimal TINY = new BigDecimal("1e-20");
 
     public BigDecimal getAx() { return ax;    }
@@ -42,12 +42,16 @@ public class BracketMethod {
             swap(this.ax, this.bx);
             swap(this.fa, this.fb);
         }
-
+        System.out.println(ax.toString());
+        System.out.println(bx.toString());
         this.cx = bx.add(GOLD.multiply(bx.subtract(ax)));
         fc = df1dim.funcd(cx);
 
         while(fb.compareTo(fc) > 0){
-//        while(fc.subtract(fb).compareTo(TINY) > 0){
+//        while((fc.subtract(fb)).compareTo(TINY) < 0){
+            System.out.println(bx.toString());
+            System.out.println(cx.toString());
+
             BigDecimal r = bx.subtract(ax).multiply(fb.subtract(fc));
             BigDecimal q = bx.subtract(cx).multiply(fb.subtract(fa));
             BigDecimal u = bx.subtract(bx.subtract(cx).multiply(q).subtract(bx.subtract(ax).multiply(r))

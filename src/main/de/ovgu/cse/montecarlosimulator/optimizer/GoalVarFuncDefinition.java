@@ -33,6 +33,7 @@ public class GoalVarFuncDefinition {
             }
             varSum = varSum.add(numerator.pow(2).divide(denominator, MathContext.DECIMAL128));
         }
+        System.out.println("variance: " + varSum + "\n");
         return varSum;
     }
 

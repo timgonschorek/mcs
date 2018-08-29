@@ -11,7 +11,7 @@ public class DBrent extends BracketMethod {
     final BigDecimal tol = new BigDecimal(1e-9);
 
     public BigDecimal minimize(Df1dim df1dim){
-        final int ITMAX = 10;
+        final int ITMAX = 100;
         BigDecimal ZEPS = new BigDecimal(1e-14); //MathContext.DECIMAL128.getPrecision() == 34
         boolean ok1, ok2;
         BigDecimal a,b, d = BigDecimal.ZERO, d1, d2, du, dv, dw, dx, e = BigDecimal.ZERO;
@@ -141,5 +141,4 @@ public class DBrent extends BracketMethod {
         xmin = x;
         return xmin;
     }
-
 }
