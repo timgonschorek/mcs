@@ -25,13 +25,11 @@ public class ImportanceSamplingTransitionOptimizer {
     private BigDecimal[] p = null; // vector with all probabilities from the
                                // original model
 
-    private int[] pv = null; // all those indices with probabilities from the
-                             // same
-                             // distribution have the same integer value in
-                             // this vector
-                             // the numbers starting with 1 up to the numbers
-                             // of
-                             // distributions must used
+    /**
+     * all those indices with probabilities from the same distribution have the same integer value in this vector the
+     * numbers starting with 1 up to the numbers of distributions must used
+     */
+    private int[] pv = null;
 
     private int[] pl = null; // each component of this vector indicates, if the
                              // corresponding
@@ -41,10 +39,10 @@ public class ImportanceSamplingTransitionOptimizer {
                              // pl[i]=1 means ps[i] can get different values
                              // than p[i]
 
-    private double[] pm = null; // vector with minimal values. The calculation
-                                // will not
-                                // deliver smaller new values for the
-                                // ImportanceSampling
+    /**
+     * vector with minimal values. The calculation will not deliver smaller new values for the ImportanceSampling
+     */
+    private double[] pm = null;
 
     private List<List<Integer>> pt = null; // table of indices of those
                                            // probabilities from p[] or
@@ -483,9 +481,12 @@ public class ImportanceSamplingTransitionOptimizer {
 
         for (i = 0; i < this.dimensionOfPVector; i++)
             if (this.pv[i] > maxpv)
-                maxpv = this.pv[i]; // get number of distributions
+                maxpv = this.pv[i]; // get number of probabilistic distributions in the model
 
+        // each index represents one distribution each
+        /// number of probabilsitic assignments per distribution
         anzpv = new int[maxpv + 1];
+        /// sum up values per disitrbution
         sumdF = new BigDecimal[maxpv + 1];
 
         for (i = 1; i <= maxpv; i++) {
@@ -500,13 +501,14 @@ public class ImportanceSamplingTransitionOptimizer {
         for (i = 0; i < this.dimensionOfPVector; i++) {
         	BigDecimal sumdFValue = sumdF[this.pv[i]];
         	BigDecimal divisor = new BigDecimal(anzpv[this.pv[i]]);
+        	// normalize all probabilities over a single distribution
         	BigDecimal subtrahend = sumdF[this.pv[i]].divide(new BigDecimal(anzpv[this.pv[i]]), PROBABILITY_CONTEXT);
             rdF[i] = rdF[i].subtract(subtrahend); // subtract the
                                                                // average
                                                                // according to
                                                                // the
                                                                // distribution
-        } // to make the sum zero.
+        }                                                       // to make the sum zero.
         return rdF;
     }
 

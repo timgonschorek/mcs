@@ -4,6 +4,7 @@ import de.ovgu.cse.montecarlosimulator.optimizer.goalfunc.Df1dim;
 
 import java.math.BigDecimal;
 import java.math.MathContext;
+import java.math.RoundingMode;
 import java.util.List;
 
 public class BracketMethod {
@@ -12,7 +13,7 @@ public class BracketMethod {
 
     private final BigDecimal GOLD = new BigDecimal(1.618034);
     private final BigDecimal GLIMIT = new BigDecimal(2);
-    private final BigDecimal TINY = new BigDecimal("1e-20");
+    private final BigDecimal TINY = new BigDecimal("1e-12");
 
     public BigDecimal getAx() { return ax;    }
 
@@ -33,6 +34,7 @@ public class BracketMethod {
      * @param b the right initial guess of the bracket interval
      */
     void bracket(BigDecimal a, BigDecimal b,BigDecimal[] p, List<int[]> witnessPaths, Df1dim df1dim){
+        System.out.println("Call Bracket Method");
         this.ax = a;
         this.bx = b;
         this.fa = df1dim.funcd(a);
@@ -42,15 +44,17 @@ public class BracketMethod {
             swap(this.ax, this.bx);
             swap(this.fa, this.fb);
         }
-        System.out.println(ax.toString());
-        System.out.println(bx.toString());
+//        System.out.println(ax.toString());
+//        System.out.println(bx.toString());
         this.cx = bx.add(GOLD.multiply(bx.subtract(ax)));
         fc = df1dim.funcd(cx);
 
-        while(fb.compareTo(fc) > 0){
-//        while((fc.subtract(fb)).compareTo(TINY) < 0){
-            System.out.println(bx.toString());
-            System.out.println(cx.toString());
+//        while(fb.compareTo(fc) > 0){
+        while(fb.compareTo(fc) < 0 && (fc.subtract(fb).abs()).compareTo(TINY) >= 0){
+//            System.out.println(bx.toString());
+//            System.out.println(cx.toString());
+            System.out.println(fc.subtract(fb).abs().compareTo(TINY));
+            System.out.println(fc.subtract(fb).abs().setScale(25, RoundingMode.HALF_DOWN));
 
             BigDecimal r = bx.subtract(ax).multiply(fb.subtract(fc));
             BigDecimal q = bx.subtract(cx).multiply(fb.subtract(fa));
@@ -67,10 +71,12 @@ public class BracketMethod {
                     bx = u;
                     fa = fb;
                     fb = fu;
+                    System.out.println("Return");
                     return;
                 } else if (fu.compareTo(fb) > 0) {
                     cx=u;
                     fc=fu;
+                    System.out.println("Return");
                     return;
                 }
                 u = cx.add(GOLD.multiply(cx.subtract(bx)));

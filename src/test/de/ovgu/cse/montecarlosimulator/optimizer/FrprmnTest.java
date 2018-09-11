@@ -69,8 +69,8 @@ class FrprmnTest {
         pt.add(Arrays.asList(new Integer(1) , new Integer(0) , new Integer(0) , new Integer(0) ,
                 new Integer(1) , new Integer(0) , new Integer(0) , new Integer(0) ,
                 new Integer(1) , new Integer(0) , new Integer(0) , new Integer(0) ,
-                new Integer(0) , new Integer(0) , new Integer(0) , new Integer(0) ,
-                new Integer(0) , new Integer(0) , new Integer(0) , new Integer(0)));
+                new Integer(0) , new Integer(1) , new Integer(0) , new Integer(0) ,
+                new Integer(0) , new Integer(1) , new Integer(0) , new Integer(0)));
 //        pt.add(Arrays.asList(new Integer(1) , new Integer(1) , new Integer(1) , new Integer(5) ,
 //                new Integer(1) , new Integer(1) , new Integer(1) , new Integer(4) ,
 //                new Integer(0) , new Integer(0) , new Integer(8) , new Integer(0) ,
@@ -78,9 +78,9 @@ class FrprmnTest {
 //                new Integer(0) , new Integer(2) , new Integer(0) , new Integer(0)));
         pt.add(Arrays.asList(new Integer(1) , new Integer(0) , new Integer(0) , new Integer(0) ,
                 new Integer(1) , new Integer(0) , new Integer(0) , new Integer(0) ,
-                new Integer(0) , new Integer(0) , new Integer(0) , new Integer(0) ,
+                new Integer(0) , new Integer(1) , new Integer(0) , new Integer(0) ,
                 new Integer(1) , new Integer(0) , new Integer(0) , new Integer(0) ,
-                new Integer(0) , new Integer(0) , new Integer(0) , new Integer(0)));
+                new Integer(0) , new Integer(1) , new Integer(0) , new Integer(0)));
 //        pt.add(Arrays.asList(new Integer(1) , new Integer(1) , new Integer(1) , new Integer(5) ,
 //                new Integer(1) , new Integer(1) , new Integer(1) , new Integer(4) ,
 //                new Integer(0) , new Integer(8) , new Integer(0) , new Integer(0) ,
@@ -88,8 +88,8 @@ class FrprmnTest {
 //                new Integer(1) , new Integer(1) , new Integer(1) , new Integer(3)));
         pt.add(Arrays.asList(new Integer(1) , new Integer(0) , new Integer(0) , new Integer(0) ,
                 new Integer(1) , new Integer(0) , new Integer(0) , new Integer(0) ,
-                new Integer(0) , new Integer(0) , new Integer(0) , new Integer(0) ,
-                new Integer(0) , new Integer(0) , new Integer(0) , new Integer(0) ,
+                new Integer(0) , new Integer(1) , new Integer(0) , new Integer(0) ,
+                new Integer(0) , new Integer(1) , new Integer(0) , new Integer(0) ,
                 new Integer(1) , new Integer(0) , new Integer(0) , new Integer(0)));
 
         double[] pm = new double[arraySize];
@@ -113,7 +113,7 @@ class FrprmnTest {
             pt_int.add(buffer);
         }
 
-        System.out.println(pt_int);
+ //       System.out.println(pt_int);
 
         BigDecimal[] sampled = opti.minimize(probs, pt_int, probCorrespondingAssId);
 

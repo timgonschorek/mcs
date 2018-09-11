@@ -27,17 +27,28 @@ public class Df1dim implements Idf1dim{
         for(int i=0; i < n; i++){
 //            System.out.println("p[" + i + "] = " + p[i] + " --- x[" + i + "] = " + xi[i]);
             BigDecimal xtTemp =  p[i].add(scalar.multiply(xi[i]));
-            System.out.print("xt[" + i + "] = " + xt[i] + " --- ");
+//            System.out.print("xt[" + i + "] = " + xt[i] + " --- ");
             if (xtTemp.compareTo(BigDecimal.ZERO) < 0 ){
-                xt[i] = new BigDecimal("0.000000001");//xtTemp.subtract(new BigDecimal(xtTemp.intValue()));
+               xt[i] = xtTemp.subtract(new BigDecimal(xtTemp.intValue()));
+//                xt[i] = new BigDecimal("0.000000001");
+                if(xt[i].compareTo(BigDecimal.ZERO) == 0){
+                    xt[i]=new BigDecimal("1e-9");
+                }
             }
             else if (xtTemp.compareTo(BigDecimal.ONE) > 0 ){
-                xt[i] = new BigDecimal("0.999999999");//BigDecimal.ONE;//.subtract(xtTemp.subtract(new BigDecimal(xtTemp.intValue())));
+                xt[i] = BigDecimal.ONE.subtract(xtTemp.subtract(new BigDecimal(xtTemp.intValue())));
+//                xt[i] = new BigDecimal("0.999999999");
+                if(xt[i].compareTo(BigDecimal.ONE) == 0){
+                    xt[i]=new BigDecimal("0.999999999");
+                }
             }else{
                 xt[i] = xtTemp;
             }
+            if(xt[i].compareTo(BigDecimal.ZERO) == 0){
+                System.out.println("Zero in Df1Dim");
+            }
         }
-        System.out.println("scalar: " + scalar.setScale(9, RoundingMode.HALF_DOWN) + "\n");// + " --- p[" + i + "] = " + p[i] + " --- x[" + i + "] = " + xi[i] + " --- xt[" + i + "] = " + xt[i]);
+ //       System.out.println("scalar: " + scalar.setScale(9, RoundingMode.HALF_DOWN) + "\n");// + " --- p[" + i + "] = " + p[i] + " --- x[" + i + "] = " + xi[i] + " --- xt[" + i + "] = " + xt[i]);
         return GoalVarFuncDefinition.funVariance(p, xt, witnessPaths);
     }
 

@@ -31,9 +31,13 @@ public class GoalVarFuncDefinition {
                 numerator = numerator.multiply(p[i].pow(witness[i], MathContext.DECIMAL128));
                 denominator = denominator.multiply(pSampled[i].pow(witness[i], MathContext.DECIMAL128));
             }
+            System.out.println(denominator.setScale(20, RoundingMode.HALF_DOWN));
+            if(denominator.compareTo(BigDecimal.ZERO) == 0){
+                System.out.println("Devision by Zero");
+            }
             varSum = varSum.add(numerator.pow(2).divide(denominator, MathContext.DECIMAL128));
         }
-        System.out.println("variance: " + varSum + "\n");
+ //       System.out.println("variance: " + varSum + "\n");
         return varSum;
     }
 
@@ -96,5 +100,6 @@ public class GoalVarFuncDefinition {
         }
         return derivatives;
     }
+
 
 }
