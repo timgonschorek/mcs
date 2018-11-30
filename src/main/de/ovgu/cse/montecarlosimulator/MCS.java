@@ -223,7 +223,7 @@ public class MCS {
         }
 
         System.out.println(pt_int);
-
+//Test
         BigDecimal[] sampled = opti.minimize(probs, pt_int, probCorrespondingAssId);
 
         for(int i=0; i < sampled.length; i++)
