@@ -3,7 +3,7 @@ import de.ovgu.cse.satdcca.SatDcca;
 import org.apache.commons.cli.*;
 
 public class MCSCmd {
-    public static void main(String[] args) {
+/*    public static void main(String[] args) {
         System.out.println("This is the new MonteCarlo Simulator Version 0.0.1");
 
         CommandLine cmd = parseInput(args);
@@ -42,15 +42,15 @@ public class MCSCmd {
         StringBuilder debug = new StringBuilder();
         mcs.sampleModel("C:\\Users\\tobia\\Documents\\MonteCarloSim\\saml_nuclear-power-supply\\dsn2018\\powerSupply_bare2017.saml", debug, MCS.PathGenOption.SATDCCA, option, toolPath);
 //        mcs.sampleModel("C:\\Users\\Tim Gonschorek\\Documents\\repos\\saml_models\\saml_nuclear-power-supply\\dsn2018\\powerSupply_bare2017.saml", debug, MCS.PathGenOption.SATDCCA);
-    }
+    }*/
 
-    public static void test(String[] args) {
+    public static void main(String[] args) {
         System.out.println("This is the new MonteCarlo Simulator Version 0.0.1");
         MCS mcs = new MCS();
 //        mcs.sampleModel("C:\\Users\\Tim\\runtime-EclipseApplication\\optiSMTTest\\optiSMTTest.saml");
         StringBuilder debug = new StringBuilder();
 //        mcs.sampleModel("D:\\repos\\saml_models\\saml_nuclear-power-supply\\dsn2018\\powerSupply_bare2017.saml", debug);
-        mcs.sampleModel("C:\\Users\\Tim Gonschorek\\Documents\\repos\\saml_models\\saml_nuclear-power-supply\\dsn2018\\powerSupply_bare2017.saml", debug, MCS.PathGenOption.SATDCCA, SatDcca.ToolOption.NUXMV,"nuXmv.exe");
+        mcs.sampleModel("src/test/resources/powerSupply_bare2017.saml", debug, MCS.PathGenOption.SATDCCA, SatDcca.ToolOption.NUXMV,"nuXmv.exe");
 
 
     }
