@@ -209,7 +209,7 @@ public class MCS {
 //        System.out.println(MathContext.DECIMAL128.getPrecision());
 
         Frprmn opti = new Frprmn();
-
+//tesst
         //Convert pt (List<List<Integer>>) to pt_int (List<int[]>)
         List<int[]> pt_int = new ArrayList<>();
         for(List<Integer> pt_list: pt){
