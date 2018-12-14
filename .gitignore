@@ -11,3 +11,4 @@ de.ovgu.cse.montecarlosimulator/xtend-gen/
 de.ovgu.cse.montecarlosimulator.project/xtend-gen/
 de.ovgu.cse.montecarlosimulator.tests/xtend-gen/
 de.ovgu.cse.montecarlosimulator.deploy/src/main/xtend-gen/
+/target/
