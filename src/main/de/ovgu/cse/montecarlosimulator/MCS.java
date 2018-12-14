@@ -35,8 +35,8 @@ import de.ovgu.cse.vecs.saml.simulator.decision.DecisionStrategy;
 import de.ovgu.cse.vecs.saml.simulator.decision.RandomDecisionStrategy;
 import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistory;
 import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistoryState;
-import org.apache.commons.math3.distribution.NormalDistribution;
-import org.apache.commons.math3.stat.descriptive.SummaryStatistics;
+//import org.apache.commons.math3.distribution.NormalDistribution;
+//import org.apache.commons.math3.stat.descriptive.SummaryStatistics;
 import org.eclipse.emf.common.util.EList;
 import org.eclipse.xtext.EcoreUtil2;
 import org.eclipse.xtext.nodemodel.util.NodeModelUtils;
@@ -82,7 +82,7 @@ public class MCS {
         ISamplePathGenerator generator = new SatDccaGenerator();
         switch(pathOption){
             case MODELCHECK:
-                generator = new SimpleModelCheck(transformed);
+                generator = new SimpleModelCheck(transformed, toolPath, option);
                 break;
             case SATDCCA:
 
@@ -122,7 +122,7 @@ public class MCS {
         List<List<Integer>> pt = new LinkedList<>();
         //List<int[]> pt = new LinkedList<>();
         // ToDo: nach Tests wieder einfügen!!!
-//        pt = generator.getSamplePaths(activeSamlSystem, transformed, probID, debug, true);
+        pt = generator.getSamplePaths(activeSamlSystem, transformed, probID, debug, true);
         /*
 //        pt.add(Arrays.asList(new Integer(1) , new Integer(1) , new Integer(1) , new Integer(5) ,
 //                             new Integer(1) , new Integer(1) , new Integer(1) , new Integer(4) ,
@@ -131,11 +131,11 @@ public class MCS {
 //                             new Integer(0) , new Integer(2) , new Integer(0) , new Integer(0)));
 //
 */
-        pt.add(Arrays.asList(new Integer(1) , new Integer(0) , new Integer(0) , new Integer(0) ,
-                new Integer(1) , new Integer(0) , new Integer(0) , new Integer(0) ,
-                new Integer(1) , new Integer(0) , new Integer(0) , new Integer(0) ,
-                new Integer(0) , new Integer(0) , new Integer(0) , new Integer(0) ,
-                new Integer(0) , new Integer(0) , new Integer(0) , new Integer(0)));
+//        pt.add(Arrays.asList(new Integer(1) , new Integer(0) , new Integer(0) , new Integer(0) ,
+//                new Integer(1) , new Integer(0) , new Integer(0) , new Integer(0) ,
+//                new Integer(1) , new Integer(0) , new Integer(0) , new Integer(0) ,
+//                new Integer(0) , new Integer(0) , new Integer(0) , new Integer(0) ,
+//                new Integer(0) , new Integer(0) , new Integer(0) , new Integer(0)));
 
 //        int[] t = {1 , 0 , 0 , 0 ,
 //                1 , 0 , 0 , 0 ,
@@ -152,11 +152,11 @@ public class MCS {
 //                new Integer(0) , new Integer(0) , new Integer(8) , new Integer(0) ,
 //                new Integer(1) , new Integer(5) , new Integer(1) , new Integer(1) ,
 //                new Integer(0) , new Integer(2) , new Integer(0) , new Integer(0)));
-        pt.add(Arrays.asList(new Integer(1) , new Integer(0) , new Integer(0) , new Integer(0) ,
-                new Integer(1) , new Integer(0) , new Integer(0) , new Integer(0) ,
-                new Integer(0) , new Integer(0) , new Integer(0) , new Integer(0) ,
-                new Integer(1) , new Integer(0) , new Integer(0) , new Integer(0) ,
-                new Integer(0) , new Integer(0) , new Integer(0) , new Integer(0)));
+//        pt.add(Arrays.asList(new Integer(1) , new Integer(0) , new Integer(0) , new Integer(0) ,
+//                new Integer(1) , new Integer(0) , new Integer(0) , new Integer(0) ,
+//                new Integer(0) , new Integer(0) , new Integer(0) , new Integer(0) ,
+//                new Integer(1) , new Integer(0) , new Integer(0) , new Integer(0) ,
+//                new Integer(0) , new Integer(0) , new Integer(0) , new Integer(0)));
 //
 //        int[] t2 = {1 , 0 , 0 , 0 ,
 //                    1 , 0 , 0 , 0 ,
@@ -170,11 +170,11 @@ public class MCS {
 //                new Integer(0) , new Integer(8) , new Integer(0) , new Integer(0) ,
 //                new Integer(0) , new Integer(8) , new Integer(0) , new Integer(0) ,
 //                new Integer(1) , new Integer(1) , new Integer(1) , new Integer(3)));
-        pt.add(Arrays.asList(new Integer(1) , new Integer(0) , new Integer(0) , new Integer(0) ,
-                new Integer(1) , new Integer(0) , new Integer(0) , new Integer(0) ,
-                new Integer(0) , new Integer(0) , new Integer(0) , new Integer(0) ,
-                new Integer(0) , new Integer(0) , new Integer(0) , new Integer(0) ,
-                new Integer(1) , new Integer(0) , new Integer(0) , new Integer(0)));
+//        pt.add(Arrays.asList(new Integer(1) , new Integer(0) , new Integer(0) , new Integer(0) ,
+//                new Integer(1) , new Integer(0) , new Integer(0) , new Integer(0) ,
+//                new Integer(0) , new Integer(0) , new Integer(0) , new Integer(0) ,
+//                new Integer(0) , new Integer(0) , new Integer(0) , new Integer(0) ,
+//                new Integer(1) , new Integer(0) , new Integer(0) , new Integer(0)));
 //
 //        int[] t3 = {1 , 0 , 0 , 0 ,
 //                    1 , 0 , 0 , 0 ,
@@ -224,7 +224,7 @@ public class MCS {
 
         System.out.println(pt_int);
 
-        BigDecimal[] sampled = opti.minimize(probs, pt_int, probCorrespondingAssId);
+//        BigDecimal[] sampled = opti.minimize(probs, pt_int, probCorrespondingAssId);
 
 //        for(int i=0; i < sampled.length; i++)
 //            System.out.println(sampled[i].toString());

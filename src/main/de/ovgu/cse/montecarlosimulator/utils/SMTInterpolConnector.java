@@ -14,13 +14,14 @@ import de.uni_freiburg.informatik.ultimate.smtinterpol.smtlib2.SMTInterpol;
 import org.eclipse.xtext.Assignment;
 import org.eclipse.xtext.EcoreUtil2;
 
+import java.io.FileNotFoundException;
 import java.lang.reflect.Array;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.util.*;
 
 public class SMTInterpolConnector {
-    private Script m_script;
+    private LoggingScript m_script;
     private LinkedList<Declaration> m_requiredStateVars;
     private LinkedList<String> m_alreadyDeclared;
     private LinkedList<String> m_alreadyDeclaredDash;
@@ -31,7 +32,13 @@ public class SMTInterpolConnector {
     private StringBuilder m_smtProg = new StringBuilder();
 
     public SMTInterpolConnector(SamlSystem samlSystem, ProbabilisticAssignment[] probID){
-        m_script = new SMTInterpol();
+        Script _m_script = new SMTInterpol();
+        try {
+			m_script = new LoggingScript(_m_script, "/mnt/m2/UNI/Praktikum_Bachelor/montecarlosimulator/smtinterpol_log.txt", true);
+		} catch (FileNotFoundException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
 
         m_script.setOption(":interactive-mode", true);
         m_script.setOption(":produce-assignments", true);
@@ -40,7 +47,7 @@ public class SMTInterpolConnector {
         m_probID = new HashMap<>();
         m_alreadyDeclared = new LinkedList<>();
         m_alreadyDeclaredDash = new LinkedList<>();
-        //we have to look the staff up so change from an array into a hash map
+        //we have to look the stuff up so change from an array into a hash map
         for(int i=0; i<probID.length; i++){
             m_probID.put(probID[i], new Integer(i));
         }
@@ -50,6 +57,9 @@ public class SMTInterpolConnector {
 
         init(samlSystem, this.m_script);
         System.out.println("Test");
+//        System.out.println(m_script.getInfo());
+        
+        
     }
 
     public List<Integer> retrieveProbAssignments(NuSMVCounterExample ce) {

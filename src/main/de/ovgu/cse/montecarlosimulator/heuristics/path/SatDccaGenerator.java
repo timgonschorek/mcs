@@ -56,8 +56,10 @@ public class SatDccaGenerator implements ISamplePathGenerator {
 
 
 
-        System.out.println(debug);
-
+        System.out.println("Debug:\n" + debug);
+        if (ret == null || ret.isEmpty()) {
+        	return hazardPathProbs;
+        }
         for (SatDccaResult res : ret) {
             List<String> cutSet = res.getCutSet();
             List<Integer> blackList = new LinkedList<>();
