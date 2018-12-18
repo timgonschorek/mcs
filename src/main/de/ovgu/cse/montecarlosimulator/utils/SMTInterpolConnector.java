@@ -19,6 +19,8 @@ import java.lang.reflect.Array;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.util.*;
+import java.util.Map.Entry;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class SMTInterpolConnector {
     private LoggingScript m_script;
@@ -120,11 +122,12 @@ public class SMTInterpolConnector {
         return ret;
     }
     
-    public List<Integer> retrieveNDetAssignments(NuSMVCounterExample ce){
+    public Map<List<Byte>,int[]> retrieveNDetAssignments(NuSMVCounterExample ce){
     	
-    	int[] ndets = new int[m_probID.size()];
+//    	int[] ndets = new int[m_probID.size()];
         SimulatorHistoryState state = ce.getHistory().getCurrentState();
         int k = 0;
+        Map<List<Byte>, int[]> retrMap = new HashMap<>();
         while (state.getPreviousState() != null) {
 //            System.out.println("*************************************");
 //            System.out.println("Step " + k++);
@@ -133,6 +136,8 @@ public class SMTInterpolConnector {
             addState(state, true, this.m_script);
             state = state.getPreviousState();
             addState(state, false, this.m_script);
+            List<Byte> current = SamlStateHelper.getStateVector(state);
+            int[] ocurrence = new int[m_ndetID.size()];            
             this.m_script.checkSat();
 
 //            System.out.println(this.m_script.getAssignment().getNumFalseAssignments());
@@ -148,6 +153,7 @@ public class SMTInterpolConnector {
             this.m_script.getAssignment().getTrueAssignments().forEach(a -> trueAssignments.add(a));
 
             System.out.println("Valid ndet Ass:");
+            boolean hasNdet = false;
             for (String a : this.m_script.getAssignment().getTrueAssignments()) {
                 if (a.contains("n_")){//is a probabilistic assignment
 //                    System.out.println(a.substring(0,a.indexOf("p_")));
@@ -156,22 +162,38 @@ public class SMTInterpolConnector {
 ////                        System.out.print(a + ", ");
 //                        probs[Integer.parseInt(a.substring(a.indexOf("p_")+2))] = probs[Integer.parseInt(a.substring(a.indexOf("p_")+2))] + 1;
 //                    }
-                	System.out.println("ndet: " + a);
+                	
+                	
+                	if (trueAssignments.contains(a.substring(0, a.indexOf("n_")))) {
+                		System.out.println("ndet: " + a );
+                		int index = Integer.parseInt(a.substring(a.indexOf("n_")+2));
+                		ocurrence[index] += 1;
+                		hasNdet=true;
+                	}
                 }
             }
 //            System.out.println("\n");
             this.m_script.pop(1);
             this.m_alreadyDeclaredDash.clear();
+            if (hasNdet) {
+	            if (! retrMap.containsKey(current)) {
+	            	retrMap.put(current, ocurrence);
+	            } else {
+	            	for (int i = 0; i < retrMap.get(current).length; i++) {
+	            		retrMap.get(current)[i] += ocurrence[i];
+	            	}
+	            }
+            }
         }
 
-        System.out.println("NDetArray: ");
-        LinkedList<Integer> ret = new LinkedList<>();
-        for (int i = 0; i < ndets.length; i++){
-            ret.add(new Integer(ndets[i]));
-            System.out.print(ndets[i] + " , ");
+        System.out.println("NDetMap: ");
+        
+//        System.out.println(retrMap.toString());
+        for (Entry<List<Byte>, int[]> pair : retrMap.entrySet()) {
+        	System.out.println("[" + java.util.Arrays.toString(pair.getKey().toArray()) + " , " + java.util.Arrays.toString(pair.getValue()) + "]");
         }
         System.out.println();
-        return ret;
+        return retrMap;
     }
 
     private void  addState(SimulatorHistoryState state, boolean nextState, Script s){
@@ -282,8 +304,8 @@ public class SMTInterpolConnector {
             return addToScript(tmp, s);
         }
     	Term probs = addToScript(src.getProbabilisticAssignments(), s);
-        Annotation a = new Annotation(":named", "n_" + this.m_ndetID.get(src).toString());
-        s.annotate(probs, a);
+        Annotation a = new Annotation(":named", "c_" + this.m_trID + "n_" + this.m_ndetID.get(src).toString());
+        probs = s.annotate(probs, a);
         return probs;
     }
 
