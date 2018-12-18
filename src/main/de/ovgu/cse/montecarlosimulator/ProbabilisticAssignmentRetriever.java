@@ -20,6 +20,9 @@ public class ProbabilisticAssignmentRetriever {
     private List<Integer> correlations;
     private List<BigDecimal> probabilities;
     private ProbabilisticAssignment[] probID;
+    private List<NondeterministicAssignments> tmpNDetAsS;
+    private NondeterministicAssignment[] NDetID;
+    private List<NondeterministicAssignment> realNDets;
 
     public ProbabilisticAssignmentRetriever(SamlSystem transformed){
         //count the number of probabilistic transitions that are really part of the model but not a wrapper for parenthesis
@@ -28,6 +31,9 @@ public class ProbabilisticAssignmentRetriever {
         this.realProbs = new ArrayList<>();
         this.correlations = new ArrayList<>();
         this.probabilities = new ArrayList<>();
+        
+        this.tmpNDetAsS = EcoreUtil2.getAllContentsOfType(transformed.getAst(), NondeterministicAssignments.class);
+        this.realNDets = new ArrayList<>();
     }
 
     public void retrieveProbabilisticAssignments(){
@@ -62,6 +68,32 @@ public class ProbabilisticAssignmentRetriever {
             this.probID[k++] = p;
         }
     }
+    void retrieveNondeterministicAssignments() {
+    int k = 0;
+    for (NondeterministicAssignments tmpNDetA : tmpNDetAsS) {
+    	if (!tmpNDetA.isIgnored()) {
+    		for (NondeterministicAssignment tmpNDet : tmpNDetA.getNondeterministicAssignment()) {
+    			if (!tmpNDet.isIgnored()) {
+//    				realNDet[k] = tmpNDet;
+    				realNDets.add(tmpNDet);
+    				StringBuffer tmp = new StringBuffer();
+    				try {
+    					SamlAstHelper.serializeSamlAst(tmpNDet.getProbabilisticAssignments(), tmp);
+    				} catch (IOException e){
+    					e.printStackTrace();
+    				}
+    				
+    				System.out.println("n_" + k + ": " + tmp);
+    				k++;
+    			}
+    		}
+    	}     	
+    }
+    NDetID = new NondeterministicAssignment[k];
+    for (int i = 0; i < k; i++) {
+    	NDetID[i] = realNDets.get(i);
+    }
+    }
 
     public int getNumProbabilisticAss(){
         return this.arraySize;
@@ -82,4 +114,9 @@ public class ProbabilisticAssignmentRetriever {
     public List<Integer> getCorrelations(){
         return this.correlations;
     }
+
+	public NondeterministicAssignment[] getNDetID() {
+//		return (NondeterministicAssignment[]) this.realNDet.toArray();
+		return NDetID;
+	}
 }

@@ -30,8 +30,9 @@ public class SMTInterpolConnector {
     private int m_dummyProbID = 0;
     private boolean m_alreadyInit = false;
     private StringBuilder m_smtProg = new StringBuilder();
+    private Map<NondeterministicAssignment, Integer> m_ndetID;
 
-    public SMTInterpolConnector(SamlSystem samlSystem, ProbabilisticAssignment[] probID){
+    public SMTInterpolConnector(SamlSystem samlSystem, ProbabilisticAssignment[] probID, NondeterministicAssignment[] ndetID){
         Script _m_script = new SMTInterpol();
         try {
 			m_script = new LoggingScript(_m_script, "/mnt/m2/UNI/Praktikum_Bachelor/montecarlosimulator/smtinterpol_log.txt", true);
@@ -47,9 +48,14 @@ public class SMTInterpolConnector {
         m_probID = new HashMap<>();
         m_alreadyDeclared = new LinkedList<>();
         m_alreadyDeclaredDash = new LinkedList<>();
+        
+        m_ndetID = new HashMap<NondeterministicAssignment, Integer>();
         //we have to look the stuff up so change from an array into a hash map
         for(int i=0; i<probID.length; i++){
             m_probID.put(probID[i], new Integer(i));
+        }
+        for (int i = 0; i < ndetID.length; i++) {
+        	m_ndetID.put(ndetID[i], new Integer(i));
         }
 
         m_script.setLogic(Logics.QF_UFLIRA);
@@ -88,7 +94,7 @@ public class SMTInterpolConnector {
             List<String> trueAssignments = new LinkedList<>();
             this.m_script.getAssignment().getTrueAssignments().forEach(a -> trueAssignments.add(a));
 
-//            System.out.println("Valid Prob Ass:");
+            System.out.println("Valid Prob Ass:");
             for (String a : this.m_script.getAssignment().getTrueAssignments()) {
                 if (a.contains("p_")){//is a probabilistic assignment
 //                    System.out.println(a.substring(0,a.indexOf("p_")));
@@ -109,6 +115,60 @@ public class SMTInterpolConnector {
         for (int i = 0; i < probs.length; i++){
             ret.add(new Integer(probs[i]));
             System.out.print(probs[i] + " , ");
+        }
+        System.out.println();
+        return ret;
+    }
+    
+    public List<Integer> retrieveNDetAssignments(NuSMVCounterExample ce){
+    	
+    	int[] ndets = new int[m_probID.size()];
+        SimulatorHistoryState state = ce.getHistory().getCurrentState();
+        int k = 0;
+        while (state.getPreviousState() != null) {
+//            System.out.println("*************************************");
+//            System.out.println("Step " + k++);
+            this.m_script.push(1);
+
+            addState(state, true, this.m_script);
+            state = state.getPreviousState();
+            addState(state, false, this.m_script);
+            this.m_script.checkSat();
+
+//            System.out.println(this.m_script.getAssignment().getNumFalseAssignments());
+//            System.out.println(this.m_script.getAssignment().getNumTrueAssignments());
+//            System.out.println(this.m_script.getAssignment().getFalseAssignments());
+//            System.out.println("True Assignments:");
+//            Iterables.filter(this.m_script.getAssignment().getTrueAssignments(), a -> !a.contains("p")).forEach( b -> System.out.print(b.toString() + " , "));
+//            System.out.println();
+//            Iterables.filter(this.m_script.getAssignment().getTrueAssignments(), a -> a.contains("p")).forEach( b -> System.out.print(b.toString() + " , "));
+//            System.out.println("<--True Assignments\n");
+            // we have to transform the Iterable<String> from assignments into a list because we need to lookup whether for an occuring probassign the corresponding condition is within the list
+            List<String> trueAssignments = new LinkedList<>();
+            this.m_script.getAssignment().getTrueAssignments().forEach(a -> trueAssignments.add(a));
+
+            System.out.println("Valid ndet Ass:");
+            for (String a : this.m_script.getAssignment().getTrueAssignments()) {
+                if (a.contains("n_")){//is a probabilistic assignment
+//                    System.out.println(a.substring(0,a.indexOf("p_")));
+//                    System.out.println(a.substring(a.indexOf("p_")));
+//                    if(trueAssignments.contains(a.substring(0,a.indexOf("p_")))){
+////                        System.out.print(a + ", ");
+//                        probs[Integer.parseInt(a.substring(a.indexOf("p_")+2))] = probs[Integer.parseInt(a.substring(a.indexOf("p_")+2))] + 1;
+//                    }
+                	System.out.println("ndet: " + a);
+                }
+            }
+//            System.out.println("\n");
+            this.m_script.pop(1);
+            this.m_alreadyDeclaredDash.clear();
+        }
+
+        System.out.println("NDetArray: ");
+        LinkedList<Integer> ret = new LinkedList<>();
+        for (int i = 0; i < ndets.length; i++){
+            ret.add(new Integer(ndets[i]));
+            System.out.print(ndets[i] + " , ");
         }
         System.out.println();
         return ret;
@@ -177,8 +237,16 @@ public class SMTInterpolConnector {
         for(NondeterministicAssignment nondetAss : src.getNondeterministicAssignment()) {
             disj.add(addToScript(nondetAss, s));
         }
-        if (disj.size() > 1)
-            return s.term("or", disj.toArray(new Term[disj.size()]));
+        if (disj.size() > 1) {
+            Term term =s.term("or", disj.toArray(new Term[disj.size()]));
+           
+            if (this.m_ndetID.get(src.getNondeterministicAssignment()) != null) {
+	            Annotation a = new Annotation(":named", "n_" + this.m_ndetID.get(src.getNondeterministicAssignment()).toString());
+	            return s.annotate(term, a);
+            } else {
+            	return term;
+            }
+        }
         else
             return disj.get(0);    }
 
@@ -200,14 +268,23 @@ public class SMTInterpolConnector {
     }
 
     private Term addToScript(NondeterministicAssignment src, Script s) {
-        if(src.isIgnored()) {
+    	if(src.isIgnored()) {
             IgnorableNode tmp = src;
             while(tmp.isIgnored()) {
                 tmp = (IgnorableNode) tmp.getRelayTarget();
             }
+//            Term test = addToScript(tmp, s);
+//            Annotation a = new Annotation(":named", "n_" + this.m_ndetID.get(src).toString());
+//            
+//            s.annotate(test, a);
+//            return test;
+//            probs = addToScript(tmp, s);
             return addToScript(tmp, s);
         }
-        return addToScript(src.getProbabilisticAssignments(), s);
+    	Term probs = addToScript(src.getProbabilisticAssignments(), s);
+        Annotation a = new Annotation(":named", "n_" + this.m_ndetID.get(src).toString());
+        s.annotate(probs, a);
+        return probs;
     }
 
 

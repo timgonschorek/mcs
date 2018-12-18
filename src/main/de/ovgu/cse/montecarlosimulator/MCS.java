@@ -99,11 +99,13 @@ public class MCS {
 
         ProbabilisticAssignmentRetriever retriever = new ProbabilisticAssignmentRetriever(transformed);
         retriever.retrieveProbabilisticAssignments();
+        retriever.retrieveNondeterministicAssignments();
 
         List<BigDecimal> probabilities = retriever.getProbabilities();
         List<Integer> correlations = retriever.getCorrelations();
         int arraySize = retriever.getNumProbabilisticAss();
         ProbabilisticAssignment[] probID = retriever.getProbID();
+        NondeterministicAssignment[] ndetID = retriever.getNDetID();
 
         BigDecimal[] probs = probabilities.toArray(new BigDecimal[arraySize]);
         int[] probCorrespondingAssId = new int[arraySize];
@@ -122,7 +124,7 @@ public class MCS {
         List<List<Integer>> pt = new LinkedList<>();
         //List<int[]> pt = new LinkedList<>();
         // ToDo: nach Tests wieder einfügen!!!
-        pt = generator.getSamplePaths(activeSamlSystem, transformed, probID, debug, true);
+        pt = generator.getSamplePaths(activeSamlSystem, transformed, probID, ndetID, debug, true);
         /*
 //        pt.add(Arrays.asList(new Integer(1) , new Integer(1) , new Integer(1) , new Integer(5) ,
 //                             new Integer(1) , new Integer(1) , new Integer(1) , new Integer(4) ,
@@ -222,10 +224,10 @@ public class MCS {
             pt_int.add(buffer);
         }
 
-        System.out.println(pt_int);
+//        System.out.println(pt_int);
 
 //        BigDecimal[] sampled = opti.minimize(probs, pt_int, probCorrespondingAssId);
-
+/*
         for(int i=0; i < sampled.length; i++)
             System.out.println(sampled[i].toString());
         for(int c = 1; c <= 10; c++) {
@@ -297,6 +299,9 @@ public class MCS {
 //
 //        BigDecimal dInterval = sd.divide(new BigDecimal(Math.sqrt((double)param_noSamples)),FLOOR).multiply(new BigDecimal(nd.inverseCumulativeProbability(0.975)));
 //        System.out.println("[ " + probRatio.subtract(dInterval).toEngineeringString() + " , " + probRatio.add(dInterval).toEngineeringString() + " ]");
+ * */
+        
+ 
     }
 
 
@@ -308,7 +313,7 @@ public class MCS {
         String sampledProbs  ="";
         ISamplePathGenerator pathGenerator;
         switch (heuristic){
-            case SimpleModelCheck: pathGenerator = new SimpleModelCheck(this.activeSamlSystem);
+            case SimpleModelCheck: pathGenerator = new SimpleModelCheck(this.activeSamlSystem, sampledProbs, null);
             case FailureBased:
                 break;
             case ProbabilityWeighted:

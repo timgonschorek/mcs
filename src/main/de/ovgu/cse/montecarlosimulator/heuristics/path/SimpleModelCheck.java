@@ -20,6 +20,7 @@ import de.ovgu.cse.vecs.saml.helper.modification.Modifier;
 import de.ovgu.cse.vecs.saml.helper.parsing.SamlParseHelper;
 import de.ovgu.cse.vecs.saml.modification.translation.saml.FailureTranslator;
 import de.ovgu.cse.vecs.saml.saml.Declaration;
+import de.ovgu.cse.vecs.saml.saml.NondeterministicAssignment;
 import de.ovgu.cse.vecs.saml.saml.ProbabilisticAssignment;
 
 import java.io.BufferedReader;
@@ -54,11 +55,17 @@ public class SimpleModelCheck implements ISamplePathGenerator{
 
 
     @Override
-    public List<List<Integer>> getSamplePaths(SamlSystem activeSamlSystem, SamlSystem transformed, ProbabilisticAssignment[] probID, StringBuilder debug, boolean printPath) {
+    public List<List<Integer>> getSamplePaths(SamlSystem activeSamlSystem, SamlSystem transformed, ProbabilisticAssignment[] probID,  NondeterministicAssignment[] ndetID, StringBuilder debug, boolean printPath) {
         try {
 			NuSMVCounterExample result = sampleSinglePath(activeSamlSystem, transformed, debug);
-			SMTInterpolConnector con = new SMTInterpolConnector(transformed, probID);
+			SMTInterpolConnector con = new SMTInterpolConnector(transformed, probID, ndetID);
 			System.out.println(con.retrieveProbAssignments(result));
+			System.out.println(con.retrieveNDetAssignments(result));
+			for (ProbabilisticAssignment probAssign : probID) {
+//				System.out.println(probAssign.toString());
+				System.out.println(SamlAstHelper.getFQN(probAssign));
+				System.out.println(SamlAstHelper.getFQN(probAssign.getRelayTarget()));
+			}
 		} catch (Exception e) {
 			// TODO Auto-generated catch block
 			System.out.println(e.getMessage());
