@@ -2,6 +2,8 @@ package de.ovgu.cse.montecarlosimulator.utils;
 
 import com.google.common.collect.Iterables;
 import com.google.gson.JsonObject;
+
+import de.ovgu.cse.montecarlosimulator.scheduler.NondeterministicAction;
 import de.ovgu.cse.vecs.saml.ISamlNode;
 import de.ovgu.cse.vecs.saml.SamlSystem;
 import de.ovgu.cse.vecs.saml.external.modelchecking.smv.nusmv.structure.NuSMVCounterExample;
@@ -33,8 +35,11 @@ public class SMTInterpolConnector {
     private boolean m_alreadyInit = false;
     private StringBuilder m_smtProg = new StringBuilder();
     private Map<NondeterministicAssignment, Integer> m_ndetID;
+    private Map<NondeterministicAction, Integer> m_actionID;
+    private NondeterministicAssignment[] m_ndets;
+    private NondeterministicAction[] m_acts;
 
-    public SMTInterpolConnector(SamlSystem samlSystem, ProbabilisticAssignment[] probID, NondeterministicAssignment[] ndetID){
+    public SMTInterpolConnector(SamlSystem samlSystem, ProbabilisticAssignment[] probID, NondeterministicAssignment[] ndetID, NondeterministicAction[] actionID){
         Script _m_script = new SMTInterpol();
         try {
 			m_script = new LoggingScript(_m_script, "/mnt/m2/UNI/Praktikum_Bachelor/montecarlosimulator/smtinterpol_log.txt", true);
@@ -52,12 +57,24 @@ public class SMTInterpolConnector {
         m_alreadyDeclaredDash = new LinkedList<>();
         
         m_ndetID = new HashMap<NondeterministicAssignment, Integer>();
+        
+        m_actionID = new HashMap<NondeterministicAction, Integer>();
+        
+        m_ndets = new NondeterministicAssignment[ndetID.length];
+        
+        m_acts = new NondeterministicAction[actionID.length];
+        
         //we have to look the stuff up so change from an array into a hash map
         for(int i=0; i<probID.length; i++){
             m_probID.put(probID[i], new Integer(i));
         }
         for (int i = 0; i < ndetID.length; i++) {
         	m_ndetID.put(ndetID[i], new Integer(i));
+        	m_ndets[i] = ndetID[i];
+        }
+        for (int i = 0; i < actionID.length; i++) {
+        	m_actionID.put(actionID[i], new Integer(i));
+        	m_acts[i] = actionID[i];
         }
 
         m_script.setLogic(Logics.QF_UFLIRA);
@@ -132,6 +149,8 @@ public class SMTInterpolConnector {
 //            System.out.println("*************************************");
 //            System.out.println("Step " + k++);
             this.m_script.push(1);
+            
+//            int[] actions =
 
             addState(state, true, this.m_script);
             state = state.getPreviousState();
@@ -191,6 +210,102 @@ public class SMTInterpolConnector {
 //        System.out.println(retrMap.toString());
         for (Entry<List<Byte>, int[]> pair : retrMap.entrySet()) {
         	System.out.println("[" + java.util.Arrays.toString(pair.getKey().toArray()) + " , " + java.util.Arrays.toString(pair.getValue()) + "]");
+        }
+        System.out.println();
+        return retrMap;
+    }
+    
+    public Map<List<Byte>, int[]> retrieveNDetActions(NuSMVCounterExample ce){
+
+        SimulatorHistoryState state = ce.getHistory().getCurrentState();
+        int k = 0;
+        Map<List<Byte>, int[]> retrMap = new HashMap<>();
+        while (state.getPreviousState() != null) {
+            this.m_script.push(1);
+
+            addState(state, true, this.m_script);
+            state = state.getPreviousState();
+            addState(state, false, this.m_script);
+            List<Byte> current = SamlStateHelper.getStateVector(state);
+            int[] ocurrence = new int[m_ndetID.size()];            
+            this.m_script.checkSat();
+            
+//            int[] componentAssigns = new int[this.m_script.getAssertions().length]; //One Assertion per component. Assumption: Assertions get added in the same order as components are evaluated everywhere else 
+
+            List<String> trueAssignments = new LinkedList<>();
+            this.m_script.getAssignment().getTrueAssignments().forEach(a -> trueAssignments.add(a));
+
+            System.out.println("Valid ndet Ass:");
+            boolean hasNdet = false;
+            for (String a : this.m_script.getAssignment().getTrueAssignments()) {
+                if (a.contains("n_")){//is a probabilistic assignment                	
+                	
+                	if (trueAssignments.contains(a.substring(0, a.indexOf("n_")))) {
+                		System.out.println("ndet: " + a );
+                		int index = Integer.parseInt(a.substring(a.indexOf("n_")+2));
+                		ocurrence[index] += 1;
+                		hasNdet=true;
+                	}
+                }
+            }
+//            System.out.println("\n");
+            this.m_script.pop(1);
+            this.m_alreadyDeclaredDash.clear();
+            if (hasNdet) {
+	            List<NondeterministicAssignment> assigns = new ArrayList<NondeterministicAssignment>();
+	            for (int i = 0; i< ocurrence.length; i++) {
+	            	if (ocurrence[i] > 0) {
+	            		assigns.add(m_ndets[i]);
+	            	}
+	            }
+	            NondeterministicAction act = new NondeterministicAction(assigns, null);
+	            boolean contains = false;
+	            int index = -1;
+	            for (int i = 0; i < m_acts.length; i++) {
+	            	if (m_acts[i].equals(act)) {
+	            		contains = true;
+	            		index = i;
+	            		break;
+	            	}
+	            }
+	            if (contains) {
+	            	if (! retrMap.containsKey(current)) {
+	            		int[] actOcurrence = new int[m_actionID.size()];
+//	            		actOcurrence[m_actionID.get(act)] += 1;
+//	            		int index = 0;
+	            		for (Entry<NondeterministicAction, Integer> entry : m_actionID.entrySet()) {
+	            			if (entry.getKey().equals(act)) {
+	            				actOcurrence[index] +=1;
+	            				break;
+	            			}
+//	            			index++;
+	            		}
+	            		retrMap.put(current, actOcurrence);
+	            	} else {
+//	            		retrMap.get(current)[m_actionID.get(act)] += 1;
+//	            		int index = 0;
+	            		for (Entry<NondeterministicAction, Integer> entry : m_actionID.entrySet()) {
+	            			if (entry.getKey().equals(act)) {
+	            				retrMap.get(current)[index] +=1;
+	            				break;
+	            			}
+//	            			index++;
+	            		}
+	            	}
+	            }
+            }
+        }
+
+        System.out.println("NDetActionMap: ");
+        
+//        System.out.println(retrMap.toString());
+        for (Entry<List<Byte>, int[]> pair : retrMap.entrySet()) {
+        	System.out.println("[" + java.util.Arrays.toString(pair.getKey().toArray()) + " , " + java.util.Arrays.toString(pair.getValue()) + "]");
+        	for (int i = 0; i < pair.getValue().length; i++) {
+        		if (pair.getValue()[i] > 0 ) {
+        			System.out.println(i + ": " + m_acts[i].toString());
+        		}
+        	}
         }
         System.out.println();
         return retrMap;

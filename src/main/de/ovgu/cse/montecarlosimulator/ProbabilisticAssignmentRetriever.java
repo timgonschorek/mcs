@@ -10,7 +10,9 @@ import org.eclipse.xtext.EcoreUtil2;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class ProbabilisticAssignmentRetriever {
     private int arraySize;
@@ -23,7 +25,10 @@ public class ProbabilisticAssignmentRetriever {
     private List<NondeterministicAssignments> tmpNDetAsS;
     private NondeterministicAssignment[] NDetID;
     private List<NondeterministicAssignment> realNDets;
-
+    private Map<String, List<NondeterministicAssignment>> componentNDetAssignments;
+    private Map<String, List<Integer>> componentNDetID;
+    private String[] componentID;
+    private int componentCount;
     public ProbabilisticAssignmentRetriever(SamlSystem transformed){
         //count the number of probabilistic transitions that are really part of the model but not a wrapper for parenthesis
         this.arraySize = 0; //EcoreUtil2.getAllContentsOfType(transformed.getAst(), ProbabilisticAssignmentImpl.class).size();
@@ -34,6 +39,10 @@ public class ProbabilisticAssignmentRetriever {
         
         this.tmpNDetAsS = EcoreUtil2.getAllContentsOfType(transformed.getAst(), NondeterministicAssignments.class);
         this.realNDets = new ArrayList<>();
+        
+        this.componentNDetAssignments = new HashMap<String, List<NondeterministicAssignment>>();
+        this.componentNDetID = new HashMap<String, List<Integer>>();
+        componentCount = transformed.getAst().getContent().getComponent().size();
     }
 
     public void retrieveProbabilisticAssignments(){
@@ -51,7 +60,7 @@ public class ProbabilisticAssignmentRetriever {
                         } catch (IOException e) {
                             e.printStackTrace();
                         }
-                        System.out.println("p_" + k + ": " + tmp);
+//                        System.out.println("p_" + k + ": " + tmp);
                         correlations.add(this.trIdx);
                         probabilities.add(ValueParseHelper.getProbabilityValue(tmpProb));
                         this.arraySize++;
@@ -70,6 +79,8 @@ public class ProbabilisticAssignmentRetriever {
     }
     void retrieveNondeterministicAssignments() {
     int k = 0;
+    int j = 0;
+    componentID = new String[componentCount];
     for (NondeterministicAssignments tmpNDetA : tmpNDetAsS) {
     	if (!tmpNDetA.isIgnored()) {
     		for (NondeterministicAssignment tmpNDet : tmpNDetA.getNondeterministicAssignment()) {
@@ -82,8 +93,20 @@ public class ProbabilisticAssignmentRetriever {
     				} catch (IOException e){
     					e.printStackTrace();
     				}
+    				String component = SamlAstHelper.getFQN(tmpNDet);
+//    				System.out.println("n_" + k + " component " + component + ": " + tmp);
     				
-    				System.out.println("n_" + k + ": " + tmp);
+    				if (this.componentNDetAssignments.containsKey(component)) {
+    					componentNDetAssignments.get(component).add(tmpNDet);
+    					componentNDetID.get(component).add(k);
+    				} else {
+    					componentNDetAssignments.put(component, new ArrayList<NondeterministicAssignment>());
+    					componentNDetAssignments.get(component).add(tmpNDet);
+    					componentNDetID.put(component, new ArrayList<Integer>());
+    					componentNDetID.get(component).add(k);
+    					componentID[j] = component;
+    					j++;
+    				}
     				k++;
     			}
     		}
@@ -93,6 +116,8 @@ public class ProbabilisticAssignmentRetriever {
     for (int i = 0; i < k; i++) {
     	NDetID[i] = realNDets.get(i);
     }
+    
+    
     }
 
     public int getNumProbabilisticAss(){
@@ -118,5 +143,21 @@ public class ProbabilisticAssignmentRetriever {
 	public NondeterministicAssignment[] getNDetID() {
 //		return (NondeterministicAssignment[]) this.realNDet.toArray();
 		return NDetID;
+	}
+	
+	public List<List<NondeterministicAssignment>> getComponentAssignments(){
+		List<List<NondeterministicAssignment>> result = new ArrayList<>();
+		for (int i = 0; i < componentCount; i++) {
+			result.add(componentNDetAssignments.get(componentID[i]));
+		}
+		return result;
+	}
+	
+	public List<List<Integer>> getComponentAssignmentID(){
+		List<List<Integer>> result = new ArrayList<>();
+		for (int i = 0; i < componentCount; i++) {
+			result.add(componentNDetID.get(componentID[i]));
+		}
+		return result;
 	}
 }

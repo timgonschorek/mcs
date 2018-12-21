@@ -9,6 +9,7 @@ import de.ovgu.cse.montecarlosimulator.optimizer.Frprmn;
 import de.ovgu.cse.montecarlosimulator.optimizer.ImportanceSamplingTransitionOptimizer;
 import de.ovgu.cse.montecarlosimulator.sampling.BigDecimalUtil;
 import de.ovgu.cse.montecarlosimulator.sampling.NpsSampler.NpsStateMachine;
+import de.ovgu.cse.montecarlosimulator.scheduler.NondeterministicAction;
 import de.ovgu.cse.montecarlosimulator.sampling.Path;
 import de.ovgu.cse.montecarlosimulator.sampling.Sampler;
 import de.ovgu.cse.montecarlosimulator.utils.SMTInterpolConnector;
@@ -100,12 +101,20 @@ public class MCS {
         ProbabilisticAssignmentRetriever retriever = new ProbabilisticAssignmentRetriever(transformed);
         retriever.retrieveProbabilisticAssignments();
         retriever.retrieveNondeterministicAssignments();
+        
+        List<NondeterministicAction> actions = NondeterministicAction.getAllActions(retriever.getComponentAssignments(), retriever.getComponentAssignmentID());
+        System.out.println(actions);
+//        for (NondeterministicAction act : actions) {
+//        	System.out.println(act.getID());
+//        }
 
         List<BigDecimal> probabilities = retriever.getProbabilities();
         List<Integer> correlations = retriever.getCorrelations();
         int arraySize = retriever.getNumProbabilisticAss();
         ProbabilisticAssignment[] probID = retriever.getProbID();
         NondeterministicAssignment[] ndetID = retriever.getNDetID();
+        NondeterministicAction[] nactID = new NondeterministicAction[actions.size()];
+        actions.toArray(nactID);
 
         BigDecimal[] probs = probabilities.toArray(new BigDecimal[arraySize]);
         int[] probCorrespondingAssId = new int[arraySize];
@@ -124,7 +133,7 @@ public class MCS {
         List<List<Integer>> pt = new LinkedList<>();
         //List<int[]> pt = new LinkedList<>();
         // ToDo: nach Tests wieder einfügen!!!
-        pt = generator.getSamplePaths(activeSamlSystem, transformed, probID, ndetID, debug, true);
+        pt = generator.getSamplePaths(activeSamlSystem, transformed, probID, ndetID, nactID, debug, true);
         /*
 //        pt.add(Arrays.asList(new Integer(1) , new Integer(1) , new Integer(1) , new Integer(5) ,
 //                             new Integer(1) , new Integer(1) , new Integer(1) , new Integer(4) ,
@@ -214,7 +223,9 @@ public class MCS {
 
         //Convert pt (List<List<Integer>>) to pt_int (List<int[]>)
         List<int[]> pt_int = new ArrayList<>();
-        for(List<Integer> pt_list: pt){
+        System.out.println("done");
+        return;
+       /* for(List<Integer> pt_list: pt){
             int i = 0;
             int[] buffer = new int[pt_list.size()];
             for(Integer val: pt_list){

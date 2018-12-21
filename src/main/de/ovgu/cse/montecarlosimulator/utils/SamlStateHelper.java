@@ -1,7 +1,9 @@
 package de.ovgu.cse.montecarlosimulator.utils;
 
 import java.math.BigDecimal;
+import java.nio.ByteBuffer;
 import java.util.ArrayList;
+import java.util.BitSet;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
@@ -26,15 +28,18 @@ public class SamlStateHelper {
 		List<Declaration> sortedEnumDecs = asSortedList(EnumValues.keySet());
 		
 		List<byte[]> vector = new ArrayList<byte[]>();
+//		ByteBuffer buf = ByteBuffer.allocateDirect((sortedNumDecs.size() + sortedEnumDecs.size()) * 4);
 		
 		for (Declaration dec : sortedNumDecs) {
 			vector.add(numValues.get(dec).toBigInteger().toByteArray());
+			
 		}
 		for (Declaration dec : sortedEnumDecs) {
 			vector.add(EnumValues.get(dec).getEnumerationValue().toString().getBytes());
 		}
 		
 		
+//		BitSet value = new BitSet();
 		List<Byte> value = new ArrayList<Byte>();
 		
 		for (byte[] val : vector) {

@@ -1,6 +1,8 @@
 package de.ovgu.cse.montecarlosimulator.heuristics.path;
 
+import de.ovgu.cse.montecarlosimulator.scheduler.NondeterministicAction;
 import de.ovgu.cse.montecarlosimulator.utils.SMTInterpolConnector;
+import de.ovgu.cse.montecarlosimulator.utils.SamlStateHelper;
 import de.ovgu.cse.satdcca.SatDcca;
 import de.ovgu.cse.satdcca.utils.SamlModelHelper;
 import de.ovgu.cse.vecs.saml.SamlSystem;
@@ -55,12 +57,14 @@ public class SimpleModelCheck implements ISamplePathGenerator{
 
 
     @Override
-    public List<List<Integer>> getSamplePaths(SamlSystem activeSamlSystem, SamlSystem transformed, ProbabilisticAssignment[] probID,  NondeterministicAssignment[] ndetID, StringBuilder debug, boolean printPath) {
+    public List<List<Integer>> getSamplePaths(SamlSystem activeSamlSystem, SamlSystem transformed, ProbabilisticAssignment[] probID,  NondeterministicAssignment[] ndetID, NondeterministicAction[] nactID, StringBuilder debug, boolean printPath) {
         try {
 			NuSMVCounterExample result = sampleSinglePath(activeSamlSystem, transformed, debug);
-			SMTInterpolConnector con = new SMTInterpolConnector(transformed, probID, ndetID);
-			System.out.println(con.retrieveProbAssignments(result));
+			SMTInterpolConnector con = new SMTInterpolConnector(transformed, probID, ndetID, nactID);
+//			System.out.println(con.retrieveProbAssignments(result));
 			System.out.println(con.retrieveNDetAssignments(result));
+			System.out.println(con.retrieveNDetActions(result));
+			System.out.println("retrieved all assignments");
 			for (ProbabilisticAssignment probAssign : probID) {
 //				System.out.println(probAssign.toString());
 				System.out.println(SamlAstHelper.getFQN(probAssign));
