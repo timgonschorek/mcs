@@ -1,8 +1,0 @@
-<component name="ArtifactManager">
-  <artifact type="jar" name="satdcca:jar">
-    <output-path>$PROJECT_DIR$/out/artifacts/satdcca_jar</output-path>
-    <root id="archive" name="satdcca.jar">
-      <element id="module-output" name="satdcca" />
-    </root>
-  </artifact>
-</component>
