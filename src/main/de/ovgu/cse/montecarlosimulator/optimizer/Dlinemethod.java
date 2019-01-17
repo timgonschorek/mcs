@@ -48,16 +48,17 @@ public class Dlinemethod {
         }
 
 
+//TODO: check this part since it was only hard coded
         //sum up relevatn probabilities
-        BigDecimal failurePathrob = p[0].add(xi[0]).multiply(p[4].add(xi[4])).multiply(p[8].add(xi[8])).multiply(p[12].add(xi[12])).multiply(p[16].add(xi[16]));
-        if (failurePathrob.compareTo(new BigDecimal("0.01")) < 0 && failurePathrob.compareTo(p[0].multiply(p[4]).multiply(p[8]).multiply(p[12]).multiply(p[16])) < 0) {
-            BigDecimal stepComplete = (p[0].multiply(p[4]).multiply(p[8]).multiply(p[12]).multiply(p[16])).subtract(failurePathrob);
-            BigDecimal factor = BigDecimal.ONE.subtract((new BigDecimal("0.01").subtract(failurePathrob)).divide(stepComplete, MathContext.DECIMAL128));
-            System.out.println("\n\rfactor: " + factor);
-            for(int j=0; j < n; j++){
-                xi[j] = xi[j].multiply(factor.abs(), MathContext.DECIMAL128);
-            }
-        }
+//        BigDecimal failurePathrob = p[0].add(xi[0]).multiply(p[4].add(xi[4])).multiply(p[8].add(xi[8])).multiply(p[12].add(xi[12])).multiply(p[16].add(xi[16]));
+//        if (failurePathrob.compareTo(new BigDecimal("0.01")) < 0 && failurePathrob.compareTo(p[0].multiply(p[4]).multiply(p[8]).multiply(p[12]).multiply(p[16])) < 0) {
+//            BigDecimal stepComplete = (p[0].multiply(p[4]).multiply(p[8]).multiply(p[12]).multiply(p[16])).subtract(failurePathrob);
+//            BigDecimal factor = BigDecimal.ONE.subtract((new BigDecimal("0.01").subtract(failurePathrob)).divide(stepComplete, MathContext.DECIMAL128));
+//            System.out.println("\n\rfactor: " + factor);
+//            for(int j=0; j < n; j++){
+//                xi[j] = xi[j].multiply(factor.abs(), MathContext.DECIMAL128);
+//            }
+        //}
 
         for(int i=0; i < n; i++) {
                 if ( p[i].add(xi[i]).compareTo(bMin) > 0 && p[i].add(xi[i]).compareTo(bMax) < 0) {
