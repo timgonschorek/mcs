@@ -9,11 +9,13 @@ import de.ovgu.cse.montecarlosimulator.optimizer.Frprmn;
 import de.ovgu.cse.montecarlosimulator.optimizer.ImportanceSamplingTransitionOptimizer;
 import de.ovgu.cse.montecarlosimulator.sampling.BigDecimalUtil;
 import de.ovgu.cse.montecarlosimulator.sampling.NpsSampler.NpsStateMachine;
+import de.ovgu.cse.montecarlosimulator.scheduler.MonteCarloScheduler;
 import de.ovgu.cse.montecarlosimulator.scheduler.NondeterministicAction;
 import de.ovgu.cse.montecarlosimulator.sampling.Path;
 import de.ovgu.cse.montecarlosimulator.sampling.Sampler;
 import de.ovgu.cse.montecarlosimulator.utils.SMTInterpolConnector;
 import de.ovgu.cse.montecarlosimulator.utils.SamlFileHelper;
+import de.ovgu.cse.montecarlosimulator.simulator.samlSystemJava;
 import de.ovgu.cse.satdcca.SatDcca;
 import de.ovgu.cse.vecs.saml.SamlSystem;
 import de.ovgu.cse.vecs.saml.exceptions.SamlException;
@@ -24,6 +26,7 @@ import de.ovgu.cse.vecs.saml.exceptions.simulator.SimulatorException;
 import de.ovgu.cse.vecs.saml.external.jniAdaptor.JniAdaptor;
 import de.ovgu.cse.vecs.saml.external.modelchecking.smv.nusmv.structure.NuSMVCounterExample;
 import de.ovgu.cse.vecs.saml.helper.SamlAstHelper;
+import de.ovgu.cse.vecs.saml.helper.Types;
 import de.ovgu.cse.vecs.saml.helper.ValueParseHelper;
 import de.ovgu.cse.vecs.saml.saml.*;
 import de.ovgu.cse.vecs.saml.saml.impl.ProbabilisticAssignmentImpl;
@@ -42,6 +45,8 @@ import org.eclipse.emf.common.util.EList;
 import org.eclipse.xtext.EcoreUtil2;
 import org.eclipse.xtext.nodemodel.util.NodeModelUtils;
 
+import com.google.common.collect.Iterables;
+import com.google.common.collect.Lists;
 
 import java.io.File;
 import java.io.FileNotFoundException;
@@ -102,19 +107,21 @@ public class MCS {
         retriever.retrieveProbabilisticAssignments();
         retriever.retrieveNondeterministicAssignments();
         
-        List<NondeterministicAction> actions = NondeterministicAction.getAllActions(retriever.getComponentAssignments(), retriever.getComponentAssignmentID());
-        System.out.println(actions);
+//        List<NondeterministicAction> actions = NondeterministicAction.getAllActions(retriever.getComponentAssignments(), retriever.getComponentAssignmentID());
+//        System.out.println(actions);
 //        for (NondeterministicAction act : actions) {
 //        	System.out.println(act.getID());
 //        }
-
+        
+        
+        
         List<BigDecimal> probabilities = retriever.getProbabilities();
         List<Integer> correlations = retriever.getCorrelations();
         int arraySize = retriever.getNumProbabilisticAss();
         ProbabilisticAssignment[] probID = retriever.getProbID();
         NondeterministicAssignment[] ndetID = retriever.getNDetID();
-        NondeterministicAction[] nactID = new NondeterministicAction[actions.size()];
-        actions.toArray(nactID);
+//        NondeterministicAction[] nactID = new NondeterministicAction[actions.size()];
+//        actions.toArray(nactID);
 
         BigDecimal[] probs = probabilities.toArray(new BigDecimal[arraySize]);
         int[] probCorrespondingAssId = new int[arraySize];
@@ -133,7 +140,67 @@ public class MCS {
         List<List<Integer>> pt = new LinkedList<>();
         //List<int[]> pt = new LinkedList<>();
         // ToDo: nach Tests wieder einfügen!!!
-        pt = generator.getSamplePaths(activeSamlSystem, transformed, probID, ndetID, nactID, debug, true);
+        List<Integer> ndetIDs = new ArrayList<Integer>();
+        for (int i = 0; i < ndetID.length; i++) {
+        	ndetIDs.add(i);
+        }
+        
+        MonteCarloScheduler scheduler = new MonteCarloScheduler(0.5f, 0.5f, Arrays.asList(ndetID), ndetIDs, transformed);
+//        System.out.println(scheduler.toString());
+//        Types types = SamlAstHelper.collectAllOfTypes(transformed.getAst(), Declaration.class);
+//        List<Declaration> declarations = types.get(Declaration.class);
+//        for (Declaration declaration : declarations) {
+//            declaration.setNumericState(null);
+//        }
+//        SimulatorHistory hist = new SimulatorHistory();
+//        SimulatorHistoryState state = hist.newState();
+//        for (Declaration declaration : declarations) {
+//            if (declaration.getRange() instanceof Range) {
+//                BigDecimal value = declaration.getNumericValue();
+//                state.putStateValue(declaration, value);
+//            } else {
+//                state.putStateValue(declaration, declaration.getEnumerationValue());
+//            }
+//        }
+//        scheduler.addState(state);
+//        System.out.println(scheduler.toString());
+        BigDecimal[] _pt = {new BigDecimal(0.9),new BigDecimal(0.1),new BigDecimal(0.9),new BigDecimal(0.1)};
+        
+        
+//        boolean done = false;
+        int x = 10;
+        int N = 2000;
+        int L = 30;
+        long startTime = System.nanoTime();
+        for (int j = 0; j < L; j++) {
+        int i1 = 0;
+        while (i1 < N) {
+        	samlSystemJava sim = new samlSystemJava(_pt, scheduler);
+        	BigDecimal val = sim.run(99);
+        	
+//        	if (val.compareTo(new BigDecimal(0)) > 0) {
+////        		done = true;
+//        		System.out.println(val.toPlainString());
+////        		break;
+//        	}
+        	i1++;
+        }
+//        System.out.println(scheduler);
+        scheduler.update();
+//        System.out.println(scheduler);
+        }
+        long endTime = System.nanoTime();
+
+        long duration = (endTime - startTime);  //divide by 1000000 to get milliseconds.
+        System.out.println(duration / 1000000);
+        System.out.println(scheduler);
+        System.out.println(scheduler.determinise());
+//        System.out.println(scheduler.determinise());
+//        samlSystemJava sim = new samlSystemJava(_pt, scheduler);
+//        System.out.println(sim.run(99));
+        
+        //pt = generator.getSamplePaths(activeSamlSystem, transformed, probID, ndetID, nactID, debug, true);
+        
         /*
 //        pt.add(Arrays.asList(new Integer(1) , new Integer(1) , new Integer(1) , new Integer(5) ,
 //                             new Integer(1) , new Integer(1) , new Integer(1) , new Integer(4) ,
