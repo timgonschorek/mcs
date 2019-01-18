@@ -2,8 +2,14 @@ package de.ovgu.cse.montecarlosimulator.scheduler;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
+
+import org.eclipse.xtext.util.Pair;
+import org.eclipse.xtext.util.Tuples;
 
 import com.google.common.collect.Sets;
 
@@ -16,7 +22,7 @@ public class NondeterministicAction {
 	List<Integer> ids;
 	String id;
 	
-	//componentwise input
+	//componentwise input to create actions that only have one assignment per component
 	public static List<NondeterministicAction> getAllActions(List<List<NondeterministicAssignment>> assignments, List<List<Integer>> ids){
 		
 		List<List<NondeterministicAssignment>> actionAssignments = cartesianProduct(assignments);
@@ -29,11 +35,14 @@ public class NondeterministicAction {
 		}
 		for (int i = 0; i < assignments.size(); i++) {
 			for (int j = 0; j < assignments.get(i).size(); j++) {
-				List<NondeterministicAssignment> act = new ArrayList<>();//.add(assignments.get(i).get(j));
-				List<Integer> id = new ArrayList<Integer>();//.add(ids.get(i).get(j));
+				List<NondeterministicAssignment> act = new ArrayList<>();
+				List<Integer> id = new ArrayList<Integer>();
 				act.add(assignments.get(i).get(j));
 				id.add(ids.get(i).get(j));
-				result.add(new NondeterministicAction(act, id));
+				NondeterministicAction action = new NondeterministicAction(act, id);
+				if (!result.contains(action)) {
+					result.add(action);
+				}
 			}
 		}
 		return result;
@@ -75,6 +84,25 @@ public class NondeterministicAction {
 	public NondeterministicAction(List<NondeterministicAssignment> assignments, List<Integer> ids) {
 		this.assignments = assignments;
 		this.ids = ids;
+		
+		this.SortAssignments();
+	}
+	
+	private void SortAssignments() {
+		List<Pair<Integer, NondeterministicAssignment>> pairs = new ArrayList<>();
+		for (int id : ids) {
+			pairs.add(Tuples.create(id, assignments.get(ids.indexOf(id))));
+		}
+		
+		Collections.sort(pairs, Comparator.comparing((Pair<Integer, NondeterministicAssignment> pair)->pair.getFirst()));
+		
+		assignments = new ArrayList<>();
+		ids = new ArrayList<>();
+		
+		for (Pair<Integer, NondeterministicAssignment> pair : pairs) {
+			ids.add(pair.getFirst());
+			assignments.add(pair.getSecond());
+		}
 	}
 	
 	public String getID() {
@@ -108,7 +136,8 @@ public class NondeterministicAction {
 	}
 	
 	public boolean equals(NondeterministicAction act) {
-		return this.assignments.containsAll(act.assignments) && act.assignments.containsAll(this.assignments);
+//		return this.assignments.containsAll(act.assignments) && act.assignments.containsAll(this.assignments);
+		return this.assignments.size() == act.assignments.size() && this.assignments.containsAll(act.assignments);
 	}
 	
 	@Override
@@ -116,7 +145,7 @@ public class NondeterministicAction {
 		StringBuilder build = new StringBuilder();
 		
 		build.append(this.getID());
-		build.append(":\n");
+		build.append(":");
 		for (NondeterministicAssignment ass : this.assignments) {
 			try {
 				build.append(SamlAstHelper.getFQN(ass));
@@ -125,9 +154,18 @@ public class NondeterministicAction {
 				// TODO Auto-generated catch block
 				e.printStackTrace();
 			}
-			build.append("\n");
+			build.append(" ");
 		}
-		return build.toString().trim();
+		
+		return (build.toString().trim() + "\n");
+	}
+
+	public List<NondeterministicAssignment> getAssignments() {
+		return assignments;
+	}
+
+	public List<Integer> getIds() {
+		return ids;
 	}
 	
 	

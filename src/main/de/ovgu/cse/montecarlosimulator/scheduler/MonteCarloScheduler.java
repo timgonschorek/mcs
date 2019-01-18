@@ -1,18 +1,43 @@
 package de.ovgu.cse.montecarlosimulator.scheduler;
 
+import java.math.BigDecimal;
+import java.math.BigInteger;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Map.Entry;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
+import org.apache.commons.collections.ListUtils;
+import org.eclipse.emf.common.util.EList;
+import org.eclipse.xtext.EcoreUtil2;
 import org.eclipse.xtext.util.Pair;
 import org.eclipse.xtext.util.Tuples;
 
+import de.ovgu.cse.montecarlosimulator.utils.SamlStateHelper;
+import de.ovgu.cse.satdcca.utils.SamlModelHelper;
+import de.ovgu.cse.vecs.saml.SamlSystem;
+import de.ovgu.cse.vecs.saml.exceptions.SamlValueException;
+import de.ovgu.cse.vecs.saml.helper.SamlAstHelper;
+import de.ovgu.cse.vecs.saml.helper.Types;
+import de.ovgu.cse.vecs.saml.helper.ValueParseHelper;
+import de.ovgu.cse.vecs.saml.helper.parsing.SamlParseHelper;
+import de.ovgu.cse.vecs.saml.saml.Component;
+import de.ovgu.cse.vecs.saml.saml.Declaration;
+import de.ovgu.cse.vecs.saml.saml.NondeterministicAssignment;
+import de.ovgu.cse.vecs.saml.saml.Range;
+import de.ovgu.cse.vecs.saml.saml.Update;
+import de.ovgu.cse.vecs.saml.simulator.InterpretedSimulator;
+import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistory;
+import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistoryState;
+
 // TODO: Serialisierung
-// TODO: Determinisierung
-// TODO: add State
 
 
 public class MonteCarloScheduler {
@@ -20,23 +45,82 @@ public class MonteCarloScheduler {
 	private Map<List<Byte>, Map<NondeterministicAction,Float>> data;
 	private float greed;
 	private float history;
+	private SamlSystem system;
+	List<NondeterministicAssignment> assignments;
+	List<Integer> assignmentIDs;
 	
-	public MonteCarloScheduler(float greed, float history) {
-		data = new HashMap<List<Byte>, Map<NondeterministicAction,Float>>();
+	Map<List<Byte>, Map<Boolean, Map<NondeterministicAction, Integer>>> resultBuffer = null;
+	public MonteCarloScheduler(float greed, float history, List<NondeterministicAssignment> assignments, List<Integer> assignmentIDs, SamlSystem system) {
+		data = new ConcurrentHashMap<List<Byte>, Map<NondeterministicAction,Float>>();
 		this.greed = greed;
 		this.history = history;
+		this.system = system; //not safe to modify, so don't do so
+		this.assignments = assignments;
+		this.assignmentIDs = assignmentIDs;
+	}
+	
+	
+	public Set<NondeterministicAction> getActiveActions(SimulatorHistoryState state){
+		this.addState(state);
+		return this.data.get(SamlStateHelper.getStateVector(state)).keySet();
+	}
+	
+	public Map<List<Integer>, Float> getActiveActions(List<List<Byte>> state){
+		Map<List<Integer>, Float> result = new HashMap<List<Integer>, Float>();
+		List<Byte> _state = new ArrayList<>();
+		for (List<Byte> value : state) {
+			_state.addAll(value);
+		}
+		if (!this.data.containsKey(_state)) {
+//			System.out.println("missing state " + state + " in scheduler");
+			Types types = SamlAstHelper.collectAllOfTypes(system.getAst(), Declaration.class);
+	        List<Declaration> declarations = types.get(Declaration.class);
+	        for (Declaration declaration : declarations) {
+	            declaration.setNumericState(null);
+	        }
+//	        declarations.sort(Comparator.comparing((Declaration dec)-> {SamlAstHelper.getFQN(dec);}));
+	        Collections.sort(declarations, Comparator.comparing((Declaration dec)->SamlAstHelper.getFQN(dec)));
+	        SimulatorHistory hist = new SimulatorHistory();
+	        SimulatorHistoryState state1 = hist.newState();
+	        for (int i = 0; i < state.size(); i++) {
+	            if (declarations.get(i).getRange() instanceof Range) {
+	            	byte[] valueAsArray = new byte[state.get(i).size()];
+	            	for (int j = 0; j < state.get(i).size(); j++) {
+	            		valueAsArray[j] = state.get(i).get(j);
+	            	}
+	                state1.putStateValue(declarations.get(i), new BigDecimal(new BigInteger(valueAsArray)));
+	            } else {
+	            	//TODO: make enums working
+	                state1.putStateValue(declarations.get(i), declarations.get(i).getEnumerationValue());
+	            }
+	        }
+	        this.addState(state1);
+//	        System.out.println("added " + state + " to scheduler " + data);
+		}
+//		System.out.println(_state);
+//		System.out.println(data.get(_state));
+		if (this.data.get(_state) == null) {
+			return null;
+		}
+		for (Entry<NondeterministicAction, Float> entry :this.data.get(_state).entrySet()) {
+//			System.out.println(entry);
+			result.put(entry.getKey().getIds(), entry.getValue());
+		}
+		return result;
 	}
 	
 	private boolean addState(List<Byte> state, Set<NondeterministicAction> actions) {
 		// actions has to be complete for the state (and not contain actions that can not be taken in the state),
 		// otherwise everything breaks
-		if (data.containsKey(state)) {
+		if (state == null || data.containsKey(state) || actions == null || actions.size() == 0) {
 			return false;
 		}
 		
-		Map<NondeterministicAction, Float> sigmaActions = new HashMap<>(); 
+		Map<NondeterministicAction, Float> sigmaActions = new ConcurrentHashMap<>();
+		float sigma = 1;
+		sigma /= actions.size();
 		for (NondeterministicAction act : actions) {
-			sigmaActions.put(act, new Float(1/actions.size()));
+			sigmaActions.put(act, sigma);
 		}
 		
 		data.put(state, sigmaActions);
@@ -44,10 +128,123 @@ public class MonteCarloScheduler {
 		return true;
 	}
 	
+	public boolean addState(SimulatorHistoryState state) {
+		List<Byte> _state = SamlStateHelper.getStateVector(state);
+		if (state == null || data.containsKey(_state)) {
+			return false;
+		}
+		
+		Set<NondeterministicAction> activeActions = new HashSet<>();
+		
+		//alle aktiven assignments nehmen, daraus alle möglichen aktionen bilden, dann aktionen speichern
+		// model parsen, alle updates nehmen, checken welche updates von State erfüllt werde, daraus alle möglichen aktions speichern
+		//funktioniert so wie hier implementiert vermutlich nicht
+		Types types = SamlAstHelper.collectAllOfTypes(system.getAst(), Declaration.class);
+        List<Declaration> declarations = types.get(Declaration.class);
+        for (Declaration declaration : declarations) {
+            declaration.setNumericState(null);
+        }
+//        Collections.sort(declarations, Comparator.comparing((Declaration dec)->SamlAstHelper.getFQN(dec)));
+                for (Declaration dec : EcoreUtil2.getAllContentsOfType(system.getAst(), Declaration.class)) {
+                	dec.setNumericState(state.getNumericValue(dec));
+                }
+        
+		EList<Component> components = system.getAst().getContent().getComponent();
+		Map<Component, Update> activeUpdates = new HashMap<>();
+		for (Component component : components) {
+			for (Update update : component.getContent().getUpdate()) {
+				//TODO: either sync values to system or find other way to check condition
+				if (ValueParseHelper.getBooleanValue(update.getCondition())) {
+					activeUpdates.put(component, update);
+					break;
+				}		
+			}
+		}
+		
+		List<List<NondeterministicAssignment>> assignments = new ArrayList<>();
+		List<List<Integer>> assignmentIDs = new ArrayList<>();
+		
+		for (Component component : activeUpdates.keySet()) {
+			List<NondeterministicAssignment> componentAssignment = new ArrayList<>();
+			List<Integer> componentAssignmentIDs = new ArrayList<>();
+			
+			for(NondeterministicAssignment assignment :activeUpdates.get(component).getAssignments().getNondeterministicAssignment()) {
+				if (!assignment.isIgnored()) {
+				componentAssignment.add(assignment);
+				componentAssignmentIDs.add(this.assignmentIDs.get(this.assignments.indexOf(assignment)));
+				}				
+			}
+			if (!componentAssignment.isEmpty()) {
+				assignments.add(componentAssignment);
+				assignmentIDs.add(componentAssignmentIDs);
+			}
+		}
+		
+		
+		if (assignments.isEmpty()) {
+			this.data.put(_state, null);
+			return false;
+		}
+		return this.addState(_state, new HashSet<>(NondeterministicAction.getAllActions(assignments, assignmentIDs)));
+	}
+	
+	public void collectSingleSample(Map<List<List<Byte>>, Map<List<Integer>, Integer>> sample, boolean success) {
+		if (resultBuffer == null) {
+			resultBuffer = new ConcurrentHashMap<List<Byte>, Map<Boolean,Map<NondeterministicAction,Integer>>>();
+		}
+		for (List<List<Byte>> state : sample.keySet()) {
+			// flatten state
+			List<Byte> _state = new ArrayList<>();
+			for (List<Byte> value : state) {
+				for (Byte byt : value) {
+					_state.add(byt);
+				}
+			}			
+			//if state already in map else put state and try again
+			if (resultBuffer.containsKey(_state)) {
+				for (List<Integer> actAsList : sample.get(state).keySet()) {
+					NondeterministicAction act = null;
+					for (NondeterministicAction ndet : data.get(_state).keySet()) {
+						if (ndet.getIds().equals(actAsList)) {
+							act = ndet;
+							break;
+						}
+					}
+					if (act == null) {
+						throw new SamlValueException("missing action for ids " + actAsList + " in state " + _state + ".\nExisting Actions: " + data.get(_state).keySet());
+					}
+					resultBuffer.get(_state).get(success).put(act, resultBuffer.get(_state).get(success).get(act) + sample.get(state).get(actAsList));
+				}
+			} else {
+				if (this.data.get(_state) == null) {
+					return;
+				}
+				Map<Boolean, Map<NondeterministicAction, Integer>> stateMap = new ConcurrentHashMap<Boolean, Map<NondeterministicAction,Integer>>();
+				Map<NondeterministicAction, Integer> assignmentMap = new ConcurrentHashMap<NondeterministicAction, Integer>();
+				for (NondeterministicAction key : this.data.get(_state).keySet()) {
+					assignmentMap.put(key, 0);
+				}
+				stateMap.put(true, assignmentMap);
+				stateMap.put(false, new ConcurrentHashMap<>(assignmentMap));
+				resultBuffer.put(_state, stateMap);
+				collectSingleSample(sample, success);
+			}
+		}
+	}
+	
+	public void update() {
+		if (this.resultBuffer != null) {
+			this.updateSigma(resultBuffer);
+			resultBuffer.clear();
+		}
+		
+	}
+	
 	public MonteCarloScheduler updateSigma(Map<List<Byte>, Map<Boolean, Map<NondeterministicAction, Integer>>> sampleResults) {
 		
 		// add all states and their available actions to the big map
 		// see addState for where stuff breaks
+//		System.out.println(sampleResults);
 		for (List<Byte> state : sampleResults.keySet()) {
 			Set<NondeterministicAction> allActions = new HashSet<>();
 			for (Map<NondeterministicAction, Integer> actions : sampleResults.get(state).values()) {
@@ -69,6 +266,12 @@ public class MonteCarloScheduler {
 			for (Pair<NondeterministicAction, Float> pair : quality.get(state)) {
 				quotient += pair.getSecond();
 			}
+			if (Float.compare(quotient, 0f) == 0) {
+				//Workaround
+				//no good samples for any action in state -> no way to update -> sigma stays the same
+				continue;
+			}
+			float sigmasum = 0;
 			for (Pair<NondeterministicAction, Float> pair : quality.get(state)) {
 				float prob = 0;
 				if (pair.getFirst().equals(max.get(state))) {
@@ -78,16 +281,31 @@ public class MonteCarloScheduler {
 				prob += greed * (pair.getSecond()/quotient);
 				
 				float sigma = history * this.getSigma(state, pair.getFirst()) +  (1-history) * prob;
-				
+				if (Float.isNaN(sigma)) {
+					throw new SamlValueException("NaN in result");
+				}
 				this.data.get(state).put(pair.getFirst(), sigma);
+				sigmasum += sigma;
+			}
+			if (sigmasum != 1f) {
+				throw new SamlValueException("sum of sigmas not one");
 			}
 		}		
 		return this;
 	}
 	
-	public float getSigma(List<Byte> state, NondeterministicAction act) {
-		// TODO catch cases where sigma doesnt exist
-		return this.data.get(state).get(act);
+	public float getSigma(SimulatorHistoryState state, NondeterministicAction act) {
+		List<Byte> _state = SamlStateHelper.getStateVector(state);
+		if (!this.data.containsKey(_state)) {
+			if (!addState(state)) {
+				return (Float) null;
+			}
+		}
+		return getSigma(_state, act);
+	}
+	
+	private float getSigma(List<Byte> state, NondeterministicAction act) {
+		return data.get(state).get(act);
 	}
 
 	private Pair<Map<List<Byte>, List<Pair<NondeterministicAction, Float>>>,Map<List<Byte>,NondeterministicAction>> getQuality(Map<List<Byte>, Map<Boolean, Map<NondeterministicAction, Integer>>> sampleResults){
@@ -96,12 +314,17 @@ public class MonteCarloScheduler {
 		//calculate quality
 		for (List<Byte> state : sampleResults.keySet()) {
 			Pair<NondeterministicAction, Float> highest = Tuples.create(null, null);
+//			float sum = 0;
 			for (NondeterministicAction act : this.data.get(state).keySet()) {
+				
 				int[] reward = new int[2];
 				reward[0] = sampleResults.get(state).get(true).get(act);
 				reward[1] = sampleResults.get(state).get(false).get(act);
+				float Q = data.get(state).get(act);
 				if (reward[0] + reward[1] > 0) {
-					float Q = reward[0]/(reward[0]+reward[1]);
+					Q = reward[0];
+					Q /= (reward[0]+reward[1]);
+				}
 					Pair<NondeterministicAction, Float> pair = Tuples.create(act, Q);
 //					quality.put(state,pair);
 					if (quality.containsKey(state)) {
@@ -117,14 +340,67 @@ public class MonteCarloScheduler {
 					if (Q > highest.getSecond()) {
 						highest = Tuples.create(act, Q);
 					}
-				}
-				
+						
 			}
+//			if (sum == 0) {
+//				throw new SamlValueException("Qualities add up to 0");
+//			}
 			if (highest.getFirst() != null) {
 				max.put(state, highest.getFirst());
 			}
 		}
 		return Tuples.create(quality, max);
 	}
-
+	
+	
+	public String toString() {
+		
+		StringBuilder out = new StringBuilder();
+		
+		out.append("Greed: ");
+		out.append(this.greed);
+		out.append(" History: ");
+		out.append(this.history);
+		out.append("\n");
+		
+//		for (List<Byte> state : data.keySet()) {
+//			out.append(state);
+//			out.append(data.get(state));
+//			out.append("\n");
+//		}
+		out.append(data.toString());
+		
+		
+		return out.toString();
+	}
+	
+	public MonteCarloScheduler determinise() {
+		for (List<Byte> state : data.keySet()) {
+			Map<NondeterministicAction, Float> actions = data.get(state);
+			if (actions != null) {
+			Pair<NondeterministicAction,Float> max = Tuples.create(null, null);
+			for (NondeterministicAction action : actions.keySet()) {
+				if (max.getFirst() == null) {
+					max = Tuples.create(action, actions.get(action));
+				}
+				if (actions.get(action) > max.getSecond()) {
+					max = Tuples.create(action, actions.get(action));
+				}
+//				actions.remove(action, actions.get(action));
+			}
+			for (NondeterministicAction action : actions.keySet()) {
+//				actions.replace(action, 1f);
+				if (action.equals(max.getFirst())) {
+					actions.replace(action, 1f);
+				} else {
+					actions.replace(action, 0f);
+				}
+			}
+			data.replace(state, actions);
+		}
+		}
+		
+		
+		return this;
+	}
 }
