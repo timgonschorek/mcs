@@ -77,7 +77,7 @@ public class ProbabilisticAssignmentRetriever {
             this.probID[k++] = p;
         }
     }
-    void retrieveNondeterministicAssignments() {
+    public void retrieveNondeterministicAssignments() {
     int k = 0;
     int j = 0;
     componentID = new String[componentCount];
@@ -159,5 +159,9 @@ public class ProbabilisticAssignmentRetriever {
 			result.add(componentNDetID.get(componentID[i]));
 		}
 		return result;
+	}
+
+	public Map<String, List<Integer>> getComponentNDetID() {
+		return componentNDetID;
 	}
 }
