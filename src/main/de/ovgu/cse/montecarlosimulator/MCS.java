@@ -82,7 +82,7 @@ public class MCS {
         ISamplePathGenerator generator = new SatDccaGenerator();
         switch(pathOption){
             case MODELCHECK:
-                generator = new SimpleModelCheck(transformed, toolPath, option);
+                generator = new SimpleModelCheck();
                 break;
             case SATDCCA:
 
@@ -224,7 +224,8 @@ public class MCS {
 
         System.out.println(pt_int);
 
-//        BigDecimal[] sampled = opti.minimize(probs, pt_int, probCorrespondingAssId);
+//Test
+        BigDecimal[] sampled = opti.minimize(probs, pt_int, probCorrespondingAssId);
 
         for(int i=0; i < sampled.length; i++)
             System.out.println(sampled[i].toString());
@@ -308,7 +309,7 @@ public class MCS {
         String sampledProbs  ="";
         ISamplePathGenerator pathGenerator;
         switch (heuristic){
-            case SimpleModelCheck: pathGenerator = new SimpleModelCheck(this.activeSamlSystem);
+            case SimpleModelCheck: pathGenerator = new SimpleModelCheck();
             case FailureBased:
                 break;
             case ProbabilityWeighted:

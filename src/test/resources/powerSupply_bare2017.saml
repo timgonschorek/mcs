@@ -1,9 +1,9 @@
 constant double p_tr1_f := 5E-1; // lambda/[h]
-constant double p_tr1_r := 5E-3; // mu/[h]
+constant double p_tr1_r := 0.5; // mu/[h]
 constant double p_cb_f := 5E-1;
-constant double p_cb_r := 1/5;
+constant double p_cb_r := 0.5;
 constant double p_d_f := 1E-1;
-constant double p_d_r := 1/200;
+constant double p_d_r := 0.5;
 constant double dt := 1; // [h]
 
 failure tr1_fail

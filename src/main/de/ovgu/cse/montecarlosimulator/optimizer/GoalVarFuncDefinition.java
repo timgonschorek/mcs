@@ -17,7 +17,7 @@ public class GoalVarFuncDefinition {
      *
      * @param p array containing all probabilities of the probabilistic transitions
      * @param pSampled  array containing all new probabilities for the probabilistic transitions for the sampling step
-     * @param witnessPaths
+     * @param witnessPaths  List containing an int array representing all calculated witness paths
      * @return
      */
     public static BigDecimal funVariance(BigDecimal[] p, BigDecimal[] pSampled, List<int[]> witnessPaths) {

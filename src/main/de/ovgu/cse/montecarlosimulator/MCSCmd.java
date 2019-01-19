@@ -1,6 +1,6 @@
 package de.ovgu.cse.montecarlosimulator;
 import de.ovgu.cse.satdcca.SatDcca;
-import org.apache.commons.cli.*;
+//import org.apache.commons.cli.*;
 
 public class MCSCmd {
 /*    public static void main(String[] args) {
@@ -69,32 +69,32 @@ public class MCSCmd {
 
     }
 
-    private static CommandLine parseInput(String[] args) {
-        Options options = new Options();
-
-        Option tool = new Option("t", "tool", true, "tool name");
-        tool.setRequired(true);
-        options.addOption(tool);
-
-        Option toolPath = new Option("tp", "toolpath", true, "tool path");
-        toolPath.setRequired(false);
-        options.addOption(toolPath);
-
-        Option mode = new Option("m", "mode", true, "path gen mode");
-        mode.setRequired(true);
-        options.addOption(mode);
-
-        CommandLineParser parser = new DefaultParser();
-        HelpFormatter formatter = new HelpFormatter();
-
-        try {
-            return parser.parse(options, args);
-        } catch (ParseException e) {
-            System.out.println(e.getMessage());
-            formatter.printHelp("utility-name", options);
-
-            System.exit(1);
-            return null;
-        }
-    }
+//    private static CommandLine parseInput(String[] args) {
+//        Options options = new Options();
+//
+//        Option tool = new Option("t", "tool", true, "tool name");
+//        tool.setRequired(true);
+//        options.addOption(tool);
+//
+//        Option toolPath = new Option("tp", "toolpath", true, "tool path");
+//        toolPath.setRequired(false);
+//        options.addOption(toolPath);
+//
+//        Option mode = new Option("m", "mode", true, "path gen mode");
+//        mode.setRequired(true);
+//        options.addOption(mode);
+//
+//        CommandLineParser parser = new DefaultParser();
+//        HelpFormatter formatter = new HelpFormatter();
+//
+//        try {
+//            return parser.parse(options, args);
+//        } catch (ParseException e) {
+//            System.out.println(e.getMessage());
+//            formatter.printHelp("utility-name", options);
+//
+//            System.exit(1);
+//            return null;
+//        }
+//    }
 }

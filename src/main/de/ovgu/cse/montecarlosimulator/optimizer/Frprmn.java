@@ -72,7 +72,7 @@ public class Frprmn extends Dlinemethod{
             if(gg.compareTo(BigDecimal.ZERO) == 0){
                 return p;
             }
-            BigDecimal gam = dgg.divide(gg);
+            BigDecimal gam = dgg.divide(gg, 32, RoundingMode.HALF_DOWN);
 
             for(int i=0; i <n;i++){
 //                if(i%4 == 0) {
