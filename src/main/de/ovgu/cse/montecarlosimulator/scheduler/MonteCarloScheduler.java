@@ -182,7 +182,7 @@ public class MonteCarloScheduler {
 		
 		
 		if (assignments.isEmpty()) {
-			this.data.put(_state, null);
+			this.data.put(_state, new HashMap<>());
 			return false;
 		}
 		return this.addState(_state, new HashSet<>(NondeterministicAction.getAllActions(assignments, assignmentIDs)));
