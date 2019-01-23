@@ -1,5 +1,7 @@
 package de.ovgu.cse.montecarlosimulator.scheduler;
 
+import java.io.FileWriter;
+import java.io.IOException;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.util.ArrayList;
@@ -42,21 +44,30 @@ import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistoryState;
 
 public class MonteCarloScheduler {
 	
-	private Map<List<Byte>, Map<NondeterministicAction,Float>> data;
+	private Map<List<Byte>, Map<NondeterministicAction,Double>> data;
 	private float greed;
 	private float history;
 	private SamlSystem system;
 	List<NondeterministicAssignment> assignments;
 	List<Integer> assignmentIDs;
+	private List<Integer> compWithoutDec;
 	
 	Map<List<Byte>, Map<Boolean, Map<NondeterministicAction, Integer>>> resultBuffer = null;
 	public MonteCarloScheduler(float greed, float history, List<NondeterministicAssignment> assignments, List<Integer> assignmentIDs, SamlSystem system) {
-		data = new ConcurrentHashMap<List<Byte>, Map<NondeterministicAction,Float>>();
+		data = new ConcurrentHashMap<List<Byte>, Map<NondeterministicAction,Double>>();
 		this.greed = greed;
 		this.history = history;
 		this.system = system; //not safe to modify, so don't do so
 		this.assignments = assignments;
 		this.assignmentIDs = assignmentIDs;
+		List<Component> comps = SamlAstHelper.collectAllOfTypes(system.getAst(), Component.class).get(Component.class);
+		Collections.sort(comps,  Comparator.comparing((Component comp)->SamlAstHelper.getFQN(comp)));
+		compWithoutDec = new ArrayList<>();		
+        for (int i = 0; i < comps.size(); i++) {
+        	if (comps.get(i).getContent().getDeclaration().isEmpty()) {
+        		compWithoutDec.add(i);
+        	}
+        }
 	}
 	
 	
@@ -65,13 +76,14 @@ public class MonteCarloScheduler {
 		return this.data.get(SamlStateHelper.getStateVector(state)).keySet();
 	}
 	
-	public Map<List<Integer>, Float> getActiveActions(List<List<Byte>> state){
-		Map<List<Integer>, Float> result = new HashMap<List<Integer>, Float>();
+	public Map<List<Integer>, Double> getActiveActions(List<List<Byte>> state){
+		Map<List<Integer>, Double> result = new HashMap<List<Integer>, Double>();
 		List<Byte> _state = new ArrayList<>();
 		for (List<Byte> value : state) {
 			_state.addAll(value);
 		}
 		if (!this.data.containsKey(_state)) {
+			//TODO make collection of Declarations global and work on the global set
 //			System.out.println("missing state " + state + " in scheduler");
 			Types types = SamlAstHelper.collectAllOfTypes(system.getAst(), Declaration.class);
 	        List<Declaration> declarations = types.get(Declaration.class);
@@ -79,10 +91,21 @@ public class MonteCarloScheduler {
 	            declaration.setNumericState(null);
 	        }
 //	        declarations.sort(Comparator.comparing((Declaration dec)-> {SamlAstHelper.getFQN(dec);}));
+	        
+	        //Take values and add them to blank SimulatorHistoryState
 	        Collections.sort(declarations, Comparator.comparing((Declaration dec)->SamlAstHelper.getFQN(dec)));
 	        SimulatorHistory hist = new SimulatorHistory();
 	        SimulatorHistoryState state1 = hist.newState();
-	        for (int i = 0; i < state.size(); i++) {
+	        
+	        List<Integer> tempComp = new ArrayList<>(compWithoutDec);
+	        int compSize = state.size();
+	        for (int i = 0; i < compSize; i++) {
+	        	if (tempComp.contains(i)) {
+	        		tempComp.remove(tempComp.get(i));
+	        		compSize--;
+	        		i--;
+	        		continue; 
+        		}
 	            if (declarations.get(i).getRange() instanceof Range) {
 	            	byte[] valueAsArray = new byte[state.get(i).size()];
 	            	for (int j = 0; j < state.get(i).size(); j++) {
@@ -102,7 +125,7 @@ public class MonteCarloScheduler {
 		if (this.data.get(_state) == null) {
 			return null;
 		}
-		for (Entry<NondeterministicAction, Float> entry :this.data.get(_state).entrySet()) {
+		for (Entry<NondeterministicAction, Double> entry :this.data.get(_state).entrySet()) {
 //			System.out.println(entry);
 			result.put(entry.getKey().getIds(), entry.getValue());
 		}
@@ -116,8 +139,8 @@ public class MonteCarloScheduler {
 			return false;
 		}
 		
-		Map<NondeterministicAction, Float> sigmaActions = new ConcurrentHashMap<>();
-		float sigma = 1;
+		Map<NondeterministicAction, Double> sigmaActions = new ConcurrentHashMap<>();
+		double sigma = 1;
 		sigma /= actions.size();
 		for (NondeterministicAction act : actions) {
 			sigmaActions.put(act, sigma);
@@ -253,8 +276,8 @@ public class MonteCarloScheduler {
 			this.addState(state, allActions);
 		}
 		
-		Pair<Map<List<Byte>, List<Pair<NondeterministicAction, Float>>>,Map<List<Byte>,NondeterministicAction>> qualities = this.getQuality(sampleResults);
-		Map<List<Byte>, List<Pair<NondeterministicAction, Float>>> quality = qualities.getFirst();
+		Pair<Map<List<Byte>, List<Pair<NondeterministicAction, Double>>>,Map<List<Byte>,NondeterministicAction>> qualities = this.getQuality(sampleResults);
+		Map<List<Byte>, List<Pair<NondeterministicAction, Double>>> quality = qualities.getFirst();
 		Map<List<Byte>, NondeterministicAction> max = qualities.getSecond(); 
 		
 		// p berechnen
@@ -263,7 +286,7 @@ public class MonteCarloScheduler {
 		
 		for (List<Byte> state : quality.keySet()) {
 			float quotient = 0;
-			for (Pair<NondeterministicAction, Float> pair : quality.get(state)) {
+			for (Pair<NondeterministicAction, Double> pair : quality.get(state)) {
 				quotient += pair.getSecond();
 			}
 			if (Float.compare(quotient, 0f) == 0) {
@@ -271,8 +294,8 @@ public class MonteCarloScheduler {
 				//no good samples for any action in state -> no way to update -> sigma stays the same
 				continue;
 			}
-			float sigmasum = 0;
-			for (Pair<NondeterministicAction, Float> pair : quality.get(state)) {
+			double sigmasum = 0;
+			for (Pair<NondeterministicAction, Double> pair : quality.get(state)) {
 				float prob = 0;
 				if (pair.getFirst().equals(max.get(state))) {
 					prob += 1-this.greed;
@@ -280,21 +303,23 @@ public class MonteCarloScheduler {
 				
 				prob += greed * (pair.getSecond()/quotient);
 				
-				float sigma = history * this.getSigma(state, pair.getFirst()) +  (1-history) * prob;
-				if (Float.isNaN(sigma)) {
+				double sigma = history * this.getSigma(state, pair.getFirst()) +  (1-history) * prob;
+				if (Double.isNaN(sigma)) {
 					throw new SamlValueException("NaN in result");
 				}
 				this.data.get(state).put(pair.getFirst(), sigma);
 				sigmasum += sigma;
 			}
-			if (sigmasum != 1f) {
-				throw new SamlValueException("sum of sigmas not one");
+			if (Double.compare(sigmasum, 1d) != 0) {
+//				throw new SamlValueException("sum of sigmas not one");
+				System.out.println("sum of sigmas not one but " + sigmasum);
+//				System.out.println(data.get(state));
 			}
 		}		
 		return this;
 	}
 	
-	public float getSigma(SimulatorHistoryState state, NondeterministicAction act) {
+	public double getSigma(SimulatorHistoryState state, NondeterministicAction act) {
 		List<Byte> _state = SamlStateHelper.getStateVector(state);
 		if (!this.data.containsKey(_state)) {
 			if (!addState(state)) {
@@ -304,33 +329,33 @@ public class MonteCarloScheduler {
 		return getSigma(_state, act);
 	}
 	
-	private float getSigma(List<Byte> state, NondeterministicAction act) {
+	private double getSigma(List<Byte> state, NondeterministicAction act) {
 		return data.get(state).get(act);
 	}
 
-	private Pair<Map<List<Byte>, List<Pair<NondeterministicAction, Float>>>,Map<List<Byte>,NondeterministicAction>> getQuality(Map<List<Byte>, Map<Boolean, Map<NondeterministicAction, Integer>>> sampleResults){
-		Map<List<Byte>, List<Pair<NondeterministicAction, Float>>> quality = new HashMap<>();
+	private Pair<Map<List<Byte>, List<Pair<NondeterministicAction, Double>>>,Map<List<Byte>,NondeterministicAction>> getQuality(Map<List<Byte>, Map<Boolean, Map<NondeterministicAction, Integer>>> sampleResults){
+		Map<List<Byte>, List<Pair<NondeterministicAction, Double>>> quality = new HashMap<>();
 		Map<List<Byte>, NondeterministicAction> max = new HashMap<>();
 		//calculate quality
 		for (List<Byte> state : sampleResults.keySet()) {
-			Pair<NondeterministicAction, Float> highest = Tuples.create(null, null);
-//			float sum = 0;
+			Pair<NondeterministicAction, Double> highest = Tuples.create(null, null);
+//			double sum = 0;
 			for (NondeterministicAction act : this.data.get(state).keySet()) {
 				
 				int[] reward = new int[2];
 				reward[0] = sampleResults.get(state).get(true).get(act);
 				reward[1] = sampleResults.get(state).get(false).get(act);
-				float Q = data.get(state).get(act);
+				double Q = data.get(state).get(act);
 				if (reward[0] + reward[1] > 0) {
 					Q = reward[0];
 					Q /= (reward[0]+reward[1]);
 				}
-					Pair<NondeterministicAction, Float> pair = Tuples.create(act, Q);
+					Pair<NondeterministicAction, Double> pair = Tuples.create(act, Q);
 //					quality.put(state,pair);
 					if (quality.containsKey(state)) {
 						quality.get(state).add(pair);
 					} else {
-						quality.put(state, new ArrayList<Pair<NondeterministicAction,Float>>());
+						quality.put(state, new ArrayList<Pair<NondeterministicAction,Double>>());
 						quality.get(state).add(pair);
 					}
 					if (highest.getFirst() == null) {
@@ -363,22 +388,38 @@ public class MonteCarloScheduler {
 		out.append(this.history);
 		out.append("\n");
 		
-//		for (List<Byte> state : data.keySet()) {
-//			out.append(state);
-//			out.append(data.get(state));
-//			out.append("\n");
-//		}
-		out.append(data.toString());
+		for (List<Byte> state : data.keySet()) {
+			out.append(state);
+			out.append(data.get(state));
+			out.append("\n");
+		}
+//		out.append(data.toString());
+		out.append(data.size());
 		
 		
 		return out.toString();
 	}
 	
+	public void toFile(FileWriter writer) throws IOException {
+		writer.write("Greed: ");
+		writer.write(Float.toString(this.greed));
+		writer.write(" History: ");
+		writer.write(Float.toString(this.history));
+		writer.write(" Size: ");
+		writer.write(Integer.toString(data.size()));
+		writer.write("\n");
+		for (List<Byte> state : data.keySet()) {
+			writer.write(state.toString());
+			writer.write(data.get(state).toString());
+			writer.write("\n");
+		}
+	}
+	
 	public MonteCarloScheduler determinise() {
 		for (List<Byte> state : data.keySet()) {
-			Map<NondeterministicAction, Float> actions = data.get(state);
+			Map<NondeterministicAction, Double> actions = data.get(state);
 			if (actions != null) {
-			Pair<NondeterministicAction,Float> max = Tuples.create(null, null);
+			Pair<NondeterministicAction,Double> max = Tuples.create(null, null);
 			for (NondeterministicAction action : actions.keySet()) {
 				if (max.getFirst() == null) {
 					max = Tuples.create(action, actions.get(action));
@@ -391,9 +432,9 @@ public class MonteCarloScheduler {
 			for (NondeterministicAction action : actions.keySet()) {
 //				actions.replace(action, 1f);
 				if (action.equals(max.getFirst())) {
-					actions.replace(action, 1f);
+					actions.replace(action, 1d);
 				} else {
-					actions.replace(action, 0f);
+					actions.replace(action, 0d);
 				}
 			}
 			data.replace(state, actions);
