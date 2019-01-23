@@ -51,7 +51,8 @@ public class MCSCmd {
 //        mcs.sampleModel("C:\\Users\\tobia\\Documents\\MonteCarloSim\\saml_nuclear-power-supply\\dsn2018\\powerSupply_bare2017.saml", debug, MCS.PathGenOption.SATDCCA, option, toolPath);
 //        mcs.sampleModel("C:\\Users\\Tim Gonschorek\\Documents\\repos\\saml_models\\saml_nuclear-power-supply\\dsn2018\\powerSupply_bare2017.saml", debug, MCS.PathGenOption.SATDCCA);
 
-        mcs.sampleModel("new.saml", debug, MCS.PathGenOption.MODELCHECK, SatDcca.ToolOption.PRISM, toolPath);
+//        mcs.sampleModel("new.saml", debug, MCS.PathGenOption.MODELCHECK, SatDcca.ToolOption.PRISM, toolPath);
+        mcs.sampleModel("airbag-model.saml", debug, MCS.PathGenOption.MODELCHECK, SatDcca.ToolOption.PRISM, toolPath);
 //        mcs.sampleModel("miniexample.saml", debug, MCS.PathGenOption.SATDCCA, option, toolPath);
 //        mcs.sampleModel("powerSupply_bare2017.saml", debug, MCS.PathGenOption.SATDCCA, option, toolPath);
     }

@@ -28,6 +28,8 @@ import de.ovgu.cse.vecs.saml.external.modelchecking.smv.nusmv.structure.NuSMVCou
 import de.ovgu.cse.vecs.saml.helper.SamlAstHelper;
 import de.ovgu.cse.vecs.saml.helper.Types;
 import de.ovgu.cse.vecs.saml.helper.ValueParseHelper;
+import de.ovgu.cse.vecs.saml.helper.modification.ModificationStack2;
+import de.ovgu.cse.vecs.saml.helper.modification.Modifier;
 import de.ovgu.cse.vecs.saml.saml.*;
 import de.ovgu.cse.vecs.saml.saml.impl.ProbabilisticAssignmentImpl;
 import de.ovgu.cse.vecs.saml.simulator.InterpretedSimulator;
@@ -50,11 +52,17 @@ import com.google.common.collect.Lists;
 
 import java.io.File;
 import java.io.FileNotFoundException;
+import java.io.FileWriter;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.math.MathContext;
 import java.math.RoundingMode;
 import java.util.*;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
 
 import static java.math.RoundingMode.FLOOR;
 
@@ -84,7 +92,16 @@ public class MCS {
             e.printStackTrace();
         }
         SamlSystem transformed = SamlFileHelper.prepareSamlSystem(activeSamlSystem);
-
+//        StringBuilder transformedSystem = new StringBuilder();
+//        ModificationStack2 stack = new ModificationStack2(transformed, Modifier.Names.MCS);
+//        try {
+//            stack.performModifications(transformedSystem);
+//        } catch (IOException e) {
+//            e.printStackTrace();
+//        } catch (SamlException e) {
+//            e.printStackTrace();
+//        }
+//        transformed = SamlFileHelper.
         ISamplePathGenerator generator = new SatDccaGenerator();
         switch(pathOption){
             case MODELCHECK:
@@ -145,7 +162,7 @@ public class MCS {
         	ndetIDs.add(i);
         }
         
-        MonteCarloScheduler scheduler = new MonteCarloScheduler(0.5f, 0.5f, Arrays.asList(ndetID), ndetIDs, transformed);
+        MonteCarloScheduler scheduler = new MonteCarloScheduler(0.9f, 0.3f, Arrays.asList(ndetID), ndetIDs, transformed);
 //        System.out.println(scheduler.toString());
 //        Types types = SamlAstHelper.collectAllOfTypes(transformed.getAst(), Declaration.class);
 //        List<Declaration> declarations = types.get(Declaration.class);
@@ -164,40 +181,111 @@ public class MCS {
 //        }
 //        scheduler.addState(state);
 //        System.out.println(scheduler.toString());
-        BigDecimal[] _pt = {new BigDecimal(0.9),new BigDecimal(0.1),new BigDecimal(0.9),new BigDecimal(0.1)};
-        
+//        BigDecimal[] _pt = new BigDecimal[74];//{new BigDecimal(0.9),new BigDecimal(0.1),new BigDecimal(0.9),new BigDecimal(0.1)};
+//        for (int i2 = 0; i2 < 74; i2++) {
+//        	_pt[i2] = new BigDecimal("0.5");
+//        }
+        retriever.retrieveProbabilisticAssignments();
+        BigDecimal[] _pt = new BigDecimal[retriever.getProbabilities().size()];
+        retriever.getProbabilities().toArray(_pt);
         
 //        boolean done = false;
         int x = 10;
-        int N = 2000;
-        int L = 30;
+        int N = 20000;
+        int L = 300;
         long startTime = System.nanoTime();
         for (int j = 0; j < L; j++) {
         int i1 = 0;
+        ThreadPoolExecutor executor = (ThreadPoolExecutor) Executors.newFixedThreadPool(4);
         while (i1 < N) {
-        	samlSystemJava sim = new samlSystemJava(_pt, scheduler);
-        	BigDecimal val = sim.run(99);
+        	samlSystemJava sim = new samlSystemJava(_pt, scheduler, 99);
+//        	BigDecimal val = sim.run(99);
         	
 //        	if (val.compareTo(new BigDecimal(0)) > 0) {
 ////        		done = true;
 //        		System.out.println(val.toPlainString());
 ////        		break;
 //        	}
+        	
+        	executor.submit(sim);
         	i1++;
         }
 //        System.out.println(scheduler);
+        executor.shutdown();
+        try {
+			while (!executor.awaitTermination(1, TimeUnit.MINUTES)) {
+				System.out.println(executor.getCompletedTaskCount());
+			}
+		} catch (InterruptedException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
+        System.out.println("starting update");
         scheduler.update();
+        System.out.println("done updating");
 //        System.out.println(scheduler);
         }
         long endTime = System.nanoTime();
 
         long duration = (endTime - startTime);  //divide by 1000000 to get milliseconds.
-        System.out.println(duration / 1000000);
-        System.out.println(scheduler);
-        System.out.println(scheduler.determinise());
+        duration /= 1000000; //ms
+        float _duration = duration;
+        _duration /= 1000; //s
+        _duration /= 60; //min
+        System.out.println(_duration);
+//        System.out.println(scheduler);
+//        System.out.println(scheduler.determinise());
 //        System.out.println(scheduler.determinise());
 //        samlSystemJava sim = new samlSystemJava(_pt, scheduler);
 //        System.out.println(sim.run(99));
+//	        FileWriter fileWriter;
+//			try {
+//				fileWriter = new FileWriter("scheduler.txt");
+////				fileWriter.write(scheduler.toString());
+//				scheduler.toFile(fileWriter);
+////				fileWriter.write(scheduler.determinise().toString());
+//			    fileWriter.close();
+//			} catch (IOException e) {
+//				// TODO Auto-generated catch block
+//				e.printStackTrace();
+//			}
+        System.out.println("starting determinisation");
+			scheduler.determinise();
+			System.out.println("done determinisation");
+			
+			ThreadPoolExecutor executor = (ThreadPoolExecutor) Executors.newFixedThreadPool(4);
+		    List<Future<BigDecimal>> values = new ArrayList<Future<BigDecimal>>(); 
+			for (int i = 0; i < N * 100; i++) {
+				samlSystemJava sim = new samlSystemJava(_pt, scheduler, 99);
+				values.add(executor.submit(sim));
+			}
+			executor.shutdown();
+			try {
+				while (!executor.awaitTermination(1, TimeUnit.MINUTES)) {
+					
+				}
+			} catch (InterruptedException e) {
+				// TODO Auto-generated catch block
+				e.printStackTrace();
+			}
+			System.out.println("done with final sampling");
+			BigDecimal result = BigDecimal.ZERO;
+			
+			for (Future<BigDecimal> fut : values) {
+				try {
+					result.add(fut.get());
+				} catch (InterruptedException e) {
+					// TODO Auto-generated catch block
+					e.printStackTrace();
+				} catch (ExecutionException e) {
+					// TODO Auto-generated catch block
+					e.printStackTrace();
+				}
+			}
+			
+			result.divide(new BigDecimal(values.size()));
+			
+			System.out.println(result.toEngineeringString());
         
         //pt = generator.getSamplePaths(activeSamlSystem, transformed, probID, ndetID, nactID, debug, true);
         
