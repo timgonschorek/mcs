@@ -22,7 +22,6 @@ class ProbabilisticAssignmentRetrieverTest_powerSupply_bare2017 {
     @Test
     void retrieveProbabilisticAssignments() {
 
-        MCS.PathGenOption pathOption = MCS.PathGenOption.SATDCCA;
         String filePath = new String("C:\\Users\\tobia\\Documents\\MonteCarloSim\\saml_nuclear-power-supply\\dsn2018\\powerSupply_bare2017.saml");
         int param_pathLength = 10;
         int param_noSamples = 1000;
@@ -37,17 +36,8 @@ class ProbabilisticAssignmentRetrieverTest_powerSupply_bare2017 {
         SamlSystem transformed = SamlFileHelper.prepareSamlSystem(activeSamlSystem);
 
         ISamplePathGenerator generator = new SatDccaGenerator();
-        switch(pathOption){
-            case MODELCHECK:
-                generator = new SimpleModelCheck(transformed);
-                break;
-            case SATDCCA:
-                generator = new SatDccaGenerator();
-                break;
-            case LOADPATHS:
-                generator = new LoadPaths(filePath);
-                break;
-        }
+
+        generator = new SatDccaGenerator();
 
         ProbabilisticAssignmentRetriever retriever = new ProbabilisticAssignmentRetriever(transformed);
         retriever.retrieveProbabilisticAssignments();

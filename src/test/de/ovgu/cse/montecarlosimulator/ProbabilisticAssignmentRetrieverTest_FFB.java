@@ -21,7 +21,6 @@ class ProbabilisticAssignmentRetrieverTest_FFB {
     @Test
     void retrieveProbabilisticAssignments() {
 
-        MCS.PathGenOption pathOption = MCS.PathGenOption.SATDCCA;
         String filePath = new String("C:\\Users\\tobia\\Documents\\MonteCarloSim\\saml_funkfahrbetrieb\\FFB.saml");
         int param_pathLength = 10;
         int param_noSamples = 1000;
@@ -36,17 +35,7 @@ class ProbabilisticAssignmentRetrieverTest_FFB {
         SamlSystem transformed = SamlFileHelper.prepareSamlSystem(activeSamlSystem);
 
         ISamplePathGenerator generator = new SatDccaGenerator();
-        switch(pathOption){
-            case MODELCHECK:
-                generator = new SimpleModelCheck(transformed);
-                break;
-            case SATDCCA:
-                generator = new SatDccaGenerator();
-                break;
-            case LOADPATHS:
-                generator = new LoadPaths(filePath);
-                break;
-        }
+        generator = new SatDccaGenerator();
 
         ProbabilisticAssignmentRetriever retriever = new ProbabilisticAssignmentRetriever(transformed);
         retriever.retrieveProbabilisticAssignments();

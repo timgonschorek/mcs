@@ -43,7 +43,18 @@ public class MCSCmd {
                 mcsOption = MCS.PathGenOption.MODELCHECK;
                 break;
         }
+    switch(pathOption){
+            case MODELCHECK:
+                generator = new SimpleModelCheck();
+                break;
+            case SATDCCA:
 
+                generator = new SatDccaGenerator(option, toolPath);
+                break;
+            case LOADPATHS:
+                generator = new LoadPaths(filePath);
+                break;
+        }
         MCS mcs = new MCS();
 //        mcs.sampleModel("C:\\Users\\Tim\\runtime-EclipseApplication\\optiSMTTest\\optiSMTTest.saml");
 //        mcs.sampleModel("C:\\Users\\tobia\\Documents\\MonteCarloSim\\saml_nuclear-power-supply\\dsn2018\\powerSupply_bare2017.saml");
@@ -64,7 +75,7 @@ public class MCSCmd {
 //        mcs.sampleModel("C:\\Users\\Tim\\runtime-EclipseApplication\\optiSMTTest\\optiSMTTest.saml");
         StringBuilder debug = new StringBuilder();
 //        mcs.sampleModel("D:\\repos\\saml_models\\saml_nuclear-power-supply\\dsn2018\\powerSupply_bare2017.saml", debug);
-        mcs.sampleModel("src/test/resources/powerSupply_bare2017.saml", debug, MCS.PathGenOption.SATDCCA, SatDcca.ToolOption.NUXMV,"nuXmv.exe");
+ //       mcs.sampleModel("src/test/resources/powerSupply_bare2017.saml", debug, MCS.PathGenOption.SATDCCA, SatDcca.ToolOption.NUXMV,"nuXmv.exe");
 
 
     }

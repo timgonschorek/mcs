@@ -53,7 +53,7 @@ public class SimpleModelCheck implements ISamplePathGenerator{
 
 
     @Override
-    public List<List<Integer>> getSamplePaths(SamlSystem activeSamlSystem, SamlSystem transformed, ProbabilisticAssignment[] probID, StringBuilder debug, boolean printPath) {
+    public List<int[]> getSamplePaths(SamlSystem activeSamlSystem, SamlSystem transformed, ProbabilisticAssignment[] probID, StringBuilder debug, boolean printPath) {
         try {
 			NuSMVCounterExample result = sampleSinglePath(activeSamlSystem, transformed, debug);
 			SMTInterpolConnector con = new SMTInterpolConnector(transformed, probID);

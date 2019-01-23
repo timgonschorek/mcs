@@ -6,12 +6,22 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.List;
 
+/**
+ * \brief This class implements the heuristic function that is minimized during optimization.
+ */
 public class Df1dim implements Idf1dim{
     BigDecimal[] p, xi, xt, dft;
     int[] p_distMap;
     int n;
     List<int[]> witnessPaths;
 
+    /**
+     * \brief constructor
+     * @param pp
+     * @param xii
+     * @param witnessPaths
+     * @param distMap
+     */
     public Df1dim(BigDecimal[] pp, BigDecimal[] xii, List<int[]> witnessPaths, int[] distMap){
         this.p = pp;
         this.xi = xii;
@@ -22,7 +32,12 @@ public class Df1dim implements Idf1dim{
         this.p_distMap = distMap;
     }
 
-    //TODO: hier müsste die Anpassung für sum pt = 1 irgendwo rein
+    /**
+     * \brief calculates the function value based on the scalar that is multiplied with each probability vector value
+     *
+     * @param scalar  multiplier for the function computation
+     * @return  heuristic function value with respect to the actual probability vector value and the scalar
+     */
     public BigDecimal funcd(BigDecimal scalar){
         for(int i=0; i < n; i++){
 //            System.out.println("p[" + i + "] = " + p[i] + " --- x[" + i + "] = " + xi[i]);
@@ -37,7 +52,6 @@ public class Df1dim implements Idf1dim{
             }
             else if (xtTemp.compareTo(BigDecimal.ONE) > 0 ){
                 xt[i] = BigDecimal.ONE.subtract(xtTemp.subtract(new BigDecimal(xtTemp.intValue())));
-//                xt[i] = new BigDecimal("0.999999999");
                 if(xt[i].compareTo(BigDecimal.ONE) == 0){
                     xt[i]=new BigDecimal("0.999999999");
                 }
@@ -49,18 +63,15 @@ public class Df1dim implements Idf1dim{
             }
         }
  //       System.out.println("scalar: " + scalar.setScale(9, RoundingMode.HALF_DOWN) + "\n");// + " --- p[" + i + "] = " + p[i] + " --- x[" + i + "] = " + xi[i] + " --- xt[" + i + "] = " + xt[i]);
-        return GoalVarFuncDefinition.funVariance(p, xt, witnessPaths);
+        return GoalVarFuncDefinition.funVariance(p, xt, witnessPaths).subtract(new BigDecimal("9.99998e-18"));
     }
 
-
-    public BigDecimal funcd(BigDecimal scalar, BigDecimal[] pNew, BigDecimal[] xiNew){
-        for(int i=0; i < n; i++){
-            System.out.println("p[" + i + "] = " + pNew[i] + " --- x[" + i + "] = " + xiNew[i]);
-            xt[i] = pNew[i].add(scalar.multiply(xiNew[i]));
-        }
-        return GoalVarFuncDefinition.funVariance(p, xt, witnessPaths);
-    }
-
+    /**
+     * \brief computes the derivative of the function as sum of the partial derivatives of our heuristic function
+     *
+     * @param scalar multiplier for the direction vector
+     * @return  sum of the partial derivatives of the heuristic function
+     */
     public BigDecimal dfuncd(BigDecimal scalar){
         BigDecimal df1 = BigDecimal.ZERO;
         this.dft = GoalVarFuncDefinition.dfunVariance(p, xt, witnessPaths, this.p_distMap);
