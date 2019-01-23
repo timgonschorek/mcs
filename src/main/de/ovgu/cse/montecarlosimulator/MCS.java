@@ -190,13 +190,15 @@ public class MCS {
         retriever.getProbabilities().toArray(_pt);
         
 //        boolean done = false;
+        int threads = 4;
+        int scale = 1;
         int x = 10;
-        int N = 20000;
-        int L = 300;
+        int N = 2000 * scale;
+        int L = 30 * scale;
         long startTime = System.nanoTime();
         for (int j = 0; j < L; j++) {
         int i1 = 0;
-        ThreadPoolExecutor executor = (ThreadPoolExecutor) Executors.newFixedThreadPool(4);
+        ThreadPoolExecutor executor = (ThreadPoolExecutor) Executors.newFixedThreadPool(threads);
         while (i1 < N) {
         	samlSystemJava sim = new samlSystemJava(_pt, scheduler, 99);
 //        	BigDecimal val = sim.run(99);
@@ -253,7 +255,7 @@ public class MCS {
 			scheduler.determinise();
 			System.out.println("done determinisation");
 			
-			ThreadPoolExecutor executor = (ThreadPoolExecutor) Executors.newFixedThreadPool(4);
+			ThreadPoolExecutor executor = (ThreadPoolExecutor) Executors.newFixedThreadPool(threads);
 		    List<Future<BigDecimal>> values = new ArrayList<Future<BigDecimal>>(); 
 			for (int i = 0; i < N * 100; i++) {
 				samlSystemJava sim = new samlSystemJava(_pt, scheduler, 99);
@@ -273,7 +275,7 @@ public class MCS {
 			
 			for (Future<BigDecimal> fut : values) {
 				try {
-					result.add(fut.get());
+					result = result.add(fut.get());
 				} catch (InterruptedException e) {
 					// TODO Auto-generated catch block
 					e.printStackTrace();
@@ -282,8 +284,8 @@ public class MCS {
 					e.printStackTrace();
 				}
 			}
-			
-			result.divide(new BigDecimal(values.size()));
+			System.out.println(result.toEngineeringString());
+			result = result.divide(new BigDecimal(values.size()));
 			
 			System.out.println(result.toEngineeringString());
         
