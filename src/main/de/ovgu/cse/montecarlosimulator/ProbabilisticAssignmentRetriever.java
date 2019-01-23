@@ -84,15 +84,22 @@ public class ProbabilisticAssignmentRetriever {
     for (NondeterministicAssignments tmpNDetA : tmpNDetAsS) {
     	if (!tmpNDetA.isIgnored()) {
     		for (NondeterministicAssignment tmpNDet : tmpNDetA.getNondeterministicAssignment()) {
+    			if (tmpNDet.isIgnored()) {
+    				IgnorableNode tmp = (IgnorableNode)tmpNDet.getRelayTarget();
+    				while (tmp.isIgnored()) {
+    					tmp = (IgnorableNode) tmp.getRelayTarget();
+    				}
+    				tmpNDet = (NondeterministicAssignment) tmp;
+    			}
     			if (!tmpNDet.isIgnored()) {
 //    				realNDet[k] = tmpNDet;
     				realNDets.add(tmpNDet);
-    				StringBuffer tmp = new StringBuffer();
-    				try {
-    					SamlAstHelper.serializeSamlAst(tmpNDet.getProbabilisticAssignments(), tmp);
-    				} catch (IOException e){
-    					e.printStackTrace();
-    				}
+//    				StringBuffer tmp = new StringBuffer();
+//    				try {
+//    					SamlAstHelper.serializeSamlAst(tmpNDet.getProbabilisticAssignments(), tmp);
+//    				} catch (IOException e){
+//    					e.printStackTrace();
+//    				}
     				String component = SamlAstHelper.getFQN(tmpNDet);
 //    				System.out.println("n_" + k + " component " + component + ": " + tmp);
     				
