@@ -1,6 +1,7 @@
 package de.ovgu.cse.montecarlosimulator.sampling;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 /**
  * \brief Wrapper for the important numbers of a simulation, i.e., a set of samplings.
@@ -14,14 +15,16 @@ public class SimulationResult {
 
     CILevel ciLevel;
     BigDecimal m_ciWidth;
+    BigDecimal[] m_sampleProbs;
 
-    public SimulationResult(BigDecimal _estimate, BigDecimal _var, BigDecimal _ciWidth, CILevel _cilevel, int _hits, int _samples){
+    public SimulationResult(BigDecimal _estimate, BigDecimal _var, BigDecimal _ciWidth, CILevel _cilevel, int _hits, int _samples, BigDecimal[] _sampleProbs){
         this.m_hits = _hits;
         this.m_noSamples = _samples;
         this.m_estimate = _estimate;
         this.m_variance = _var;
         this.ciLevel = _cilevel;
         this.m_ciWidth = _ciWidth;
+        this.m_sampleProbs = _sampleProbs;
     }
 
     public int getNoSamples(){ return this.m_noSamples; }
@@ -30,6 +33,7 @@ public class SimulationResult {
     public BigDecimal getVariance(){ return this.m_variance; }
     public CILevel getCiLevel(){ return this.ciLevel; }
     public BigDecimal getCiWidth(){ return this.m_ciWidth; }
+    public BigDecimal[] getSampleProbs(){ return this.m_sampleProbs; }
 
     public boolean isWithinCi(BigDecimal _estimator) {
         return _estimator.compareTo(getEstimate().subtract(getCiWidth())) > -1 || _estimator.compareTo(getEstimate().add(getCiWidth())) < 1;

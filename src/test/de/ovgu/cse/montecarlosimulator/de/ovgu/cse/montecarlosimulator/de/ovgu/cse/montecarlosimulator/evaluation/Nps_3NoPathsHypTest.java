@@ -51,15 +51,21 @@ public class Nps_3NoPathsHypTest {
                 System.out.print(res.getVariance() + " , ");
                 System.out.print(res.isWithinCi(new BigDecimal("9.99998E-18")) + " , ");
                 System.out.print( res.getEstimate().subtract(res.getCiWidth()).toEngineeringString() + " , "
-                        + res.getEstimate().add(res.getCiWidth()).toEngineeringString());
-                System.out.println();
+                        + res.getEstimate().add(res.getCiWidth()).toEngineeringString() + " , ");
 
                 out.append(res.getEstimate() + " , ");
                 out.append(res.getHits() + " , ");
                 out.append(res.getVariance() + " , ");
                 out.append(res.isWithinCi(new BigDecimal("9.99998E-18")) + " , ");
                 out.append( res.getEstimate().subtract(res.getCiWidth()).toEngineeringString() + " , "
-                        + res.getEstimate().add(res.getCiWidth()).toEngineeringString());
+                        + res.getEstimate().add(res.getCiWidth()).toEngineeringString() + " , ");
+
+                for (BigDecimal sampledP : res.getSampleProbs()){
+                    System.out.print(sampledP.toEngineeringString() + " , ");
+                    out.append(sampledP.toEngineeringString() + " , ");
+                }
+
+                System.out.println();
                 out.append("\n");
             }
             p++;

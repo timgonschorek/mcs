@@ -35,11 +35,14 @@ public class SamplingEvaluator {
     private List<SamplingResult> m_results = new LinkedList<>();
     private CILevel ciLevel;
 
+    private BigDecimal[] m_samplingProbs;
     /**
      * \brief Constructor of the <code>SamplingEvaluator</code> class.
      */
-    public SamplingEvaluator(){
-        m_samplingResults = new ArrayList<>();
+    public SamplingEvaluator(BigDecimal[] _sampledProbs){
+
+        this.m_samplingResults = new ArrayList<>();
+        this.m_samplingProbs = _sampledProbs;
     }
 
     /**
@@ -114,7 +117,7 @@ public class SamplingEvaluator {
         BigDecimal dInterval = sd.divide(new BigDecimal(Math.sqrt((double)this.m_noResults)),MathContext.DECIMAL128)
                                     .multiply(new BigDecimal(nd.inverseCumulativeProbability(ci_level_half)));
 
-        return new SimulationResult(estimate, var, dInterval, _ciLevel, this.m_noHits, this.m_noResults);
+        return new SimulationResult(estimate, var, dInterval, _ciLevel, this.m_noHits, this.m_noResults, this.m_samplingProbs);
     }
 
 }

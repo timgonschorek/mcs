@@ -91,10 +91,10 @@ public class MCS {
         return simulationResults;
     }
 
-    public SimulationResult simulate(final int _noSamplesPerRun, final int _pathLength, CILevel _ciLevel, BigDecimal[] sampled){
-        SamplingEvaluator samplingEval = new SamplingEvaluator();
+    public SimulationResult simulate(final int _noSamplesPerRun, final int _pathLength, CILevel _ciLevel, BigDecimal[] _sampled){
+        SamplingEvaluator samplingEval = new SamplingEvaluator(_sampled);
         for (int i = 0; i < _noSamplesPerRun; i++) {
-            NpsTwo path = new NpsTwo(sampled);
+            NpsTwo path = new NpsTwo(_sampled);
             samplingEval.addResult(path.run(_pathLength));
         }
         return samplingEval.getSimResult(_ciLevel);
