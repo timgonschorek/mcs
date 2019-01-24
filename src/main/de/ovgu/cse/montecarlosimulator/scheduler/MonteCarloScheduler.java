@@ -122,7 +122,7 @@ public class MonteCarloScheduler {
 		}
 //		System.out.println(_state);
 //		System.out.println(data.get(_state));
-		if (this.data.get(_state) == null) {
+		if (this.data.get(_state) == null || this.data.get(_state).isEmpty()) {
 			return null;
 		}
 		for (Entry<NondeterministicAction, Double> entry :this.data.get(_state).entrySet()) {
@@ -256,7 +256,7 @@ public class MonteCarloScheduler {
 	}
 	
 	public void update() {
-		if (this.resultBuffer != null) {
+		if (this.resultBuffer != null && !this.resultBuffer.isEmpty()) {
 			this.updateSigma(resultBuffer);
 			resultBuffer.clear();
 		}
@@ -285,6 +285,10 @@ public class MonteCarloScheduler {
 		// sigma aktualisieren
 		
 		for (List<Byte> state : quality.keySet()) {
+			//this is done to not update states where all actions have the same quality to prevent the first action in the list from getting favored
+			if (max.get(state) == null) {
+				continue;
+			}
 			float quotient = 0;
 			for (Pair<NondeterministicAction, Double> pair : quality.get(state)) {
 				quotient += pair.getSecond();
@@ -294,6 +298,8 @@ public class MonteCarloScheduler {
 				//no good samples for any action in state -> no way to update -> sigma stays the same
 				continue;
 			}
+//			if (quality.get(state).)
+			//TODO: check if quality is equal for all actions and decide what to do
 			double sigmasum = 0;
 			for (Pair<NondeterministicAction, Double> pair : quality.get(state)) {
 				float prob = 0;
@@ -340,12 +346,14 @@ public class MonteCarloScheduler {
 		for (List<Byte> state : sampleResults.keySet()) {
 			Pair<NondeterministicAction, Double> highest = Tuples.create(null, null);
 //			double sum = 0;
+			int sameCounter = 0;
 			for (NondeterministicAction act : this.data.get(state).keySet()) {
 				
 				int[] reward = new int[2];
 				reward[0] = sampleResults.get(state).get(true).get(act);
 				reward[1] = sampleResults.get(state).get(false).get(act);
 				double Q = data.get(state).get(act);
+				
 				if (reward[0] + reward[1] > 0) {
 					Q = reward[0];
 					Q /= (reward[0]+reward[1]);
@@ -364,13 +372,18 @@ public class MonteCarloScheduler {
 					
 					if (Q > highest.getSecond()) {
 						highest = Tuples.create(act, Q);
+					} else if (Q == highest.getSecond()) {
+						sameCounter++;
 					}
 						
 			}
 //			if (sum == 0) {
 //				throw new SamlValueException("Qualities add up to 0");
 //			}
-			if (highest.getFirst() != null) {
+			if (sameCounter +1 == this.data.get(state).keySet().size()) {
+				//done to prevent actions from getting favored through max selecting the first / last action
+				max.put(state, null);
+			} else	if (highest.getFirst() != null) {
 				max.put(state, highest.getFirst());
 			}
 		}
@@ -416,6 +429,7 @@ public class MonteCarloScheduler {
 	}
 	
 	public MonteCarloScheduler determinise() {
+		//TODO: weg finden das bei aktionen mit gleichverteiltem sigma keine aktion durch finden der maximalen bevorzugt wird
 		for (List<Byte> state : data.keySet()) {
 			Map<NondeterministicAction, Double> actions = data.get(state);
 			if (actions != null) {
