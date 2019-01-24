@@ -7,6 +7,7 @@ import de.ovgu.cse.vecs.saml.saml.ProbabilisticAssignment;
 import java.io.FileNotFoundException;
 import java.io.FileReader;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.List;
 
@@ -16,13 +17,15 @@ import java.util.List;
 public class LoadPaths implements ISamplePathGenerator {
     /** path to file containing the paths*/
     private String m_inFile;
+    private List<String[]> m_input;
 
     /**
      * \brief basic constructor
-     * @param inputFile file path to counter example file
+     * @param _inputFile file path to counter example file
      */
-    public LoadPaths(String inputFile) {
-        this.m_inFile = inputFile;
+    public LoadPaths(String _inputFile) throws IOException {
+        this.m_inFile = _inputFile;
+        this.m_input = readCsvInput(_inputFile);
     }
 
 
@@ -38,10 +41,7 @@ public class LoadPaths implements ISamplePathGenerator {
     @Override
     public List<int[]> getSamplePaths(SamlSystem activeSamlSystem, SamlSystem transformed, ProbabilisticAssignment[] probID, StringBuilder debug, boolean printPath) throws IOException {
         List<int[]> ret = new LinkedList<>();
-        CSVReader reader = null;
-        reader = new CSVReader(new FileReader(this.m_inFile), ',');
-
-        for (String[] tmp : reader.readAll()) {
+        for (String[] tmp : this.m_input) {
             int[] path = new int[tmp.length];
             int ptr = 0;
             for (String proAss : tmp) {
@@ -52,5 +52,18 @@ public class LoadPaths implements ISamplePathGenerator {
         }
 
         return ret;
+    }
+
+    private List<String[]> readCsvInput(String _filePath) throws IOException {
+        CSVReader reader = null;
+        reader = new CSVReader(new FileReader(_filePath), ',');
+        return reader.readAll();
+    }
+
+    protected List<String[]> getPaths() {
+        return this.m_input;
+    }
+    protected void setPaths(List<String[]> _paths){
+        this.m_input = _paths;
     }
 }

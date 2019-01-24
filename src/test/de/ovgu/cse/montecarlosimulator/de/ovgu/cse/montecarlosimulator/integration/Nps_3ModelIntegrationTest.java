@@ -13,7 +13,12 @@ import java.util.List;
 public class Nps_3ModelIntegrationTest {
     public void test(){
         MCS mcs = new MCS();
-        LoadPaths pathgen = new LoadPaths("src/test/resources/nps_3faults.paths");
+        LoadPaths pathgen = null;
+        try {
+            pathgen = new LoadPaths("src/test/resources/nps_3faults.paths");
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
         StringBuilder out = new StringBuilder();
         List<SimulationResult> results = new LinkedList<>();
         try {

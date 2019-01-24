@@ -31,4 +31,7 @@ public class SimulationResult {
     public CILevel getCiLevel(){ return this.ciLevel; }
     public BigDecimal getCiWidth(){ return this.m_ciWidth; }
 
+    public boolean isWithinCi(BigDecimal _estimator) {
+        return _estimator.compareTo(getEstimate().subtract(getCiWidth())) > -1 || _estimator.compareTo(getEstimate().add(getCiWidth())) < 1;
+    }
 }

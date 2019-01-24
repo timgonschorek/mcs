@@ -59,7 +59,12 @@ class FrprmnTest {
 //                probChangable[i] = 0;
         }
 //
-        LoadPaths generator = new LoadPaths("src/test/resources/nps_3faults.paths");
+        LoadPaths generator = null;
+        try {
+            generator = new LoadPaths("src/test/resources/nps_3faults.paths");
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
         List<int[]> pt = null;
         try {
             pt = generator.getSamplePaths(activeSamlSystem, transformed, probID, debug, true);

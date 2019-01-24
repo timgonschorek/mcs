@@ -38,7 +38,12 @@ public class Nps_3SamplingTest {
     @Test
     @DisplayName("full nps_3 test")
     void simulateSmallProbs(){
-        LoadPaths generator = new LoadPaths("src/test/resources/nps_3faults.paths");
+        LoadPaths generator = null;
+        try {
+            generator = new LoadPaths("src/test/resources/nps_3faults.paths");
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
 
         StringBuilder debug = new StringBuilder();
         MCS mcs = new MCS();
