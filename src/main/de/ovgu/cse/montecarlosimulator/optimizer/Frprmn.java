@@ -45,7 +45,7 @@ public class Frprmn extends Dlinemethod{
 
             //                      2*(neuer Wert - alter Wert)          <=    e-8 * ( neuer Wert + alter Wert + EPS )
 
-            System.out.println("FRPRM: " + new BigDecimal(2).multiply(fret.subtract(fp).abs()).setScale(21, RoundingMode.HALF_DOWN) + " <= " + ftol.multiply(fret.abs().add(fp.abs()).add(EPS)));
+//            System.out.println("FRPRM: " + new BigDecimal(2).multiply(fret.subtract(fp).abs()).setScale(21, RoundingMode.HALF_DOWN) + " <= " + ftol.multiply(fret.abs().add(fp.abs()).add(EPS)));
             if(new BigDecimal(2).multiply(fret.subtract(fp).abs()).compareTo(ftol.multiply(fret.abs().add(fp.abs()).add(EPS))) < 1){
                 return p;
             }

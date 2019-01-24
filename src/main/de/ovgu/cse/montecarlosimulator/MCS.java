@@ -1,30 +1,22 @@
 package de.ovgu.cse.montecarlosimulator;
 
-import de.ovgu.cse.montecarlosimulator.heuristics.Heuristics;
 import de.ovgu.cse.montecarlosimulator.heuristics.path.ISamplePathGenerator;
 
-import de.ovgu.cse.montecarlosimulator.heuristics.path.SimpleModelCheck;
 import de.ovgu.cse.montecarlosimulator.optimizer.Frprmn;
 
 import de.ovgu.cse.montecarlosimulator.sampling.CILevel;
-import de.ovgu.cse.montecarlosimulator.sampling.NpsSampler.NpsStateMachine;
 
 import de.ovgu.cse.montecarlosimulator.sampling.NpsSampler.NpsTwo;
 import de.ovgu.cse.montecarlosimulator.sampling.SamplingEvaluator;
 import de.ovgu.cse.montecarlosimulator.sampling.SimulationResult;
+import de.ovgu.cse.montecarlosimulator.utils.ProbabilisticAssignmentRetriever;
 import de.ovgu.cse.montecarlosimulator.utils.SamlFileHelper;
 import de.ovgu.cse.vecs.saml.SamlSystem;
 import de.ovgu.cse.vecs.saml.exceptions.SamlException;
-import de.ovgu.cse.vecs.saml.helper.SamlAstHelper;
-import de.ovgu.cse.vecs.saml.helper.ValueParseHelper;
 import de.ovgu.cse.vecs.saml.saml.*;
-
-import org.eclipse.xtext.EcoreUtil2;
 
 import java.io.IOException;
 import java.math.BigDecimal;
-import java.math.MathContext;
-import java.math.RoundingMode;
 import java.util.*;
 
 /**
@@ -74,17 +66,13 @@ public class MCS {
         }
 // generate the counter example sampling paths
         List<int[]> pt = generator.getSamplePaths(activeSamlSystem, transformed, probID, debug, true);
-        System.out.println(pt);
 
         Frprmn opti = new Frprmn();
         BigDecimal[] sampled = opti.minimize(probs, pt, probCorrespondingAssId);
 
-        for(int i=0; i < sampled.length; i++)
-            System.out.println(sampled[i].toString());
 // start MonteCarlo simulation
         List<SimulationResult> simulationResults = new LinkedList<>();
         for(int c = 1; c <= _noRuns; c++) {
-            System.out.println("RUN: " + c + " *********************");
             simulationResults.add(simulate(_noSamplesPerRun, _pathLength, _ciLevel, sampled));
         }
 

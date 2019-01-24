@@ -1,24 +1,15 @@
 package de.ovgu.cse.montecarlosimulator.optimizer;
 
-import de.ovgu.cse.montecarlosimulator.ProbabilisticAssignmentRetriever;
+import de.ovgu.cse.montecarlosimulator.utils.ProbabilisticAssignmentRetriever;
 import de.ovgu.cse.montecarlosimulator.heuristics.path.LoadPaths;
-import de.ovgu.cse.montecarlosimulator.sampling.BigDecimalUtil;
-import de.ovgu.cse.montecarlosimulator.sampling.NpsSampler.NpsTwo;
-import de.ovgu.cse.montecarlosimulator.sampling.SamplingResult;
 import de.ovgu.cse.montecarlosimulator.utils.SamlFileHelper;
 import de.ovgu.cse.vecs.saml.SamlSystem;
 import de.ovgu.cse.vecs.saml.exceptions.SamlException;
 import de.ovgu.cse.vecs.saml.saml.ProbabilisticAssignment;
-import org.apache.commons.math3.distribution.NormalDistribution;
 
 import java.io.IOException;
 import java.math.BigDecimal;
-import java.math.MathContext;
-import java.math.RoundingMode;
 import java.util.*;
-
-import static java.math.RoundingMode.FLOOR;
-import static org.junit.jupiter.api.Assertions.*;
 
 class FrprmnTest {
 

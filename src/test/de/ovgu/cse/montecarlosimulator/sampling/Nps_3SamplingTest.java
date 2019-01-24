@@ -1,8 +1,6 @@
-package de.ovgu.cse.montecarlosimulator.de.ovgu.cse.montecarlosimulator.sampling;
+package de.ovgu.cse.montecarlosimulator.sampling;
 import de.ovgu.cse.montecarlosimulator.MCS;
 import de.ovgu.cse.montecarlosimulator.heuristics.path.LoadPaths;
-import de.ovgu.cse.montecarlosimulator.sampling.CILevel;
-import de.ovgu.cse.montecarlosimulator.sampling.SimulationResult;
 import de.ovgu.cse.vecs.saml.exceptions.SamlException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

@@ -1,4 +1,4 @@
-package de.ovgu.cse.montecarlosimulator.de.ovgu.cse.montecarlosimulator.de.ovgu.cse.montecarlosimulator.evaluation;
+package de.ovgu.cse.montecarlosimulator.evaluation;
 
 import de.ovgu.cse.montecarlosimulator.MCS;
 import de.ovgu.cse.montecarlosimulator.sampling.CILevel;
@@ -31,6 +31,7 @@ public class Nps_3NoPathsHypTest {
         try {
             LoadPathsPermute generator = new LoadPathsPermute("src/test/resources/nps_3faults.paths");
             for (int i=1; i<3; i++){
+                System.out.println("Permutation: " + i);
                 generator.permutePathsFromInput(i);
                 testresults.add(mcs.sampleModel("src/test/resources/nps_3faults.saml", new StringBuilder(), generator, 8, 10000, CILevel.five, 20, 0.000000001));
             }

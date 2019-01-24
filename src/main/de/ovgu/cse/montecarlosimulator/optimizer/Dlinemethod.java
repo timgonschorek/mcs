@@ -27,22 +27,22 @@ public class Dlinemethod {
 
         xmin = dBrent.minimize(df1dim);
 
-        System.out.println("Call DLine linmin with scalar: " + xmin);
+//        System.out.println("Call DLine linmin with scalar: " + xmin);
 
 
 
         // update probability vector
         BigDecimal tmpSum = BigDecimal.ZERO;
         for(int i=0; i < n; i++) {
-            System.out.print("i: " + i + " xi:= " + xi[i].setScale(16, RoundingMode.HALF_EVEN).toString() + "  --  ");
+//            System.out.print("i: " + i + " xi:= " + xi[i].setScale(16, RoundingMode.HALF_EVEN).toString() + "  --  ");
             xi[i] = xi[i].multiply(xmin);
             tmpSum = tmpSum.add(xi[i].abs());
-            System.out.print(xi[i].setScale(9, RoundingMode.HALF_EVEN).toString() + "\n");
+//            System.out.print(xi[i].setScale(9, RoundingMode.HALF_EVEN).toString() + "\n");
         }
         for(int i=0; i < n; i++) {
             xi[i] = xi[i].divide(tmpSum,MathContext.DECIMAL128);
 //            tmpSum.add(xi[i]);
-            System.out.print(xi[i].setScale(9, RoundingMode.HALF_EVEN).toString() + "\n");
+//            System.out.print(xi[i].setScale(9, RoundingMode.HALF_EVEN).toString() + "\n");
         }
 
         for(int i=0; i < n; i++) {
@@ -53,9 +53,9 @@ public class Dlinemethod {
                 } else if( p[i].add(xi[i]).compareTo(bMax) > -1) {
                     p[i] = bMax;
                 }
-                System.out.println("pi: " + p[i].setScale(9, RoundingMode.HALF_EVEN).toString());
+//                System.out.println("pi: " + p[i].setScale(9, RoundingMode.HALF_EVEN).toString());
         }
-        System.out.println("*****************************************");
+//        System.out.println("*****************************************");
         return dBrent.fmin;
     }
 }

@@ -1,4 +1,4 @@
-package de.ovgu.cse.montecarlosimulator.de.ovgu.cse.montecarlosimulator.de.ovgu.cse.montecarlosimulator.evaluation;
+package de.ovgu.cse.montecarlosimulator.evaluation;
 
 import de.ovgu.cse.montecarlosimulator.heuristics.path.LoadPaths;
 

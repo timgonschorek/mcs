@@ -14,6 +14,7 @@ import java.math.BigDecimal;
  *
  * We put this in a separated list to avoid to access a map with a class key.
  */
+@Deprecated
 public class PathStep{
     private SimulatorHistoryState m_state;
     private Decision m_decision;

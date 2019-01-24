@@ -1,4 +1,4 @@
-package de.ovgu.cse.montecarlosimulator;
+package de.ovgu.cse.montecarlosimulator.utils;
 
 import de.ovgu.cse.vecs.saml.SamlSystem;
 import de.ovgu.cse.vecs.saml.helper.SamlAstHelper;
@@ -45,7 +45,7 @@ public class ProbabilisticAssignmentRetriever {
                         } catch (IOException e) {
                             e.printStackTrace();
                         }
-                        System.out.println("p_" + k + ": " + tmp);
+//                        System.out.println("p_" + k + ": " + tmp);
                         correlations.add(this.trIdx);
                         probabilities.add(ValueParseHelper.getProbabilityValue(tmpProb));
                         this.arraySize++;
