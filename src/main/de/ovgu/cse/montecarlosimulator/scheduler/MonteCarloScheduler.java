@@ -287,6 +287,7 @@ public class MonteCarloScheduler {
 		for (List<Byte> state : quality.keySet()) {
 			//this is done to not update states where all actions have the same quality to prevent the first action in the list from getting favored
 			if (max.get(state) == null) {
+				System.out.println("no max quality for state");
 				continue;
 			}
 			float quotient = 0;
@@ -369,18 +370,20 @@ public class MonteCarloScheduler {
 					if (highest.getFirst() == null) {
 						highest = Tuples.create(act, Q);
 					}
+					if (Q == highest.getSecond()) {
+						sameCounter++;
+					}
 					
 					if (Q > highest.getSecond()) {
 						highest = Tuples.create(act, Q);
-					} else if (Q == highest.getSecond()) {
-						sameCounter++;
 					}
+					
 						
 			}
 //			if (sum == 0) {
 //				throw new SamlValueException("Qualities add up to 0");
 //			}
-			if (sameCounter +1 == this.data.get(state).keySet().size()) {
+			if (sameCounter == this.data.get(state).keySet().size()) {
 				//done to prevent actions from getting favored through max selecting the first / last action
 				max.put(state, null);
 			} else	if (highest.getFirst() != null) {
