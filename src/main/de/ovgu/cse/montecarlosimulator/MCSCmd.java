@@ -1,60 +1,65 @@
 package de.ovgu.cse.montecarlosimulator;
-import de.ovgu.cse.satdcca.SatDcca;
+import java.io.IOException;
+
+import de.ovgu.cse.montecarlosimulator.heuristics.path.SimpleModelCheck;
+import de.ovgu.cse.montecarlosimulator.sampling.CILevel;
+//import de.ovgu.cse.satdcca.SatDcca;
 //import org.apache.commons.cli.*;
+import de.ovgu.cse.vecs.saml.exceptions.SamlException;
 
 public class MCSCmd {
     public static void main(String[] args) {
-        System.out.println("This is the new MonteCarlo Simulator Version 0.0.1");
-
-        CommandLine cmd = parseInput(args);
-        String t = cmd.getOptionValue("tool");
-        String tp = cmd.getOptionValue("toolpath");
-        String mode = cmd.getOptionValue("mode");
-
-        SatDcca.ToolOption option = SatDcca.ToolOption.NUXMV;
-//        String toolPath = "nuXmv.exe";
-//        String toolPath = "./nuXmv";
-        String toolPath = "prism";
-        if(tp != null){
-            toolPath = tp;
-        }
-
-        switch(t){
-            case "1":
-                option = SatDcca.ToolOption.NUXMV;
-                break;
-            case "2":
-            	option = SatDcca.ToolOption.PRISM;
-            	break;
-            case "3":
-            	option = SatDcca.ToolOption.VECS;
-            	break;
-        }
-
-        MCS.PathGenOption mcsOption;
-        switch(mode == null ? "" : mode){
-            case "satdcca":
-                mcsOption = MCS.PathGenOption.SATDCCA;
-                break;
-            case "loadpaths":
-                mcsOption = MCS.PathGenOption.LOADPATHS;
-                break;
-            case "modelcheck":
-                mcsOption = MCS.PathGenOption.MODELCHECK;
-                break;
-        }
-    switch(pathOption){
-            case MODELCHECK:
-                generator = new SimpleModelCheck();
-                break;
-            case SATDCCA:
-
-                generator = new SatDccaGenerator(option, toolPath);
-                break;
-            case LOADPATHS:
-                generator = new LoadPaths(filePath);
-                break;
-        }
+        System.out.println("This is the new MonteCarlo Simulator Version 0.0.2");
+//
+//        CommandLine cmd = parseInput(args);
+//        String t = cmd.getOptionValue("tool");
+//        String tp = cmd.getOptionValue("toolpath");
+//        String mode = cmd.getOptionValue("mode");
+//
+//        SatDcca.ToolOption option = SatDcca.ToolOption.NUXMV;
+////        String toolPath = "nuXmv.exe";
+////        String toolPath = "./nuXmv";
+//        String toolPath = "prism";
+//        if(tp != null){
+//            toolPath = tp;
+//        }
+//
+//        switch(t){
+//            case "1":
+//                option = SatDcca.ToolOption.NUXMV;
+//                break;
+//            case "2":
+//            	option = SatDcca.ToolOption.PRISM;
+//            	break;
+//            case "3":
+//            	option = SatDcca.ToolOption.VECS;
+//            	break;
+//        }
+//
+//        MCS.PathGenOption mcsOption;
+//        switch(mode == null ? "" : mode){
+//            case "satdcca":
+//                mcsOption = MCS.PathGenOption.SATDCCA;
+//                break;
+//            case "loadpaths":
+//                mcsOption = MCS.PathGenOption.LOADPATHS;
+//                break;
+//            case "modelcheck":
+//                mcsOption = MCS.PathGenOption.MODELCHECK;
+//                break;
+//        }
+//    switch(pathOption){
+//            case MODELCHECK:
+//                generator = new SimpleModelCheck();
+//                break;
+//            case SATDCCA:
+//
+//                generator = new SatDccaGenerator(option, toolPath);
+//                break;
+//            case LOADPATHS:
+//                generator = new LoadPaths(filePath);
+//                break;
+//        }
         MCS mcs = new MCS();
 //        mcs.sampleModel("C:\\Users\\Tim\\runtime-EclipseApplication\\optiSMTTest\\optiSMTTest.saml");
 //        mcs.sampleModel("C:\\Users\\tobia\\Documents\\MonteCarloSim\\saml_nuclear-power-supply\\dsn2018\\powerSupply_bare2017.saml");
@@ -63,9 +68,16 @@ public class MCSCmd {
 //        mcs.sampleModel("C:\\Users\\Tim Gonschorek\\Documents\\repos\\saml_models\\saml_nuclear-power-supply\\dsn2018\\powerSupply_bare2017.saml", debug, MCS.PathGenOption.SATDCCA);
 
 //        mcs.sampleModel("new.saml", debug, MCS.PathGenOption.MODELCHECK, SatDcca.ToolOption.PRISM, toolPath);
-        mcs.sampleModel("airbag-model.saml", debug, MCS.PathGenOption.MODELCHECK, SatDcca.ToolOption.PRISM, toolPath);
+//        mcs.sampleModel("airbag-model.saml", debug, MCS.PathGenOption.MODELCHECK, SatDcca.ToolOption.PRISM, toolPath);
 //        mcs.sampleModel("miniexample.saml", debug, MCS.PathGenOption.SATDCCA, option, toolPath);
 //        mcs.sampleModel("powerSupply_bare2017.saml", debug, MCS.PathGenOption.SATDCCA, option, toolPath);
+        
+        try {
+			System.out.println(mcs.sampleModel("new.saml", debug, new SimpleModelCheck(), 10, 5000, CILevel.ten, 10, 0.75d, 10, 200, 0.5f, 0.5f));
+		} catch (IOException | SamlException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
     }
 
     

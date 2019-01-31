@@ -1,23 +1,26 @@
 package de.ovgu.cse.montecarlosimulator;
 
+import java.io.IOException;
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.LinkedList;
+import java.util.List;
+
 import de.ovgu.cse.montecarlosimulator.heuristics.path.ISamplePathGenerator;
-
-import de.ovgu.cse.montecarlosimulator.optimizer.Frprmn;
-
 import de.ovgu.cse.montecarlosimulator.sampling.CILevel;
-
-import de.ovgu.cse.montecarlosimulator.sampling.NpsSampler.NpsTwo;
 import de.ovgu.cse.montecarlosimulator.sampling.SamplingEvaluator;
 import de.ovgu.cse.montecarlosimulator.sampling.SimulationResult;
+import de.ovgu.cse.montecarlosimulator.sampling.Translated.samlSystemJava;
+import de.ovgu.cse.montecarlosimulator.scheduler.MonteCarloScheduler;
 import de.ovgu.cse.montecarlosimulator.utils.ProbabilisticAssignmentRetriever;
 import de.ovgu.cse.montecarlosimulator.utils.SamlFileHelper;
 import de.ovgu.cse.vecs.saml.SamlSystem;
 import de.ovgu.cse.vecs.saml.exceptions.SamlException;
-import de.ovgu.cse.vecs.saml.saml.*;
+import de.ovgu.cse.vecs.saml.saml.NondeterministicAssignment;
+import de.ovgu.cse.vecs.saml.saml.ProbabilisticAssignment;
 
-import java.io.IOException;
-import java.math.BigDecimal;
-import java.util.*;
+
 
 /**
  * \brief Main class of the Importance Sampling MonteCarlo Simulator
@@ -37,8 +40,14 @@ public class MCS {
      * @param _noSamplesPerRun
      * @param _ciLevel
      * @param _noRuns
+     * @param _noIterations how many iterations the scheduler has to train for
+     * @param _noSamplesPerIteration
+     * @param _greed scheduler parameter
+     * @param _history scheduler parameter
      */
-    public List<SimulationResult> sampleModel(String filePath, StringBuilder debug, ISamplePathGenerator generator, final int _pathLength, final int _noSamplesPerRun, final CILevel _ciLevel, final int _noRuns, final double _minSamplingProb) throws IOException, SamlException {
+    
+    
+    public List<SimulationResult> sampleModel(String filePath, StringBuilder debug, ISamplePathGenerator generator, final int _pathLength, final int _noSamplesPerRun, final CILevel _ciLevel, final int _noRuns, final double _minSamplingProb, final int _noIterations, final int _noSamplesPerIteration, final float _greed, final float _history) throws IOException, SamlException {
 // translate the system
         activeSamlSystem = SamlFileHelper.getSamlSystemFromFile(filePath);
         SamlSystem transformed = SamlFileHelper.prepareSamlSystem(activeSamlSystem);
@@ -65,24 +74,49 @@ public class MCS {
             pm[i] = _minSamplingProb;
         }
 // generate the counter example sampling paths
-        List<int[]> pt = generator.getSamplePaths(activeSamlSystem, transformed, probID, debug, true);
+//        List<int[]> pt = generator.getSamplePaths(activeSamlSystem, transformed, probID, debug, true);
 
-        Frprmn opti = new Frprmn();
-        BigDecimal[] sampled = opti.minimize(probs, pt, probCorrespondingAssId);
+//        Frprmn opti = new Frprmn();
+//        BigDecimal[] sampled = opti.minimize(probs, pt, probCorrespondingAssId);
+        BigDecimal[] sampled = new BigDecimal[retriever.getProbabilities().size()];
+        retriever.getProbabilities().toArray(sampled);
+        
+// train the scheduler
+        MonteCarloScheduler scheduler = trainScheduler(transformed, _noIterations, _noSamplesPerIteration, _pathLength, sampled, _greed, _history, retriever);
 
 // start MonteCarlo simulation
         List<SimulationResult> simulationResults = new LinkedList<>();
         for(int c = 1; c <= _noRuns; c++) {
-            simulationResults.add(simulate(_noSamplesPerRun, _pathLength, _ciLevel, sampled));
+            simulationResults.add(simulate(_noSamplesPerRun, _pathLength, _ciLevel, sampled, scheduler));
         }
 
         return simulationResults;
     }
 
-    public SimulationResult simulate(final int _noSamplesPerRun, final int _pathLength, CILevel _ciLevel, BigDecimal[] _sampled){
-        SamplingEvaluator samplingEval = new SamplingEvaluator(_sampled);
+    private MonteCarloScheduler trainScheduler(SamlSystem transformed, final int _noIterations, final int _noSamplesPerIteration,
+			final int _pathLength, BigDecimal[] sampled, final float _greed, final float _history, ProbabilisticAssignmentRetriever retriever) {
+    	if (_noIterations <= 0) {
+    		return null;
+    	}
+    	NondeterministicAssignment[] ndets = retriever.getNDetID();
+    	List<Integer> ndetsIDs = new ArrayList<Integer>();
+    	for (int i =0; i < ndets.length; i++ ) {
+    		ndetsIDs.add(i);
+    	}
+		MonteCarloScheduler scheduler = new MonteCarloScheduler(_greed, _history, Arrays.asList(ndets), ndetsIDs, transformed);
+		
+		for (int i = 0; i < _noIterations; i++) {
+			simulate(_noSamplesPerIteration, _pathLength, CILevel.ten, sampled, scheduler);
+			scheduler.update();
+		}
+		
+		return scheduler.determinise();
+	}
+
+	public SimulationResult simulate(final int _noSamplesPerRun, final int _pathLength, CILevel _ciLevel, BigDecimal[] _sampled, MonteCarloScheduler scheduler){
+		SamplingEvaluator samplingEval = new SamplingEvaluator(_sampled);
         for (int i = 0; i < _noSamplesPerRun; i++) {
-            NpsTwo path = new NpsTwo(_sampled);
+            samlSystemJava path = new samlSystemJava(_sampled, scheduler);
             samplingEval.addResult(path.run(_pathLength));
         }
         return samplingEval.getSimResult(_ciLevel);
