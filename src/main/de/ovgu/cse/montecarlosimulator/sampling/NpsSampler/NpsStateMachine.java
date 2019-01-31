@@ -127,7 +127,7 @@ public class NpsStateMachine {
     BigDecimal L_p_Tr1_fail__pt2;
 
 
-    final BigDecimal p_tr1_r = new BigDecimal(0.005);
+    final BigDecimal p_tr1_r = new BigDecimal(0.5);
 
     final BigDecimal p_Tr1_fail__pt3 = p_tr1_r.multiply(dt);
     BigDecimal sampled_p_Tr1_fail__pt3 = new BigDecimal(0);
@@ -151,7 +151,7 @@ public class NpsStateMachine {
     BigDecimal L_p_Tr2_fail__pt6 ;
 
 
-    final BigDecimal p_tr2_r = new BigDecimal(0.005);
+    final BigDecimal p_tr2_r = new BigDecimal(0.5);
 
     final BigDecimal p_Tr2_fail__pt7 = p_tr2_r.multiply(dt);
     BigDecimal sampled_p_Tr2_fail__pt7 = new BigDecimal(0);
@@ -173,7 +173,7 @@ public class NpsStateMachine {
     BigDecimal L_p_cb1_fail__pt10;
 
 
-    final BigDecimal p_cb_r = new BigDecimal(0.2);
+    final BigDecimal p_cb_r = new BigDecimal(0.5);
 
     final BigDecimal p_cb1_fail__pt11 = p_cb_r.multiply(dt);
     BigDecimal sampled_p_cb1_fail__pt11 = new BigDecimal(0);
@@ -211,7 +211,7 @@ public class NpsStateMachine {
     BigDecimal sampled_p_d_fail__pt18 = new BigDecimal(0);
     BigDecimal L_p_d_fail__pt18;
 
-    final BigDecimal p_d_r = new BigDecimal(0.005);
+    final BigDecimal p_d_r = new BigDecimal(0.5);
     final BigDecimal p_d_fail__pt19 = p_d_r.multiply(dt);
     BigDecimal sampled_p_d_fail__pt19 = new BigDecimal(0);
     BigDecimal L_p_d_fail__pt19 ;

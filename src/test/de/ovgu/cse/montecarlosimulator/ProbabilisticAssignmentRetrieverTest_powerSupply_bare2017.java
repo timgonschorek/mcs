@@ -1,9 +1,8 @@
 package de.ovgu.cse.montecarlosimulator;
 
 import de.ovgu.cse.montecarlosimulator.heuristics.path.ISamplePathGenerator;
-import de.ovgu.cse.montecarlosimulator.heuristics.path.LoadPaths;
 import de.ovgu.cse.montecarlosimulator.heuristics.path.SatDccaGenerator;
-import de.ovgu.cse.montecarlosimulator.heuristics.path.SimpleModelCheck;
+import de.ovgu.cse.montecarlosimulator.utils.ProbabilisticAssignmentRetriever;
 import de.ovgu.cse.montecarlosimulator.utils.SamlFileHelper;
 import de.ovgu.cse.vecs.saml.SamlSystem;
 import de.ovgu.cse.vecs.saml.exceptions.SamlException;
@@ -22,7 +21,6 @@ class ProbabilisticAssignmentRetrieverTest_powerSupply_bare2017 {
     @Test
     void retrieveProbabilisticAssignments() {
 
-        MCS.PathGenOption pathOption = MCS.PathGenOption.SATDCCA;
         String filePath = new String("C:\\Users\\tobia\\Documents\\MonteCarloSim\\saml_nuclear-power-supply\\dsn2018\\powerSupply_bare2017.saml");
         int param_pathLength = 10;
         int param_noSamples = 1000;
@@ -37,17 +35,8 @@ class ProbabilisticAssignmentRetrieverTest_powerSupply_bare2017 {
         SamlSystem transformed = SamlFileHelper.prepareSamlSystem(activeSamlSystem);
 
         ISamplePathGenerator generator = new SatDccaGenerator();
-        switch(pathOption){
-            case MODELCHECK:
-                generator = new SimpleModelCheck(transformed);
-                break;
-            case SATDCCA:
-                generator = new SatDccaGenerator();
-                break;
-            case LOADPATHS:
-                generator = new LoadPaths(filePath);
-                break;
-        }
+
+        generator = new SatDccaGenerator();
 
         ProbabilisticAssignmentRetriever retriever = new ProbabilisticAssignmentRetriever(transformed);
         retriever.retrieveProbabilisticAssignments();

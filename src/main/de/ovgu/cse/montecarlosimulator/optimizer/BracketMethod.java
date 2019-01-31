@@ -34,7 +34,7 @@ public class BracketMethod {
      * @param b the right initial guess of the bracket interval
      */
     void bracket(BigDecimal a, BigDecimal b,BigDecimal[] p, List<int[]> witnessPaths, Df1dim df1dim){
-        System.out.println("Call Bracket Method");
+//        System.out.println("Call Bracket Method");
         this.ax = a;
         this.bx = b;
         this.fa = df1dim.funcd(a);
@@ -53,8 +53,8 @@ public class BracketMethod {
         while(fb.compareTo(fc) < 0 && (fc.subtract(fb).abs()).compareTo(TINY) >= 0){
 //            System.out.println(bx.toString());
 //            System.out.println(cx.toString());
-            System.out.println(fc.subtract(fb).abs().compareTo(TINY));
-            System.out.println(fc.subtract(fb).abs().setScale(25, RoundingMode.HALF_DOWN));
+//            System.out.println(fc.subtract(fb).abs().compareTo(TINY));
+//            System.out.println(fc.subtract(fb).abs().setScale(25, RoundingMode.HALF_DOWN));
 
             BigDecimal r = bx.subtract(ax).multiply(fb.subtract(fc));
             BigDecimal q = bx.subtract(cx).multiply(fb.subtract(fa));

@@ -16,6 +16,7 @@ import java.util.List;
  * The scope of this class is to implement a general sampling object that takes a saml system and generates a set of
  * paths from this <code>SamlSystem</code>
  */
+@Deprecated
 public class Sampler {
     private SamlSystem m_samlSystem;
     private Simulator m_samlSimulator;

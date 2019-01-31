@@ -50,14 +50,14 @@ public class SimpleModelCheck implements ISamplePathGenerator{
 	private SatDcca.ToolOption tool;
 	
 
-    public SimpleModelCheck(SamlSystem system, String toolPath, SatDcca.ToolOption tool){
-    	this.tool = tool;
-    	this.toolPath = toolPath;
+    public SimpleModelCheck(){
+
     }
 
 
     @Override
-    public List<List<Integer>> getSamplePaths(SamlSystem activeSamlSystem, SamlSystem transformed, ProbabilisticAssignment[] probID,  NondeterministicAssignment[] ndetID, NondeterministicAction[] nactID, StringBuilder debug, boolean printPath) {
+
+    public List<int[]> getSamplePaths(SamlSystem activeSamlSystem, SamlSystem transformed, ProbabilisticAssignment[] probID, StringBuilder debug, boolean printPath) {
         try {
 			NuSMVCounterExample result = sampleSinglePath(activeSamlSystem, transformed, debug);
 			SMTInterpolConnector con = new SMTInterpolConnector(transformed, probID, ndetID, nactID);
@@ -87,11 +87,6 @@ public class SimpleModelCheck implements ISamplePathGenerator{
     		
     		adaptor = new NuXMVAdaptor(toolPath, new String[0] , true);
     		model = SamlModelHelper.getSmvCode(transformed);
-    		break;
-    	case PRISM:
-    		String[] options = {"-simpath", "10,sep=comma", "stdout", "-simsamples", "100"};
-    		adaptor = new PrismAdaptor(toolPath, options);
-    		model = getPrismCode(transformed);
     		break;
 		default:
 			throw new SamlEnvironmentException("Trying to use nonexistent modelchecking tool");

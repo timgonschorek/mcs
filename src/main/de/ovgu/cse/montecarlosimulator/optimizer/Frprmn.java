@@ -18,7 +18,9 @@ public class Frprmn extends Dlinemethod{
         BigDecimal GTOL = new BigDecimal("1e-8");
         BigDecimal gg, dgg;
         int n = pp.length;
-        p = pp.clone();
+//        p = pp.clone();
+        p = initVector(p_distMap);
+
 
         BigDecimal[] g = new BigDecimal[n];
         BigDecimal[] h = new BigDecimal[n];
@@ -43,7 +45,7 @@ public class Frprmn extends Dlinemethod{
 
             //                      2*(neuer Wert - alter Wert)          <=    e-8 * ( neuer Wert + alter Wert + EPS )
 
-            System.out.println("FRPRM: " + new BigDecimal(2).multiply(fret.subtract(fp).abs()).setScale(21, RoundingMode.HALF_DOWN) + " <= " + ftol.multiply(fret.abs().add(fp.abs()).add(EPS)));
+//            System.out.println("FRPRM: " + new BigDecimal(2).multiply(fret.subtract(fp).abs()).setScale(21, RoundingMode.HALF_DOWN) + " <= " + ftol.multiply(fret.abs().add(fp.abs()).add(EPS)));
             if(new BigDecimal(2).multiply(fret.subtract(fp).abs()).compareTo(ftol.multiply(fret.abs().add(fp.abs()).add(EPS))) < 1){
                 return p;
             }
@@ -72,21 +74,42 @@ public class Frprmn extends Dlinemethod{
             if(gg.compareTo(BigDecimal.ZERO) == 0){
                 return p;
             }
-            BigDecimal gam = dgg.divide(gg);
+            BigDecimal gam = dgg.divide(gg, 32, RoundingMode.HALF_DOWN);
 
             for(int i=0; i <n;i++){
 //                if(i%4 == 0) {
 //              System.out.println("i: " + i + "   ++++++++++++++++++++++++++");
-                System.out.print("xi: " + xi[i] + " -- ");
+//                System.out.print("xi: " + xi[i] + " -- ");
                 g[i] = xi[i].negate();
-                System.out.print("gi: " + g[i].setScale(9, RoundingMode.HALF_EVEN).toString() + " -- hi: " + h[i].setScale(9, RoundingMode.HALF_EVEN).toString() + " -- gam: " + gam.setScale(20, RoundingMode.HALF_EVEN).toString() + " -- ");
+//                System.out.print("gi: " + g[i].setScale(9, RoundingMode.HALF_EVEN).toString() + " -- hi: " + h[i].setScale(9, RoundingMode.HALF_EVEN).toString() + " -- gam: " + gam.setScale(20, RoundingMode.HALF_EVEN).toString() + " -- ");
                 xi[i] = h[i] = g[i].add(gam.multiply(h[i]));
-                System.out.println("xi+1: " + xi[i].setScale(9, RoundingMode.HALF_EVEN).toString());
+//                System.out.println("xi+1: " + xi[i].setScale(9, RoundingMode.HALF_EVEN).toString());
 //                }
             }
             // <== update xi
         }
         System.out.println("Too many iterations! Death!!!");
+        return p;
+    }
+    private BigDecimal[] initVector(int[] _distMap){
+        BigDecimal[] p = new BigDecimal[_distMap.length];
+        int distId = 1;
+        int ptr_distStart  = 0;
+        for(int i=0; i <= p.length; i++){
+            if(i == _distMap.length || _distMap[i] != distId){
+                BigDecimal normVal = BigDecimal.ONE.divide(new BigDecimal( i - ptr_distStart)); //mean value of derivatives
+                for(; ptr_distStart < i; ptr_distStart++){
+                    p[ptr_distStart] = normVal.add(BigDecimal.ZERO);
+                }
+                if (i<p_distMap.length)
+                    distId = p_distMap[i];
+            }
+        }
+//        int i = _distMap.length;
+//        BigDecimal normVal = distDValue.divide(new BigDecimal( i - ptr_distStart)); //mean value of derivatives
+//        for(; ptr_distStart < i; ptr_distStart++){
+//            derivatives[ptr_distStart] = derivatives[ptr_distStart].subtract(normVal);
+//        }
         return p;
     }
 }

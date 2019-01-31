@@ -1,7 +1,7 @@
 
 *.class
 out/
-./idea/workspace.xml
+.idea/
 de.ovgu.cse.montecarlosimulator/target/
 de.ovgu.cse.montecarlosimulator.project/target/
 de.ovgu.cse.montecarlosimulator.tests/target/

@@ -1,4 +1,4 @@
-package de.ovgu.cse.montecarlosimulator;
+package de.ovgu.cse.montecarlosimulator.utils;
 
 import de.ovgu.cse.vecs.saml.SamlSystem;
 import de.ovgu.cse.vecs.saml.helper.SamlAstHelper;

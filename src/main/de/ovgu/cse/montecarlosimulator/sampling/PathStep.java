@@ -10,9 +10,11 @@ import org.eclipse.xtext.EcoreUtil2;
 import java.math.BigDecimal;
 
 /**
- * Wrapper class for the mapping of SimulatorHistoryState and the corresponding decision lead to this state. We put
- * this in a seperated list to avoid to access a map with a class key.
+ * \brief Wrapper class for the mapping of SimulatorHistoryState and the corresponding decision lead to this state.
+ *
+ * We put this in a separated list to avoid to access a map with a class key.
  */
+@Deprecated
 public class PathStep{
     private SimulatorHistoryState m_state;
     private Decision m_decision;
@@ -47,7 +49,7 @@ public class PathStep{
     }
 
     /**
-     * Due to the fact that the used decision stratedy has problems with evaluation updates with nondeterminisitc
+     * Due to the fact that the used decision strategy has problems with evaluation updates with nondeterministic
      * assignments as grammar parenthesis wrappers we must check whether on of the prob assigns is in fact interpreted
      * as a nondeterministic assignment and therefore no probabilistic decision was chosen.
      * At the moment we find such a problem we throw an exception. At the moment, this erroneous situation has to be
