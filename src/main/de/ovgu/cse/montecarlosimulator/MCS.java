@@ -9,10 +9,10 @@ import de.ovgu.cse.montecarlosimulator.sampling.CILevel;
 import de.ovgu.cse.montecarlosimulator.sampling.NpsSampler.NpsTwo;
 import de.ovgu.cse.montecarlosimulator.sampling.SamplingEvaluator;
 import de.ovgu.cse.montecarlosimulator.sampling.SimulationResult;
-import de.ovgu.cse.montecarlosimulator.utils.ProbabilisticAssignmentRetriever;
 import de.ovgu.cse.montecarlosimulator.utils.SamlFileHelper;
 import de.ovgu.cse.vecs.saml.SamlSystem;
 import de.ovgu.cse.vecs.saml.exceptions.SamlException;
+import de.ovgu.cse.vecs.saml.helper.montecarlo.ProbabilisticAssignmentRetriever;
 import de.ovgu.cse.vecs.saml.saml.*;
 
 import java.io.IOException;

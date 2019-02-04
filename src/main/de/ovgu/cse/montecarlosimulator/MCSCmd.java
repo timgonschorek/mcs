@@ -1,5 +1,4 @@
 package de.ovgu.cse.montecarlosimulator;
-import de.ovgu.cse.satdcca.SatDcca;
 //import org.apache.commons.cli.*;
 
 public class MCSCmd {
