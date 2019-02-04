@@ -6,13 +6,14 @@ import de.ovgu.cse.montecarlosimulator.optimizer.Frprmn;
 
 import de.ovgu.cse.montecarlosimulator.sampling.CILevel;
 
+import de.ovgu.cse.montecarlosimulator.sampling.NpsSampler.Nps3;
 import de.ovgu.cse.montecarlosimulator.sampling.NpsSampler.NpsTwo;
 import de.ovgu.cse.montecarlosimulator.sampling.SamplingEvaluator;
 import de.ovgu.cse.montecarlosimulator.sampling.SimulationResult;
 import de.ovgu.cse.montecarlosimulator.utils.SamlFileHelper;
 import de.ovgu.cse.vecs.saml.SamlSystem;
 import de.ovgu.cse.vecs.saml.exceptions.SamlException;
-import de.ovgu.cse.vecs.saml.helper.montecarlo.ProbabilisticAssignmentRetriever;
+import de.ovgu.cse.montecarlosimulator.utils.ProbabilisticAssignmentRetriever;
 import de.ovgu.cse.vecs.saml.saml.*;
 
 import java.io.IOException;
@@ -82,7 +83,7 @@ public class MCS {
     public SimulationResult simulate(final int _noSamplesPerRun, final int _pathLength, CILevel _ciLevel, BigDecimal[] _sampled){
         SamplingEvaluator samplingEval = new SamplingEvaluator(_sampled);
         for (int i = 0; i < _noSamplesPerRun; i++) {
-            NpsTwo path = new NpsTwo(_sampled);
+            Nps3 path = new Nps3(_sampled);
             samplingEval.addResult(path.run(_pathLength));
         }
         return samplingEval.getSimResult(_ciLevel);

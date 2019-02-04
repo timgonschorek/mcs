@@ -8,7 +8,7 @@ constant double dt := 1; // [h]
 
 failure tr1_fail
 	occurs perdemand true probability (p_tr1_f * dt);
-	recovers perdemand true probability (p_tr1_r * dt);
+//	recovers perdemand true probability (p_tr1_r * dt);
 endfailure
 component tr1
     Tr1 : [0..2] init 1;
@@ -18,7 +18,7 @@ component tr1
 endcomponent
 failure tr2_fail
 	occurs perdemand tr1.Tr1 > 0 probability (p_tr1_f*dt);
-	recovers perdemand true probability (p_tr1_r * dt);
+//	recovers perdemand true probability (p_tr1_r * dt);
 endfailure
 component tr2
     Tr2 : [0..1] init 0;
@@ -36,7 +36,7 @@ component dbb1
 endcomponent
 failure cb1_fail
 	occurs perdemand true probability (p_cb_f*dt);
-	recovers perdemand true probability (p_cb_r * dt);
+//	recovers perdemand true probability (p_cb_r * dt);
 endfailure
 
 //For '{dbb1_power=false, tr2_Tr2=1, cb2_CB2=1, cb1_CB1=1, dbb1_fail=false, dbb1_obs=2, tr1_Tr1=0, _cb1_fail=false}' there exist overlapping transitions in your component.
@@ -52,7 +52,7 @@ component cb1
 endcomponent
 failure cb2_fail
 	occurs perdemand true probability (p_cb_f*dt);
-	recovers perdemand true probability (p_cb_r * dt);
+//	recovers perdemand true probability (p_cb_r * dt);
 endfailure
 component cb2
     CB2 : [0..1] init 0;
@@ -62,7 +62,7 @@ component cb2
 endcomponent
 failure diesel_fail
 	occurs perdemand tr1.Tr1 > 0 probability (p_d_f*dt);
-	recovers perdemand true probability (p_d_r * dt);
+//	recovers perdemand true probability (p_d_r * dt);
 endfailure
 component diesel
 	formula bool on := st =1;
@@ -79,5 +79,6 @@ component dba1
 	power -> obs' = 0;
 	!power & obs = 6 -> obs'=obs;
 endcomponent
+//SPEC G(dba1.obs = 6);
 
-SPEC F(dba1.obs = 6);
+SPEC F<100(dba1.obs = 6);

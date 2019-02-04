@@ -40,6 +40,7 @@ public class Dlinemethod {
 //            System.out.print(xi[i].setScale(9, RoundingMode.HALF_EVEN).toString() + "\n");
         }
         for(int i=0; i < n; i++) {
+//TODO catch division by zero by purpose
             xi[i] = xi[i].divide(tmpSum,MathContext.DECIMAL128);
 //            tmpSum.add(xi[i]);
 //            System.out.print(xi[i].setScale(9, RoundingMode.HALF_EVEN).toString() + "\n");
