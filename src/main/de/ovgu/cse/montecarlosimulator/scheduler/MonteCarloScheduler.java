@@ -2,6 +2,7 @@ package de.ovgu.cse.montecarlosimulator.scheduler;
 
 import java.io.FileWriter;
 import java.io.IOException;
+import java.io.Serializable;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.util.ArrayList;
@@ -42,15 +43,32 @@ import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistoryState;
 // TODO: Serialisierung
 
 
-public class MonteCarloScheduler {
+public class MonteCarloScheduler implements Serializable{
 	
-	private Map<List<Byte>, Map<NondeterministicAction,Double>> data;
+	private volatile Map<List<Byte>, Map<NondeterministicAction,Double>> data;
 	private float greed;
 	private float history;
-	private SamlSystem system;
-	List<NondeterministicAssignment> assignments;
-	List<Integer> assignmentIDs;
+	private transient SamlSystem system;
+	private transient List<NondeterministicAssignment> assignments;
+	private List<Integer> assignmentIDs;
 	private List<Integer> compWithoutDec;
+	
+	
+	public void addSamlSystem( SamlSystem _system) {
+		if (system == null && _system != null) {
+			system = _system;
+		}
+	}
+	public void addAssignments(List<NondeterministicAssignment> _assignments) {
+		if (assignments == null && _assignments != null) {
+			assignments = _assignments;
+			for (Map<NondeterministicAction, Double> val: data.values()) {
+				for (NondeterministicAction act : val.keySet()) {
+					act.addNondeterministicAssignments(this.assignments);
+				}
+			}
+		}
+	}
 	
 	Map<List<Byte>, Map<Boolean, Map<NondeterministicAction, Integer>>> resultBuffer = null;
 	public MonteCarloScheduler(float greed, float history, List<NondeterministicAssignment> assignments, List<Integer> assignmentIDs, SamlSystem system) {
@@ -247,7 +265,7 @@ public class MonteCarloScheduler {
 				for (NondeterministicAction key : this.data.get(_state).keySet()) {
 					assignmentMap.put(key, 0);
 				}
-				stateMap.put(true, assignmentMap);
+				stateMap.put(true, new ConcurrentHashMap<>(assignmentMap));
 				stateMap.put(false, new ConcurrentHashMap<>(assignmentMap));
 				resultBuffer.put(_state, stateMap);
 				collectSingleSample(sample, success);
@@ -257,6 +275,7 @@ public class MonteCarloScheduler {
 	
 	public void update() {
 		if (this.resultBuffer != null && !this.resultBuffer.isEmpty()) {
+//			System.out.println(resultBuffer);
 			this.updateSigma(resultBuffer);
 			resultBuffer.clear();
 		}
@@ -294,13 +313,6 @@ public class MonteCarloScheduler {
 			for (Pair<NondeterministicAction, Double> pair : quality.get(state)) {
 				quotient += pair.getSecond();
 			}
-			if (Float.compare(quotient, 0f) == 0) {
-				//Workaround
-				//no good samples for any action in state -> no way to update -> sigma stays the same
-				continue;
-			}
-//			if (quality.get(state).)
-			//TODO: check if quality is equal for all actions and decide what to do
 			double sigmasum = 0;
 			for (Pair<NondeterministicAction, Double> pair : quality.get(state)) {
 				float prob = 0;
@@ -308,7 +320,8 @@ public class MonteCarloScheduler {
 					prob += 1-this.greed;
 				}
 				
-				prob += greed * (pair.getSecond()/quotient);
+				double second = greed * (pair.getSecond()/quotient);
+				prob += second;
 				
 				double sigma = history * this.getSigma(state, pair.getFirst()) +  (1-history) * prob;
 				if (Double.isNaN(sigma)) {
@@ -460,5 +473,10 @@ public class MonteCarloScheduler {
 		
 		
 		return this;
+	}
+
+
+	public int size() {
+		return data.size();
 	}
 }

@@ -1,6 +1,9 @@
 package de.ovgu.cse.montecarlosimulator.scheduler;
 
 import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -16,11 +19,31 @@ import com.google.common.collect.Sets;
 import de.ovgu.cse.vecs.saml.helper.SamlAstHelper;
 import de.ovgu.cse.vecs.saml.saml.NondeterministicAssignment;
 
-public class NondeterministicAction {
+public class NondeterministicAction implements Serializable{
 	
-	List<NondeterministicAssignment> assignments;
-	List<Integer> ids;
-	String id;
+	private transient List<NondeterministicAssignment>  assignments = null;
+	private List<Integer> ids;
+	private String id;
+	
+//	@Override
+//	private void writeObject(ObjectOutputStream outputStream) throws IOException {
+//		outputStream.writeObject(ids);
+//		outputStream.writeObject(id);
+//	}
+//	
+//	private void readObject( ObjectInputStream inputStream) throws ClassNotFoundException, IOException {
+//		id = (String) inputStream.readObject();
+//		ids = (List<Integer>) inputStream.readObject();
+//		assignments = null;
+//	}
+	public void addNondeterministicAssignments(List<NondeterministicAssignment> _assignments) {
+		if (assignments == null && _assignments != null) {
+			assignments = new ArrayList<>();
+			for (int i : ids) {
+				assignments.add(_assignments.get(i));
+			}
+		}
+	}
 	
 	//componentwise input to create actions that only have one assignment per component
 	public static List<NondeterministicAction> getAllActions(List<List<NondeterministicAssignment>> assignments, List<List<Integer>> ids){
@@ -137,7 +160,7 @@ public class NondeterministicAction {
 	
 	public boolean equals(NondeterministicAction act) {
 //		return this.assignments.containsAll(act.assignments) && act.assignments.containsAll(this.assignments);
-		return this.assignments.size() == act.assignments.size() && this.assignments.containsAll(act.assignments);
+		return this.ids.size() == act.ids.size() && this.ids.containsAll(act.ids);
 	}
 	
 	@Override
@@ -146,18 +169,19 @@ public class NondeterministicAction {
 		
 		build.append(this.getID());
 		build.append(":");
-		for (NondeterministicAssignment ass : this.assignments) {
-			try {
-				build.append(SamlAstHelper.getFQN(ass));
-				SamlAstHelper.serializeSamlAst(ass.getProbabilisticAssignments(), build);
-			} catch (IOException e) {
-				// TODO Auto-generated catch block
-				e.printStackTrace();
+		if (this.assignments != null) {
+			for (NondeterministicAssignment ass : this.assignments) {
+				try {
+					build.append(SamlAstHelper.getFQN(ass));
+					SamlAstHelper.serializeSamlAst(ass.getProbabilisticAssignments(), build);
+				} catch (IOException e) {
+					// TODO Auto-generated catch block
+					e.printStackTrace();
+				}
+				build.append(" ");
 			}
-			build.append(" ");
 		}
-		
-		return (build.toString().trim() + "\n");
+		return (build.toString().trim());
 	}
 
 	public List<NondeterministicAssignment> getAssignments() {
