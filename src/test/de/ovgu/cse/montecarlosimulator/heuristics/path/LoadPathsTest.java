@@ -34,7 +34,7 @@ class LoadPathsTest {
             e.printStackTrace();
         }
         for (SimulationResult result : results){
-            System.out.println("[" + result.getEstimate().subtract(result.getCiWidth()) + " ; " + result.getEstimate().add(result.getCiWidth()) + "]");
+            System.out.println(result.toCsvLine());
         }
     }
 }

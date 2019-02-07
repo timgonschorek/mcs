@@ -67,7 +67,8 @@ public class MCS {
         }
 // generate the counter example sampling paths
         List<int[]> pt = generator.getSamplePaths(activeSamlSystem, transformed, probID, debug, true);
-
+// calc the overall probabilistic weight over all paths
+        BigDecimal pathWeight = calcProbWeight(pt, probs);
         Frprmn opti = new Frprmn();
         BigDecimal[] sampled = opti.minimize(probs, pt, probCorrespondingAssId);
 
@@ -87,6 +88,20 @@ public class MCS {
             samplingEval.addResult(path.run(_pathLength));
         }
         return samplingEval.getSimResult(_ciLevel);
+    }
+
+    private BigDecimal calcProbWeight(List<int[]> _paths, BigDecimal[] _probs){
+        BigDecimal ret = BigDecimal.ZERO;
+
+        for (int[] path : _paths){
+            BigDecimal pathWeight = BigDecimal.ONE;
+            for(int i =0; i < path.length; i++){
+                pathWeight = pathWeight.multiply(_probs[i].pow(path[i]));
+            }
+            ret = ret.add(pathWeight);
+        }
+
+        return ret;
     }
 }
 

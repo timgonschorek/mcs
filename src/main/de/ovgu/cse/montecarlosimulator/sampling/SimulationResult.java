@@ -1,6 +1,7 @@
 package de.ovgu.cse.montecarlosimulator.sampling;
 
 import java.math.BigDecimal;
+import java.math.MathContext;
 import java.util.List;
 
 /**
@@ -37,5 +38,22 @@ public class SimulationResult {
 
     public boolean isWithinCi(BigDecimal _estimator) {
         return _estimator.compareTo(getEstimate().subtract(getCiWidth())) > -1 || _estimator.compareTo(getEstimate().add(getCiWidth())) < 1;
+    }
+
+    public String toCsvLine(){
+        StringBuilder out = new StringBuilder();
+        out.append(this.getEstimate() + ";");
+        out.append(this.getHits() + ";");
+        out.append(this.getVariance() + ";");
+        out.append(BigDecimalUtil.bigSqrt(this.getVariance()).divide(this.getEstimate(), MathContext.DECIMAL128)).append(";");
+        out.append(this.getCiWidth().divide(this.getEstimate(),MathContext.DECIMAL128).multiply(new BigDecimal("100"))).append(";");
+        out.append(this.getEstimate().subtract(this.getCiWidth()).toEngineeringString() + ";"
+                + this.getEstimate().add(this.getCiWidth()).toEngineeringString() + ";");
+        for (BigDecimal sampledP : this.getSampleProbs()){
+            out.append(sampledP.toEngineeringString() + ";");
+        }
+
+        out.append("\n");
+        return out.toString();
     }
 }

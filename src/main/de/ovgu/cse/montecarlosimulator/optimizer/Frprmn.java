@@ -11,6 +11,13 @@ public class Frprmn extends Dlinemethod{
     BigDecimal fret;
     BigDecimal ftol = new BigDecimal("1e-8");
 
+    public Frprmn(){
+        this.m_probWeight = BigDecimal.ZERO;
+    }
+
+    public Frprmn(BigDecimal _probWeight){
+        this.m_probWeight = _probWeight;
+    }
     public BigDecimal[] minimize(BigDecimal[] pp, List<int[]> witnessPaths, int[] p_distMap){
         int ITMAX = 100;
         this.p_distMap = p_distMap;

@@ -15,6 +15,7 @@ public class Df1dim implements Idf1dim{
     int n;
     List<int[]> witnessPaths;
 
+    BigDecimal m_probWeight;
     /**
      * \brief constructor
      * @param pp
@@ -22,7 +23,7 @@ public class Df1dim implements Idf1dim{
      * @param witnessPaths
      * @param distMap
      */
-    public Df1dim(BigDecimal[] pp, BigDecimal[] xii, List<int[]> witnessPaths, int[] distMap){
+    public Df1dim(BigDecimal[] pp, BigDecimal[] xii, List<int[]> witnessPaths, int[] distMap, BigDecimal _probWeight){
         this.p = pp;
         this.xi = xii;
         n = pp.length;
@@ -30,6 +31,8 @@ public class Df1dim implements Idf1dim{
         dft = new BigDecimal[n];
         this.witnessPaths = witnessPaths;
         this.p_distMap = distMap;
+
+        this.m_probWeight = _probWeight;
     }
 
     /**
@@ -63,7 +66,7 @@ public class Df1dim implements Idf1dim{
             }
         }
  //       System.out.println("scalar: " + scalar.setScale(9, RoundingMode.HALF_DOWN) + "\n");// + " --- p[" + i + "] = " + p[i] + " --- x[" + i + "] = " + xi[i] + " --- xt[" + i + "] = " + xt[i]);
-        return GoalVarFuncDefinition.funVariance(p, xt, witnessPaths).subtract(new BigDecimal("6.760887345657626E-16"));//.subtract(new BigDecimal("1.0487882347E-9"));//.subtract(new BigDecimal("8.7499E-16"));//.subtract(new BigDecimal("0.3455802"));
+        return GoalVarFuncDefinition.funVariance(p, xt, witnessPaths).subtract(this.m_probWeight);//subtract(new BigDecimal("6.760887345657626E-16"));//.subtract(new BigDecimal("1.0487882347E-9"));//.subtract(new BigDecimal("8.7499E-16"));//.subtract(new BigDecimal("0.3455802"));
     }
 
     /**
