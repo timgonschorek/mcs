@@ -34,7 +34,8 @@ public class SMTInterpolConnector {
     public SMTInterpolConnector(SamlSystem samlSystem, ProbabilisticAssignment[] probID){
         Script _m_script = new SMTInterpol();
         try {
-			m_script = new LoggingScript(_m_script, "/mnt/m2/UNI/Praktikum_Bachelor/montecarlosimulator/smtinterpol_log.txt", true);
+            //TODO: Dustin sagen, dass das ne mega geile Idee ist :)
+			m_script = new LoggingScript(_m_script, "src/test/resources/smtinterpol_log.txt", true);
 		} catch (FileNotFoundException e) {
 			// TODO Auto-generated catch block
 			e.printStackTrace();
@@ -56,10 +57,53 @@ public class SMTInterpolConnector {
         m_requiredStateVars = new LinkedList<Declaration>();
 
         init(samlSystem, this.m_script);
-        System.out.println("Test");
-//        System.out.println(m_script.getInfo());
-        
-        
+    }
+
+
+    private HashMap<String, Integer> getState(HashMap<String, HashMap<Integer, String>> _ce, int _step){
+        HashMap<String, Integer> ret = new HashMap<>();
+
+        for (Map.Entry<String, HashMap<Integer, String>> it : _ce.entrySet()){
+            ret.put(it.getKey(),new Integer(it.getValue().get(_step)));
+        }
+        return ret;
+    }
+
+    public List<Integer> retrieveProbAssignments(HashMap<String, HashMap<Integer, String>> _ce) {
+        int[] probs = new int[m_probID.size()];
+        int k = 0;
+        int pathLength = _ce.values().iterator().next().size();
+        HashMap<String, Integer> lastState = new HashMap<>(), curState = new HashMap<>();
+        lastState = getState(_ce, k++);
+
+        while (k < pathLength) {
+            this.m_script.push(1);
+
+            addState(lastState, false, this.m_script);
+            curState = getState(_ce, k++);
+            addState(curState, true, this.m_script);
+            lastState = curState;
+
+            this.m_script.checkSat();
+
+            List<String> trueAssignments = new LinkedList<>();
+            this.m_script.getAssignment().getTrueAssignments().forEach(a -> trueAssignments.add(a));
+
+            for (String a : this.m_script.getAssignment().getTrueAssignments()) {
+                if (a.contains("p_")){//is a probabilistic assignment
+                    if(trueAssignments.contains(a.substring(0,a.indexOf("p_")))){
+                        probs[Integer.parseInt(a.substring(a.indexOf("p_")+2))] = probs[Integer.parseInt(a.substring(a.indexOf("p_")+2))] + 1;
+                    }
+                }
+            }
+            this.m_script.pop(1);
+            this.m_alreadyDeclaredDash.clear();
+        }
+        LinkedList<Integer> ret = new LinkedList<>();
+        for (int i = 0; i < probs.length; i++){
+            ret.add(new Integer(probs[i]));
+        }
+        return ret;
     }
 
     public List<Integer> retrieveProbAssignments(NuSMVCounterExample ce) {
@@ -112,6 +156,32 @@ public class SMTInterpolConnector {
         }
         System.out.println();
         return ret;
+    }
+
+    private void  addState(HashMap<String, Integer> _state, boolean _nextState, Script _s){
+        String sfx = "";
+        if (_nextState) {
+            sfx = "_dash";
+//            System.out.println("Next State: ");
+        }else{
+//            System.out.println("current state: ");
+        }
+//        StringBuffer varName = new StringBuffer();
+//        StringBuffer val = new StringBuffer();
+//        StringBuffer out = new StringBuffer();
+        for(Map.Entry<String, Integer> valuation : _state.entrySet()){
+            String fqn = valuation.getKey() + sfx;
+
+            if (fqn.contains("fmObs")) {
+                continue;
+            }
+            _s.assertTerm(_s.term("=", _s.term(fqn), _s.numeral(new BigInteger(valuation.getValue().toString()))));
+//            varName.append(fqn).append("\t").append(", ");
+//            val.append(new BigInteger(valuation.getValue().toString())).append("\t").append(", ");
+        }
+//        out.append(varName).append("\n");
+//        out.append(val).append("\n");
+//        System.out.println(out);
     }
 
     private void  addState(SimulatorHistoryState state, boolean nextState, Script s){

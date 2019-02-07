@@ -63,7 +63,7 @@ public class Df1dim implements Idf1dim{
             }
         }
  //       System.out.println("scalar: " + scalar.setScale(9, RoundingMode.HALF_DOWN) + "\n");// + " --- p[" + i + "] = " + p[i] + " --- x[" + i + "] = " + xi[i] + " --- xt[" + i + "] = " + xt[i]);
-        return GoalVarFuncDefinition.funVariance(p, xt, witnessPaths);//.subtract(new BigDecimal("9.99998e-18"));
+        return GoalVarFuncDefinition.funVariance(p, xt, witnessPaths).subtract(new BigDecimal("6.760887345657626E-16"));//.subtract(new BigDecimal("1.0487882347E-9"));//.subtract(new BigDecimal("8.7499E-16"));//.subtract(new BigDecimal("0.3455802"));
     }
 
     /**

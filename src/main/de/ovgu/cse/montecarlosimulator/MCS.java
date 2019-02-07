@@ -83,7 +83,7 @@ public class MCS {
     public SimulationResult simulate(final int _noSamplesPerRun, final int _pathLength, CILevel _ciLevel, BigDecimal[] _sampled){
         SamplingEvaluator samplingEval = new SamplingEvaluator(_sampled);
         for (int i = 0; i < _noSamplesPerRun; i++) {
-            Nps3 path = new Nps3(_sampled);
+            NpsTwo path = new NpsTwo(_sampled);
             samplingEval.addResult(path.run(_pathLength));
         }
         return samplingEval.getSimResult(_ciLevel);

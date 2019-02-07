@@ -1,0 +1,4455 @@
+{
+   "paths" : [
+      {
+         "steps" : [
+            {
+               "step" : 0,
+               "valuations" : [
+                  {
+                     "id" : "__INITCOMP__.state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "dba1.obs",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb2.CB2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb1.CB1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2.Tr2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1.Tr1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "dbb1.obs",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "diesel.st",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1_fail.fail__state",
+                     "val" : "-1"
+                  },
+                  {
+                     "id" : "tr2_fail.fail__state",
+                     "val" : "-1"
+                  },
+                  {
+                     "id" : "cb1_fail.fail__state",
+                     "val" : "-1"
+                  }
+               ]
+            },
+            {
+               "step" : 1,
+               "valuations" : [
+                  {
+                     "id" : "__INITCOMP__.state",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dba1.obs",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb2.CB2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb1.CB1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2.Tr2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1.Tr1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "dbb1.obs",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "diesel.st",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2_fail.fail__state",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb1_fail.fail__state",
+                     "val" : "0"
+                  }
+               ]
+            },
+            {
+               "step" : 2,
+               "valuations" : [
+                  {
+                     "id" : "__INITCOMP__.state",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dba1.obs",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb2.CB2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb1.CB1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2.Tr2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1.Tr1",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dbb1.obs",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "diesel.st",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "cb1_fail.fail__state",
+                     "val" : "0"
+                  }
+               ]
+            },
+            {
+               "step" : 3,
+               "valuations" : [
+                  {
+                     "id" : "__INITCOMP__.state",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dba1.obs",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "cb2.CB2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb1.CB1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2.Tr2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1.Tr1",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dbb1.obs",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "diesel.st",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "cb1_fail.fail__state",
+                     "val" : "0"
+                  }
+               ]
+            },
+            {
+               "step" : 4,
+               "valuations" : [
+                  {
+                     "id" : "__INITCOMP__.state",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dba1.obs",
+                     "val" : "2"
+                  },
+                  {
+                     "id" : "cb2.CB2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb1.CB1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2.Tr2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1.Tr1",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dbb1.obs",
+                     "val" : "2"
+                  },
+                  {
+                     "id" : "diesel.st",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "cb1_fail.fail__state",
+                     "val" : "0"
+                  }
+               ]
+            },
+            {
+               "step" : 5,
+               "valuations" : [
+                  {
+                     "id" : "__INITCOMP__.state",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dba1.obs",
+                     "val" : "3"
+                  },
+                  {
+                     "id" : "cb2.CB2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb1.CB1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2.Tr2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1.Tr1",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dbb1.obs",
+                     "val" : "3"
+                  },
+                  {
+                     "id" : "diesel.st",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "cb1_fail.fail__state",
+                     "val" : "1"
+                  }
+               ]
+            },
+            {
+               "step" : 6,
+               "valuations" : [
+                  {
+                     "id" : "__INITCOMP__.state",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dba1.obs",
+                     "val" : "4"
+                  },
+                  {
+                     "id" : "cb2.CB2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb1.CB1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2.Tr2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1.Tr1",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dbb1.obs",
+                     "val" : "3"
+                  },
+                  {
+                     "id" : "diesel.st",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr1_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "cb1_fail.fail__state",
+                     "val" : "1"
+                  }
+               ]
+            },
+            {
+               "step" : 7,
+               "valuations" : [
+                  {
+                     "id" : "__INITCOMP__.state",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dba1.obs",
+                     "val" : "5"
+                  },
+                  {
+                     "id" : "cb2.CB2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb1.CB1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2.Tr2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1.Tr1",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dbb1.obs",
+                     "val" : "3"
+                  },
+                  {
+                     "id" : "diesel.st",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr1_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "cb1_fail.fail__state",
+                     "val" : "1"
+                  }
+               ]
+            },
+            {
+               "step" : 8,
+               "valuations" : [
+                  {
+                     "id" : "__INITCOMP__.state",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dba1.obs",
+                     "val" : "6"
+                  },
+                  {
+                     "id" : "cb2.CB2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb1.CB1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2.Tr2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1.Tr1",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dbb1.obs",
+                     "val" : "3"
+                  },
+                  {
+                     "id" : "diesel.st",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr1_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "cb1_fail.fail__state",
+                     "val" : "1"
+                  }
+               ]
+            }
+         ]
+      },
+      {
+         "steps" : [
+            {
+               "step" : 0,
+               "valuations" : [
+                  {
+                     "id" : "__INITCOMP__.state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "dba1.obs",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb2.CB2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb1.CB1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2.Tr2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1.Tr1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "dbb1.obs",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "diesel.st",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1_fail.fail__state",
+                     "val" : "-1"
+                  },
+                  {
+                     "id" : "tr2_fail.fail__state",
+                     "val" : "-1"
+                  },
+                  {
+                     "id" : "cb1_fail.fail__state",
+                     "val" : "-1"
+                  }
+               ]
+            },
+            {
+               "step" : 1,
+               "valuations" : [
+                  {
+                     "id" : "__INITCOMP__.state",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dba1.obs",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb2.CB2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb1.CB1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2.Tr2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1.Tr1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "dbb1.obs",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "diesel.st",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2_fail.fail__state",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb1_fail.fail__state",
+                     "val" : "0"
+                  }
+               ]
+            },
+            {
+               "step" : 2,
+               "valuations" : [
+                  {
+                     "id" : "__INITCOMP__.state",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dba1.obs",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb2.CB2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb1.CB1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2.Tr2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1.Tr1",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dbb1.obs",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "diesel.st",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "cb1_fail.fail__state",
+                     "val" : "0"
+                  }
+               ]
+            },
+            {
+               "step" : 3,
+               "valuations" : [
+                  {
+                     "id" : "__INITCOMP__.state",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dba1.obs",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "cb2.CB2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb1.CB1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2.Tr2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1.Tr1",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dbb1.obs",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "diesel.st",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "cb1_fail.fail__state",
+                     "val" : "0"
+                  }
+               ]
+            },
+            {
+               "step" : 4,
+               "valuations" : [
+                  {
+                     "id" : "__INITCOMP__.state",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dba1.obs",
+                     "val" : "2"
+                  },
+                  {
+                     "id" : "cb2.CB2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb1.CB1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2.Tr2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1.Tr1",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dbb1.obs",
+                     "val" : "2"
+                  },
+                  {
+                     "id" : "diesel.st",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "cb1_fail.fail__state",
+                     "val" : "1"
+                  }
+               ]
+            },
+            {
+               "step" : 5,
+               "valuations" : [
+                  {
+                     "id" : "__INITCOMP__.state",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dba1.obs",
+                     "val" : "3"
+                  },
+                  {
+                     "id" : "cb2.CB2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb1.CB1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2.Tr2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1.Tr1",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dbb1.obs",
+                     "val" : "3"
+                  },
+                  {
+                     "id" : "diesel.st",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "cb1_fail.fail__state",
+                     "val" : "1"
+                  }
+               ]
+            },
+            {
+               "step" : 6,
+               "valuations" : [
+                  {
+                     "id" : "__INITCOMP__.state",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dba1.obs",
+                     "val" : "4"
+                  },
+                  {
+                     "id" : "cb2.CB2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb1.CB1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2.Tr2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1.Tr1",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dbb1.obs",
+                     "val" : "3"
+                  },
+                  {
+                     "id" : "diesel.st",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr1_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "cb1_fail.fail__state",
+                     "val" : "1"
+                  }
+               ]
+            },
+            {
+               "step" : 7,
+               "valuations" : [
+                  {
+                     "id" : "__INITCOMP__.state",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dba1.obs",
+                     "val" : "5"
+                  },
+                  {
+                     "id" : "cb2.CB2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb1.CB1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2.Tr2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1.Tr1",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dbb1.obs",
+                     "val" : "3"
+                  },
+                  {
+                     "id" : "diesel.st",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr1_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "cb1_fail.fail__state",
+                     "val" : "1"
+                  }
+               ]
+            },
+            {
+               "step" : 8,
+               "valuations" : [
+                  {
+                     "id" : "__INITCOMP__.state",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dba1.obs",
+                     "val" : "6"
+                  },
+                  {
+                     "id" : "cb2.CB2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb1.CB1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2.Tr2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1.Tr1",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dbb1.obs",
+                     "val" : "3"
+                  },
+                  {
+                     "id" : "diesel.st",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr1_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "cb1_fail.fail__state",
+                     "val" : "1"
+                  }
+               ]
+            }
+         ]
+      },
+      {
+         "steps" : [
+            {
+               "step" : 0,
+               "valuations" : [
+                  {
+                     "id" : "__INITCOMP__.state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "dba1.obs",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb2.CB2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb1.CB1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2.Tr2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1.Tr1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "dbb1.obs",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "diesel.st",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1_fail.fail__state",
+                     "val" : "-1"
+                  },
+                  {
+                     "id" : "tr2_fail.fail__state",
+                     "val" : "-1"
+                  },
+                  {
+                     "id" : "cb1_fail.fail__state",
+                     "val" : "-1"
+                  }
+               ]
+            },
+            {
+               "step" : 1,
+               "valuations" : [
+                  {
+                     "id" : "__INITCOMP__.state",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dba1.obs",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb2.CB2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb1.CB1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2.Tr2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1.Tr1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "dbb1.obs",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "diesel.st",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2_fail.fail__state",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb1_fail.fail__state",
+                     "val" : "0"
+                  }
+               ]
+            },
+            {
+               "step" : 2,
+               "valuations" : [
+                  {
+                     "id" : "__INITCOMP__.state",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dba1.obs",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb2.CB2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb1.CB1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2.Tr2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1.Tr1",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dbb1.obs",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "diesel.st",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "cb1_fail.fail__state",
+                     "val" : "0"
+                  }
+               ]
+            },
+            {
+               "step" : 3,
+               "valuations" : [
+                  {
+                     "id" : "__INITCOMP__.state",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dba1.obs",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "cb2.CB2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb1.CB1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2.Tr2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1.Tr1",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dbb1.obs",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "diesel.st",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "cb1_fail.fail__state",
+                     "val" : "1"
+                  }
+               ]
+            },
+            {
+               "step" : 4,
+               "valuations" : [
+                  {
+                     "id" : "__INITCOMP__.state",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dba1.obs",
+                     "val" : "2"
+                  },
+                  {
+                     "id" : "cb2.CB2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb1.CB1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2.Tr2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1.Tr1",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dbb1.obs",
+                     "val" : "2"
+                  },
+                  {
+                     "id" : "diesel.st",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "cb1_fail.fail__state",
+                     "val" : "1"
+                  }
+               ]
+            },
+            {
+               "step" : 5,
+               "valuations" : [
+                  {
+                     "id" : "__INITCOMP__.state",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dba1.obs",
+                     "val" : "3"
+                  },
+                  {
+                     "id" : "cb2.CB2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb1.CB1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2.Tr2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1.Tr1",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dbb1.obs",
+                     "val" : "3"
+                  },
+                  {
+                     "id" : "diesel.st",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "cb1_fail.fail__state",
+                     "val" : "1"
+                  }
+               ]
+            },
+            {
+               "step" : 6,
+               "valuations" : [
+                  {
+                     "id" : "__INITCOMP__.state",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dba1.obs",
+                     "val" : "4"
+                  },
+                  {
+                     "id" : "cb2.CB2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb1.CB1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2.Tr2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1.Tr1",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dbb1.obs",
+                     "val" : "3"
+                  },
+                  {
+                     "id" : "diesel.st",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr1_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "cb1_fail.fail__state",
+                     "val" : "1"
+                  }
+               ]
+            },
+            {
+               "step" : 7,
+               "valuations" : [
+                  {
+                     "id" : "__INITCOMP__.state",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dba1.obs",
+                     "val" : "5"
+                  },
+                  {
+                     "id" : "cb2.CB2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb1.CB1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2.Tr2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1.Tr1",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dbb1.obs",
+                     "val" : "3"
+                  },
+                  {
+                     "id" : "diesel.st",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr1_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "cb1_fail.fail__state",
+                     "val" : "1"
+                  }
+               ]
+            },
+            {
+               "step" : 8,
+               "valuations" : [
+                  {
+                     "id" : "__INITCOMP__.state",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dba1.obs",
+                     "val" : "6"
+                  },
+                  {
+                     "id" : "cb2.CB2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb1.CB1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2.Tr2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1.Tr1",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dbb1.obs",
+                     "val" : "3"
+                  },
+                  {
+                     "id" : "diesel.st",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr1_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "cb1_fail.fail__state",
+                     "val" : "1"
+                  }
+               ]
+            }
+         ]
+      },
+      {
+         "steps" : [
+            {
+               "step" : 0,
+               "valuations" : [
+                  {
+                     "id" : "__INITCOMP__.state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "dba1.obs",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb2.CB2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb1.CB1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2.Tr2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1.Tr1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "dbb1.obs",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "diesel.st",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1_fail.fail__state",
+                     "val" : "-1"
+                  },
+                  {
+                     "id" : "tr2_fail.fail__state",
+                     "val" : "-1"
+                  },
+                  {
+                     "id" : "cb1_fail.fail__state",
+                     "val" : "-1"
+                  }
+               ]
+            },
+            {
+               "step" : 1,
+               "valuations" : [
+                  {
+                     "id" : "__INITCOMP__.state",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dba1.obs",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb2.CB2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb1.CB1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2.Tr2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1.Tr1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "dbb1.obs",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "diesel.st",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2_fail.fail__state",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb1_fail.fail__state",
+                     "val" : "0"
+                  }
+               ]
+            },
+            {
+               "step" : 2,
+               "valuations" : [
+                  {
+                     "id" : "__INITCOMP__.state",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dba1.obs",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb2.CB2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb1.CB1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2.Tr2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1.Tr1",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dbb1.obs",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "diesel.st",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "cb1_fail.fail__state",
+                     "val" : "1"
+                  }
+               ]
+            },
+            {
+               "step" : 3,
+               "valuations" : [
+                  {
+                     "id" : "__INITCOMP__.state",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dba1.obs",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "cb2.CB2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb1.CB1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2.Tr2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1.Tr1",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dbb1.obs",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "diesel.st",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "cb1_fail.fail__state",
+                     "val" : "1"
+                  }
+               ]
+            },
+            {
+               "step" : 4,
+               "valuations" : [
+                  {
+                     "id" : "__INITCOMP__.state",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dba1.obs",
+                     "val" : "2"
+                  },
+                  {
+                     "id" : "cb2.CB2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb1.CB1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2.Tr2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1.Tr1",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dbb1.obs",
+                     "val" : "2"
+                  },
+                  {
+                     "id" : "diesel.st",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "cb1_fail.fail__state",
+                     "val" : "1"
+                  }
+               ]
+            },
+            {
+               "step" : 5,
+               "valuations" : [
+                  {
+                     "id" : "__INITCOMP__.state",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dba1.obs",
+                     "val" : "3"
+                  },
+                  {
+                     "id" : "cb2.CB2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb1.CB1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2.Tr2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1.Tr1",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dbb1.obs",
+                     "val" : "3"
+                  },
+                  {
+                     "id" : "diesel.st",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "cb1_fail.fail__state",
+                     "val" : "1"
+                  }
+               ]
+            },
+            {
+               "step" : 6,
+               "valuations" : [
+                  {
+                     "id" : "__INITCOMP__.state",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dba1.obs",
+                     "val" : "4"
+                  },
+                  {
+                     "id" : "cb2.CB2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb1.CB1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2.Tr2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1.Tr1",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dbb1.obs",
+                     "val" : "3"
+                  },
+                  {
+                     "id" : "diesel.st",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr1_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "cb1_fail.fail__state",
+                     "val" : "1"
+                  }
+               ]
+            },
+            {
+               "step" : 7,
+               "valuations" : [
+                  {
+                     "id" : "__INITCOMP__.state",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dba1.obs",
+                     "val" : "5"
+                  },
+                  {
+                     "id" : "cb2.CB2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb1.CB1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2.Tr2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1.Tr1",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dbb1.obs",
+                     "val" : "3"
+                  },
+                  {
+                     "id" : "diesel.st",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr1_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "cb1_fail.fail__state",
+                     "val" : "1"
+                  }
+               ]
+            },
+            {
+               "step" : 8,
+               "valuations" : [
+                  {
+                     "id" : "__INITCOMP__.state",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dba1.obs",
+                     "val" : "6"
+                  },
+                  {
+                     "id" : "cb2.CB2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb1.CB1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2.Tr2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1.Tr1",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dbb1.obs",
+                     "val" : "3"
+                  },
+                  {
+                     "id" : "diesel.st",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr1_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "cb1_fail.fail__state",
+                     "val" : "1"
+                  }
+               ]
+            }
+         ]
+      },
+      {
+         "steps" : [
+            {
+               "step" : 0,
+               "valuations" : [
+                  {
+                     "id" : "__INITCOMP__.state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "dba1.obs",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb2.CB2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb1.CB1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2.Tr2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1.Tr1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "dbb1.obs",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "diesel.st",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1_fail.fail__state",
+                     "val" : "-1"
+                  },
+                  {
+                     "id" : "tr2_fail.fail__state",
+                     "val" : "-1"
+                  },
+                  {
+                     "id" : "cb1_fail.fail__state",
+                     "val" : "-1"
+                  }
+               ]
+            },
+            {
+               "step" : 1,
+               "valuations" : [
+                  {
+                     "id" : "__INITCOMP__.state",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dba1.obs",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb2.CB2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb1.CB1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2.Tr2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1.Tr1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "dbb1.obs",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "diesel.st",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2_fail.fail__state",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb1_fail.fail__state",
+                     "val" : "1"
+                  }
+               ]
+            },
+            {
+               "step" : 2,
+               "valuations" : [
+                  {
+                     "id" : "__INITCOMP__.state",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dba1.obs",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb2.CB2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb1.CB1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2.Tr2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1.Tr1",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dbb1.obs",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "diesel.st",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "cb1_fail.fail__state",
+                     "val" : "1"
+                  }
+               ]
+            },
+            {
+               "step" : 3,
+               "valuations" : [
+                  {
+                     "id" : "__INITCOMP__.state",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dba1.obs",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "cb2.CB2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb1.CB1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2.Tr2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1.Tr1",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dbb1.obs",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "diesel.st",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "cb1_fail.fail__state",
+                     "val" : "1"
+                  }
+               ]
+            },
+            {
+               "step" : 4,
+               "valuations" : [
+                  {
+                     "id" : "__INITCOMP__.state",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dba1.obs",
+                     "val" : "2"
+                  },
+                  {
+                     "id" : "cb2.CB2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb1.CB1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2.Tr2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1.Tr1",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dbb1.obs",
+                     "val" : "2"
+                  },
+                  {
+                     "id" : "diesel.st",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "cb1_fail.fail__state",
+                     "val" : "1"
+                  }
+               ]
+            },
+            {
+               "step" : 5,
+               "valuations" : [
+                  {
+                     "id" : "__INITCOMP__.state",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dba1.obs",
+                     "val" : "3"
+                  },
+                  {
+                     "id" : "cb2.CB2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb1.CB1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2.Tr2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1.Tr1",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dbb1.obs",
+                     "val" : "3"
+                  },
+                  {
+                     "id" : "diesel.st",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "cb1_fail.fail__state",
+                     "val" : "1"
+                  }
+               ]
+            },
+            {
+               "step" : 6,
+               "valuations" : [
+                  {
+                     "id" : "__INITCOMP__.state",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dba1.obs",
+                     "val" : "4"
+                  },
+                  {
+                     "id" : "cb2.CB2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb1.CB1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2.Tr2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1.Tr1",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dbb1.obs",
+                     "val" : "3"
+                  },
+                  {
+                     "id" : "diesel.st",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr1_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "cb1_fail.fail__state",
+                     "val" : "1"
+                  }
+               ]
+            },
+            {
+               "step" : 7,
+               "valuations" : [
+                  {
+                     "id" : "__INITCOMP__.state",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dba1.obs",
+                     "val" : "5"
+                  },
+                  {
+                     "id" : "cb2.CB2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb1.CB1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2.Tr2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1.Tr1",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dbb1.obs",
+                     "val" : "3"
+                  },
+                  {
+                     "id" : "diesel.st",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr1_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "cb1_fail.fail__state",
+                     "val" : "1"
+                  }
+               ]
+            },
+            {
+               "step" : 8,
+               "valuations" : [
+                  {
+                     "id" : "__INITCOMP__.state",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dba1.obs",
+                     "val" : "6"
+                  },
+                  {
+                     "id" : "cb2.CB2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb1.CB1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2.Tr2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1.Tr1",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dbb1.obs",
+                     "val" : "3"
+                  },
+                  {
+                     "id" : "diesel.st",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr1_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "cb1_fail.fail__state",
+                     "val" : "1"
+                  }
+               ]
+            }
+         ]
+      },
+      {
+         "steps" : [
+            {
+               "step" : 0,
+               "valuations" : [
+                  {
+                     "id" : "__INITCOMP__.state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "dba1.obs",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb2.CB2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb1.CB1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2.Tr2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1.Tr1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "dbb1.obs",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "diesel.st",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1_fail.fail__state",
+                     "val" : "-1"
+                  },
+                  {
+                     "id" : "tr2_fail.fail__state",
+                     "val" : "-1"
+                  },
+                  {
+                     "id" : "cb1_fail.fail__state",
+                     "val" : "-1"
+                  }
+               ]
+            },
+            {
+               "step" : 1,
+               "valuations" : [
+                  {
+                     "id" : "__INITCOMP__.state",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dba1.obs",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb2.CB2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb1.CB1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2.Tr2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1.Tr1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "dbb1.obs",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "diesel.st",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "cb1_fail.fail__state",
+                     "val" : "1"
+                  }
+               ]
+            },
+            {
+               "step" : 2,
+               "valuations" : [
+                  {
+                     "id" : "__INITCOMP__.state",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dba1.obs",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb2.CB2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb1.CB1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2.Tr2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1.Tr1",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dbb1.obs",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "diesel.st",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "cb1_fail.fail__state",
+                     "val" : "1"
+                  }
+               ]
+            },
+            {
+               "step" : 3,
+               "valuations" : [
+                  {
+                     "id" : "__INITCOMP__.state",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dba1.obs",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "cb2.CB2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb1.CB1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2.Tr2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1.Tr1",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dbb1.obs",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "diesel.st",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "cb1_fail.fail__state",
+                     "val" : "1"
+                  }
+               ]
+            },
+            {
+               "step" : 4,
+               "valuations" : [
+                  {
+                     "id" : "__INITCOMP__.state",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dba1.obs",
+                     "val" : "2"
+                  },
+                  {
+                     "id" : "cb2.CB2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb1.CB1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2.Tr2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1.Tr1",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dbb1.obs",
+                     "val" : "2"
+                  },
+                  {
+                     "id" : "diesel.st",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "cb1_fail.fail__state",
+                     "val" : "1"
+                  }
+               ]
+            },
+            {
+               "step" : 5,
+               "valuations" : [
+                  {
+                     "id" : "__INITCOMP__.state",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dba1.obs",
+                     "val" : "3"
+                  },
+                  {
+                     "id" : "cb2.CB2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb1.CB1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2.Tr2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1.Tr1",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dbb1.obs",
+                     "val" : "3"
+                  },
+                  {
+                     "id" : "diesel.st",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "cb1_fail.fail__state",
+                     "val" : "1"
+                  }
+               ]
+            },
+            {
+               "step" : 6,
+               "valuations" : [
+                  {
+                     "id" : "__INITCOMP__.state",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dba1.obs",
+                     "val" : "4"
+                  },
+                  {
+                     "id" : "cb2.CB2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb1.CB1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2.Tr2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1.Tr1",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dbb1.obs",
+                     "val" : "3"
+                  },
+                  {
+                     "id" : "diesel.st",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr1_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "cb1_fail.fail__state",
+                     "val" : "1"
+                  }
+               ]
+            },
+            {
+               "step" : 7,
+               "valuations" : [
+                  {
+                     "id" : "__INITCOMP__.state",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dba1.obs",
+                     "val" : "5"
+                  },
+                  {
+                     "id" : "cb2.CB2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb1.CB1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2.Tr2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1.Tr1",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dbb1.obs",
+                     "val" : "3"
+                  },
+                  {
+                     "id" : "diesel.st",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr1_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "cb1_fail.fail__state",
+                     "val" : "1"
+                  }
+               ]
+            },
+            {
+               "step" : 8,
+               "valuations" : [
+                  {
+                     "id" : "__INITCOMP__.state",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dba1.obs",
+                     "val" : "6"
+                  },
+                  {
+                     "id" : "cb2.CB2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb1.CB1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2.Tr2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1.Tr1",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dbb1.obs",
+                     "val" : "3"
+                  },
+                  {
+                     "id" : "diesel.st",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr1_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "cb1_fail.fail__state",
+                     "val" : "1"
+                  }
+               ]
+            }
+         ]
+      },
+      {
+         "steps" : [
+            {
+               "step" : 0,
+               "valuations" : [
+                  {
+                     "id" : "__INITCOMP__.state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "dba1.obs",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb2.CB2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb1.CB1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2.Tr2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1.Tr1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "dbb1.obs",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "diesel.st",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1_fail.fail__state",
+                     "val" : "-1"
+                  },
+                  {
+                     "id" : "tr2_fail.fail__state",
+                     "val" : "-1"
+                  },
+                  {
+                     "id" : "cb1_fail.fail__state",
+                     "val" : "-1"
+                  }
+               ]
+            },
+            {
+               "step" : 1,
+               "valuations" : [
+                  {
+                     "id" : "__INITCOMP__.state",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dba1.obs",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb2.CB2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb1.CB1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2.Tr2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1.Tr1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "dbb1.obs",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "diesel.st",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "cb1_fail.fail__state",
+                     "val" : "0"
+                  }
+               ]
+            },
+            {
+               "step" : 2,
+               "valuations" : [
+                  {
+                     "id" : "__INITCOMP__.state",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dba1.obs",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb2.CB2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb1.CB1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2.Tr2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1.Tr1",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dbb1.obs",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "diesel.st",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "cb1_fail.fail__state",
+                     "val" : "1"
+                  }
+               ]
+            },
+            {
+               "step" : 3,
+               "valuations" : [
+                  {
+                     "id" : "__INITCOMP__.state",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dba1.obs",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "cb2.CB2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb1.CB1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2.Tr2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1.Tr1",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dbb1.obs",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "diesel.st",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "cb1_fail.fail__state",
+                     "val" : "1"
+                  }
+               ]
+            },
+            {
+               "step" : 4,
+               "valuations" : [
+                  {
+                     "id" : "__INITCOMP__.state",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dba1.obs",
+                     "val" : "2"
+                  },
+                  {
+                     "id" : "cb2.CB2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb1.CB1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2.Tr2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1.Tr1",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dbb1.obs",
+                     "val" : "2"
+                  },
+                  {
+                     "id" : "diesel.st",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "cb1_fail.fail__state",
+                     "val" : "1"
+                  }
+               ]
+            },
+            {
+               "step" : 5,
+               "valuations" : [
+                  {
+                     "id" : "__INITCOMP__.state",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dba1.obs",
+                     "val" : "3"
+                  },
+                  {
+                     "id" : "cb2.CB2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb1.CB1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2.Tr2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1.Tr1",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dbb1.obs",
+                     "val" : "3"
+                  },
+                  {
+                     "id" : "diesel.st",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "cb1_fail.fail__state",
+                     "val" : "1"
+                  }
+               ]
+            },
+            {
+               "step" : 6,
+               "valuations" : [
+                  {
+                     "id" : "__INITCOMP__.state",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dba1.obs",
+                     "val" : "4"
+                  },
+                  {
+                     "id" : "cb2.CB2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb1.CB1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2.Tr2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1.Tr1",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dbb1.obs",
+                     "val" : "3"
+                  },
+                  {
+                     "id" : "diesel.st",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr1_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "cb1_fail.fail__state",
+                     "val" : "1"
+                  }
+               ]
+            },
+            {
+               "step" : 7,
+               "valuations" : [
+                  {
+                     "id" : "__INITCOMP__.state",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dba1.obs",
+                     "val" : "5"
+                  },
+                  {
+                     "id" : "cb2.CB2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb1.CB1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2.Tr2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1.Tr1",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dbb1.obs",
+                     "val" : "3"
+                  },
+                  {
+                     "id" : "diesel.st",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr1_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "cb1_fail.fail__state",
+                     "val" : "1"
+                  }
+               ]
+            },
+            {
+               "step" : 8,
+               "valuations" : [
+                  {
+                     "id" : "__INITCOMP__.state",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dba1.obs",
+                     "val" : "6"
+                  },
+                  {
+                     "id" : "cb2.CB2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb1.CB1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2.Tr2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1.Tr1",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dbb1.obs",
+                     "val" : "3"
+                  },
+                  {
+                     "id" : "diesel.st",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr1_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "cb1_fail.fail__state",
+                     "val" : "1"
+                  }
+               ]
+            }
+         ]
+      },
+      {
+         "steps" : [
+            {
+               "step" : 0,
+               "valuations" : [
+                  {
+                     "id" : "__INITCOMP__.state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "dba1.obs",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb2.CB2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb1.CB1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2.Tr2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1.Tr1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "dbb1.obs",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "diesel.st",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1_fail.fail__state",
+                     "val" : "-1"
+                  },
+                  {
+                     "id" : "tr2_fail.fail__state",
+                     "val" : "-1"
+                  },
+                  {
+                     "id" : "cb1_fail.fail__state",
+                     "val" : "-1"
+                  }
+               ]
+            },
+            {
+               "step" : 1,
+               "valuations" : [
+                  {
+                     "id" : "__INITCOMP__.state",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dba1.obs",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb2.CB2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb1.CB1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2.Tr2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1.Tr1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "dbb1.obs",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "diesel.st",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "cb1_fail.fail__state",
+                     "val" : "0"
+                  }
+               ]
+            },
+            {
+               "step" : 2,
+               "valuations" : [
+                  {
+                     "id" : "__INITCOMP__.state",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dba1.obs",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb2.CB2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb1.CB1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2.Tr2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1.Tr1",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dbb1.obs",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "diesel.st",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "cb1_fail.fail__state",
+                     "val" : "0"
+                  }
+               ]
+            },
+            {
+               "step" : 3,
+               "valuations" : [
+                  {
+                     "id" : "__INITCOMP__.state",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dba1.obs",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "cb2.CB2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb1.CB1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2.Tr2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1.Tr1",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dbb1.obs",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "diesel.st",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "cb1_fail.fail__state",
+                     "val" : "1"
+                  }
+               ]
+            },
+            {
+               "step" : 4,
+               "valuations" : [
+                  {
+                     "id" : "__INITCOMP__.state",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dba1.obs",
+                     "val" : "2"
+                  },
+                  {
+                     "id" : "cb2.CB2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb1.CB1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2.Tr2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1.Tr1",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dbb1.obs",
+                     "val" : "2"
+                  },
+                  {
+                     "id" : "diesel.st",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "cb1_fail.fail__state",
+                     "val" : "1"
+                  }
+               ]
+            },
+            {
+               "step" : 5,
+               "valuations" : [
+                  {
+                     "id" : "__INITCOMP__.state",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dba1.obs",
+                     "val" : "3"
+                  },
+                  {
+                     "id" : "cb2.CB2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb1.CB1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2.Tr2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1.Tr1",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dbb1.obs",
+                     "val" : "3"
+                  },
+                  {
+                     "id" : "diesel.st",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "cb1_fail.fail__state",
+                     "val" : "1"
+                  }
+               ]
+            },
+            {
+               "step" : 6,
+               "valuations" : [
+                  {
+                     "id" : "__INITCOMP__.state",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dba1.obs",
+                     "val" : "4"
+                  },
+                  {
+                     "id" : "cb2.CB2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb1.CB1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2.Tr2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1.Tr1",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dbb1.obs",
+                     "val" : "3"
+                  },
+                  {
+                     "id" : "diesel.st",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr1_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "cb1_fail.fail__state",
+                     "val" : "1"
+                  }
+               ]
+            },
+            {
+               "step" : 7,
+               "valuations" : [
+                  {
+                     "id" : "__INITCOMP__.state",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dba1.obs",
+                     "val" : "5"
+                  },
+                  {
+                     "id" : "cb2.CB2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb1.CB1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2.Tr2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1.Tr1",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dbb1.obs",
+                     "val" : "3"
+                  },
+                  {
+                     "id" : "diesel.st",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr1_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "cb1_fail.fail__state",
+                     "val" : "1"
+                  }
+               ]
+            },
+            {
+               "step" : 8,
+               "valuations" : [
+                  {
+                     "id" : "__INITCOMP__.state",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dba1.obs",
+                     "val" : "6"
+                  },
+                  {
+                     "id" : "cb2.CB2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb1.CB1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2.Tr2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1.Tr1",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dbb1.obs",
+                     "val" : "3"
+                  },
+                  {
+                     "id" : "diesel.st",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr1_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "cb1_fail.fail__state",
+                     "val" : "1"
+                  }
+               ]
+            }
+         ]
+      },
+      {
+         "steps" : [
+            {
+               "step" : 0,
+               "valuations" : [
+                  {
+                     "id" : "__INITCOMP__.state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "dba1.obs",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb2.CB2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb1.CB1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2.Tr2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1.Tr1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "dbb1.obs",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "diesel.st",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1_fail.fail__state",
+                     "val" : "-1"
+                  },
+                  {
+                     "id" : "tr2_fail.fail__state",
+                     "val" : "-1"
+                  },
+                  {
+                     "id" : "cb1_fail.fail__state",
+                     "val" : "-1"
+                  }
+               ]
+            },
+            {
+               "step" : 1,
+               "valuations" : [
+                  {
+                     "id" : "__INITCOMP__.state",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dba1.obs",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb2.CB2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb1.CB1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2.Tr2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1.Tr1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "dbb1.obs",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "diesel.st",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "cb1_fail.fail__state",
+                     "val" : "0"
+                  }
+               ]
+            },
+            {
+               "step" : 2,
+               "valuations" : [
+                  {
+                     "id" : "__INITCOMP__.state",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dba1.obs",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb2.CB2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb1.CB1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2.Tr2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1.Tr1",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dbb1.obs",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "diesel.st",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "cb1_fail.fail__state",
+                     "val" : "0"
+                  }
+               ]
+            },
+            {
+               "step" : 3,
+               "valuations" : [
+                  {
+                     "id" : "__INITCOMP__.state",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dba1.obs",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "cb2.CB2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb1.CB1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2.Tr2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1.Tr1",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dbb1.obs",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "diesel.st",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "cb1_fail.fail__state",
+                     "val" : "0"
+                  }
+               ]
+            },
+            {
+               "step" : 4,
+               "valuations" : [
+                  {
+                     "id" : "__INITCOMP__.state",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dba1.obs",
+                     "val" : "2"
+                  },
+                  {
+                     "id" : "cb2.CB2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb1.CB1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2.Tr2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1.Tr1",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dbb1.obs",
+                     "val" : "2"
+                  },
+                  {
+                     "id" : "diesel.st",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "cb1_fail.fail__state",
+                     "val" : "1"
+                  }
+               ]
+            },
+            {
+               "step" : 5,
+               "valuations" : [
+                  {
+                     "id" : "__INITCOMP__.state",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dba1.obs",
+                     "val" : "3"
+                  },
+                  {
+                     "id" : "cb2.CB2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb1.CB1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2.Tr2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1.Tr1",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dbb1.obs",
+                     "val" : "3"
+                  },
+                  {
+                     "id" : "diesel.st",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "cb1_fail.fail__state",
+                     "val" : "1"
+                  }
+               ]
+            },
+            {
+               "step" : 6,
+               "valuations" : [
+                  {
+                     "id" : "__INITCOMP__.state",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dba1.obs",
+                     "val" : "4"
+                  },
+                  {
+                     "id" : "cb2.CB2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb1.CB1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2.Tr2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1.Tr1",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dbb1.obs",
+                     "val" : "3"
+                  },
+                  {
+                     "id" : "diesel.st",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr1_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "cb1_fail.fail__state",
+                     "val" : "1"
+                  }
+               ]
+            },
+            {
+               "step" : 7,
+               "valuations" : [
+                  {
+                     "id" : "__INITCOMP__.state",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dba1.obs",
+                     "val" : "5"
+                  },
+                  {
+                     "id" : "cb2.CB2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb1.CB1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2.Tr2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1.Tr1",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dbb1.obs",
+                     "val" : "3"
+                  },
+                  {
+                     "id" : "diesel.st",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr1_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "cb1_fail.fail__state",
+                     "val" : "1"
+                  }
+               ]
+            },
+            {
+               "step" : 8,
+               "valuations" : [
+                  {
+                     "id" : "__INITCOMP__.state",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dba1.obs",
+                     "val" : "6"
+                  },
+                  {
+                     "id" : "cb2.CB2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb1.CB1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2.Tr2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1.Tr1",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dbb1.obs",
+                     "val" : "3"
+                  },
+                  {
+                     "id" : "diesel.st",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr1_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "cb1_fail.fail__state",
+                     "val" : "1"
+                  }
+               ]
+            }
+         ]
+      },
+      {
+         "steps" : [
+            {
+               "step" : 0,
+               "valuations" : [
+                  {
+                     "id" : "__INITCOMP__.state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "dba1.obs",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb2.CB2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb1.CB1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2.Tr2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1.Tr1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "dbb1.obs",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "diesel.st",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1_fail.fail__state",
+                     "val" : "-1"
+                  },
+                  {
+                     "id" : "tr2_fail.fail__state",
+                     "val" : "-1"
+                  },
+                  {
+                     "id" : "cb1_fail.fail__state",
+                     "val" : "-1"
+                  }
+               ]
+            },
+            {
+               "step" : 1,
+               "valuations" : [
+                  {
+                     "id" : "__INITCOMP__.state",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dba1.obs",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb2.CB2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb1.CB1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2.Tr2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1.Tr1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "dbb1.obs",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "diesel.st",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "cb1_fail.fail__state",
+                     "val" : "0"
+                  }
+               ]
+            },
+            {
+               "step" : 2,
+               "valuations" : [
+                  {
+                     "id" : "__INITCOMP__.state",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dba1.obs",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb2.CB2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb1.CB1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2.Tr2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1.Tr1",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dbb1.obs",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "diesel.st",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "cb1_fail.fail__state",
+                     "val" : "0"
+                  }
+               ]
+            },
+            {
+               "step" : 3,
+               "valuations" : [
+                  {
+                     "id" : "__INITCOMP__.state",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dba1.obs",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "cb2.CB2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb1.CB1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2.Tr2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1.Tr1",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dbb1.obs",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "diesel.st",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "cb1_fail.fail__state",
+                     "val" : "0"
+                  }
+               ]
+            },
+            {
+               "step" : 4,
+               "valuations" : [
+                  {
+                     "id" : "__INITCOMP__.state",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dba1.obs",
+                     "val" : "2"
+                  },
+                  {
+                     "id" : "cb2.CB2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb1.CB1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2.Tr2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1.Tr1",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dbb1.obs",
+                     "val" : "2"
+                  },
+                  {
+                     "id" : "diesel.st",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "cb1_fail.fail__state",
+                     "val" : "0"
+                  }
+               ]
+            },
+            {
+               "step" : 5,
+               "valuations" : [
+                  {
+                     "id" : "__INITCOMP__.state",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dba1.obs",
+                     "val" : "3"
+                  },
+                  {
+                     "id" : "cb2.CB2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb1.CB1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2.Tr2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1.Tr1",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dbb1.obs",
+                     "val" : "3"
+                  },
+                  {
+                     "id" : "diesel.st",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "cb1_fail.fail__state",
+                     "val" : "1"
+                  }
+               ]
+            },
+            {
+               "step" : 6,
+               "valuations" : [
+                  {
+                     "id" : "__INITCOMP__.state",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dba1.obs",
+                     "val" : "4"
+                  },
+                  {
+                     "id" : "cb2.CB2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb1.CB1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2.Tr2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1.Tr1",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dbb1.obs",
+                     "val" : "3"
+                  },
+                  {
+                     "id" : "diesel.st",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr1_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "cb1_fail.fail__state",
+                     "val" : "1"
+                  }
+               ]
+            },
+            {
+               "step" : 7,
+               "valuations" : [
+                  {
+                     "id" : "__INITCOMP__.state",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dba1.obs",
+                     "val" : "5"
+                  },
+                  {
+                     "id" : "cb2.CB2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb1.CB1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2.Tr2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1.Tr1",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dbb1.obs",
+                     "val" : "3"
+                  },
+                  {
+                     "id" : "diesel.st",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr1_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "cb1_fail.fail__state",
+                     "val" : "1"
+                  }
+               ]
+            },
+            {
+               "step" : 8,
+               "valuations" : [
+                  {
+                     "id" : "__INITCOMP__.state",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dba1.obs",
+                     "val" : "6"
+                  },
+                  {
+                     "id" : "cb2.CB2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "cb1.CB1",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2.Tr2",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "tr1.Tr1",
+                     "val" : "0"
+                  },
+                  {
+                     "id" : "dbb1.obs",
+                     "val" : "3"
+                  },
+                  {
+                     "id" : "diesel.st",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr1_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "tr2_fail.fail__state",
+                     "val" : "1"
+                  },
+                  {
+                     "id" : "cb1_fail.fail__state",
+                     "val" : "1"
+                  }
+               ]
+            }
+         ]
+      }
+   ]
+}
+

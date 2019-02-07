@@ -11,11 +11,11 @@ import org.apache.commons.lang.ArrayUtils;
 import de.ovgu.cse.montecarlosimulator.sampling.SamplingResult;
 
 public class Nps3 {
-    final double p_tr1_f = 0.5;
+    final double p_tr1_f = 0.000005;
     final double p_tr1_r = 0.5;
-    final double p_cb_f = 0.5;
+    final double p_cb_f = 0.000001;
     final double p_cb_r = 0.5;
-    final double p_d_f = 0.1;
+    final double p_d_f = 0.000005;
     final double p_d_r = 0.5;
     final double dt = 1;
     boolean formula__dbb1__COMP__power;
@@ -220,13 +220,13 @@ public class Nps3 {
     void update__tr1_fail(){
         if((((getVarVal(idx_tr1_fail__fail__state) == 0) || (getVarVal(idx_tr1_fail__fail__state) == -1)) && true)){
             BigDecimal turn = new BigDecimal(dice.nextDouble());
-            if(sampled_p_tr1_fail__pt0.compareTo(turn.subtract(sampled_p_tr1_fail__pt0, MathContext.DECIMAL128)) <= 1 ){
+            if(sampled_p_tr1_fail__pt0.compareTo(turn) >=1 ){
                 setVarVal(idx_tr1_fail__fail__state, 1);
                 addProbRation(L_p_tr1_fail__pt0);
                 addVarProbRation(vL_p_tr1_fail__pt0);
                 addProb(p_tr1_fail__pt0);
 
-            }else if(sampled_p_tr1_fail__pt1.compareTo(turn.subtract(sampled_p_tr1_fail__pt0, MathContext.DECIMAL128).subtract(sampled_p_tr1_fail__pt1, MathContext.DECIMAL128)) <= 1 ){
+            }else if(sampled_p_tr1_fail__pt1.compareTo(turn.subtract(sampled_p_tr1_fail__pt0, MathContext.DECIMAL128)) >=1 ){
                 setVarVal(idx_tr1_fail__fail__state, 0);
                 addProbRation(L_p_tr1_fail__pt1);
                 addVarProbRation(vL_p_tr1_fail__pt1);
@@ -249,13 +249,13 @@ public class Nps3 {
     void update__tr2_fail(){
         if((((getVarVal(idx_tr2_fail__fail__state) == 0) || (getVarVal(idx_tr2_fail__fail__state) == -1)) && (getVarVal(idx_tr1__Tr1) > 0))){
             BigDecimal turn = new BigDecimal(dice.nextDouble());
-            if(sampled_p_tr2_fail__pt0.compareTo(turn.subtract(sampled_p_tr2_fail__pt0, MathContext.DECIMAL128)) <= 1 ){
+            if(sampled_p_tr2_fail__pt0.compareTo(turn) >=1 ){
                 setVarVal(idx_tr2_fail__fail__state, 1);
                 addProbRation(L_p_tr2_fail__pt0);
                 addVarProbRation(vL_p_tr2_fail__pt0);
                 addProb(p_tr2_fail__pt0);
 
-            }else if(sampled_p_tr2_fail__pt1.compareTo(turn.subtract(sampled_p_tr2_fail__pt0, MathContext.DECIMAL128).subtract(sampled_p_tr2_fail__pt1, MathContext.DECIMAL128)) <= 1 ){
+            }else if(sampled_p_tr2_fail__pt1.compareTo(turn.subtract(sampled_p_tr2_fail__pt0, MathContext.DECIMAL128)) >=1 ){
                 setVarVal(idx_tr2_fail__fail__state, 0);
                 addProbRation(L_p_tr2_fail__pt1);
                 addVarProbRation(vL_p_tr2_fail__pt1);
@@ -278,13 +278,13 @@ public class Nps3 {
     void update__cb1_fail(){
         if((((getVarVal(idx_cb1_fail__fail__state) == 0) || (getVarVal(idx_cb1_fail__fail__state) == -1)) && true)){
             BigDecimal turn = new BigDecimal(dice.nextDouble());
-            if(sampled_p_cb1_fail__pt0.compareTo(turn.subtract(sampled_p_cb1_fail__pt0, MathContext.DECIMAL128)) <= 1 ){
+            if(sampled_p_cb1_fail__pt0.compareTo(turn) == 1 ){
                 setVarVal(idx_cb1_fail__fail__state, 1);
                 addProbRation(L_p_cb1_fail__pt0);
                 addVarProbRation(vL_p_cb1_fail__pt0);
                 addProb(p_cb1_fail__pt0);
 
-            }else if(sampled_p_cb1_fail__pt1.compareTo(turn.subtract(sampled_p_cb1_fail__pt0, MathContext.DECIMAL128).subtract(sampled_p_cb1_fail__pt1, MathContext.DECIMAL128)) <= 1 ){
+            }else if(sampled_p_cb1_fail__pt1.compareTo(turn.subtract(sampled_p_cb1_fail__pt0, MathContext.DECIMAL128)) == 1 ){
                 setVarVal(idx_cb1_fail__fail__state, 0);
                 addProbRation(L_p_cb1_fail__pt1);
                 addVarProbRation(vL_p_cb1_fail__pt1);
@@ -307,13 +307,13 @@ public class Nps3 {
     void update__cb2_fail(){
         if((((getVarVal(idx_cb2_fail__fail__state) == 0) || (getVarVal(idx_cb2_fail__fail__state) == -1)) && true)){
             BigDecimal turn = new BigDecimal(dice.nextDouble());
-            if(sampled_p_cb2_fail__pt0.compareTo(turn.subtract(sampled_p_cb2_fail__pt0, MathContext.DECIMAL128)) <= 1 ){
+            if(sampled_p_cb2_fail__pt0.compareTo(turn) >=1 ){
                 setVarVal(idx_cb2_fail__fail__state, 1);
                 addProbRation(L_p_cb2_fail__pt0);
                 addVarProbRation(vL_p_cb2_fail__pt0);
                 addProb(p_cb2_fail__pt0);
 
-            }else if(sampled_p_cb2_fail__pt1.compareTo(turn.subtract(sampled_p_cb2_fail__pt0, MathContext.DECIMAL128).subtract(sampled_p_cb2_fail__pt1, MathContext.DECIMAL128)) <= 1 ){
+            }else if(sampled_p_cb2_fail__pt1.compareTo(turn.subtract(sampled_p_cb2_fail__pt0, MathContext.DECIMAL128)) >=1  ){
                 setVarVal(idx_cb2_fail__fail__state, 0);
                 addProbRation(L_p_cb2_fail__pt1);
                 addVarProbRation(vL_p_cb2_fail__pt1);
@@ -336,13 +336,13 @@ public class Nps3 {
     void update__diesel_fail(){
         if((((getVarVal(idx_diesel_fail__fail__state) == 0) || (getVarVal(idx_diesel_fail__fail__state) == -1)) && (getVarVal(idx_tr1__Tr1) > 0))){
             BigDecimal turn = new BigDecimal(dice.nextDouble());
-            if(sampled_p_diesel_fail__pt0.compareTo(turn.subtract(sampled_p_diesel_fail__pt0, MathContext.DECIMAL128)) <= 1 ){
+            if(sampled_p_diesel_fail__pt0.compareTo(turn) >=1 ){
                 setVarVal(idx_diesel_fail__fail__state, 1);
                 addProbRation(L_p_diesel_fail__pt0);
                 addVarProbRation(vL_p_diesel_fail__pt0);
                 addProb(p_diesel_fail__pt0);
 
-            }else if(sampled_p_diesel_fail__pt1.compareTo(turn.subtract(sampled_p_diesel_fail__pt0, MathContext.DECIMAL128).subtract(sampled_p_diesel_fail__pt1, MathContext.DECIMAL128)) <= 1 ){
+            }else if(sampled_p_diesel_fail__pt1.compareTo(turn.subtract(sampled_p_diesel_fail__pt0, MathContext.DECIMAL128)) >=1 ){
                 setVarVal(idx_diesel_fail__fail__state, 0);
                 addProbRation(L_p_diesel_fail__pt1);
                 addVarProbRation(vL_p_diesel_fail__pt1);
