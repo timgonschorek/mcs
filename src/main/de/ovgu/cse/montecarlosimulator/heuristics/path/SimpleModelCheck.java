@@ -108,18 +108,18 @@ public class SimpleModelCheck implements ISamplePathGenerator{
 			// TODO Auto-generated catch block
 			e.printStackTrace();
 		}
-    	
-    	
-    	
-    	
-    	
-    	
-    	
+
+
+
+
+
+
+
 //    	System.out.println(rawOut);
 //    	BufferedReader br = new BufferedReader(new StringReader(rawOut));
 //
 //        ParsedNuSMVOutput out = new ParsedNuSMVOutput(br, activeSamlSystem);
-//        
+//
 //        return out.getResults().get(0);
     	return ce;
     	

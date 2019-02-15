@@ -1,7 +1,6 @@
 package de.ovgu.cse.montecarlosimulator.sampling.NpsSampler;
 
 import de.ovgu.cse.montecarlosimulator.sampling.SamplingResult;
-import org.jetbrains.annotations.Contract;
 
 import java.math.BigDecimal;
 import java.math.MathContext;
@@ -92,7 +91,6 @@ public class NpsTwo{
     final private int idx_tr2_fail_fail__state = 9;
     final private int idx_cb1_fail_fail__state = 10;
 
-    @Contract(pure = true)
     private int get___INITCOMP___state(){ return m_stateVal[idx___INITCOMP___state][m_stateValPtr]; }
     private int get_tr1_Tr1(){ return m_stateVal[idx_tr1_Tr1][m_stateValPtr]; }
     private int get_tr2_Tr2(){ return m_stateVal[idx_tr2_Tr2][m_stateValPtr]; }

@@ -2,10 +2,10 @@ package de.ovgu.cse.montecarlosimulator;
 
 import de.ovgu.cse.montecarlosimulator.heuristics.path.ISamplePathGenerator;
 import de.ovgu.cse.montecarlosimulator.heuristics.path.SatDccaGenerator;
-import de.ovgu.cse.montecarlosimulator.utils.ProbabilisticAssignmentRetriever;
 import de.ovgu.cse.montecarlosimulator.utils.SamlFileHelper;
 import de.ovgu.cse.vecs.saml.SamlSystem;
 import de.ovgu.cse.vecs.saml.exceptions.SamlException;
+import de.ovgu.cse.montecarlosimulator.utils.ProbabilisticAssignmentRetriever;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;

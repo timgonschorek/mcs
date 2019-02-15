@@ -1,15 +1,19 @@
 package de.ovgu.cse.montecarlosimulator.heuristics.path;
 
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.stream.JsonReader;
 import com.opencsv.CSVReader;
+import de.ovgu.cse.montecarlosimulator.utils.SMTInterpolConnector;
 import de.ovgu.cse.vecs.saml.SamlSystem;
 import de.ovgu.cse.vecs.saml.saml.ProbabilisticAssignment;
+import de.ovgu.cse.montecarlosimulator.heuristics.path.util.JsonPathGenResult;
 
 import java.io.FileNotFoundException;
 import java.io.FileReader;
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.LinkedList;
-import java.util.List;
+import java.io.Reader;
+import java.util.*;
 
 /**
  * \brief Loads a file containing a counter example file related to a saml model
@@ -40,6 +44,29 @@ public class LoadPaths implements ISamplePathGenerator {
      */
     @Override
     public List<int[]> getSamplePaths(SamlSystem activeSamlSystem, SamlSystem transformed, ProbabilisticAssignment[] probID, StringBuilder debug, boolean printPath) throws IOException {
+        List<int[]> ret = new LinkedList<>();
+
+        JsonReader jsonReader = new JsonReader(new FileReader(m_inFile));
+
+        Gson gson = new GsonBuilder().create();
+        JsonPathGenResult p = gson.fromJson(jsonReader, JsonPathGenResult.class);
+
+        SMTInterpolConnector con;
+        for(HashMap<String, HashMap<Integer, String>> path : p.getPaths()){
+            int[] retPath = new int[probID.length];
+            con = new SMTInterpolConnector(transformed, probID);
+            List<Integer> tmpPT = con.retrieveProbAssignments(path);
+
+            for (int i=0; i < retPath.length; i++){
+                retPath[i] = tmpPT.get(i);
+            }
+            ret.add(retPath);
+        }
+        return ret;
+    }
+
+    @Deprecated
+    public List<int[]> getSamplePathsSimple(SamlSystem activeSamlSystem, SamlSystem transformed, ProbabilisticAssignment[] probID, StringBuilder debug, boolean printPath) throws IOException {
         List<int[]> ret = new LinkedList<>();
         for (String[] tmp : this.m_input) {
             int[] path = new int[tmp.length];

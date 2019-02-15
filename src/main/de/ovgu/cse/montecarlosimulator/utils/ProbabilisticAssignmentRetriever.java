@@ -4,7 +4,6 @@ import de.ovgu.cse.vecs.saml.SamlSystem;
 import de.ovgu.cse.vecs.saml.helper.SamlAstHelper;
 import de.ovgu.cse.vecs.saml.helper.ValueParseHelper;
 import de.ovgu.cse.vecs.saml.saml.*;
-import de.ovgu.cse.vecs.saml.saml.impl.ProbabilisticAssignmentImpl;
 import org.eclipse.xtext.EcoreUtil2;
 
 import java.io.IOException;
@@ -14,13 +13,30 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * \brief Helper class for retrieving all necessary information of <code>ProbabilisticAssignments<\code> contained in a
+ * model under test.
+ * 
+ * 
+ * @author Tim Gonschorek
+ *
+ */
 public class ProbabilisticAssignmentRetriever {
-    private int arraySize;
-    private int trIdx = 1; // we have to start with one since this is required by the ISTO
+    /** number of 'real' probabilistic assignments for defining all array sizes*/
+	private int arraySize;
+	/** Index pointer for the current probabilstic assignments*/
+	private int trIdx = 1; // we have to start with one since this is required by the ISTO
     private List<ProbabilisticAssignments> tmpProbAsS;
+    /** generated probabilistic assignments */
     private List<ProbabilisticAssignment> realProbs;
+    /** the indices of <code>correlations<\code>, <code>probabilities<\code>, and <code>probID<\code> correlates, i.e.,
+     *  identify the same <code>ProbabilsiticAssignments<\code> */
+    /** all <code>ProbabilisticAssignment<\code> that belongs to the same <code>ProbabilisticAssignments<\code> node, 
+     *  i.e, sums up to one get the same value as entry*/
     private List<Integer> correlations;
+    /** probability values of the correlating <code>ProbabilisticAssignment<\code> elements */
     private List<BigDecimal> probabilities;
+    /** get <code>ProbabilisticAssignment<\code> from the index */
     private ProbabilisticAssignment[] probID;
     private List<NondeterministicAssignments> tmpNDetAsS;
     private NondeterministicAssignment[] NDetID;
@@ -29,6 +45,12 @@ public class ProbabilisticAssignmentRetriever {
     private Map<String, List<Integer>> componentNDetID;
     private String[] componentID;
     private int componentCount;
+
+    /**
+     * 
+     * @param transformed <code>SamlSystem<\code> where to compute the information from
+     */
+
     public ProbabilisticAssignmentRetriever(SamlSystem transformed){
         //count the number of probabilistic transitions that are really part of the model but not a wrapper for parenthesis
         this.arraySize = 0; //EcoreUtil2.getAllContentsOfType(transformed.getAst(), ProbabilisticAssignmentImpl.class).size();
@@ -36,7 +58,7 @@ public class ProbabilisticAssignmentRetriever {
         this.realProbs = new ArrayList<>();
         this.correlations = new ArrayList<>();
         this.probabilities = new ArrayList<>();
-        
+
         this.tmpNDetAsS = EcoreUtil2.getAllContentsOfType(transformed.getAst(), NondeterministicAssignments.class);
         this.realNDets = new ArrayList<>();
         
@@ -45,6 +67,10 @@ public class ProbabilisticAssignmentRetriever {
         componentCount = transformed.getAst().getContent().getComponent().size();
     }
 
+    
+    /**
+     * \brief fills all the relevant arrays with the information derived from the <code>SamlSystem<\code>
+     */
     public void retrieveProbabilisticAssignments(){
         int k = 0;
 
@@ -57,10 +83,10 @@ public class ProbabilisticAssignmentRetriever {
                         StringBuffer tmp = new StringBuffer();
                         try {
                             SamlAstHelper.serializeSamlAst(tmpProb, tmp);
+                            System.out.println(tmp);
                         } catch (IOException e) {
                             e.printStackTrace();
                         }
-//                        System.out.println("p_" + k + ": " + tmp);
                         correlations.add(this.trIdx);
                         probabilities.add(ValueParseHelper.getProbabilityValue(tmpProb));
                         this.arraySize++;
@@ -102,6 +128,7 @@ public class ProbabilisticAssignmentRetriever {
 //    				}
     				String component = SamlAstHelper.getFQN(tmpNDet);
 //    				System.out.println("n_" + k + " component " + component + ": " + tmp);
+
     				
     				if (this.componentNDetAssignments.containsKey(component)) {
     					componentNDetAssignments.get(component).add(tmpNDet);

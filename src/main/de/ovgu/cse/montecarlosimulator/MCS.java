@@ -16,6 +16,7 @@ import java.util.List;
 import de.ovgu.cse.montecarlosimulator.heuristics.path.ISamplePathGenerator;
 import de.ovgu.cse.montecarlosimulator.optimizer.Frprmn;
 import de.ovgu.cse.montecarlosimulator.sampling.CILevel;
+//<<<<<<< HEAD
 import de.ovgu.cse.montecarlosimulator.sampling.SamplingEvaluator;
 import de.ovgu.cse.montecarlosimulator.sampling.SimulationResult;
 import de.ovgu.cse.montecarlosimulator.sampling.Translated.NewModel;
@@ -31,6 +32,18 @@ import de.ovgu.cse.vecs.saml.exceptions.SamlException;
 import de.ovgu.cse.vecs.saml.saml.NondeterministicAssignment;
 import de.ovgu.cse.vecs.saml.saml.ProbabilisticAssignment;
 
+//=======
+
+//import de.ovgu.cse.montecarlosimulator.sampling.NpsSampler.Nps3;
+//import de.ovgu.cse.montecarlosimulator.sampling.NpsSampler.NpsTwo;
+import de.ovgu.cse.montecarlosimulator.sampling.SamplingEvaluator;
+import de.ovgu.cse.montecarlosimulator.sampling.SimulationResult;
+import de.ovgu.cse.montecarlosimulator.utils.SamlFileHelper;
+import de.ovgu.cse.vecs.saml.SamlSystem;
+import de.ovgu.cse.vecs.saml.exceptions.SamlException;
+import de.ovgu.cse.montecarlosimulator.utils.ProbabilisticAssignmentRetriever;
+import de.ovgu.cse.vecs.saml.saml.*;
+//>>>>>>> develop
 
 
 /**
@@ -85,6 +98,7 @@ public class MCS {
             pm[i] = _minSamplingProb;
         }
 // generate the counter example sampling paths
+//<<<<<<< HEAD
 //        List<int[]> pt = generator.getSamplePaths(activeSamlSystem, transformed, probID, debug, true);
 
 //        Frprmn opti = new Frprmn();
@@ -119,6 +133,13 @@ public class MCS {
 		e.printStackTrace();
 	}
        System.out.println(_scheduler);
+//=======
+//        List<int[]> pt = generator.getSamplePaths(activeSamlSystem, transformed, probID, debug, true);
+//// calc the overall probabilistic weight over all paths
+//        BigDecimal pathWeight = calcProbWeight(pt, probs);
+//        Frprmn opti = new Frprmn();
+//        BigDecimal[] sampled = opti.minimize(probs, pt, probCorrespondingAssId);
+//>>>>>>> develop
 
 // start MonteCarlo simulation
         List<SimulationResult> simulationResults = new LinkedList<>();
@@ -167,6 +188,20 @@ public class MCS {
             samplingEval.addResult(path.run(_pathLength));
         }
         return samplingEval.getSimResult(_ciLevel);
+    }
+
+    private BigDecimal calcProbWeight(List<int[]> _paths, BigDecimal[] _probs){
+        BigDecimal ret = BigDecimal.ZERO;
+
+        for (int[] path : _paths){
+            BigDecimal pathWeight = BigDecimal.ONE;
+            for(int i =0; i < path.length; i++){
+                pathWeight = pathWeight.multiply(_probs[i].pow(path[i]));
+            }
+            ret = ret.add(pathWeight);
+        }
+
+        return ret;
     }
 }
 

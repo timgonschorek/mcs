@@ -10,9 +10,7 @@ import de.ovgu.cse.vecs.saml.exceptions.validation.SamlValidationException;
 import de.ovgu.cse.vecs.saml.external.modelchecking.smv.nusmv.structure.NuSMVCounterExample;
 import de.ovgu.cse.vecs.saml.saml.Component;
 import de.ovgu.cse.vecs.saml.saml.ProbabilisticAssignment;
-import de.ovgu.cse.vecs.saml.saml.ProbabilisticAssignments;
-import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistory;
-import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistoryState;
+
 import org.eclipse.xtext.EcoreUtil2;
 
 import java.io.BufferedWriter;

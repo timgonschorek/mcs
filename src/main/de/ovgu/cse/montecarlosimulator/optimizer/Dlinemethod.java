@@ -12,11 +12,13 @@ public class Dlinemethod {
     int n;
     BigDecimal bMin = new BigDecimal(1e-9);
     BigDecimal bMax = BigDecimal.ONE.subtract(bMin);
+    BigDecimal m_probWeight;
+
     int[] p_distMap;
     protected BigDecimal linmin(List<int[]> witnessPaths){
         BigDecimal ax, xx, xmin;
         n = p.length;
-        Df1dim df1dim = new Df1dim(p, xi, witnessPaths, this.p_distMap);
+        Df1dim df1dim = new Df1dim(p, xi, witnessPaths, this.p_distMap, this.m_probWeight);
 
         //initial values for bracketing search
         ax = new BigDecimal(0);
@@ -40,6 +42,7 @@ public class Dlinemethod {
 //            System.out.print(xi[i].setScale(9, RoundingMode.HALF_EVEN).toString() + "\n");
         }
         for(int i=0; i < n; i++) {
+//TODO catch division by zero by purpose
             xi[i] = xi[i].divide(tmpSum,MathContext.DECIMAL128);
 //            tmpSum.add(xi[i]);
 //            System.out.print(xi[i].setScale(9, RoundingMode.HALF_EVEN).toString() + "\n");

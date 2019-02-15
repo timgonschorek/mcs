@@ -7,6 +7,7 @@ import de.ovgu.cse.vecs.saml.exceptions.SamlException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+
 import java.io.BufferedWriter;
 import java.io.FileWriter;
 import java.io.IOException;
@@ -30,7 +31,7 @@ public class Nps_3NoPathsHypTest {
         MCS mcs = new MCS();
         try {
             LoadPathsPermute generator = new LoadPathsPermute("src/test/resources/nps_3faults.paths");
-            for (int i=1; i<3; i++){
+            for (int i=1; i<1024; i++){
                 System.out.println("Permutation: " + i);
                 generator.permutePathsFromInput(i);
                 testresults.add(mcs.sampleModel("src/test/resources/nps_3faults.saml", new StringBuilder(), generator, 8, 10000, CILevel.five, 20, 0.000000001));

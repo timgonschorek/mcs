@@ -11,6 +11,13 @@ public class Frprmn extends Dlinemethod{
     BigDecimal fret;
     BigDecimal ftol = new BigDecimal("1e-8");
 
+    public Frprmn(){
+        this.m_probWeight = BigDecimal.ZERO;
+    }
+
+    public Frprmn(BigDecimal _probWeight){
+        this.m_probWeight = _probWeight;
+    }
     public BigDecimal[] minimize(BigDecimal[] pp, List<int[]> witnessPaths, int[] p_distMap){
         int ITMAX = 100;
         this.p_distMap = p_distMap;
@@ -74,7 +81,7 @@ public class Frprmn extends Dlinemethod{
             if(gg.compareTo(BigDecimal.ZERO) == 0){
                 return p;
             }
-            BigDecimal gam = dgg.divide(gg, 32, RoundingMode.HALF_DOWN);
+            BigDecimal gam = dgg.divide(gg, MathContext.DECIMAL128);
 
             for(int i=0; i <n;i++){
 //                if(i%4 == 0) {
