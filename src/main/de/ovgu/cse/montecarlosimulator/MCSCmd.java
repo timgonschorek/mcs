@@ -1,8 +1,10 @@
 package de.ovgu.cse.montecarlosimulator;
+import java.util.List;
 import java.io.IOException;
 
 import de.ovgu.cse.montecarlosimulator.heuristics.path.SimpleModelCheck;
 import de.ovgu.cse.montecarlosimulator.sampling.CILevel;
+import de.ovgu.cse.montecarlosimulator.sampling.SimulationResult;
 //import de.ovgu.cse.satdcca.SatDcca;
 //import org.apache.commons.cli.*;
 import de.ovgu.cse.vecs.saml.exceptions.SamlException;
@@ -73,7 +75,10 @@ public class MCSCmd {
 //        mcs.sampleModel("powerSupply_bare2017.saml", debug, MCS.PathGenOption.SATDCCA, option, toolPath);
         
         try {
-			System.out.println(mcs.sampleModel("new.saml", debug, new SimpleModelCheck(), 10, 5000, CILevel.ten, 10, 0.75d, 10, 200, 0.5f, 0.5f));
+			List<SimulationResult> results =mcs.sampleModel("upper_lower.saml", debug, new SimpleModelCheck(), 1000, 5000, CILevel.ten, 10, 0.75d, 30, 20000, 0.5f, 0.5f);
+			for (SimulationResult result : results) {
+				System.out.println(result.getEstimate().toEngineeringString());
+			}
 		} catch (IOException | SamlException e) {
 			// TODO Auto-generated catch block
 			e.printStackTrace();

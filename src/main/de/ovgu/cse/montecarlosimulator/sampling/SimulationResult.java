@@ -38,4 +38,15 @@ public class SimulationResult {
     public boolean isWithinCi(BigDecimal _estimator) {
         return _estimator.compareTo(getEstimate().subtract(getCiWidth())) > -1 || _estimator.compareTo(getEstimate().add(getCiWidth())) < 1;
     }
+    
+    public String toString() {
+    	String result = "";
+    	
+    	result += "total samples:  " + m_noSamples + "\n";
+    	result += "number of hits: " + m_hits + "\n";
+    	result += "variance: " + m_variance.toEngineeringString() + "\n";
+    	result += "estimate: " + m_estimate.toEngineeringString() + "\n";
+    	
+    	return result;
+    }
 }

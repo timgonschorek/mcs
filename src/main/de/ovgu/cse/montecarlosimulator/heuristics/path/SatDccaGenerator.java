@@ -116,8 +116,9 @@ public class SatDccaGenerator implements ISamplePathGenerator {
      * @return
      */
     public List<Integer> generateProbRelatedPaths(NuSMVCounterExample ce, SamlSystem activeSamlSystem, ProbabilisticAssignment[] probID){
-        SMTInterpolConnector con = new SMTInterpolConnector(activeSamlSystem, probID);
-        return con.retrieveProbAssignments(ce);
+//        SMTInterpolConnector con = new SMTInterpolConnector(activeSamlSystem, probID);
+//        return con.retrieveProbAssignments(ce);
+    	return null;
     }
 
     public boolean printCE(){

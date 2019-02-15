@@ -284,6 +284,7 @@ public class MonteCarloScheduler implements Serializable{
 	
 	public MonteCarloScheduler updateSigma(Map<List<Byte>, Map<Boolean, Map<NondeterministicAction, Integer>>> sampleResults) {
 		
+//		System.out.println(sampleResults);
 		// add all states and their available actions to the big map
 		// see addState for where stuff breaks
 //		System.out.println(sampleResults);

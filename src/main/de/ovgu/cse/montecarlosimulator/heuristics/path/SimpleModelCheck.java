@@ -60,16 +60,16 @@ public class SimpleModelCheck implements ISamplePathGenerator{
     public List<int[]> getSamplePaths(SamlSystem activeSamlSystem, SamlSystem transformed, ProbabilisticAssignment[] probID, StringBuilder debug, boolean printPath) {
         try {
 			NuSMVCounterExample result = sampleSinglePath(activeSamlSystem, transformed, debug);
-			SMTInterpolConnector con = new SMTInterpolConnector(transformed, probID, ndetID, nactID);
-//			System.out.println(con.retrieveProbAssignments(result));
-			System.out.println(con.retrieveNDetAssignments(result));
-			System.out.println(con.retrieveNDetActions(result));
-			System.out.println("retrieved all assignments");
-			for (ProbabilisticAssignment probAssign : probID) {
-//				System.out.println(probAssign.toString());
-				System.out.println(SamlAstHelper.getFQN(probAssign));
-				System.out.println(SamlAstHelper.getFQN(probAssign.getRelayTarget()));
-			}
+//			SMTInterpolConnector con = new SMTInterpolConnector(transformed, probID, ndetID, nactID);
+////			System.out.println(con.retrieveProbAssignments(result));
+//			System.out.println(con.retrieveNDetAssignments(result));
+//			System.out.println(con.retrieveNDetActions(result));
+//			System.out.println("retrieved all assignments");
+//			for (ProbabilisticAssignment probAssign : probID) {
+////				System.out.println(probAssign.toString());
+//				System.out.println(SamlAstHelper.getFQN(probAssign));
+//				System.out.println(SamlAstHelper.getFQN(probAssign.getRelayTarget()));
+//			}
 		} catch (Exception e) {
 			// TODO Auto-generated catch block
 			System.out.println(e.getMessage());
