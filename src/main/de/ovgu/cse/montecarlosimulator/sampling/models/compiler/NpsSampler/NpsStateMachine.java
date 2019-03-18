@@ -1,10 +1,10 @@
-package de.ovgu.cse.montecarlosimulator.sampling.NpsSampler;
+package de.ovgu.cse.montecarlosimulator.sampling.models.compiler.NpsSampler;
+
+import de.ovgu.cse.montecarlosimulator.sampling.models.compiler.ISimulatorModel;
 
 import java.math.BigDecimal;
 import java.math.MathContext;
-import java.math.RoundingMode;
 import java.util.Random;
-import java.util.stream.DoubleStream;
 
 public class NpsStateMachine {
 // State Vector Definition ==>
@@ -242,8 +242,6 @@ public class NpsStateMachine {
     void setVarValInit(int varPtr, int val){
         this.m_stateVal[varPtr][0] = val;
     }
-
-
 
     public BigDecimal run(int l ){
         int step = 0;

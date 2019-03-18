@@ -1,6 +1,7 @@
 package de.ovgu.cse.montecarlosimulator.sampling;
 import de.ovgu.cse.montecarlosimulator.MCS;
 import de.ovgu.cse.montecarlosimulator.heuristics.path.LoadPaths;
+import de.ovgu.cse.montecarlosimulator.sampling.models.compiler.translated.ModelTranslatorStub;
 import de.ovgu.cse.vecs.saml.exceptions.SamlException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -24,7 +25,14 @@ public class Nps_3SamplingTest {
 
         for(int i =0; i<10; i++) {
             MCS mcs = new MCS();
-            SimulationResult result = mcs.simulate(100000, 8, CILevel.five, p);
+            SimulationResult result = null;
+            try {
+                result = mcs.simulate(100000, 8, CILevel.five, p, new ModelTranslatorStub("src/test/resources/nps_3faults.saml"));
+            } catch (IOException e) {
+                e.printStackTrace();
+            } catch (SamlException e) {
+                e.printStackTrace();
+            }
             System.out.println(result.getEstimate());
             System.out.println("[" + result.getEstimate().subtract(result.getCiWidth()).toEngineeringString() + " ; "
                     + result.getEstimate().add(result.getCiWidth()).toEngineeringString() + "]");
@@ -46,7 +54,7 @@ public class Nps_3SamplingTest {
         StringBuilder debug = new StringBuilder();
         MCS mcs = new MCS();
         try {
-            List<SimulationResult> resultS = mcs.sampleModel("src/test/resources/nps_3faults.saml", debug, generator, 8, 10000, CILevel.five, 10, 0.000000001);
+            List<SimulationResult> resultS = mcs.sampleModelEx("src/test/resources/nps_3faults.saml", debug, generator, 8, 10000, CILevel.five, 10, 0.000000001);
             for(SimulationResult result : resultS){
                 System.out.println("Estimate: " + result.getEstimate() + " --- Variance: " + result.getVariance());
                 System.out.println("[" + result.getEstimate().subtract(result.getCiWidth()).toEngineeringString() + " ; "

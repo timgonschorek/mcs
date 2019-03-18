@@ -39,12 +39,12 @@
             <version>5.1.0</version>
             <scope>compile</scope>
         </dependency>
-        <!--dependency>
-            <groupId>de.ovgu.cse.vecs</groupId>
-            <artifactId>satdcca</artifactId>
-            <version>1.0-SNAPSHOT</version>
+        <dependency>
+            <groupId>de.ovgu.cse.vecs.saml</groupId>
+            <artifactId>de.ovgu.cse.vecs.standalone</artifactId>
+            <version>3.3.2-SNAPSHOT</version>
             <scope>compile</scope>
-        </dependency-->
+        </dependency>
         <!--dependency>
             <groupId>de.ovgu.cse.vecs</groupId>
             <artifactId>satdcca</artifactId>

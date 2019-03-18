@@ -32,7 +32,7 @@ public class Df1dim implements Idf1dim{
         this.witnessPaths = witnessPaths;
         this.p_distMap = distMap;
 
-        this.m_probWeight = _probWeight;
+        this.m_probWeight = _probWeight.pow(2);
     }
 
     /**

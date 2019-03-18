@@ -34,7 +34,7 @@ public class Nps_3NoPathsHypTest {
             for (int i=1; i<1024; i++){
                 System.out.println("Permutation: " + i);
                 generator.permutePathsFromInput(i);
-                testresults.add(mcs.sampleModel("src/test/resources/nps_3faults.saml", new StringBuilder(), generator, 8, 10000, CILevel.five, 20, 0.000000001));
+                testresults.add(mcs.sampleModelEx("src/test/resources/nps_3faults.saml", new StringBuilder(), generator, 8, 10000, CILevel.five, 20, 0.000000001));
             }
         } catch (IOException e) {
             e.printStackTrace();

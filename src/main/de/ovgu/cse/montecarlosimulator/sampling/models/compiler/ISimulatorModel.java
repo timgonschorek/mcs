@@ -1,0 +1,7 @@
+package de.ovgu.cse.montecarlosimulator.sampling.models.compiler;
+
+import de.ovgu.cse.montecarlosimulator.sampling.SamplingResult;
+
+public interface ISimulatorModel {
+    SamplingResult run(int _pathLength);
+}

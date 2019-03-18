@@ -26,7 +26,7 @@ class LoadPathsTest {
         StringBuilder out = new StringBuilder();
         List<SimulationResult> results = new LinkedList<>();
         try {
-            results = mcs.sampleModel("src/test/resources/nps_3faults.saml", out, pathgen, 8, 10000,
+            results = mcs.sampleModelEx("src/test/resources/nps_3faults.saml", out, pathgen, 8, 10000,
                     CILevel.five, 20, 0.000000001);
         } catch (IOException e) {
             e.printStackTrace();

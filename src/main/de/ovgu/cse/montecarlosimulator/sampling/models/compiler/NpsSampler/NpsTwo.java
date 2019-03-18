@@ -1,12 +1,13 @@
-package de.ovgu.cse.montecarlosimulator.sampling.NpsSampler;
+package de.ovgu.cse.montecarlosimulator.sampling.models.compiler.NpsSampler;
 
 import de.ovgu.cse.montecarlosimulator.sampling.SamplingResult;
+import de.ovgu.cse.montecarlosimulator.sampling.models.compiler.ISimulatorModel;
 
 import java.math.BigDecimal;
 import java.math.MathContext;
 import java.util.Random;
 
-public class NpsTwo{
+public class NpsTwo implements ISimulatorModel {
     public NpsTwo(BigDecimal[] pt){
 
         this.sampled_p_tr1_fail__pt0 = pt[0];

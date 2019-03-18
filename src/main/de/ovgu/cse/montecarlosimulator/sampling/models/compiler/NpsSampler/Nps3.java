@@ -1,16 +1,13 @@
-package de.ovgu.cse.montecarlosimulator.sampling.NpsSampler;
+package de.ovgu.cse.montecarlosimulator.sampling.models.compiler.NpsSampler;
 
 import java.math.BigDecimal;
 import java.math.MathContext;
 import java.util.Random;
-import java.util.List;
-import java.util.Map;
-import java.util.Map.Entry;
-import java.util.HashMap;
-import org.apache.commons.lang.ArrayUtils;
-import de.ovgu.cse.montecarlosimulator.sampling.SamplingResult;
 
-public class Nps3 {
+import de.ovgu.cse.montecarlosimulator.sampling.SamplingResult;
+import de.ovgu.cse.montecarlosimulator.sampling.models.compiler.ISimulatorModel;
+
+public class Nps3  implements ISimulatorModel {
     final double p_tr1_f = 0.000005;
     final double p_tr1_r = 0.5;
     final double p_cb_f = 0.000001;
@@ -440,17 +437,6 @@ public class Nps3 {
     BigDecimal L_p_cb2_fail__pt0;
     BigDecimal vL_p_cb2_fail__pt0;
     public Nps3(BigDecimal[] pt){
-//        this.sampled_p_tr1_fail__pt0 = pt[5];
-//        this.sampled_p_tr1_fail__pt1 = pt[0];
-//        this.sampled_p_tr2_fail__pt0 = pt[7];
-//        this.sampled_p_tr2_fail__pt1 = pt[8];
-//        this.sampled_p_cb1_fail__pt0 = pt[3];
-//        this.sampled_p_cb1_fail__pt1 = pt[1];
-//        this.sampled_p_cb2_fail__pt0 = pt[9];
-//        this.sampled_p_cb2_fail__pt1 = pt[6];
-//        this.sampled_p_diesel_fail__pt0 = pt[2];
-//        this.sampled_p_diesel_fail__pt1 = pt[4];
-
         this.sampled_p_tr1_fail__pt0 = pt[0];
         this.sampled_p_tr1_fail__pt1 = pt[1];
         this.sampled_p_tr2_fail__pt0 = pt[2];
