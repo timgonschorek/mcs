@@ -10,7 +10,7 @@
     </content>
     <orderEntry type="jdk" jdkName="1.8" jdkType="JavaSDK" />
     <orderEntry type="sourceFolder" forTests="false" />
-    <orderEntry type="module-library">
+    <orderEntry type="module-library" exported="">
       <library>
         <CLASSES>
           <root url="jar://$MODULE_DIR$/lib/commons-math3-3.6.1-tools.jar!/" />
@@ -19,10 +19,19 @@
         <SOURCES />
       </library>
     </orderEntry>
-    <orderEntry type="module-library">
+    <orderEntry type="module-library" exported="">
       <library>
         <CLASSES>
           <root url="jar://$MODULE_DIR$/lib/commons-math3-3.6.1.jar!/" />
+        </CLASSES>
+        <JAVADOC />
+        <SOURCES />
+      </library>
+    </orderEntry>
+    <orderEntry type="module-library" exported="">
+      <library>
+        <CLASSES>
+          <root url="jar://$MODULE_DIR$/lib/satdcca.jar!/" />
         </CLASSES>
         <JAVADOC />
         <SOURCES />
@@ -34,13 +43,13 @@
     <orderEntry type="library" name="Maven: commons-beanutils:commons-beanutils:1.9.3" level="project" />
     <orderEntry type="library" name="Maven: commons-logging:commons-logging:1.2" level="project" />
     <orderEntry type="library" name="Maven: commons-collections:commons-collections:3.2.2" level="project" />
-    <orderEntry type="library" scope="TEST" name="Maven: org.junit.jupiter:junit-jupiter-api:5.1.0" level="project" />
-    <orderEntry type="library" scope="TEST" name="Maven: org.apiguardian:apiguardian-api:1.0.0" level="project" />
-    <orderEntry type="library" scope="TEST" name="Maven: org.opentest4j:opentest4j:1.0.0" level="project" />
-    <orderEntry type="library" scope="TEST" name="Maven: org.junit.platform:junit-platform-commons:1.1.0" level="project" />
-    <orderEntry type="library" name="Maven: de.ovgu.cse.vecs.saml:de.ovgu.cse.vecs.standalone:3.3.2-SNAPSHOT" level="project" />
+    <orderEntry type="library" name="Maven: org.junit.jupiter:junit-jupiter-api:5.1.0" level="project" />
+    <orderEntry type="library" name="Maven: org.apiguardian:apiguardian-api:1.0.0" level="project" />
+    <orderEntry type="library" name="Maven: org.opentest4j:opentest4j:1.0.0" level="project" />
+    <orderEntry type="library" name="Maven: org.junit.platform:junit-platform-commons:1.1.0" level="project" />
+    <orderEntry type="library" name="Maven: de.ovgu.cse.vecs.saml:de.ovgu.cse.vecs.standalone:3.3.3-SNAPSHOT" level="project" />
     <orderEntry type="library" name="Maven: de.ovgu.cse.vecs.vendor:de.itemis.xtext.typesystem:1.0" level="project" />
-    <orderEntry type="library" name="Maven: de.ovgu.cse.vecs.saml:de.ovgu.cse.vecs.saml:3.3.2-SNAPSHOT" level="project" />
+    <orderEntry type="library" name="Maven: de.ovgu.cse.vecs.saml:de.ovgu.cse.vecs.saml:3.3.3-SNAPSHOT" level="project" />
     <orderEntry type="library" name="Maven: net.sourceforge.argparse4j:argparse4j:0.4.4" level="project" />
     <orderEntry type="library" name="Maven: org.jdom:com.springsource.org.jdom:2.0.1" level="project" />
     <orderEntry type="library" name="Maven: com.googlecode.fannj:fannj:0.6" level="project" />
@@ -81,12 +90,12 @@
     <orderEntry type="library" name="Maven: org.eclipse.core:filesystem:1.1.0-v20070606" level="project" />
     <orderEntry type="library" name="Maven: commons-lang:commons-lang:2.6" level="project" />
     <orderEntry type="library" name="Maven: de.uni-freiburg.informatik.ultimate:smtinterpol:2.1-327-g92cafef" level="project" />
+    <orderEntry type="library" name="Maven: org.eclipse.xtext:org.eclipse.xtext.xbase.lib:2.16.0" level="project" />
+    <orderEntry type="library" name="Maven: com.google.guava:guava:15.0-rc1" level="project" />
     <orderEntry type="library" name="Maven: com.google.code.gson:gson:2.3.1" level="project" />
-    <orderEntry type="library" name="Maven: org.jetbrains:annotations:17.0.0" level="project" />
+    <orderEntry type="library" name="Maven: org.apache.commons:commons-math3:3.6.1" level="project" />
     <orderEntry type="module" module-name="satdcca" />
     <orderEntry type="library" name="Maven: commons-cli:commons-cli:1.4" level="project" />
     <orderEntry type="library" name="Maven: log4j:log4j:1.2.17" level="project" />
-    <orderEntry type="library" name="Maven: org.eclipse.xtext:org.eclipse.xtext.xbase.lib:2.16.0" level="project" />
-    <orderEntry type="library" name="Maven: com.google.guava:guava:15.0-rc1" level="project" />
   </component>
 </module>

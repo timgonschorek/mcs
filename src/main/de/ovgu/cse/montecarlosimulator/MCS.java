@@ -76,7 +76,9 @@ public class MCS {
 // start MonteCarlo simulation
         List<SimulationResult> simulationResults = new LinkedList<>();
         for(int c = 1; c <= _noRuns; c++) {
-            simulationResults.add(simulate(_noSamplesPerRun, _pathLength, _ciLevel, sampled, stub));
+            SimulationResult result = simulate(_noSamplesPerRun, _pathLength, _ciLevel, sampled, stub);
+            result.setTrainingPathProb(pathWeight);
+            simulationResults.add(result);
         }
 
         return simulationResults;
