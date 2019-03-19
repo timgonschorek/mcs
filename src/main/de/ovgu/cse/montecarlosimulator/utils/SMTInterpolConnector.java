@@ -171,12 +171,20 @@ public class SMTInterpolConnector {
 //        StringBuffer out = new StringBuffer();
         for(Map.Entry<String, Integer> valuation : _state.entrySet()){
             String fqn = valuation.getKey() + sfx;
-
-            if (fqn.contains("fmObs")) {
+            //resolve discrepancy in fqn!!! TODO: define clean name spacing resolution
+            fqn = fqn.replace("__COMP__", ".");
+            if (fqn.contains("fmObs") || fqn.contains("__P_STATE__") || fqn.contains("__INITCOMP__")) {
                 continue;
             }
-            _s.assertTerm(_s.term("=", _s.term(fqn), _s.numeral(new BigInteger(valuation.getValue().toString()))));
-//            varName.append(fqn).append("\t").append(", ");
+//            //TODO: why the hack are ids with parentheses within the path???
+//            fqn = fqn.replace("(", "").replace(")", "");
+
+            try {
+                _s.assertTerm(_s.term("=", _s.term(fqn), _s.numeral(new BigInteger(valuation.getValue().toString()))));
+            } catch (SMTLIBException e){
+                e.printStackTrace();
+            }
+            //            varName.append(fqn).append("\t").append(", ");
 //            val.append(new BigInteger(valuation.getValue().toString())).append("\t").append(", ");
         }
 //        out.append(varName).append("\n");
@@ -350,11 +358,20 @@ public class SMTInterpolConnector {
 
     private Term addToScript(NewState src, Script s) {
         m_requiredStateVars.add(src.getRef());
-        String fqn = SamlAstHelper.getFQN(src.getRef()) + "_dash";
+        String suffix = "_dash";
+        String fqn = SamlAstHelper.getFQN(src.getRef());
         if(!this.m_alreadyDeclared.contains(fqn)) {
             s.declareFun(fqn, new Sort[0], s.sort("Int"));
             this.m_alreadyDeclared.add(fqn);
         }
+
+        fqn = fqn + suffix;
+        if(!this.m_alreadyDeclared.contains(fqn)) {
+            s.declareFun(fqn, new Sort[0], s.sort("Int"));
+            this.m_alreadyDeclared.add(fqn);
+        }
+
+
         return s.term(fqn);
     }
 

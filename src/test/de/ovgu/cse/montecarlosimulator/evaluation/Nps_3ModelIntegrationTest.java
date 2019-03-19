@@ -32,7 +32,7 @@ public class Nps_3ModelIntegrationTest {
             e.printStackTrace();
         }
         for (SimulationResult result : results){
-            System.out.println("[" + result.getEstimate().subtract(result.getCiWidth()) + " ; " + result.getEstimate().add(result.getCiWidth()) + "]");
+            System.out.println("Hits: " + result.getHits() + " - Variance: " + result.getVariance() + " - Estimate: " + result.getEstimate() + " - [" + result.getEstimate().subtract(result.getCiWidth()) + " ; " + result.getEstimate().add(result.getCiWidth()) + "]");
         }
     }
 }
