@@ -104,7 +104,7 @@ public class Frprmn extends Dlinemethod{
         int ptr_distStart  = 0;
         for(int i=0; i <= p.length; i++){
             if(i == _distMap.length || _distMap[i] != distId){
-                BigDecimal normVal = BigDecimal.ONE.divide(new BigDecimal( i - ptr_distStart)); //mean value of derivatives
+                BigDecimal normVal = BigDecimal.ONE.divide(new BigDecimal( i - ptr_distStart),MathContext.DECIMAL128); //mean value of derivatives
                 for(; ptr_distStart < i; ptr_distStart++){
                     p[ptr_distStart] = normVal.add(BigDecimal.ZERO);
                 }

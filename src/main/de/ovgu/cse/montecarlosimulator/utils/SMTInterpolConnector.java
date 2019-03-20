@@ -173,7 +173,7 @@ public class SMTInterpolConnector {
             String fqn = valuation.getKey() + sfx;
             //resolve discrepancy in fqn!!! TODO: define clean name spacing resolution
             fqn = fqn.replace("__COMP__", ".");
-            if (fqn.contains("fmObs") || fqn.contains("__P_STATE__") || fqn.contains("__INITCOMP__")) {
+            if (fqn.contains("fmObs") || fqn.contains("__P_STATE__") || fqn.contains("__INITCOMP__") || fqn.contains("__P_PROB_UPDATE__")) {
                 continue;
             }
 //            //TODO: why the hack are ids with parentheses within the path???
@@ -602,7 +602,16 @@ public class SMTInterpolConnector {
     }
 
     private Term addToScript(Comparison src, Script s) {
-        return s.term(src.getRelation().getLiteral(), addToScript(src.getLeft(), s), addToScript(src.getRight(), s));
+        try {
+            if(src.getRelation().getLiteral().equals("!=")) {
+                return s.term("not",s.term("=", addToScript(src.getLeft(), s), addToScript(src.getRight(), s)));
+            }else{
+                return s.term(src.getRelation().getLiteral(), addToScript(src.getLeft(), s), addToScript(src.getRight(), s));
+            }
+        }catch(Exception e){
+            e.printStackTrace();
+        }
+        return null;
     }
 
 
