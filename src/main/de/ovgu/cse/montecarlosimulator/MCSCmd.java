@@ -13,12 +13,12 @@ import org.apache.commons.cli.*;
 import java.io.BufferedWriter;
 import java.io.FileWriter;
 import java.io.IOException;
-import java.math.BigDecimal;
 import java.util.LinkedList;
 import java.util.List;
 
 public class MCSCmd {
-
+// TODO: wo kommt der Fehler mit __COMP__ und nicht __COMP__ her?
+// TODO: SAML System als Parameter fuer die ModelTranslatorStub Klasse
     public static void main(String[] args) {
         System.out.println("This is the new MonteCarlo Simulator Version 0.0.1");
 
@@ -65,7 +65,7 @@ public class MCSCmd {
         }
         PathGenOption mcsOption;
         switch(mode == null ? "" : mode){
-            case "satdcca":
+            case "de/ovgu/cse/satdcca":
                 mcsOption = PathGenOption.SATDCCA;
                 generator = new SatDccaGenerator(option, toolPath);
                 break;

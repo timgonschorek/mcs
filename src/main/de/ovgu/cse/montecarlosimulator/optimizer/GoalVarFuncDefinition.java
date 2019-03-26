@@ -20,10 +20,11 @@ public class GoalVarFuncDefinition {
      * @param witnessPaths  List containing an int array representing all calculated witness paths
      * @return
      */
-    public static BigDecimal funVariance(BigDecimal[] p, BigDecimal[] pSampled, List<int[]> witnessPaths) {
+    public static BigDecimal funVariance(BigDecimal[] p, BigDecimal[] pSampled, List<int[]> witnessPaths, BigDecimal[] _relPathProbWeights) {
         BigDecimal numerator, denominator;
-        BigDecimal varSum = new BigDecimal(0);
+        BigDecimal varSum = BigDecimal.ZERO;
 
+        int ptrWitnessPath = 0;
         for (int[] witness : witnessPaths){
             numerator = BigDecimal.ONE;
             denominator = BigDecimal.ONE;
@@ -35,7 +36,7 @@ public class GoalVarFuncDefinition {
             if(denominator.compareTo(BigDecimal.ZERO) == 0){
                 System.out.println("Devision by Zero");
             }
-            varSum = varSum.add(numerator.pow(2).divide(denominator, MathContext.DECIMAL128));
+            varSum = varSum.add(numerator.pow(2).divide(denominator, MathContext.DECIMAL128));//.multiply(_relPathProbWeights[ptrWitnessPath++]));
         }
         System.out.println("variance: " + varSum + "\n");
         return varSum;
@@ -52,14 +53,16 @@ public class GoalVarFuncDefinition {
      * @param witnessPaths
      * @return
      */
-    public static BigDecimal[] dfunVariance(BigDecimal[] p, BigDecimal[] pSampled, List<int[]> witnessPaths, int[] p_distMap) {
-        BigDecimal numerator = new BigDecimal(1);
-        BigDecimal denominator = new BigDecimal(1);
+    public static BigDecimal[] dfunVariance(BigDecimal[] p, BigDecimal[] pSampled, List<int[]> witnessPaths, int[] p_distMap, BigDecimal[] _relPathProbWeights) {
+        BigDecimal numerator = BigDecimal.ONE;
+        int ptrWitnessPath = 0;
+        BigDecimal denominator = BigDecimal.ONE;//_relPathProbWeights[ptrWitnessPath++];
         BigDecimal[] derivatives = new BigDecimal[p.length];
 //        BigDecimal partialNumerator = new BigDecimal(0); // if not set should lead to division by zero
 
         for (int k=0; k < p.length; k++){
-            derivatives[k] = new BigDecimal(0);
+            ptrWitnessPath = 0;
+            derivatives[k] = BigDecimal.ZERO;
             for (int[] witness : witnessPaths) {
                 if(witness[k] > 0) { //if prob is not on path then derivate is zero
                     int factor = 1;
@@ -75,10 +78,11 @@ public class GoalVarFuncDefinition {
                             denominator = denominator.multiply(pSampled[i].pow(witness[i], MathContext.DECIMAL128));
                         }
                     }
-                    derivatives[k] = derivatives[k].add(numerator.pow(2).multiply(new BigDecimal(factor)).divide(denominator, MathContext.DECIMAL128));
-                    numerator = new BigDecimal(1);
-                    denominator = new BigDecimal(1);
+                    derivatives[k] = derivatives[k].add(numerator.pow(2).multiply(new BigDecimal(factor)).divide(denominator, MathContext.DECIMAL128).multiply(_relPathProbWeights[ptrWitnessPath]));
+                    numerator = BigDecimal.ONE;
+                    denominator = BigDecimal.ONE;
                 }
+                ptrWitnessPath++;
             }
         }
         //project the derivatives on the hyperplane where the sum of the probabilities belonging to the same disitrbution is one and therefor normalize the
@@ -96,18 +100,12 @@ public class GoalVarFuncDefinition {
                 distDValue = BigDecimal.ZERO;
             }
             distDValue = distDValue.add(derivatives[i]);
-
-
-//            System.out.println(distDValue.setScale(9, RoundingMode.HALF_EVEN));
         }
         int i = p_distMap.length;
         BigDecimal normVal = distDValue.divide(new BigDecimal( i - ptr_distStart), MathContext.DECIMAL128); //mean value of derivatives
         for(; ptr_distStart < i; ptr_distStart++){
             derivatives[ptr_distStart] = derivatives[ptr_distStart].subtract(normVal);
         }
-//        distDValue = BigDecimal.ZERO;
-//        distDValue = distDValue.add(derivatives[i]);
-
         return derivatives;
     }
 

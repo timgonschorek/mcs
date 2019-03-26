@@ -35,12 +35,16 @@ public class SamplingResult {
         return this.m_probRatio;
     }
 
-    public BigDecimal getVarRatio(){
-        return this.m_varRatio;
-    }
+//    public BigDecimal getVarRatio(){
+//        return this.m_varRatio;
+//    }
 
     public int[][] getStatVals(){
         return this.m_stateVal;
     }
     public BigDecimal getProb(){return this.m_prob;}
+
+    public void setStateVal(int[][] _stateVals){
+        this.m_stateVal = _stateVals;
+    }
 }
