@@ -42,17 +42,11 @@ public class Frprmn extends Dlinemethod{
         }
 
         for(int its=0; its<ITMAX; its++){
-            System.out.println(its);
             iter = its;
 
             //execute the line minimization on xi
             fret = linmin(witnessPaths);
-
-
-
-            //                      2*(neuer Wert - alter Wert)          <=    e-8 * ( neuer Wert + alter Wert + EPS )
-
-//            System.out.println("FRPRM: " + new BigDecimal(2).multiply(fret.subtract(fp).abs()).setScale(21, RoundingMode.HALF_DOWN) + " <= " + ftol.multiply(fret.abs().add(fp.abs()).add(EPS)));
+            // 2*(neuer Wert - alter Wert) <= e-8 * ( neuer Wert + alter Wert + EPS
             if(new BigDecimal(2).multiply(fret.subtract(fp).abs()).compareTo(ftol.multiply(fret.abs().add(fp.abs()).add(EPS))) < 1){
                 return p;
             }
@@ -84,14 +78,8 @@ public class Frprmn extends Dlinemethod{
             BigDecimal gam = dgg.divide(gg, MathContext.DECIMAL128);
 
             for(int i=0; i <n;i++){
-//                if(i%4 == 0) {
-//              System.out.println("i: " + i + "   ++++++++++++++++++++++++++");
-//                System.out.print("xi: " + xi[i] + " -- ");
                 g[i] = xi[i].negate();
-//                System.out.print("gi: " + g[i].setScale(9, RoundingMode.HALF_EVEN).toString() + " -- hi: " + h[i].setScale(9, RoundingMode.HALF_EVEN).toString() + " -- gam: " + gam.setScale(20, RoundingMode.HALF_EVEN).toString() + " -- ");
                 xi[i] = h[i] = g[i].add(gam.multiply(h[i]));
-//                System.out.println("xi+1: " + xi[i].setScale(9, RoundingMode.HALF_EVEN).toString());
-//                }
             }
             // <== update xi
         }

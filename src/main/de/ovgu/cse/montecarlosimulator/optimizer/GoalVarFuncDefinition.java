@@ -96,18 +96,12 @@ public class GoalVarFuncDefinition {
                 distDValue = BigDecimal.ZERO;
             }
             distDValue = distDValue.add(derivatives[i]);
-
-
-//            System.out.println(distDValue.setScale(9, RoundingMode.HALF_EVEN));
         }
         int i = p_distMap.length;
         BigDecimal normVal = distDValue.divide(new BigDecimal( i - ptr_distStart), MathContext.DECIMAL128); //mean value of derivatives
         for(; ptr_distStart < i; ptr_distStart++){
             derivatives[ptr_distStart] = derivatives[ptr_distStart].subtract(normVal);
         }
-//        distDValue = BigDecimal.ZERO;
-//        distDValue = distDValue.add(derivatives[i]);
-
         return derivatives;
     }
 

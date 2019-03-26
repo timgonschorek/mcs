@@ -111,8 +111,6 @@ public class SMTInterpolConnector {
         SimulatorHistoryState state = ce.getHistory().getCurrentState();
         int k = 0;
         while (state.getPreviousState() != null) {
-//            System.out.println("*************************************");
-//            System.out.println("Step " + k++);
             this.m_script.push(1);
 
             addState(state, true, this.m_script);
@@ -120,15 +118,6 @@ public class SMTInterpolConnector {
             addState(state, false, this.m_script);
             this.m_script.checkSat();
 
-//            System.out.println(this.m_script.getAssignment().getNumFalseAssignments());
-//            System.out.println(this.m_script.getAssignment().getNumTrueAssignments());
-//            System.out.println(this.m_script.getAssignment().getFalseAssignments());
-//            System.out.println("True Assignments:");
-//            Iterables.filter(this.m_script.getAssignment().getTrueAssignments(), a -> !a.contains("p")).forEach( b -> System.out.print(b.toString() + " , "));
-//            System.out.println();
-//            Iterables.filter(this.m_script.getAssignment().getTrueAssignments(), a -> a.contains("p")).forEach( b -> System.out.print(b.toString() + " , "));
-//            System.out.println("<--True Assignments\n");
-            // we have to transform the Iterable<String> from assignments into a list because we need to lookup whether for an occuring probassign the corresponding condition is within the list
             List<String> trueAssignments = new LinkedList<>();
             this.m_script.getAssignment().getTrueAssignments().forEach(a -> trueAssignments.add(a));
 
@@ -177,8 +166,6 @@ public class SMTInterpolConnector {
                 continue;
             }
 //            //TODO: why the hack are ids with parentheses within the path???
-//            fqn = fqn.replace("(", "").replace(")", "");
-
             try {
                 _s.assertTerm(_s.term("=", _s.term(fqn), _s.numeral(new BigInteger(valuation.getValue().toString()))));
             } catch (SMTLIBException e){
@@ -245,7 +232,12 @@ public class SMTInterpolConnector {
         Term condition = addToScript(src.getCondition(), s);
         condition = s.annotate(condition, a);
         Term ass = addToScript(src.getAssignments(), s);
-        return s.term("and", condition, ass);
+        try {
+            return s.term("and", condition, ass);
+        } catch(Exception e){
+            System.err.println(e.getMessage());
+        }
+        return null;
     }
 
 

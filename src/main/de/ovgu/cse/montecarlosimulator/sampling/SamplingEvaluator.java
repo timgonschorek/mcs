@@ -36,6 +36,8 @@ public class SamplingEvaluator {
     private CILevel ciLevel;
 
     private BigDecimal[] m_samplingProbs;
+
+    private BigDecimal m_accAllProbRatio = BigDecimal.ZERO;
     /**
      * \brief Constructor of the <code>SamplingEvaluator</code> class.
      */
@@ -53,10 +55,14 @@ public class SamplingEvaluator {
     public void addResult(SamplingResult _result){
         m_results.add(_result);
         m_noResults++;
-        if (_result.getProbRatio().compareTo(BigDecimal.ZERO) == 1){
+        if (_result.getProb().compareTo(BigDecimal.ZERO) == 1){
             m_noHits++;
             m_acc_probRatio = m_acc_probRatio.add(_result.getProbRatio());
         }
+        if (_result.getProbRatio().compareTo(BigDecimal.ONE) == 1){
+            System.out.println("Interesting");
+        }
+        m_accAllProbRatio = m_accAllProbRatio.add(_result.getProbRatio());
     }
 
     /**
@@ -64,7 +70,7 @@ public class SamplingEvaluator {
      * @return value of the actual probability of the sampling
      */
     public BigDecimal getProbability(){
-        return this.m_acc_probRatio.divide(new BigDecimal(this.m_noResults), 64, RoundingMode.HALF_DOWN);
+        return this.m_acc_probRatio.divide(new BigDecimal(this.m_noResults), MathContext.DECIMAL128);
     }
 
     /**
