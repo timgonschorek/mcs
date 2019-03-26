@@ -1,0 +1,91 @@
+constant double p_tr1_f := 1E-6; // lambda/[h]
+constant double p_tr1_r := 5E-3; // mu/[h]
+constant double p_cb_f := 1E-6;
+constant double p_cb_r := 1/5;
+constant double p_d_f := 5E-4;
+constant double p_d_r := 1/200;
+constant double dt := 1; // [h]
+
+failure tr1_fail
+	occurs perdemand true probability (p_tr1_f * dt);
+	recovers perdemand true probability (p_tr1_r * dt);
+endfailure
+component tr1
+    Tr1 : [0..2] init 1;
+	tr1_fail -> Tr1' = 0;
+    !tr1_fail & tr2.Tr2 = 1 -> (Tr1' = 2);
+    !tr1_fail & tr2.Tr2 = 0 -> (Tr1' = 1);
+endcomponent
+failure tr2_fail
+	occurs perdemand tr1.Tr1 > 0 probability (p_tr1_f*dt);
+	recovers perdemand true probability (p_tr1_r * dt);
+endfailure
+component tr2
+    Tr2 : [0..1] init 0;
+//    tr2_fail -> Tr2'=0;
+    dbb1.obs > 0 & !tr2_fail -> (Tr2' = 1);
+    dbb1.obs = 0 | tr2_fail -> (Tr2' = 0);
+endcomponent
+component dbb1
+	formula power := tr1.Tr1=1 | tr2.Tr2=1;
+	formula fail := obs=3;
+	obs:[0..3] init 0;
+	power | dba1.power -> obs' = 0;
+	!power & !dba1.power & !(obs=3) -> obs'=obs+1;
+	!power & !dba1.power & obs=3 -> obs'=obs;
+endcomponent
+failure cb1_fail
+	occurs perdemand true probability (p_cb_f*dt);
+	recovers perdemand true probability (p_cb_r * dt);
+endfailure
+
+//For '{dbb1_power=false, tr2_Tr2=1, cb2_CB2=1, cb1_CB1=1, dbb1_fail=false, dbb1_obs=2, tr1_Tr1=0, _cb1_fail=false}' there exist overlapping transitions in your component.
+component cb1
+    CB1 : [0..1] init 1; 
+	!cb1_fail & dbb1.power & /*!(CB1 = 1) &*/ cb2.CB2=0 -> CB1' = 1;
+//	cb1_fail |((dbb1.power & !(cb2.CB2=0)) | (!dbb1.power & !dbb1.fail)) 	  -> CB1' = CB1;
+	cb1_fail -> CB1' = CB1;
+	!cb1_fail & dbb1.power & !(cb2.CB2=0) -> CB1' = CB1; 
+	!cb1_fail & (!dbb1.power & !dbb1.fail) 	-> CB1' = CB1;  
+	
+	!cb1_fail & !dbb1.power & dbb1.fail -> CB1' = 0;
+endcomponent
+//failure cb2_fail
+//	occurs perdemand true probability (p_cb_f*dt);
+//	recovers perdemand true probability (p_cb_r * dt);
+//endfailure
+component cb2
+    CB2 : [0..1] init 0;
+//    !cb2_fail & cb1.CB1 = 0 & diesel.on	 -> (CB2' = 1);
+    cb1.CB1 = 0 & diesel.on	 -> (CB2' = 1);
+
+    (cb1.CB1 > 0 | !diesel.on) -> (CB2' = 0);
+//    !cb2_fail & (cb1.CB1 > 0 | !diesel.on) -> (CB2' = 0);
+
+//	cb2_fail -> CB2'=CB2;
+endcomponent
+//failure diesel_fail
+//	occurs perdemand tr1.Tr1 > 0 probability (p_d_f*dt);
+//	recovers perdemand true probability (p_d_r * dt);
+//endfailure
+component diesel
+	formula bool on := st =1;
+    st : [0..1] init 0;
+//	!diesel_fail & dbb1.fail  -> st'=1;
+	dbb1.fail  -> st'=1;
+//	diesel_fail | !dbb1.fail & dba1.obs>0 -> st'=0;
+	!dbb1.fail & dba1.obs>0 -> st'=0;
+//	!diesel_fail & !dbb1.fail & !(dba1.obs>0) -> st'=st;
+	!dbb1.fail & !(dba1.obs>0) -> st'=st;
+endcomponent
+
+component dba1
+    formula bool power := (dbb1.power & cb1.CB1 = 1) | (diesel.on & cb2.CB2 = 1); 
+    obs : [0..6] init 0;
+	!power & obs < 6 -> obs' = obs+1;
+	power -> obs' = 0;
+	!power & obs = 6 -> obs'=obs;
+endcomponent
+
+//SPEC G(dba1.obs = 6);
+SPEC F<100(dba1.obs = 6);
