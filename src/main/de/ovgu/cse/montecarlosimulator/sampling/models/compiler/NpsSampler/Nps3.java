@@ -2,6 +2,7 @@ package de.ovgu.cse.montecarlosimulator.sampling.models.compiler.NpsSampler;
 
 import java.math.BigDecimal;
 import java.math.MathContext;
+import java.math.RoundingMode;
 import java.util.Random;
 
 import de.ovgu.cse.montecarlosimulator.sampling.SamplingResult;
@@ -448,7 +449,7 @@ public class Nps3  implements ISimulatorModel {
         this.sampled_p_diesel_fail__pt0 = pt[8];
         this.sampled_p_diesel_fail__pt1 = pt[9];
 
-        this.L_p_tr1_fail__pt1 = p_tr1_fail__pt1.divide(sampled_p_tr1_fail__pt1, MathContext.DECIMAL128);
+        this.L_p_tr1_fail__pt1 = p_tr1_fail__pt1.divide(sampled_p_tr1_fail__pt1, 1024, RoundingMode.HALF_DOWN);
         this.vL_p_tr1_fail__pt1 = p_tr1_fail__pt1.pow(2).divide(sampled_p_tr1_fail__pt1, MathContext.DECIMAL128);
 
         this.L_p_cb1_fail__pt1 = p_cb1_fail__pt1.divide(sampled_p_cb1_fail__pt1, MathContext.DECIMAL128);
@@ -476,7 +477,7 @@ public class Nps3  implements ISimulatorModel {
         this.vL_p_tr2_fail__pt1 = p_tr2_fail__pt1.pow(2).divide(sampled_p_tr2_fail__pt1, MathContext.DECIMAL128);
 
         this.L_p_cb2_fail__pt0 = p_cb2_fail__pt0.divide(sampled_p_cb2_fail__pt0, MathContext.DECIMAL128);
-        this.vL_p_cb2_fail__pt0 = p_cb2_fail__pt0.pow(2).divide(sampled_p_cb2_fail__pt0, MathContext.DECIMAL128);
+        this.vL_p_cb2_fail__pt0 = p_cb2_fail__pt0.pow(2).divide(sampled_p_cb2_fail__pt0, 1024, RoundingMode.HALF_DOWN);
 
         setVarValInit(idx___INITCOMP____state, 1);
         setVarValInit(idx_tr1__Tr1, 1);

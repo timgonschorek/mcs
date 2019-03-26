@@ -172,7 +172,7 @@ public class SMTInterpolConnector {
         for(Map.Entry<String, Integer> valuation : _state.entrySet()){
             String fqn = valuation.getKey() + sfx;
             //resolve discrepancy in fqn!!! TODO: define clean name spacing resolution
-            fqn = fqn.replace("__COMP__", ".");
+//            fqn = fqn.replace("__COMP__", ".");
             if (fqn.contains("fmObs") || fqn.contains("__P_STATE__") || fqn.contains("__INITCOMP__") || fqn.contains("__P_PROB_UPDATE__")) {
                 continue;
             }

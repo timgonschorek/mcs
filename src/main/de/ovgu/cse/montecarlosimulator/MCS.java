@@ -86,7 +86,9 @@ public class MCS {
 
     public SimulationResult simulate(final int _noSamplesPerRun, final int _pathLength, CILevel _ciLevel, BigDecimal[] _sampled, ModelTranslatorStub _modelContructor) throws IOException, SamlException {
         SamplingEvaluator samplingEval = new SamplingEvaluator(_sampled);
+        System.out.println("sample no: ");
         for (int i = 0; i < _noSamplesPerRun; i++) {
+            System.out.print(i + "\r");
             ISampler path = _modelContructor.getPathSamplerClass(_sampled);
             samplingEval.addResult(path.run(_pathLength));
         }
