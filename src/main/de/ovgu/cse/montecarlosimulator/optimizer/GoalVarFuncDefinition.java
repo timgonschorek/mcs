@@ -78,7 +78,7 @@ public class GoalVarFuncDefinition {
                             denominator = denominator.multiply(pSampled[i].pow(witness[i], MathContext.DECIMAL128));
                         }
                     }
-                    derivatives[k] = derivatives[k].add(numerator.pow(2).multiply(new BigDecimal(factor)).divide(denominator, MathContext.DECIMAL128).multiply(_relPathProbWeights[ptrWitnessPath]));
+                    derivatives[k] = derivatives[k].add(numerator.pow(2).multiply(new BigDecimal(factor)).divide(denominator, MathContext.DECIMAL128));//.multiply(_relPathProbWeights[ptrWitnessPath]));
                     numerator = BigDecimal.ONE;
                     denominator = BigDecimal.ONE;
                 }

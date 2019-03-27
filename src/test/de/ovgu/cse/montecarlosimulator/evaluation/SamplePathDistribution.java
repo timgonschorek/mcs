@@ -17,6 +17,8 @@ import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
 import java.math.BigDecimal;
+import java.math.MathContext;
+import java.math.RoundingMode;
 import java.util.LinkedHashMap;
 import java.util.LinkedList;
 import java.util.List;
@@ -27,7 +29,8 @@ public class SamplePathDistribution {
     void caldSamplePathDisitrbution() throws IOException, SamlException {
 //        String filePath = "C:/Users/Tim Gonschorek/Documents/repos/sources/montecarlosimulator/src/test/resources/elbtunnel_fspec.saml";
 //        String filePath = "C:/Users/Tim Gonschorek/Documents/repos/sources/montecarlosimulator/src/test/resources/FFB.saml";
-        String filePath = "D:/source/montecarlosimulator/src/test/resources/powerSupply_bare2017_noRec.saml";
+        String filePath = "C:/Users/Tim Gonschorek/Documents/repos/sources/montecarlosimulator/src/test/resources/nps_3faults.saml";
+//        String filePath = "D:/source/montecarlosimulator/src/test/resources/powerSupply_bare2017_noRec.saml";
         SamlSystem activeSamlSystem = null;
 
         activeSamlSystem = SamlFileHelper.getSamlSystemFromFile(filePath);
@@ -42,7 +45,8 @@ public class SamplePathDistribution {
 
 //        LoadPaths pathGen = new LoadPaths("C:/Users/Tim Gonschorek/Documents/repos/sources/montecarlosimulator/src/test/resources/paths_8_1000_z3.elb.json");
 //        LoadPaths pathGen = new LoadPaths("C:/Users/Tim Gonschorek/Documents/repos/sources/montecarlosimulator/src/test/resources/paths_57_1000_mathsat.ffb.json");
-        LoadPaths pathGen = new LoadPaths("D:/source/montecarlosimulator/src/test/resources/nps_paths_8_25_z3.json");
+//        LoadPaths pathGen = new LoadPaths("D:/source/montecarlosimulator/src/test/resources/nps_paths_8_25_z3.json");
+        LoadPaths pathGen = new LoadPaths("C:/Users/Tim Gonschorek/Documents/repos/sources/montecarlosimulator/src/test/resources/nps_3faults.paths.json");
         List<int[]> pt = pathGen.getSamplePaths(activeSamlSystem, transformed, retriever.getProbID(), new StringBuilder(), false);
         BigDecimal[] relPathWeigths = new BigDecimal[pt.size()];
         BigDecimal pathWeight = PathHelper.calcProbWeight(pt, probs, relPathWeigths);
@@ -55,24 +59,14 @@ public class SamplePathDistribution {
             probChangable[i] = 1;   // we can change all probabilities
         }
         BigDecimal[] sampled = opti.minimize(probs, pt, probCorrespondingAssId);
-        ModelTranslatorStub stub = new ModelTranslatorStub(filePath);
-// start MonteCarlo simulation
-        List<SimulationResult> simulationResults = new LinkedList<>();
-        SamplingEvaluatorEx samplingEval = new SamplingEvaluatorEx(sampled);
-        for (int i = 0; i < 100000; i++) {
-            ISampler path = stub.getPathSamplerClass(sampled);
-            SamplingResult r = path.run(8);
-            r.setStateVal(path.getPath());
-            samplingEval.addResult(r);
-//TODO states mit auslesen, damit darüber sortiert werden kann!!!
-        }
-        SimulationResult result = samplingEval.getSimResult(CILevel.five);
+        BigDecimal[] relPathWeigths2 = new BigDecimal[pt.size()];
+        BigDecimal pathWeight2 = PathHelper.calcProbWeight(pt, sampled, relPathWeigths2);
 
-        System.out.println(result.getEstimate());
-        LinkedHashMap<int[][], SamplingEvaluatorEx.PathDist> dist = samplingEval.getPathDist();
-        for ( int[][] key : dist.keySet()){
-            SamplingEvaluatorEx.PathDist val = dist.get(key);
-            System.out.println("CNT: "+ val.getCnt() + " - Prob: " + val.getProb() + " - ProbRatio: " + val.getProb());
+        System.out.println("Prob: " + pathWeight.setScale(32, RoundingMode.HALF_EVEN).toString() + " - " + pathWeight2.setScale(32, RoundingMode.HALF_EVEN).toString());
+
+        for (int ptrPath = 0; ptrPath < pt.size(); ptrPath++){
+            System.out.println("Path["+ptrPath+"] - " + relPathWeigths[ptrPath].setScale(32, RoundingMode.HALF_EVEN).toString()
+                    + " - " + relPathWeigths2[ptrPath].setScale(32, RoundingMode.HALF_EVEN).toString() + " - " + relPathWeigths[ptrPath].divide(relPathWeigths2[ptrPath],MathContext.DECIMAL32));
         }
     }
 }
