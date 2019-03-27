@@ -29,8 +29,8 @@ public class SamplePathDistribution {
     void caldSamplePathDisitrbution() throws IOException, SamlException {
 //        String filePath = "C:/Users/Tim Gonschorek/Documents/repos/sources/montecarlosimulator/src/test/resources/elbtunnel_fspec.saml";
 //        String filePath = "C:/Users/Tim Gonschorek/Documents/repos/sources/montecarlosimulator/src/test/resources/FFB.saml";
-        String filePath = "C:/Users/Tim Gonschorek/Documents/repos/sources/montecarlosimulator/src/test/resources/nps_3faults.saml";
-//        String filePath = "D:/source/montecarlosimulator/src/test/resources/powerSupply_bare2017_noRec.saml";
+//        String filePath = "C:/Users/Tim Gonschorek/Documents/repos/sources/montecarlosimulator/src/test/resources/nps_3faults.saml";
+        String filePath = "D:/source/montecarlosimulator/src/test/resources/nps_3faults.saml";
         SamlSystem activeSamlSystem = null;
 
         activeSamlSystem = SamlFileHelper.getSamlSystemFromFile(filePath);
@@ -45,8 +45,8 @@ public class SamplePathDistribution {
 
 //        LoadPaths pathGen = new LoadPaths("C:/Users/Tim Gonschorek/Documents/repos/sources/montecarlosimulator/src/test/resources/paths_8_1000_z3.elb.json");
 //        LoadPaths pathGen = new LoadPaths("C:/Users/Tim Gonschorek/Documents/repos/sources/montecarlosimulator/src/test/resources/paths_57_1000_mathsat.ffb.json");
-//        LoadPaths pathGen = new LoadPaths("D:/source/montecarlosimulator/src/test/resources/nps_paths_8_25_z3.json");
-        LoadPaths pathGen = new LoadPaths("C:/Users/Tim Gonschorek/Documents/repos/sources/montecarlosimulator/src/test/resources/nps_3faults.paths.json");
+        LoadPaths pathGen = new LoadPaths("D:/source/montecarlosimulator/src/test/resources/nps_3faults.paths.json");
+//        LoadPaths pathGen = new LoadPaths("C:/Users/Tim Gonschorek/Documents/repos/sources/montecarlosimulator/src/test/resources/nps_3faults.paths.json");
         List<int[]> pt = pathGen.getSamplePaths(activeSamlSystem, transformed, retriever.getProbID(), new StringBuilder(), false);
         BigDecimal[] relPathWeigths = new BigDecimal[pt.size()];
         BigDecimal pathWeight = PathHelper.calcProbWeight(pt, probs, relPathWeigths);
@@ -64,9 +64,15 @@ public class SamplePathDistribution {
 
         System.out.println("Prob: " + pathWeight.setScale(32, RoundingMode.HALF_EVEN).toString() + " - " + pathWeight2.setScale(32, RoundingMode.HALF_EVEN).toString());
 
+        System.out.println("Path\t - old rel weight \t - new rel weight \t - L \t - old path probs \t - new path probs ");
+
         for (int ptrPath = 0; ptrPath < pt.size(); ptrPath++){
-            System.out.println("Path["+ptrPath+"] - " + relPathWeigths[ptrPath].setScale(32, RoundingMode.HALF_EVEN).toString()
-                    + " - " + relPathWeigths2[ptrPath].setScale(32, RoundingMode.HALF_EVEN).toString() + " - " + relPathWeigths[ptrPath].divide(relPathWeigths2[ptrPath],MathContext.DECIMAL32));
+            System.out.println("Path["+ptrPath+"]"
+                    + "\t - " + relPathWeigths[ptrPath].setScale(32, RoundingMode.HALF_EVEN).toString()
+                    + "\t - " + relPathWeigths2[ptrPath].setScale(32, RoundingMode.HALF_EVEN).toString()
+                    + "\t - " + PathHelper.calcPathWeight(pt.get(ptrPath),probs).divide(PathHelper.calcPathWeight(pt.get(ptrPath),sampled),MathContext.DECIMAL32)
+                    + "\t - " + PathHelper.calcPathWeight(pt.get(ptrPath),probs).setScale(32, RoundingMode.HALF_DOWN)
+                    + "\t - " + PathHelper.calcPathWeight(pt.get(ptrPath),sampled).setScale(32, RoundingMode.HALF_DOWN));
         }
     }
 }
