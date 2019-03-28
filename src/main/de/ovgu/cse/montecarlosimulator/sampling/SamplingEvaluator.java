@@ -53,7 +53,7 @@ public class SamplingEvaluator {
     public void addResult(SamplingResult _result){
         m_results.add(_result);
         m_noResults++;
-        if (_result.getProbRatio().compareTo(BigDecimal.ZERO) == 1){
+        if (_result.getProb().compareTo(BigDecimal.ZERO) == 1){
             m_noHits++;
             m_acc_probRatio = m_acc_probRatio.add(_result.getProbRatio());
         }
@@ -76,7 +76,7 @@ public class SamplingEvaluator {
         BigDecimal estimate = getProbability();
         Iterator<SamplingResult> it = this.m_results.iterator();
         while( it.hasNext()){
-            var = var.add(it.next().getProbRatio().subtract(estimate).pow(2));
+            var = var.add(it.next().getVarProbRatio().subtract(estimate).pow(2));
         }
 
         return var.divide(new BigDecimal(this.m_noResults), 64, RoundingMode.HALF_DOWN);

@@ -1,6 +1,7 @@
 package de.ovgu.cse.montecarlosimulator.sampling;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 
 /**
  * \brief Represents all for the evaluation required results of a single sapling simulation run.
@@ -19,22 +20,32 @@ public class SamplingResult {
 
     private BigDecimal m_prob;
 
-    public SamplingResult(final BigDecimal probRatio, final BigDecimal varRatio, final int [][] stateVal){
-        this.m_probRatio = probRatio;
-        this.m_varRatio = varRatio;
-        this.m_stateVal = stateVal;
+    public SamplingResult(final BigDecimal _probRatio, final BigDecimal _varRatio, final int [][] _stateVal){
+        this.m_probRatio = _probRatio;
+        this.m_varRatio = _varRatio;
+        this.m_stateVal = _stateVal;
     }
 
-    public SamplingResult(final BigDecimal probRatio, final BigDecimal varRatio, final BigDecimal prob){
-        this.m_probRatio = probRatio;
-        this.m_varRatio = varRatio;
-        this.m_prob = prob;
+    public SamplingResult(final BigDecimal _probRatio, final BigDecimal _varRatio, final BigDecimal _prob){
+        this.m_probRatio = _probRatio;
+        this.m_varRatio = _varRatio;
+        this.m_prob = _prob;
+
+        System.out.println(_probRatio.setScale(32, RoundingMode.HALF_EVEN) + " + " + _prob.setScale(32, RoundingMode.HALF_EVEN));
+
     }
 
     public BigDecimal getProbRatio(){
         return this.m_probRatio;
     }
 
+    public BigDecimal getVarProbRatio(){
+        if (this.m_prob.compareTo(BigDecimal.ZERO) < 1) {
+            return BigDecimal.ZERO;
+        } else {
+            return this.getProbRatio();
+        }
+    }
 //    public BigDecimal getVarRatio(){
 //        return this.m_varRatio;
 //    }

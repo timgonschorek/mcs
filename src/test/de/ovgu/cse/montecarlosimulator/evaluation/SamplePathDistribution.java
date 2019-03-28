@@ -30,7 +30,7 @@ public class SamplePathDistribution {
 //        String filePath = "C:/Users/Tim Gonschorek/Documents/repos/sources/montecarlosimulator/src/test/resources/elbtunnel_fspec.saml";
 //        String filePath = "C:/Users/Tim Gonschorek/Documents/repos/sources/montecarlosimulator/src/test/resources/FFB.saml";
 //        String filePath = "C:/Users/Tim Gonschorek/Documents/repos/sources/montecarlosimulator/src/test/resources/nps_3faults.saml";
-        String filePath = "D:/source/montecarlosimulator/src/test/resources/nps_3faults.saml";
+        String filePath = "C:/Users/Tim Gonschorek/Documents/repos/sources/montecarlosimulator/src/test/resources/nps_3faults.saml";
         SamlSystem activeSamlSystem = null;
 
         activeSamlSystem = SamlFileHelper.getSamlSystemFromFile(filePath);
@@ -45,7 +45,7 @@ public class SamplePathDistribution {
 
 //        LoadPaths pathGen = new LoadPaths("C:/Users/Tim Gonschorek/Documents/repos/sources/montecarlosimulator/src/test/resources/paths_8_1000_z3.elb.json");
 //        LoadPaths pathGen = new LoadPaths("C:/Users/Tim Gonschorek/Documents/repos/sources/montecarlosimulator/src/test/resources/paths_57_1000_mathsat.ffb.json");
-        LoadPaths pathGen = new LoadPaths("D:/source/montecarlosimulator/src/test/resources/nps_3faults.paths.json");
+        LoadPaths pathGen = new LoadPaths("C:/Users/Tim Gonschorek/Documents/repos/sources//montecarlosimulator/src/test/resources/nps_3faults.paths.json");
 //        LoadPaths pathGen = new LoadPaths("C:/Users/Tim Gonschorek/Documents/repos/sources/montecarlosimulator/src/test/resources/nps_3faults.paths.json");
         List<int[]> pt = pathGen.getSamplePaths(activeSamlSystem, transformed, retriever.getProbID(), new StringBuilder(), false);
         BigDecimal[] relPathWeigths = new BigDecimal[pt.size()];
