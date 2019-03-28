@@ -1,4 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<uml:Model xmi:version="20131001" xmlns:xmi="http://www.omg.org/spec/XMI/20131001" xmlns:uml="http://www.eclipse.org/uml2/5.0.0/UML" xmi:id="_6k-04LMqEeeejuVQTCajPA" name="simulation">
-  <packagedElement xmi:type="uml:Interaction" xmi:id="_6n5mALMqEeeejuVQTCajPA" name="Interaction1"/>
-</uml:Model>
