@@ -8,10 +8,16 @@ import de.ovgu.cse.montecarlosimulator.sampling.SamplingResult;
 import de.ovgu.cse.montecarlosimulator.utils.SamlFileHelper;
 import de.ovgu.cse.vecs.saml.SamlSystem;
 import de.ovgu.cse.vecs.saml.exceptions.SamlException;
+import de.ovgu.cse.vecs.saml.helper.HelloWorldSaml;
 import de.ovgu.cse.vecs.saml.saml.ProbabilisticAssignment;
 import org.eclipse.xtext.xbase.lib.BigDecimalExtensions;
 
+import java.io.BufferedWriter;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.FileWriter;
 import java.io.IOException;
+import java.io.PrintWriter;
 import java.math.BigDecimal;
 import java.math.MathContext;
 import java.math.RoundingMode;
@@ -25,12 +31,24 @@ import java.util.List;
  */
 public class Evaluator {
     public static void main(String[] args){
-        calcHeuristicValues();
+    	String samlFileLocation = "";//Saml file path here for model
+    	String resulFileLocation = "";//Target csv path here for results
+    	if(args.length == 2) {
+        	samlFileLocation = args[0].toString();
+            resulFileLocation = args[1].toString();
+            }
+            else if(samlFileLocation=="" || resulFileLocation =="") {
+        	System.out.println("Neither arguemnts nor definition provided for SAML file location and CSV File location");
+        	System.exit(0);
+        }
+    	calcHeuristicValues(samlFileLocation,resulFileLocation);
     }
     /**
+     * @param resulFileLocation 
+     * @param samlFileLocation 
      *
      */
-    protected static void calcHeuristicValues(){
+    protected static void calcHeuristicValues(String samlFileLocation, String resulFileLocation){
         /* @xSparte
          *      I changed the model such that you have a smaller model, at the moment only three failure modes with, in
          *      total, 6 probabilistic transitions. The java representation is now NpsTwo class and the model is
@@ -41,7 +59,8 @@ public class Evaluator {
         // representation of the saml system as AST structure for applying queries on
         SamlSystem activeSamlSystem = null;
         //translate the system
-        String filePath = "src\\test\\resources\\nps_3faults.saml";
+        String filePath = samlFileLocation.toString();
+        //String filePath = "src\\test\\resources\\nps_3faults.saml";
 
         // execute transformation (you can check this on your own by using export in VECS and choosing SAML as target)
         // in our specific prupose we want to have a system where all failure component elements are substituted by
@@ -95,55 +114,47 @@ public class Evaluator {
         //   1-px and all probs from p3,p4,p7,p8,p11,p12,p15,p16,p19,p20 you can simply ignore for our current test!
         // - so, just generate the values in for loops and calculate the heuristic values
 
-        List<BigDecimal[]> sampleProbs = new LinkedList<>();
-        double sampleResolution = 10;
-        BigDecimal[] tmp = new BigDecimal[20];
+        List<BigDecimal[]> sampleProbs = RandomNumbers.getRandProbs();
         //p1
-        for (int p1=1; p1 < sampleResolution; p1++ ){
-            tmp = new BigDecimal[20];
-            tmp[0] = new BigDecimal((p1/sampleResolution)).round(MathContext.DECIMAL64);
-            tmp[1] = new BigDecimal(1-(p1/sampleResolution)).round(MathContext.DECIMAL64);
-            tmp[2] = new BigDecimal(0.5);
-            tmp[3] = new BigDecimal(0.5);
+        /*for (int p1=1; p1 < sampleResolution; p1++ ){
+            tmp = new BigDecimal[6];
+            tmp[0] = new BigDecimal(1-(p1/sampleResolution)).round(MathContext.DECIMAL64);
+            tmp[1] = new BigDecimal(p1/sampleResolution);
             //p5
             for (int p5=1; p5 < sampleResolution; p5++ ){
-                tmp[4] = new BigDecimal(p5/sampleResolution).round(MathContext.DECIMAL64);
-                tmp[5] = new BigDecimal(1-(p5/sampleResolution)).round(MathContext.DECIMAL64);
-                tmp[6] = new BigDecimal(0.5);
-                tmp[7] = new BigDecimal(0.5);
+                tmp[2] = new BigDecimal(p5/sampleResolution).round(MathContext.DECIMAL64);
+                tmp[3] = new BigDecimal(p5/sampleResolution);
                 //p9
                 for(int p9=1; p9 < sampleResolution; p9++ ){
-                    tmp[8] = new BigDecimal(p9/sampleResolution).round(MathContext.DECIMAL64);
-                    tmp[9] = new BigDecimal(1-(p9/sampleResolution)).round(MathContext.DECIMAL64);
-                    tmp[10] = new BigDecimal(0.5);
-                    tmp[11] = new BigDecimal(0.5);
-                    //p13
-                    for(int p13=1; p13 < sampleResolution; p13++ ){
-                        tmp[12] = new BigDecimal(p13/sampleResolution).round(MathContext.DECIMAL64);
-                        tmp[13] = new BigDecimal(1-(p13/sampleResolution)).round(MathContext.DECIMAL64);
-                        tmp[14] = new BigDecimal(0.5);
-                        tmp[15] = new BigDecimal(0.5);
-                        //p17
-                        for(int p17=1; p17 < sampleResolution; p17++ ){
-                            tmp[16] = new BigDecimal(p17/sampleResolution).round(MathContext.DECIMAL64);
-                            tmp[17] = new BigDecimal(1-(p17/sampleResolution)).round(MathContext.DECIMAL64);
-                            tmp[18] = new BigDecimal(0.5);
-                            tmp[19] = new BigDecimal(0.5);
-                            sampleProbs.add(tmp.clone());
-                        }
-                    }
+                    tmp[4] = new BigDecimal(1-(p9/sampleResolution)).round(MathContext.DECIMAL64);
+                    tmp[5] = new BigDecimal(p9/sampleResolution);
+                    sampleProbs.add(tmp.clone());
                 }
-            }
-        }
+          	}*/
+        
+        
         //calculate the value for the heuristic function here
+        float percentCounter = 0;
         for (BigDecimal[] p : sampleProbs) {
-            System.out.println("heuristic value = " + GoalVarFuncDefinition.funVariance(probs, p, pt).toString());
-            sim(p, 100000);
+        	System.out.println("_________________________________________________________________________________");
+        	System.out.println("___________________________"+percentCounter/100+"% Completed"+"_________________________________________");
+        	System.out.println("_________________________________________________________________________________");
+        	percentCounter+=1;
+        	System.out.println(p[0].toString()+"|"+p[1].toString()+"|"+p[2].toString()+"|"+p[3].toString()+"|"+p[4].toString()+"|"+p[5].toString());
+        	System.out.println("arrays len: "+probs.length+" "+p.length+" "+pt.size());
+        	BigDecimal heursiticValue = GoalVarFuncDefinition.funVariance(probs, p, pt);
+            System.out.println("heuristic value = " + heursiticValue.toString());
+            BigDecimal varianceValue=sim(p, 100000);
+            try {
+				writeCsv(heursiticValue,varianceValue,p,resulFileLocation);
+			} catch (IOException e) {
+				e.printStackTrace();
+			}
         }
     }
 
     // start the simulation
-    private static void sim(BigDecimal[] sampleProbs, int samples){
+    private static BigDecimal sim(BigDecimal[] sampleProbs, int samples){
         BigDecimal sum = new BigDecimal(0);
         List<BigDecimal> props = new LinkedList<>();
         BigDecimal var = new BigDecimal(0);
@@ -175,9 +186,27 @@ public class Evaluator {
             }
             System.out.println("Varianz Sum: " + var.toString());
             System.out.println("Varianz: " + var.divide(new BigDecimal(samples), MathContext.DECIMAL128).toString());
+            return var.divide(new BigDecimal(samples), MathContext.DECIMAL128);
     }
 
-
+    @SuppressWarnings("unused")
+	private static void writeCsv(BigDecimal heursiticValue, BigDecimal varianceValue, BigDecimal[] p, String resulFileLocation) throws IOException {
+    	File yourFile = new File(resulFileLocation);
+    	yourFile.createNewFile(); // if file already exists will do nothing 
+    	try(FileWriter fw = new FileWriter(resulFileLocation, true);
+    		    BufferedWriter bw = new BufferedWriter(fw);
+    		    PrintWriter out = new PrintWriter(bw))
+    			{
+    		    for (BigDecimal prob : p) {
+    		    out.print(prob.toString());out.print(",");
+    		    }
+    		    out.print(heursiticValue.toString());out.print(",");
+    		    out.print(varianceValue.toString());out.print(",");
+    		    out.print("\n");
+    			} catch (IOException e) {
+    		    System.out.println("Error in CSV Writing");
+    		}
+    }
     /**
      *  Returns generated hazard paths for the model used for the simulation. Not important yet since we do not generated
      *  the optimal distribution up to now.
@@ -185,37 +214,56 @@ public class Evaluator {
      */
     private static List<int[]> getHazardPaths(){
         List<int[]> pt = new LinkedList<>();
-        int[] tmpPath = {1,0,1,0,1,0};
+        int[] tmpPath   = {1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0};
         pt.add(tmpPath);
-
-        int[] tmpPath2 = {1,0,1,0,1,1};
+        int[] tmpPath2  = {1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,1};
         pt.add(tmpPath2);
-
-        int[] tmpPath3 = {1,0,1,0,1,2};
+        int[] tmpPath3  = {1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,2};
         pt.add(tmpPath3);
-
-        int[] tmpPath4 = {1,0,1,0,1,3};
+        int[] tmpPath4  = {1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,3};
         pt.add(tmpPath4);
-
-        int[] tmpPath5= {1,0,1,0,1,4};
+        int[] tmpPath5  = {1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,4};
         pt.add(tmpPath5);
-
-        int[] tmpPath6 = {1,0,1,1,1,0};
+        int[] tmpPath6  = {1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0};
         pt.add(tmpPath6);
-
-        int[] tmpPath7 = {1,0,1,1,1,1};
+        int[] tmpPath7  = {1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,1};
         pt.add(tmpPath7);
-
-        int[] tmpPath8 = {1,0,1,1,1,2};
+        int[] tmpPath8  = {1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,2};
         pt.add(tmpPath8);
-
-        int[] tmpPath9 = {1,0,1,1,1,3};
+        int[] tmpPath9  = {1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,3};
         pt.add(tmpPath9);
-
-        int[] tmpPath10 = {1,0,1,1,1,4};
+        int[] tmpPath10 = {1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,4};
         pt.add(tmpPath10);
-
-
+        int[] tmpPath11 = {1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0};
+        pt.add(tmpPath11);
+        int[] tmpPath12 = {1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,1};
+        pt.add(tmpPath12);
+        int[] tmpPath13 = {1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,2};
+        pt.add(tmpPath13);
+        int[] tmpPath14 = {1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,3};
+        pt.add(tmpPath14);
+        int[] tmpPath15 = {1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,4};
+        pt.add(tmpPath15);
+        int[] tmpPath16 = {1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0};
+        pt.add(tmpPath16);
+        int[] tmpPath17 = {1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,1};
+        pt.add(tmpPath17);
+        int[] tmpPath18 = {1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,2};
+        pt.add(tmpPath18);
+        int[] tmpPath19 = {1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,3};
+        pt.add(tmpPath19);
+        int[] tmpPath20 = {1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,4};
+        pt.add(tmpPath20);
+        int[] tmpPath21 = {1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0};
+        pt.add(tmpPath21);
+        int[] tmpPath22 = {1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,1};
+        pt.add(tmpPath22);
+        int[] tmpPath23 = {1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,2};
+        pt.add(tmpPath23);
+        int[] tmpPath24 = {1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,3};
+        pt.add(tmpPath24);
+        
         return pt;
     }
+    
 }
