@@ -8,6 +8,7 @@ import de.ovgu.cse.montecarlosimulator.optimizer.Frprmn;
 import de.ovgu.cse.montecarlosimulator.sampling.CILevel;
 
 import de.ovgu.cse.montecarlosimulator.sampling.models.compiler.ISampler;
+import de.ovgu.cse.montecarlosimulator.sampling.models.compiler.translated.FFB;
 import de.ovgu.cse.montecarlosimulator.sampling.models.compiler.translated.ModelTranslatorStub;
 import de.ovgu.cse.montecarlosimulator.sampling.SamplingEvaluator;
 import de.ovgu.cse.montecarlosimulator.sampling.SimulationResult;
@@ -92,7 +93,7 @@ public class MCS {
         System.out.println("sample no: ");
         for (int i = 0; i < _noSamplesPerRun; i++) {
             System.out.print(i + "\r");
-            ISampler path = _modelContructor.getPathSamplerClass(_sampled);
+            ISampler path = new FFB(_sampled);//_modelContructor.getPathSamplerClass(_sampled);
             samplingEval.addResult(path.run(_pathLength));
         }
         return samplingEval.getSimResult(_ciLevel);

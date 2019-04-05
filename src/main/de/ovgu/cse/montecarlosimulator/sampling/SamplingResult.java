@@ -31,7 +31,7 @@ public class SamplingResult {
         this.m_varRatio = _varRatio;
         this.m_prob = _prob;
 
-        System.out.println(_probRatio.setScale(32, RoundingMode.HALF_EVEN) + " + " + _prob.setScale(32, RoundingMode.HALF_EVEN));
+        System.out.println(_probRatio.setScale(64, RoundingMode.HALF_EVEN) + " + " + _prob.setScale(64, RoundingMode.HALF_EVEN));
 
     }
 
