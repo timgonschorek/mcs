@@ -93,7 +93,7 @@ public class MCS {
         System.out.println("sample no: ");
         for (int i = 0; i < _noSamplesPerRun; i++) {
             System.out.print(i + "\r");
-            ISampler path = new FFB(_sampled);//_modelContructor.getPathSamplerClass(_sampled);
+            ISampler path = _modelContructor.getPathSamplerClass(_sampled);
             samplingEval.addResult(path.run(_pathLength));
         }
         return samplingEval.getSimResult(_ciLevel);
