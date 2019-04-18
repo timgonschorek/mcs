@@ -4,8 +4,9 @@ import de.ovgu.cse.vecs.saml.SamlSystem;
 import de.ovgu.cse.vecs.saml.saml.ProbabilisticAssignment;
 
 import java.io.FileNotFoundException;
+import java.io.IOException;
 import java.util.List;
 
 public interface ISamplePathGenerator{
-    List<List<Integer>> getSamplePaths(SamlSystem activeSamlSystem,SamlSystem transformed, ProbabilisticAssignment[] probID, StringBuilder debug, boolean printPath);
+    List<int[]> getSamplePaths(SamlSystem activeSamlSystem,SamlSystem transformed, ProbabilisticAssignment[] probID, StringBuilder debug, boolean printPath) throws IOException;
 }

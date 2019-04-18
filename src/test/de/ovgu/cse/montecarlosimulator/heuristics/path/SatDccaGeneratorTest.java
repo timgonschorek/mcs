@@ -43,7 +43,7 @@ class SatDccaGeneratorTest {
 
         ProbabilisticAssignment[] probID = new ProbabilisticAssignment[1000];//realProbs.toArray(new ProbabilisticAssignment[arraySize]);
 
-        List<List<Integer>> pt = null;
+        List<int[]> pt = null;
         pt = generator.getSamplePaths(activeSamlSystem, transformed, probID, debug, true);
 
         System.out.println(pt);

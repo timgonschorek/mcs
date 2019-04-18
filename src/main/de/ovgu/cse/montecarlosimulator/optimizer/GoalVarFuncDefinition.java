@@ -31,13 +31,13 @@ public class GoalVarFuncDefinition {
                 numerator = numerator.multiply(p[i].pow(witness[i], MathContext.DECIMAL128));
                 denominator = denominator.multiply(pSampled[i].pow(witness[i], MathContext.DECIMAL128));
             }
-            System.out.println(denominator.setScale(20, RoundingMode.HALF_DOWN));
+//            System.out.println(denominator.setScale(20, RoundingMode.HALF_DOWN));
             if(denominator.compareTo(BigDecimal.ZERO) == 0){
                 System.out.println("Devision by Zero");
             }
             varSum = varSum.add(numerator.pow(2).divide(denominator, MathContext.DECIMAL128));
         }
- //       System.out.println("variance: " + varSum + "\n");
+        System.out.println("variance: " + varSum + "\n");
         return varSum;
     }
 
@@ -87,7 +87,7 @@ public class GoalVarFuncDefinition {
         int ptr_distStart  = 0;
         BigDecimal distDValue = BigDecimal.ZERO;
         for(int i=0; i < p.length; i++){
-            if(p_distMap[i] != distId){
+            if(p_distMap[i] != distId ){
                 BigDecimal normVal = distDValue.divide(new BigDecimal( i - ptr_distStart)); //mean value of derivatives
                 for(; ptr_distStart < i; ptr_distStart++){
                     derivatives[ptr_distStart] = derivatives[ptr_distStart].subtract(normVal);
@@ -96,8 +96,18 @@ public class GoalVarFuncDefinition {
                 distDValue = BigDecimal.ZERO;
             }
             distDValue = distDValue.add(derivatives[i]);
+
+
 //            System.out.println(distDValue.setScale(9, RoundingMode.HALF_EVEN));
         }
+        int i = p_distMap.length;
+        BigDecimal normVal = distDValue.divide(new BigDecimal( i - ptr_distStart)); //mean value of derivatives
+        for(; ptr_distStart < i; ptr_distStart++){
+            derivatives[ptr_distStart] = derivatives[ptr_distStart].subtract(normVal);
+        }
+//        distDValue = BigDecimal.ZERO;
+//        distDValue = distDValue.add(derivatives[i]);
+
         return derivatives;
     }
 

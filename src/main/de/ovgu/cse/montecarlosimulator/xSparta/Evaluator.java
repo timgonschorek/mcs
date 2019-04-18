@@ -1,6 +1,5 @@
 package de.ovgu.cse.montecarlosimulator.xSparta;
 
-import de.ovgu.cse.montecarlosimulator.ProbabilisticAssignmentRetriever;
 import de.ovgu.cse.montecarlosimulator.optimizer.GoalVarFuncDefinition;
 import de.ovgu.cse.montecarlosimulator.sampling.NpsSampler.NpsStateMachine;
 import de.ovgu.cse.montecarlosimulator.sampling.NpsSampler.NpsTwo;
@@ -9,6 +8,7 @@ import de.ovgu.cse.montecarlosimulator.utils.SamlFileHelper;
 import de.ovgu.cse.vecs.saml.SamlSystem;
 import de.ovgu.cse.vecs.saml.exceptions.SamlException;
 import de.ovgu.cse.vecs.saml.helper.HelloWorldSaml;
+import de.ovgu.cse.vecs.saml.helper.montecarlo.ProbabilisticAssignmentRetriever;
 import de.ovgu.cse.vecs.saml.saml.ProbabilisticAssignment;
 import org.eclipse.xtext.xbase.lib.BigDecimalExtensions;
 
@@ -31,8 +31,8 @@ import java.util.List;
  */
 public class Evaluator {
     public static void main(String[] args){
-    	String samlFileLocation = "";//Saml file path here for model
-    	String resulFileLocation = "";//Target csv path here for results
+    	String samlFileLocation = "D:\\VECS\\eclispe_workspaces\\MCS\\montecarlosimulator\\src\\test\\resources\\nps_3faults.saml";//Saml file path here for model
+    	String resulFileLocation = "D://result.csv";//Target csv path here for results
     	if(args.length == 2) {
         	samlFileLocation = args[0].toString();
             resulFileLocation = args[1].toString();

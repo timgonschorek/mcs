@@ -48,7 +48,7 @@ public class SamlFileHelper {
             } catch (SamlException e) {
                 e.printStackTrace();
             }
-            System.out.println(transformedSystem);
+//            System.out.println(transformedSystem);
             return stack.getLastSamlSystem();
         }
         return system;
@@ -74,5 +74,14 @@ public class SamlFileHelper {
         SamlFileHelper.prepareSamlSystem(activeSamlSystem);
 
         return activeSamlSystem;
+    }
+
+    public static StringBuffer getSimulationJavaCode(String _filePath) throws IOException, SamlException {
+        SamlSystem system = getSamlSystemFromFile(_filePath);
+        StringBuffer transformedSystem = new StringBuffer();
+
+   //     ModificationStack2 stack = new ModificationStack2(system, Modifier.Names.MCSJAVA);
+   //     stack.performModifications(transformedSystem);
+        return transformedSystem;
     }
 }

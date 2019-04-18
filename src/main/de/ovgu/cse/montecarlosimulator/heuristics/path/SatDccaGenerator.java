@@ -10,9 +10,7 @@ import de.ovgu.cse.vecs.saml.exceptions.validation.SamlValidationException;
 import de.ovgu.cse.vecs.saml.external.modelchecking.smv.nusmv.structure.NuSMVCounterExample;
 import de.ovgu.cse.vecs.saml.saml.Component;
 import de.ovgu.cse.vecs.saml.saml.ProbabilisticAssignment;
-import de.ovgu.cse.vecs.saml.saml.ProbabilisticAssignments;
-import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistory;
-import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistoryState;
+
 import org.eclipse.xtext.EcoreUtil2;
 
 import java.io.BufferedWriter;
@@ -39,12 +37,12 @@ public class SatDccaGenerator implements ISamplePathGenerator {
     }
 
     @Override
-    public List<List<Integer>> getSamplePaths(SamlSystem activeSamlSystem, SamlSystem transformed, ProbabilisticAssignment[] probID, StringBuilder debug, boolean printPath) {
+    public List<int[]> getSamplePaths(SamlSystem activeSamlSystem, SamlSystem transformed, ProbabilisticAssignment[] probID, StringBuilder debug, boolean printPath) {
         SatDcca dccaAnalyzer = new SatDcca(tool, toolPath);
 //        NuSMVCounterExample ex = new NuSMVCounterExample();
         List<SatDccaResult> ret = new LinkedList<>();
         List<NuSMVCounterExample> hazardPaths = new LinkedList<>();
-        List<List<Integer>> hazardPathProbs = new LinkedList<>();
+        List<int[]> hazardPathProbs = new LinkedList<>();
 
         try {
             //copy saml system since we do not want to have the observer within the sampling model
@@ -56,8 +54,10 @@ public class SatDccaGenerator implements ISamplePathGenerator {
 
 
 
-        System.out.println(debug);
-
+        System.out.println("Debug:\n" + debug);
+        if (ret == null || ret.isEmpty()) {
+        	return hazardPathProbs;
+        }
         for (SatDccaResult res : ret) {
             List<String> cutSet = res.getCutSet();
             List<Integer> blackList = new LinkedList<>();
@@ -73,7 +73,13 @@ public class SatDccaGenerator implements ISamplePathGenerator {
                     System.out.println(i);
                     path.set(i.intValue(), new Integer(0));
                 }
-                hazardPathProbs.add(path);
+
+                int[] pathInt = new int[path.size()];
+                int ptr = 0;
+                for (Integer p : path){
+                    pathInt[ptr++] = p.intValue();
+                }
+                hazardPathProbs.add(pathInt);
             }
         }
 
@@ -84,10 +90,10 @@ public class SatDccaGenerator implements ISamplePathGenerator {
             } catch (IOException e) {
                 e.printStackTrace();
             }
-            for (List<Integer> path : hazardPathProbs) {
+            for (int[] path : hazardPathProbs) {
                 List<String> tmp = new ArrayList<>();
-                for (Integer p : path) {
-                    tmp.add(p.toString());
+                for (int p : path) {
+                    tmp.add(Integer.toString(p));
                 }
                 writer.writeNext(tmp.toArray(new String[tmp.size()]));
             }

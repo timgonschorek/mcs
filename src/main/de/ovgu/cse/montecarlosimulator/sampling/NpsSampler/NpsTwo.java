@@ -1,7 +1,6 @@
 package de.ovgu.cse.montecarlosimulator.sampling.NpsSampler;
 
 import de.ovgu.cse.montecarlosimulator.sampling.SamplingResult;
-import org.jetbrains.annotations.Contract;
 
 import java.math.BigDecimal;
 import java.math.MathContext;
@@ -92,7 +91,6 @@ public class NpsTwo{
     final private int idx_tr2_fail_fail__state = 9;
     final private int idx_cb1_fail_fail__state = 10;
 
-    @Contract(pure = true)
     private int get___INITCOMP___state(){ return m_stateVal[idx___INITCOMP___state][m_stateValPtr]; }
     private int get_tr1_Tr1(){ return m_stateVal[idx_tr1_Tr1][m_stateValPtr]; }
     private int get_tr2_Tr2(){ return m_stateVal[idx_tr2_Tr2][m_stateValPtr]; }
@@ -105,20 +103,20 @@ public class NpsTwo{
     private int get_tr2_fail_fail__state(){ return m_stateVal[idx_tr2_fail_fail__state][m_stateValPtr]; }
     private int get_cb1_fail_fail__state(){ return m_stateVal[idx_cb1_fail_fail__state][m_stateValPtr]; }
 
-    final BigDecimal p_tr1_f = new BigDecimal("0.0001");
-    final BigDecimal p_tr1_r = new BigDecimal("0.0001");
-    final BigDecimal p_cb_f = new BigDecimal("0.0001");
+    final BigDecimal p_tr1_f = new BigDecimal("0.000001");
+    final BigDecimal p_tr1_r = new BigDecimal("0.000001");
+    final BigDecimal p_cb_f = new BigDecimal("0.000001");
     final BigDecimal p_cb_r = new BigDecimal("1").divide(new BigDecimal("5"));
     final BigDecimal p_d_f = new BigDecimal("0.5");
     final BigDecimal p_d_r = new BigDecimal("1").divide(new BigDecimal("200"));
-    final BigDecimal dt = new BigDecimal(1);
+    final BigDecimal dt = new BigDecimal("1");
 
     final BigDecimal p_tr1_fail__pt0 = p_tr1_f.multiply(dt);
     BigDecimal sampled_p_tr1_fail__pt0 = new BigDecimal(0);
     BigDecimal L_p_tr1_fail__pt0;
     BigDecimal vL_p_tr1_fail__pt0;
 
-    final BigDecimal p_tr1_fail__pt1 = new BigDecimal(1).subtract(p_tr1_f.multiply(dt));
+    final BigDecimal p_tr1_fail__pt1 = new BigDecimal("1").subtract(p_tr1_f).multiply(dt);
     BigDecimal sampled_p_tr1_fail__pt1 = new BigDecimal(0);
     BigDecimal L_p_tr1_fail__pt1;
     BigDecimal vL_p_tr1_fail__pt1;
@@ -128,7 +126,7 @@ public class NpsTwo{
     BigDecimal L_p_tr2_fail__pt2;
     BigDecimal vL_p_tr2_fail__pt2;
 
-    final BigDecimal p_tr2_fail__pt3 = new BigDecimal(1).subtract(p_tr1_f.multiply(dt));
+    final BigDecimal p_tr2_fail__pt3 = new BigDecimal("1").subtract(p_tr1_f).multiply(dt);
     BigDecimal sampled_p_tr2_fail__pt3 = new BigDecimal(0);
     BigDecimal L_p_tr2_fail__pt3;
     BigDecimal vL_p_tr2_fail__pt3;
@@ -138,7 +136,7 @@ public class NpsTwo{
     BigDecimal L_p_cb1_fail__pt4;
     BigDecimal vL_p_cb1_fail__pt4;
 
-    final BigDecimal p_cb1_fail__pt5 = new BigDecimal(1).subtract(p_cb_f.multiply(dt));
+    final BigDecimal p_cb1_fail__pt5 = new BigDecimal(1).subtract(p_cb_f).multiply(dt);
     BigDecimal sampled_p_cb1_fail__pt5 = new BigDecimal(0);
     BigDecimal L_p_cb1_fail__pt5;
     BigDecimal vL_p_cb1_fail__pt5;

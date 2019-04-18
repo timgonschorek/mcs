@@ -1,6 +1,6 @@
-constant double p_tr1_f := 5E-1; // lambda/[h]
+constant double p_tr1_f := 1E-6; // lambda/[h]
 constant double p_tr1_r := 5E-3; // mu/[h]
-constant double p_cb_f := 1E-1;
+constant double p_cb_f := 1E-6;
 constant double p_cb_r := 1/5;
 constant double p_d_f := 5E-1;
 constant double p_d_r := 1/200;
@@ -87,4 +87,5 @@ component dba1
 	!power & obs = 6 -> obs'=obs;
 endcomponent
 
-SPEC G!(dba1.obs = 6);
+SPEC G(dba1.obs = 6);
+//SPEC F<100(dba1.obs = 6);

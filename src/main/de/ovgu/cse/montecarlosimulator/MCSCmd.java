@@ -1,5 +1,4 @@
 package de.ovgu.cse.montecarlosimulator;
-import de.ovgu.cse.satdcca.SatDcca;
 //import org.apache.commons.cli.*;
 
 public class MCSCmd {
@@ -12,7 +11,9 @@ public class MCSCmd {
         String mode = cmd.getOptionValue("mode");
 
         SatDcca.ToolOption option = SatDcca.ToolOption.NUXMV;
-        String toolPath = "nuXmv.exe";
+//        String toolPath = "nuXmv.exe";
+//        String toolPath = "./nuXmv";
+        String toolPath = "prism";
         if(tp != null){
             toolPath = tp;
         }
@@ -21,6 +22,12 @@ public class MCSCmd {
             case "1":
                 option = SatDcca.ToolOption.NUXMV;
                 break;
+            case "2":
+            	option = SatDcca.ToolOption.PRISM;
+            	break;
+            case "3":
+            	option = SatDcca.ToolOption.VECS;
+            	break;
         }
 
         MCS.PathGenOption mcsOption;
@@ -35,13 +42,30 @@ public class MCSCmd {
                 mcsOption = MCS.PathGenOption.MODELCHECK;
                 break;
         }
+    switch(pathOption){
+            case MODELCHECK:
+                generator = new SimpleModelCheck();
+                break;
+            case SATDCCA:
 
+                generator = new SatDccaGenerator(option, toolPath);
+                break;
+            case LOADPATHS:
+                generator = new LoadPaths(filePath);
+                break;
+        }
         MCS mcs = new MCS();
 //        mcs.sampleModel("C:\\Users\\Tim\\runtime-EclipseApplication\\optiSMTTest\\optiSMTTest.saml");
 //        mcs.sampleModel("C:\\Users\\tobia\\Documents\\MonteCarloSim\\saml_nuclear-power-supply\\dsn2018\\powerSupply_bare2017.saml");
         StringBuilder debug = new StringBuilder();
-        mcs.sampleModel("C:\\Users\\tobia\\Documents\\MonteCarloSim\\saml_nuclear-power-supply\\dsn2018\\powerSupply_bare2017.saml", debug, MCS.PathGenOption.SATDCCA, option, toolPath);
+//        mcs.sampleModel("C:\\Users\\tobia\\Documents\\MonteCarloSim\\saml_nuclear-power-supply\\dsn2018\\powerSupply_bare2017.saml", debug, MCS.PathGenOption.SATDCCA, option, toolPath);
 //        mcs.sampleModel("C:\\Users\\Tim Gonschorek\\Documents\\repos\\saml_models\\saml_nuclear-power-supply\\dsn2018\\powerSupply_bare2017.saml", debug, MCS.PathGenOption.SATDCCA);
+
+        mcs.sampleModel("new.saml", debug, MCS.PathGenOption.MODELCHECK, SatDcca.ToolOption.PRISM, toolPath);
+//        mcs.sampleModel("miniexample.saml", debug, MCS.PathGenOption.SATDCCA, option, toolPath);
+//        mcs.sampleModel("powerSupply_bare2017.saml", debug, MCS.PathGenOption.SATDCCA, option, toolPath);
+    }
+
     }*/
 
     public static void main(String[] args) {
@@ -50,7 +74,7 @@ public class MCSCmd {
 //        mcs.sampleModel("C:\\Users\\Tim\\runtime-EclipseApplication\\optiSMTTest\\optiSMTTest.saml");
         StringBuilder debug = new StringBuilder();
 //        mcs.sampleModel("D:\\repos\\saml_models\\saml_nuclear-power-supply\\dsn2018\\powerSupply_bare2017.saml", debug);
-        mcs.sampleModel("src/test/resources/powerSupply_bare2017.saml", debug, MCS.PathGenOption.SATDCCA, SatDcca.ToolOption.NUXMV,"nuXmv.exe");
+ //       mcs.sampleModel("src/test/resources/powerSupply_bare2017.saml", debug, MCS.PathGenOption.SATDCCA, SatDcca.ToolOption.NUXMV,"nuXmv.exe");
 
 
     }
