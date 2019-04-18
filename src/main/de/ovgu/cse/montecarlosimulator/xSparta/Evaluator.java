@@ -1,8 +1,9 @@
 package de.ovgu.cse.montecarlosimulator.xSparta;
 
+import de.ovgu.cse.montecarlosimulator.heuristics.path.util.PathHelper;
 import de.ovgu.cse.montecarlosimulator.optimizer.GoalVarFuncDefinition;
-import de.ovgu.cse.montecarlosimulator.sampling.NpsSampler.NpsStateMachine;
-import de.ovgu.cse.montecarlosimulator.sampling.NpsSampler.NpsTwo;
+import de.ovgu.cse.montecarlosimulator.sampling.models.compiler.ISampler;
+import de.ovgu.cse.montecarlosimulator.sampling.models.compiler.translated.ModelTranslatorStub;
 import de.ovgu.cse.montecarlosimulator.sampling.SamplingResult;
 import de.ovgu.cse.montecarlosimulator.utils.SamlFileHelper;
 import de.ovgu.cse.vecs.saml.SamlSystem;
@@ -30,9 +31,9 @@ import java.util.List;
  *  \brief Main example class for the calculation of heuristic values and experimental execution of the simulator
  */
 public class Evaluator {
-    public static void main(String[] args){
-    	String samlFileLocation = "D:\\VECS\\eclispe_workspaces\\MCS\\montecarlosimulator\\src\\test\\resources\\nps_3faults.saml";//Saml file path here for model
-    	String resulFileLocation = "D://result.csv";//Target csv path here for results
+    public static void main(String[] args) throws IOException, SamlException{
+    	String samlFileLocation = "D:/models/powerSupply_bare2017.saml";//Saml file path here for model
+    	String resulFileLocation = "D:/result.csv";//Target csv path here for results
     	if(args.length == 2) {
         	samlFileLocation = args[0].toString();
             resulFileLocation = args[1].toString();
@@ -46,9 +47,11 @@ public class Evaluator {
     /**
      * @param resulFileLocation 
      * @param samlFileLocation 
+     * @throws SamlException 
+     * @throws IOException 
      *
      */
-    protected static void calcHeuristicValues(String samlFileLocation, String resulFileLocation){
+    protected static void calcHeuristicValues(String samlFileLocation, String resulFileLocation) throws IOException, SamlException{
         /* @xSparte
          *      I changed the model such that you have a smaller model, at the moment only three failure modes with, in
          *      total, 6 probabilistic transitions. The java representation is now NpsTwo class and the model is
@@ -142,9 +145,14 @@ public class Evaluator {
         	percentCounter+=1;
         	System.out.println(p[0].toString()+"|"+p[1].toString()+"|"+p[2].toString()+"|"+p[3].toString()+"|"+p[4].toString()+"|"+p[5].toString());
         	System.out.println("arrays len: "+probs.length+" "+p.length+" "+pt.size());
-        	BigDecimal heursiticValue = GoalVarFuncDefinition.funVariance(probs, p, pt);
+        	
+        	BigDecimal[] relPathWeigth = new BigDecimal[pt.size()];
+        	// calc the overall probabilistic weight over all paths
+        	BigDecimal pathWeight = PathHelper.calcProbWeight(pt, probs, relPathWeigth);
+        	
+        	BigDecimal heursiticValue = GoalVarFuncDefinition.funVariance(probs, p, pt, relPathWeigth);
             System.out.println("heuristic value = " + heursiticValue.toString());
-            BigDecimal varianceValue=sim(p, 100000);
+            BigDecimal varianceValue=sim(p, 100000, filePath);
             try {
 				writeCsv(heursiticValue,varianceValue,p,resulFileLocation);
 			} catch (IOException e) {
@@ -154,7 +162,7 @@ public class Evaluator {
     }
 
     // start the simulation
-    private static BigDecimal sim(BigDecimal[] sampleProbs, int samples){
+    private static BigDecimal sim(BigDecimal[] sampleProbs, int samples, String filePath) throws IOException, SamlException{
         BigDecimal sum = new BigDecimal(0);
         List<BigDecimal> props = new LinkedList<>();
         BigDecimal var = new BigDecimal(0);
@@ -164,9 +172,11 @@ public class Evaluator {
         for (int i = 0; i < samples; i++) {
             //@xSparta: added another model for the evaluation (smaller and sufficient numbers) Be aware, this model
             // only has three failure modes, i.e., only six probabilistic transitions.
-            NpsTwo path = new NpsTwo(sampleProbs);
+            //NpsTwo path = new NpsTwo(sampleProbs);
             // now returning a <code>SamplingResult<\code> instead of simple <code>BigDecimal<\code> result.
-            SamplingResult t1 = path.run(100);
+        	ModelTranslatorStub stub = new ModelTranslatorStub(filePath);
+        	ISampler path = stub.getPathSamplerClass(sampleProbs);
+        	SamplingResult t1 = path.run(100);
 
             if (t1.getProbRatio().compareTo(new BigDecimal(0)) > 0) {
                 hits++;
