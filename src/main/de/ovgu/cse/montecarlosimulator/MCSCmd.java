@@ -1,110 +1,194 @@
 package de.ovgu.cse.montecarlosimulator;
-//import org.apache.commons.cli.*;
+
+import de.ovgu.cse.montecarlosimulator.heuristics.path.ISamplePathGenerator;
+import de.ovgu.cse.montecarlosimulator.heuristics.path.LoadPaths;
+import de.ovgu.cse.montecarlosimulator.heuristics.path.SatDccaGenerator;
+import de.ovgu.cse.montecarlosimulator.heuristics.path.SimpleModelCheck;
+import de.ovgu.cse.montecarlosimulator.sampling.CILevel;
+import de.ovgu.cse.montecarlosimulator.sampling.SimulationResult;
+import de.ovgu.cse.satdcca.SatDcca;
+import de.ovgu.cse.vecs.saml.exceptions.SamlException;
+import org.apache.commons.cli.*;
+
+import java.io.BufferedWriter;
+import java.io.FileWriter;
+import java.io.IOException;
+import java.math.BigDecimal;
+import java.util.LinkedList;
+import java.util.List;
 
 public class MCSCmd {
-/*    public static void main(String[] args) {
+// TODO: wo kommt der Fehler mit __COMP__ und nicht __COMP__ her?
+// TODO: SAML System als Parameter fuer die ModelTranslatorStub Klasse
+    public static void main(String[] args) {
         System.out.println("This is the new MonteCarlo Simulator Version 0.0.1");
 
         CommandLine cmd = parseInput(args);
+        String mode = cmd.getOptionValue("mode");
         String t = cmd.getOptionValue("tool");
         String tp = cmd.getOptionValue("toolpath");
-        String mode = cmd.getOptionValue("mode");
+        String filePath = cmd.getOptionValue("f");
+        String pathsfilePath = cmd.getOptionValue("paths");
+        String outFilePath = cmd.getOptionValue("o");
+
+        int pathLength = Integer.parseInt(cmd.getOptionValue("l"));
+        int sampleSize = Integer.parseInt(cmd.getOptionValue("s"));
+        int noRuns = Integer.parseInt(cmd.getOptionValue("r"));
+
 
         SatDcca.ToolOption option = SatDcca.ToolOption.NUXMV;
-//        String toolPath = "nuXmv.exe";
-//        String toolPath = "./nuXmv";
-        String toolPath = "prism";
+
+        String toolPath = "nuxmv";
         if(tp != null){
             toolPath = tp;
         }
 
-        switch(t){
-            case "1":
-                option = SatDcca.ToolOption.NUXMV;
-                break;
-            case "2":
-            	option = SatDcca.ToolOption.PRISM;
-            	break;
-            case "3":
-            	option = SatDcca.ToolOption.VECS;
-            	break;
+        if(t != null) {
+            switch (t) {
+                case "1":
+                    option = SatDcca.ToolOption.NUXMV;
+                    break;
+//            case "2":
+//            	option = SatDcca.ToolOption.PRISM;
+//            	break;
+//            case "3":
+//            	option = SatDcca.ToolOption.VECS;
+//            	break;
+            }
         }
 
-        MCS.PathGenOption mcsOption;
+        //default is load paths
+        ISamplePathGenerator generator = null;
+        try {
+            generator = new LoadPaths(pathsfilePath);
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+        PathGenOption mcsOption;
         switch(mode == null ? "" : mode){
-            case "satdcca":
-                mcsOption = MCS.PathGenOption.SATDCCA;
-                break;
-            case "loadpaths":
-                mcsOption = MCS.PathGenOption.LOADPATHS;
-                break;
-            case "modelcheck":
-                mcsOption = MCS.PathGenOption.MODELCHECK;
-                break;
-        }
-    switch(pathOption){
-            case MODELCHECK:
-                generator = new SimpleModelCheck();
-                break;
-            case SATDCCA:
-
+            case "de/ovgu/cse/satdcca":
+                mcsOption = PathGenOption.SATDCCA;
                 generator = new SatDccaGenerator(option, toolPath);
                 break;
-            case LOADPATHS:
-                generator = new LoadPaths(filePath);
+            case "loadpaths":
+                mcsOption = PathGenOption.LOADPATHS;
+                try {
+                    generator = new LoadPaths(pathsfilePath);
+                } catch (IOException e) {
+                    e.printStackTrace();
+                }
+                break;
+            case "modelcheck":
+                mcsOption = PathGenOption.MODELCHECK;
+                generator = new SimpleModelCheck();
                 break;
         }
+
         MCS mcs = new MCS();
-//        mcs.sampleModel("C:\\Users\\Tim\\runtime-EclipseApplication\\optiSMTTest\\optiSMTTest.saml");
-//        mcs.sampleModel("C:\\Users\\tobia\\Documents\\MonteCarloSim\\saml_nuclear-power-supply\\dsn2018\\powerSupply_bare2017.saml");
-        StringBuilder debug = new StringBuilder();
-//        mcs.sampleModel("C:\\Users\\tobia\\Documents\\MonteCarloSim\\saml_nuclear-power-supply\\dsn2018\\powerSupply_bare2017.saml", debug, MCS.PathGenOption.SATDCCA, option, toolPath);
-//        mcs.sampleModel("C:\\Users\\Tim Gonschorek\\Documents\\repos\\saml_models\\saml_nuclear-power-supply\\dsn2018\\powerSupply_bare2017.saml", debug, MCS.PathGenOption.SATDCCA);
-
-        mcs.sampleModel("new.saml", debug, MCS.PathGenOption.MODELCHECK, SatDcca.ToolOption.PRISM, toolPath);
-//        mcs.sampleModel("miniexample.saml", debug, MCS.PathGenOption.SATDCCA, option, toolPath);
-//        mcs.sampleModel("powerSupply_bare2017.saml", debug, MCS.PathGenOption.SATDCCA, option, toolPath);
-    }
-
-    }*/
-
-    public static void main(String[] args) {
-        System.out.println("This is the new MonteCarlo Simulator Version 0.0.1");
-        MCS mcs = new MCS();
-//        mcs.sampleModel("C:\\Users\\Tim\\runtime-EclipseApplication\\optiSMTTest\\optiSMTTest.saml");
-        StringBuilder debug = new StringBuilder();
-//        mcs.sampleModel("D:\\repos\\saml_models\\saml_nuclear-power-supply\\dsn2018\\powerSupply_bare2017.saml", debug);
- //       mcs.sampleModel("src/test/resources/powerSupply_bare2017.saml", debug, MCS.PathGenOption.SATDCCA, SatDcca.ToolOption.NUXMV,"nuXmv.exe");
+        StringBuilder out = new StringBuilder();
+        List<SimulationResult> results = new LinkedList<>();
+        try {
+            results = mcs.sampleModelEx(filePath, out, generator, pathLength, sampleSize,
+                    CILevel.five, noRuns, 0.000000001);
+        } catch (IOException e) {
+            e.printStackTrace();
+        } catch (SamlException e) {
+            e.printStackTrace();
+        }finally{
+            try {
+                writeResults(outFilePath, results);
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+        }
 
 
     }
 
-//    private static CommandLine parseInput(String[] args) {
-//        Options options = new Options();
+    private static void writeResults(String _outFilePath, List<SimulationResult> _results) throws IOException {
+        StringBuilder out = new StringBuilder();
+
+        String outLine = "Estimate ; Hits ; Variance ; RE ; CiWidth ; pathProb ; sample probs";
+        out.append(outLine).append(System.lineSeparator());
+        System.out.println(outLine);
+        for (SimulationResult res: _results){
+            outLine = res.toCsvLine();
+            System.out.println(outLine);
+            out.append(outLine);
+        }
+        BufferedWriter writer = new BufferedWriter(new FileWriter(_outFilePath));
+        try {
+            writer.write(out.toString());
+        } catch (IOException e) {
+            e.printStackTrace();
+        }finally {
+            writer.close();
+        }
+    }
+
+
+//    public static void main(String[] args) {
+//        System.out.println("This is the new MonteCarlo Simulator Version 0.0.1");
+//        MCS mcs = new MCS();
+////        mcs.sampleModel("C:\\Users\\Tim\\runtime-EclipseApplication\\optiSMTTest\\optiSMTTest.saml");
+//        StringBuilder debug = new StringBuilder();
+////        mcs.sampleModel("D:\\repos\\saml_models\\saml_nuclear-power-supply\\dsn2018\\powerSupply_bare2017.saml", debug);
+// //       mcs.sampleModel("src/test/resources/powerSupply_bare2017.saml", debug, MCS.PathGenOption.SATDCCA, SatDcca.ToolOption.NUXMV,"nuXmv.exe");
 //
-//        Option tool = new Option("t", "tool", true, "tool name");
-//        tool.setRequired(true);
-//        options.addOption(tool);
 //
-//        Option toolPath = new Option("tp", "toolpath", true, "tool path");
-//        toolPath.setRequired(false);
-//        options.addOption(toolPath);
-//
-//        Option mode = new Option("m", "mode", true, "path gen mode");
-//        mode.setRequired(true);
-//        options.addOption(mode);
-//
-//        CommandLineParser parser = new DefaultParser();
-//        HelpFormatter formatter = new HelpFormatter();
-//
-//        try {
-//            return parser.parse(options, args);
-//        } catch (ParseException e) {
-//            System.out.println(e.getMessage());
-//            formatter.printHelp("utility-name", options);
-//
-//            System.exit(1);
-//            return null;
-//        }
 //    }
+
+    private static CommandLine parseInput(String[] args) {
+        Options options = new Options();
+
+        Option tool = new Option("t", "tool", true, "tool name");
+        tool.setRequired(false);
+        options.addOption(tool);
+
+        Option toolPath = new Option("tp", "toolpath", true, "tool path");
+        toolPath.setRequired(false);
+        options.addOption(toolPath);
+
+        Option mode = new Option("m", "mode", true, "path gen mode");
+        mode.setRequired(true);
+        options.addOption(mode);
+
+        Option filePath = new Option("f", "file", true, "saml file containing model");
+        mode.setRequired(true);
+        options.addOption(filePath);
+
+        Option pathsfilePath = new Option("p", "paths", true, "path to file containing training paths");
+        mode.setRequired(false);
+        options.addOption(pathsfilePath);
+
+        Option pathLength = new Option("l", "length", true, "maximum length of a simulation trace");
+        mode.setRequired(true);
+        options.addOption(pathLength);
+
+        Option sampleSize = new Option("s", "samples", true, "no of samples per run");
+        mode.setRequired(true);
+        options.addOption(sampleSize);
+
+        Option noRuns = new Option("r", "runs", true, "no of runs ");
+        mode.setRequired(true);
+        options.addOption(noRuns);
+
+        Option outFile = new Option("o", "outFile", true, "csv file for saving simulation results");
+        mode.setRequired(true);
+        options.addOption(outFile);
+
+        CommandLineParser parser = new DefaultParser();
+        HelpFormatter formatter = new HelpFormatter();
+
+        try {
+            return parser.parse(options, args);
+        } catch (ParseException e) {
+            e.printStackTrace();
+            System.out.println(e.getMessage());
+            formatter.printHelp("utility-name", options);
+
+            System.exit(1);
+            return null;
+        }
+    }
 }

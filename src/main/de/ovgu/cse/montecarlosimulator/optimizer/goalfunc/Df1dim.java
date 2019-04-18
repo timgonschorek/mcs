@@ -16,6 +16,7 @@ public class Df1dim implements Idf1dim{
     List<int[]> witnessPaths;
 
     BigDecimal m_probWeight;
+    BigDecimal[] m_relPathProbWeigths;
     /**
      * \brief constructor
      * @param pp
@@ -23,7 +24,7 @@ public class Df1dim implements Idf1dim{
      * @param witnessPaths
      * @param distMap
      */
-    public Df1dim(BigDecimal[] pp, BigDecimal[] xii, List<int[]> witnessPaths, int[] distMap, BigDecimal _probWeight){
+    public Df1dim(BigDecimal[] pp, BigDecimal[] xii, List<int[]> witnessPaths, int[] distMap, BigDecimal _probWeight, BigDecimal[] _relPathProbWeigths){
         this.p = pp;
         this.xi = xii;
         n = pp.length;
@@ -32,7 +33,8 @@ public class Df1dim implements Idf1dim{
         this.witnessPaths = witnessPaths;
         this.p_distMap = distMap;
 
-        this.m_probWeight = _probWeight;
+        this.m_probWeight = _probWeight.pow(2);
+        this.m_relPathProbWeigths = _relPathProbWeigths;
     }
 
     /**
@@ -66,7 +68,7 @@ public class Df1dim implements Idf1dim{
             }
         }
  //       System.out.println("scalar: " + scalar.setScale(9, RoundingMode.HALF_DOWN) + "\n");// + " --- p[" + i + "] = " + p[i] + " --- x[" + i + "] = " + xi[i] + " --- xt[" + i + "] = " + xt[i]);
-        return GoalVarFuncDefinition.funVariance(p, xt, witnessPaths).subtract(this.m_probWeight);//subtract(new BigDecimal("6.760887345657626E-16"));//.subtract(new BigDecimal("1.0487882347E-9"));//.subtract(new BigDecimal("8.7499E-16"));//.subtract(new BigDecimal("0.3455802"));
+        return GoalVarFuncDefinition.funVariance(p, xt, witnessPaths, this.m_relPathProbWeigths).subtract(this.m_probWeight);//subtract(new BigDecimal("6.760887345657626E-16"));//.subtract(new BigDecimal("1.0487882347E-9"));//.subtract(new BigDecimal("8.7499E-16"));//.subtract(new BigDecimal("0.3455802"));
     }
 
     /**
@@ -77,7 +79,7 @@ public class Df1dim implements Idf1dim{
      */
     public BigDecimal dfuncd(BigDecimal scalar){
         BigDecimal df1 = BigDecimal.ZERO;
-        this.dft = GoalVarFuncDefinition.dfunVariance(p, xt, witnessPaths, this.p_distMap);
+        this.dft = GoalVarFuncDefinition.dfunVariance(p, xt, witnessPaths, this.p_distMap, this.m_relPathProbWeigths);
         for (int i=0; i < n; i++){
             df1 = df1.add(this.dft[i].multiply(this.xi[i]));
         }

@@ -11,13 +11,13 @@ class ModelTranslatorStubTest {
 
     @Test
     void test(){
-        try {
-            ModelTranslatorStub m = new ModelTranslatorStub("src/test/resources/nps_3faults.saml");
-        } catch (IOException e) {
-            e.printStackTrace();
-        } catch (SamlException e) {
-            e.printStackTrace();
-        }
+//        try {
+////            ModelTranslatorStub m = new ModelTranslatorStub("src/test/resources/nps_3faults.saml");
+//        } catch (IOException e) {
+//            e.printStackTrace();
+//        } catch (SamlException e) {
+//            e.printStackTrace();
+//        }
     }
 
 }

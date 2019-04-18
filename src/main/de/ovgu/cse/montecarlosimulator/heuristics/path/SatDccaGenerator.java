@@ -13,7 +13,6 @@ import de.ovgu.cse.vecs.saml.saml.ProbabilisticAssignment;
 
 import org.eclipse.xtext.EcoreUtil2;
 
-import java.io.BufferedWriter;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Paths;

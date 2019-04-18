@@ -111,8 +111,6 @@ public class SMTInterpolConnector {
         SimulatorHistoryState state = ce.getHistory().getCurrentState();
         int k = 0;
         while (state.getPreviousState() != null) {
-//            System.out.println("*************************************");
-//            System.out.println("Step " + k++);
             this.m_script.push(1);
 
             addState(state, true, this.m_script);
@@ -120,15 +118,6 @@ public class SMTInterpolConnector {
             addState(state, false, this.m_script);
             this.m_script.checkSat();
 
-//            System.out.println(this.m_script.getAssignment().getNumFalseAssignments());
-//            System.out.println(this.m_script.getAssignment().getNumTrueAssignments());
-//            System.out.println(this.m_script.getAssignment().getFalseAssignments());
-//            System.out.println("True Assignments:");
-//            Iterables.filter(this.m_script.getAssignment().getTrueAssignments(), a -> !a.contains("p")).forEach( b -> System.out.print(b.toString() + " , "));
-//            System.out.println();
-//            Iterables.filter(this.m_script.getAssignment().getTrueAssignments(), a -> a.contains("p")).forEach( b -> System.out.print(b.toString() + " , "));
-//            System.out.println("<--True Assignments\n");
-            // we have to transform the Iterable<String> from assignments into a list because we need to lookup whether for an occuring probassign the corresponding condition is within the list
             List<String> trueAssignments = new LinkedList<>();
             this.m_script.getAssignment().getTrueAssignments().forEach(a -> trueAssignments.add(a));
 
@@ -171,12 +160,18 @@ public class SMTInterpolConnector {
 //        StringBuffer out = new StringBuffer();
         for(Map.Entry<String, Integer> valuation : _state.entrySet()){
             String fqn = valuation.getKey() + sfx;
-
-            if (fqn.contains("fmObs")) {
+            //resolve discrepancy in fqn!!! TODO: define clean name spacing resolution
+//            fqn = fqn.replace("__COMP__", ".");
+            if (fqn.contains("fmObs") || fqn.contains("__P_STATE__") || fqn.contains("__INITCOMP__") || fqn.contains("__P_PROB_UPDATE__")) {
                 continue;
             }
-            _s.assertTerm(_s.term("=", _s.term(fqn), _s.numeral(new BigInteger(valuation.getValue().toString()))));
-//            varName.append(fqn).append("\t").append(", ");
+//            //TODO: why the hack are ids with parentheses within the path???
+            try {
+                _s.assertTerm(_s.term("=", _s.term(fqn), _s.numeral(new BigInteger(valuation.getValue().toString()))));
+            } catch (SMTLIBException e){
+                e.printStackTrace();
+            }
+            //            varName.append(fqn).append("\t").append(", ");
 //            val.append(new BigInteger(valuation.getValue().toString())).append("\t").append(", ");
         }
 //        out.append(varName).append("\n");
@@ -237,7 +232,12 @@ public class SMTInterpolConnector {
         Term condition = addToScript(src.getCondition(), s);
         condition = s.annotate(condition, a);
         Term ass = addToScript(src.getAssignments(), s);
-        return s.term("and", condition, ass);
+        try {
+            return s.term("and", condition, ass);
+        } catch(Exception e){
+            System.err.println(e.getMessage());
+        }
+        return null;
     }
 
 
@@ -350,11 +350,20 @@ public class SMTInterpolConnector {
 
     private Term addToScript(NewState src, Script s) {
         m_requiredStateVars.add(src.getRef());
-        String fqn = SamlAstHelper.getFQN(src.getRef()) + "_dash";
+        String suffix = "_dash";
+        String fqn = SamlAstHelper.getFQN(src.getRef());
         if(!this.m_alreadyDeclared.contains(fqn)) {
             s.declareFun(fqn, new Sort[0], s.sort("Int"));
             this.m_alreadyDeclared.add(fqn);
         }
+
+        fqn = fqn + suffix;
+        if(!this.m_alreadyDeclared.contains(fqn)) {
+            s.declareFun(fqn, new Sort[0], s.sort("Int"));
+            this.m_alreadyDeclared.add(fqn);
+        }
+
+
         return s.term(fqn);
     }
 
@@ -585,7 +594,16 @@ public class SMTInterpolConnector {
     }
 
     private Term addToScript(Comparison src, Script s) {
-        return s.term(src.getRelation().getLiteral(), addToScript(src.getLeft(), s), addToScript(src.getRight(), s));
+        try {
+            if(src.getRelation().getLiteral().equals("!=")) {
+                return s.term("not",s.term("=", addToScript(src.getLeft(), s), addToScript(src.getRight(), s)));
+            }else{
+                return s.term(src.getRelation().getLiteral(), addToScript(src.getLeft(), s), addToScript(src.getRight(), s));
+            }
+        }catch(Exception e){
+            e.printStackTrace();
+        }
+        return null;
     }
 
 

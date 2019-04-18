@@ -2,12 +2,14 @@ package de.ovgu.cse.montecarlosimulator;
 
 import de.ovgu.cse.montecarlosimulator.heuristics.path.ISamplePathGenerator;
 
+import de.ovgu.cse.montecarlosimulator.heuristics.path.util.PathHelper;
 import de.ovgu.cse.montecarlosimulator.optimizer.Frprmn;
 
 import de.ovgu.cse.montecarlosimulator.sampling.CILevel;
 
-import de.ovgu.cse.montecarlosimulator.sampling.NpsSampler.Nps3;
-import de.ovgu.cse.montecarlosimulator.sampling.NpsSampler.NpsTwo;
+import de.ovgu.cse.montecarlosimulator.sampling.models.compiler.ISampler;
+import de.ovgu.cse.montecarlosimulator.sampling.models.compiler.translated.FFB;
+import de.ovgu.cse.montecarlosimulator.sampling.models.compiler.translated.ModelTranslatorStub;
 import de.ovgu.cse.montecarlosimulator.sampling.SamplingEvaluator;
 import de.ovgu.cse.montecarlosimulator.sampling.SimulationResult;
 import de.ovgu.cse.montecarlosimulator.utils.SamlFileHelper;
@@ -25,23 +27,25 @@ import java.util.*;
  */
 public class MCS {
     private SamlSystem activeSamlSystem;
-    public MCS(){
+
+    public MCS() {
     }
 
     /**
      * \brief Main sampling method coordinating all relevant steps
      *
-     * @param filePath  path to the saml model
-     * @param debug  return of the debug output
+     * @param _filePath        path to the saml model
+     * @param debug            return of the debug output
      * @param generator
      * @param _pathLength
      * @param _noSamplesPerRun
      * @param _ciLevel
      * @param _noRuns
      */
-    public List<SimulationResult> sampleModel(String filePath, StringBuilder debug, ISamplePathGenerator generator, final int _pathLength, final int _noSamplesPerRun, final CILevel _ciLevel, final int _noRuns, final double _minSamplingProb) throws IOException, SamlException {
-// translate the system
-        activeSamlSystem = SamlFileHelper.getSamlSystemFromFile(filePath);
+    //TODO: ==> für Optimierung Modell nur einmal laden!!!
+    public List<SimulationResult> sampleModelEx(String _filePath, StringBuilder debug, ISamplePathGenerator generator, final int _pathLength, final int _noSamplesPerRun, final CILevel _ciLevel, final int _noRuns, final double _minSamplingProb) throws IOException, SamlException {
+        // translate the system
+        activeSamlSystem = SamlFileHelper.getSamlSystemFromFile(_filePath);
         SamlSystem transformed = SamlFileHelper.prepareSamlSystem(activeSamlSystem);
 
 // retrieve information necessary for setting up the optimization heuristic environment as probabilistic assignments,
@@ -57,52 +61,42 @@ public class MCS {
 //TODO: convert the List<Integer> implementation to int[]
         int[] probCorrespondingAssId = new int[arraySize];
         int[] probChangable = new int[arraySize];
-        for (int i=0; i < arraySize; i++){
+        for (int i = 0; i < arraySize; i++) {
             probCorrespondingAssId[i] = correlations.get(i).intValue();
             probChangable[i] = 1;   // we can change all probabilities
         }
         double[] pm = new double[arraySize];
-        for(int i = 0; i < arraySize; i++) {
+        for (int i = 0; i < arraySize; i++) {
             pm[i] = _minSamplingProb;
         }
 // generate the counter example sampling paths
         List<int[]> pt = generator.getSamplePaths(activeSamlSystem, transformed, probID, debug, true);
+        BigDecimal[] relPathWeigth = new BigDecimal[pt.size()];
 // calc the overall probabilistic weight over all paths
-        BigDecimal pathWeight = calcProbWeight(pt, probs);
-        Frprmn opti = new Frprmn();
+        BigDecimal pathWeight = PathHelper.calcProbWeight(pt, probs, relPathWeigth);
+        Frprmn opti = new Frprmn(pathWeight, relPathWeigth);
         BigDecimal[] sampled = opti.minimize(probs, pt, probCorrespondingAssId);
-
+        ModelTranslatorStub stub = new ModelTranslatorStub(_filePath);
 // start MonteCarlo simulation
         List<SimulationResult> simulationResults = new LinkedList<>();
-        for(int c = 1; c <= _noRuns; c++) {
-            simulationResults.add(simulate(_noSamplesPerRun, _pathLength, _ciLevel, sampled));
+        for (int c = 1; c <= _noRuns; c++) {
+            SimulationResult result = simulate(_noSamplesPerRun, _pathLength, _ciLevel, sampled, stub);
+            result.setTrainingPathProb(pathWeight);
+            simulationResults.add(result);
         }
 
         return simulationResults;
     }
 
-    public SimulationResult simulate(final int _noSamplesPerRun, final int _pathLength, CILevel _ciLevel, BigDecimal[] _sampled){
+    public SimulationResult simulate(final int _noSamplesPerRun, final int _pathLength, CILevel _ciLevel, BigDecimal[] _sampled, ModelTranslatorStub _modelContructor) throws IOException, SamlException {
         SamplingEvaluator samplingEval = new SamplingEvaluator(_sampled);
+        System.out.println("sample no: ");
         for (int i = 0; i < _noSamplesPerRun; i++) {
-            NpsTwo path = new NpsTwo(_sampled);
+            System.out.print(i + "\r");
+            ISampler path = new FFB(_sampled);//_modelContructor.getPathSamplerClass(_sampled);
             samplingEval.addResult(path.run(_pathLength));
         }
         return samplingEval.getSimResult(_ciLevel);
     }
-
-    private BigDecimal calcProbWeight(List<int[]> _paths, BigDecimal[] _probs){
-        BigDecimal ret = BigDecimal.ZERO;
-
-        for (int[] path : _paths){
-            BigDecimal pathWeight = BigDecimal.ONE;
-            for(int i =0; i < path.length; i++){
-                pathWeight = pathWeight.multiply(_probs[i].pow(path[i]));
-            }
-            ret = ret.add(pathWeight);
-        }
-
-        return ret;
-    }
 }
-
 

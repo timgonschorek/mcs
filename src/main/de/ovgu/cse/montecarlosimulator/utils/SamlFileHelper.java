@@ -28,9 +28,9 @@ public class SamlFileHelper {
     }
 
     /**
-     * This method is responsable for the preparation of the <code>SamlSystem</code>. Therefore, it transforms the given
+     * This method is responsible for the preparation of the <code>SamlSystem</code>. Therefore, it transforms the given
      * saml system on a level that is processable by the followed methods. This includes the transformation of the system
-     * into a handlable format (no open imports, no interfaces, no failure components etc. ==> in particular we use the
+     * into a handable format (no open imports, no interfaces, no failure components etc. ==> in particular we use the
      * OptiBWMCJNI transformer).
      *
      * @param system
@@ -80,8 +80,9 @@ public class SamlFileHelper {
         SamlSystem system = getSamlSystemFromFile(_filePath);
         StringBuffer transformedSystem = new StringBuffer();
 
-   //     ModificationStack2 stack = new ModificationStack2(system, Modifier.Names.MCSJAVA);
-   //     stack.performModifications(transformedSystem);
+        ModificationStack2 stack = new ModificationStack2(system, Modifier.Names.MCSJAVA);
+        stack.performModifications(transformedSystem);
+
         return transformedSystem;
     }
 }

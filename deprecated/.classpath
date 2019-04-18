@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<classpath>
-	<classpathentry excluding="de/ovgu/cse/montecarlosimulator/|de/ovgu/cse/montecarlosimulator/project/|de/ovgu/cse/montecarlosimulator/tests/|xtend-gen/|de.ovgu.cse.montecarlosimulator/|de.ovgu.cse.montecarlosimulator.project/|de.ovgu.cse.montecarlosimulator.tests/|xtend-gen/" kind="src" path=""/>
-	<classpathentry excluding="de/ovgu/cse/montecarlosimulator/|de/ovgu/cse/montecarlosimulator/project/|de/ovgu/cse/montecarlosimulator/tests/|xtend-gen/|de.ovgu.cse.montecarlosimulator/|de.ovgu.cse.montecarlosimulator.project/|de.ovgu.cse.montecarlosimulator.tests/|xtend-gen/" kind="src" path="xtend-gen"/>
-	<classpathentry kind="src" path="de.ovgu.cse.montecarlosimulator"/>
-	<classpathentry kind="src" path="de.ovgu.cse.montecarlosimulator.project"/>
-	<classpathentry kind="src" path="de.ovgu.cse.montecarlosimulator.tests"/>
-	<classpathentry kind="output" path="bin"/>
-</classpath>

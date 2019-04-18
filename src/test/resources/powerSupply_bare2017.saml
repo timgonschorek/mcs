@@ -81,4 +81,4 @@ component dba1
 endcomponent
 //SPEC G(dba1.obs = 6);
 
-SPEC F<100(dba1.obs = 6);
+SPEC F<7(dba1.obs = 6);

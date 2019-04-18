@@ -28,7 +28,7 @@ public class powerSupply_bare2017ModelIntegrationTest {
         StringBuilder out = new StringBuilder();
         List<SimulationResult> results = new LinkedList<>();
         try {
-            results = mcs.sampleModel("src/test/resources/powerSupply_bare2017.saml", out, pathgen, 8, 10000,
+            results = mcs.sampleModelEx("src/test/resources/powerSupply_bare2017.saml", out, pathgen, 8, 10000,
                     CILevel.five, 20, 0.000000001);
         } catch (IOException e) {
             e.printStackTrace();
