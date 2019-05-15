@@ -29,7 +29,7 @@ public class PathHelper {
     }
     public static BigDecimal calcPathWeight(int[] _path, BigDecimal[] _probs){
         BigDecimal pathWeight = BigDecimal.ONE;
-        for (int i = 0; i < _path.length; i++) {
+        for (int i = 0; i < _path.length; i++) {//_path.length
             pathWeight = pathWeight.multiply(_probs[i].pow(_path[i]));
         }
 

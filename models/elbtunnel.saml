@@ -1,0 +1,462 @@
+component HH
+
+
+/////////////////////
+// Konstanten
+/////////////////////
+
+constant int LaengeStrecke := 20; // -> jede Zone = LaengeStrecke/2
+//Summe Wahrscheinlichkeiten < 1, da Stehenbleiben sonst nicht m�glich
+constant int speed1 := 1;
+constant double p_speed1 := 0.25;
+constant int speed2 := 2;
+constant double p_speed2 := 0.5;
+constant int speed3 := 3;
+constant double p_speed3 := 0.25;
+constant int speed4 := 4;
+constant double p_speed4 := 0.0;
+constant int speed5 := 5;
+constant double p_speed5 := 0.0;
+
+constant double p_stop := 0;  //1 - p_speed1 - p_speed2 - p_speed3 - p_speed4 - p_speed5;
+
+// Timer = 3 * Durchschnittsdauer f�r Zone. (1 - p_stop), da sonst stehenbleiben f�r Durchschnitt vernachl�ssigt
+// Timer in Realit�t 30 Minuten -> Zonendurschnitt 10 Minuten
+constant int LaengeTimer := 18; //3 * ceil(( (LaengeStrecke / 2) / ( (speed1 * p_speed1 + speed2 * p_speed2 + speed3 * p_speed3 + speed4 * p_speed4 + speed5 * p_speed5))))
+
+//constant int LaengeTimer := 15;
+//#define LaengeTimer 15
+constant double sekundenProStep := 100;	//(30 * 60 / LaengeTimer)
+
+// ca. 70.000 Fahrzeuge pro Tag (~ 0.810185185 pro Sekunde)
+constant double fahrzeugeProSekunde := 0.810185185185187; 	// (70000 / 24 / 60 / 60)
+
+// Annahme: jedes 5. Fahrzeug hohes Fahrzeug. jedes 100. hohe Fahrzeug ist OHV
+constant double fahrzeugIstHoch := 0.2;
+constant double hohesFahrzeugIstUeberhoch := 0.01;
+
+constant double p_auftauchenOHV := 0.0810185185185187;	//0.5 * sekundenProStep * fahrzeugeProSekunde * fahrzeugIstHoch * hohesFahrzeugIstUeberhoch
+ 
+constant double p_linkeSpurBeiN := 0.01;
+constant double p_spurwechselZone2 := 0.001;
+
+/////////////////////
+// Fehler-Konstanten
+/////////////////////
+
+// Lichtschranken ca. 700 Fehlalarme pro Jahr ( ~ 0.000022197 pro Sekunde)
+constant double fehldetektionenProSekunde := __llEPSILON__ * 2.21968543886352e-05;			//(700 / 365 / 24 / 60 / 6)
+
+constant double p_FehlerProStep := __llEPSILON__ * 0.00221968543886352;			//sekundenProStep * fehldetektionenProSekunde
+
+constant double p_fehldetektionV := __llEPSILON__ * 0.00221968543886352;											//p_FehlerProStep
+constant double p_fehldetektionN := __llEPSILON__ * 0.00221968543886352;											//p_fehldetektionV;
+
+
+constant double p_misdetektionODMWna := __llEPSILON__ * 0.00221968543886352;										//p_FehlerProStep
+constant double p_misdetektionODleft := __llEPSILON__ * 0.00221968543886352;									//p_misdetektionODMWna
+constant double p_misdetektionODright := __llEPSILON__ * 0.00221968543886352;									//p_misdetektionODMWna
+
+constant double p_fehldetektionODMWna := __llEPSILON__ * 0.00221968543886352;										//p_FehlerProStep
+constant double p_fehldetektionODleft := __llEPSILON__ * 0.00221968543886352;								//p_fehldetektionODMWna
+constant double p_fehldetektionODright := __llEPSILON__ * 0.00221968543886352;								//p_fehldetektionODMWna
+
+constant double p_hohesFahrzeugBeiODleftKeinOHV := __llEPSILON__ * 0.160416666666667;	//(1 - hohesFahrzeugIstUeberhoch) * sekundenProStep * fahrzeugeProSekunde * fahrzeugIstHoch * p_linkeSpurBeiN
+constant double p_hohesFahrzeugBeiODrightKeinOHV := __llEPSILON__ * 0.8395833333333333;//15.88125;	//(1 - hohesFahrzeugIstUeberhoch) * sekundenProStep * fahrzeugeProSekunde * fahrzeugIstHoch * (1 - p_linkeSpurBeiN);
+constant double p_hohesFahrzeugBeiODMWnaKeinOHV := __llEPSILON__ * 0.01588125;			//p_hohesFahrzeugBeiODrightKeinOHV * p_spurwechselZone2
+
+/////////////////////
+// Lichtschranken
+/////////////////////
+
+formula et_V := (ohv1.OHV1 = 0 | ohv2.OHV2 = 0 | fehldetektionV.FehldetektionV = 1);		//names in SAML can't begin with '_', added "et" 
+
+formula et_N := (ohv1.OHV1atN = 1 | ohv2.OHV2atN = 1 | fehldetektionN.FehldetektionN = 1);
+
+/////////////////////
+// MW-Sensoren
+/////////////////////
+
+formula et_ODright := (fehldetektionODright.FehldetektionODright = 1 | hODright.HODright = 1 | (ohv1.OHV1atN = 1 & ohv1.OHV1leftright = 2) | 
+			( ohv2.OHV2atN = 1 & ohv2.OHV2leftright = 2)) &
+			!(misdetektionODright.MisdetektionODright = 1);
+
+formula et_ODleft := (fehldetektionODleft.FehldetektionODleft = 1 | hODleft.HODleft = 1 | (ohv1.OHV1atN = 1 & ohv1.OHV1leftright = 1) | 
+			( ohv2.OHV2atN = 1 & ohv2.OHV2leftright = 1)) &
+			!(misdetektionODleft.MisdetektionODleft = 1);
+
+formula et_ODMWna := (fehldetektionODMWna.FehldetektionODMWna = 1 | hODMWna.HODMWna = 1 | ohv1.OHV1atEnd = 1 | ohv2.OHV2atEnd = 1) &
+			!(misdetektionODMWna.MisdetektionODMWna = 1);
+
+
+/////////////////////
+// Kontrollpunkte
+/////////////////////
+
+formula et_StopSensorMWna := (co_post.CO_post = 1 & et_ODMWna);
+
+
+formula et_StopSensorN := (et_N & co_pre.CO_pre > 0 & !(et_ODright & !(et_ODleft)) );
+
+
+/////////////////////
+// Lichtschranken Status
+/////////////////////
+
+component co_pre
+// CO_pre : 0..3;
+CO_pre: [0..3] init 0;
+//  init(CO_pre) := 0;
+//  next(CO_pre) := case { (Ti1 = alarm & V)  : 1; 
+//                         (Ti1 = alarm & !V) : 0;
+//                   et_V                  : case { N & CO_pre > 0    : CO_pre;
+//                                             CO_pre = 3        : CO_pre;
+//                                             1             : CO_pre + 1;
+//                                        };
+//                   N & CO_pre > 0         : CO_pre - 1;
+//                   1                  : CO_pre;
+//               };
+	(ti1.Ti1 = 0 & et_V) -> (CO_pre' = 1);
+	(ti1.Ti1 = 0 & !et_V) -> (CO_pre' = 0);
+	/// case V
+		(et_V & !ti1.Ti1 = 0) &
+				(et_N & CO_pre > 0) -> (CO_pre' = CO_pre);
+		(et_V & !ti1.Ti1 = 0) &
+				(!et_N & CO_pre = 3) -> (CO_pre' = CO_pre);
+		(et_V & !ti1.Ti1 = 0) &
+				!((et_N & CO_pre > 0) |
+				 (!et_N & CO_pre = 3)) -> (CO_pre' = CO_pre + 1);
+	/// End case !et_V 
+	(et_N & CO_pre > 0) &
+			!((ti1.Ti1 = 0 & et_V) |
+			  (ti1.Ti1 = 0 & !et_V) |
+ 			  (et_V & !ti1.Ti1 = 0)) -> (CO_pre' = CO_pre - 1);
+	 !( (ti1.Ti1 = 0 & et_V) |
+		(ti1.Ti1 = 0 & !et_V) |
+ 		(et_V & !ti1.Ti1 = 0) |
+		(et_N & CO_pre > 0) ) -> (CO_pre' = CO_pre);
+endcomponent
+
+component co_post
+CO_post: [0..2] init 0;
+// Es gilt: inactive = 0, active = 1, stop = 2
+//	init(CO_post) := inactive;
+// 	 next(CO_post) := case { CO_post = stop | et_StopSensorMWna | et_StopSensorN : stop;
+// 	                  (N & CO_pre > 0)                             : active;                   
+//  	                 Ti2 = alarm                              : inactive;
+//  	                 1                                        : CO_post;
+//        	      };
+	(CO_post = 2 | et_StopSensorMWna | et_StopSensorN) -> (CO_post' = 2);
+	(et_N & co_pre.CO_pre > 0) &
+			!(CO_post = 2 | et_StopSensorMWna | et_StopSensorN) -> (CO_post' = 1);
+	(ti2.Ti2 = 0) &
+			!((CO_post = 2 | et_StopSensorMWna | et_StopSensorN) |
+			  (et_N & co_pre.CO_pre > 0)) -> (CO_post' = 0);
+	 !( (CO_post = 2 | et_StopSensorMWna | et_StopSensorN) |
+		(et_N & co_pre.CO_pre > 0) |
+		(ti2.Ti2 = 0)) -> (CO_post' = CO_post);  // Zeile in fr�heren Versionen falsch!
+endcomponent
+
+/////////////////////
+// Simulation �berhohe Fahrzeuge
+/////////////////////
+
+component ohv1
+OHV1: [-2..24] init -1;				//(LaengeStrecke + speed5 - 1)]
+// OHV1leftright speichert, ob OHV auf linker (=1) oder rechter (=2) Spur N passiert. N�tig f�r Spurwechselbedingung
+OHV1leftright: [0..2] init 0;
+// OHV1atN 0 = noch nicht da, 1 = detected, -1 = wieder weg
+OHV1atN: [-1..1] init 0;
+// OHV1atEnd 0 = noch nicht da, 1 = kleiner Tunnel, 2 = gro�er Tunnel
+OHV1atEnd: [0..2] init 0;
+	(OHV1atEnd = 0) & (OHV1 = -1) -> 
+		p_auftauchenOHV:(OHV1' = 0)&(OHV1atN' = OHV1atN)&(OHV1leftright' = OHV1leftright)&(OHV1atEnd' = OHV1atEnd) + 
+        (1 - p_auftauchenOHV):(OHV1' = -1)&(OHV1atN' = OHV1atN)&(OHV1leftright' = OHV1leftright)&(OHV1atEnd' = OHV1atEnd);
+        
+// Fortbewegung in Zone 1
+	(OHV1atEnd = 0) & ((OHV1 < 10) & !(OHV1 <= -1)) -> 
+		p_stop:(OHV1' = OHV1)&(OHV1atN' = OHV1atN)&(OHV1leftright' = OHV1leftright)&(OHV1atEnd' = OHV1atEnd) + 
+        p_speed1:(OHV1' = OHV1 + speed1)&(OHV1atN' = OHV1atN)&(OHV1leftright' = OHV1leftright)&(OHV1atEnd' = OHV1atEnd) + 
+        p_speed2:(OHV1' = OHV1 + speed2)&(OHV1atN' = OHV1atN)&(OHV1leftright' = OHV1leftright)&(OHV1atEnd' = OHV1atEnd) + 
+        p_speed3:(OHV1' = OHV1 + speed3)&(OHV1atN' = OHV1atN)&(OHV1leftright' = OHV1leftright)&(OHV1atEnd' = OHV1atEnd) + 
+        p_speed4:(OHV1' = OHV1 + speed4)&(OHV1atN' = OHV1atN)&(OHV1leftright' = OHV1leftright)&(OHV1atEnd' = OHV1atEnd) + 
+        p_speed5:(OHV1' = OHV1 + speed5)&(OHV1atN' = OHV1atN)&(OHV1leftright' = OHV1leftright)&(OHV1atEnd' = OHV1atEnd);
+        
+// Passieren von N
+	(OHV1atEnd = 0) & ((OHV1 < LaengeStrecke) & OHV1atN = 0  & !(OHV1 < 10)) -> 
+		p_stop:(OHV1' = OHV1)&(OHV1atN' = OHV1atN)&(OHV1leftright' = OHV1leftright)&(OHV1atEnd' = OHV1atEnd) + 
+        (p_speed1 * p_linkeSpurBeiN):(OHV1' = OHV1 + speed1)&(OHV1atN' = 1)&(OHV1leftright' = 1)&(OHV1atEnd' = OHV1atEnd) + 
+        (p_speed1 * (1 - p_linkeSpurBeiN)):(OHV1' = OHV1 + speed1)&(OHV1atN' = 1)&(OHV1leftright' = 2)&(OHV1atEnd' = OHV1atEnd) + 
+        (p_speed2 * p_linkeSpurBeiN):(OHV1' = OHV1 + speed2)&(OHV1atN' = 1)&(OHV1leftright' = 1)&(OHV1atEnd' = OHV1atEnd) + 
+        (p_speed2 * (1 - p_linkeSpurBeiN)):(OHV1' = OHV1 + speed2)&(OHV1atN' = 1)&(OHV1leftright' = 2)&(OHV1atEnd' = OHV1atEnd) + 
+        (p_speed3 * p_linkeSpurBeiN):(OHV1' = OHV1 + speed3)&(OHV1atN' = 1)&(OHV1leftright' = 1)&(OHV1atEnd' = OHV1atEnd) + 
+        (p_speed3 * (1 - p_linkeSpurBeiN)):(OHV1' = OHV1 + speed3)&(OHV1atN' = 1)&(OHV1leftright' = 2)&(OHV1atEnd' = OHV1atEnd) + 
+        (p_speed4 * p_linkeSpurBeiN):(OHV1' = OHV1 + speed4)&(OHV1atN' = 1)&(OHV1leftright' = 1)&(OHV1atEnd' = OHV1atEnd) + 
+        (p_speed4 * (1 - p_linkeSpurBeiN)):(OHV1' = OHV1 + speed4)&(OHV1atN' = 1)&(OHV1leftright' = 2)&(OHV1atEnd' = OHV1atEnd) + 
+        (p_speed5 * p_linkeSpurBeiN):(OHV1' = OHV1 + speed5)&(OHV1atN' = 1)&(OHV1leftright' = 1)&(OHV1atEnd' = OHV1atEnd) + 
+        (p_speed5 * (1 - p_linkeSpurBeiN)):(OHV1' = OHV1 + speed5)&(OHV1atN' = 1)&(OHV1leftright' = 2)&(OHV1atEnd' = OHV1atEnd);
+        
+		
+// Fortbewegung in Zone2
+	(OHV1atEnd = 0) & ((OHV1 < LaengeStrecke) & (OHV1atN = 1) & !(OHV1 < 10)) -> 
+		p_stop:(OHV1' = OHV1)&(OHV1atN' = -1)&(OHV1leftright' = OHV1leftright)&(OHV1atEnd' = OHV1atEnd) + 
+        p_speed1:(OHV1' = OHV1 + speed1)&(OHV1atN' = -1)&(OHV1leftright' = OHV1leftright)&(OHV1atEnd' = OHV1atEnd) + 
+        p_speed2:(OHV1' = OHV1 + speed2)&(OHV1atN' = -1)&(OHV1leftright' = OHV1leftright)&(OHV1atEnd' = OHV1atEnd) +
+        p_speed3:(OHV1' = OHV1 + speed3)&(OHV1atN' = -1)&(OHV1leftright' = OHV1leftright)&(OHV1atEnd' = OHV1atEnd) +
+        p_speed4:(OHV1' = OHV1 + speed4)&(OHV1atN' = -1)&(OHV1leftright' = OHV1leftright)&(OHV1atEnd' = OHV1atEnd) +
+        p_speed5:(OHV1' = OHV1 + speed5)&(OHV1atN' = -1)&(OHV1leftright' = OHV1leftright)&(OHV1atEnd' = OHV1atEnd);
+        
+	(OHV1atEnd = 0) & ((OHV1 < LaengeStrecke) & (OHV1atN = -1) & !(OHV1 < 10)) -> 
+		p_stop:(OHV1' = OHV1)&(OHV1atN' = 1)&(OHV1leftright' = 2)&(OHV1atEnd' = OHV1atEnd) + 
+        p_speed1:(OHV1' = OHV1 + speed1)&(OHV1atN' = OHV1atN)&(OHV1leftright' = OHV1leftright)&(OHV1atEnd' = OHV1atEnd) + 
+        p_speed2:(OHV1' = OHV1 + speed2)&(OHV1atN' = OHV1atN)&(OHV1leftright' = OHV1leftright)&(OHV1atEnd' = OHV1atEnd) + 
+        p_speed3:(OHV1' = OHV1 + speed3)&(OHV1atN' = OHV1atN)&(OHV1leftright' = OHV1leftright)&(OHV1atEnd' = OHV1atEnd) + 
+        p_speed4:(OHV1' = OHV1 + speed4)&(OHV1atN' = OHV1atN)&(OHV1leftright' = OHV1leftright)&(OHV1atEnd' = OHV1atEnd) + 
+        p_speed5:(OHV1' = OHV1 + speed5)&(OHV1atN' = OHV1atN)&(OHV1leftright' = OHV1leftright)&(OHV1atEnd' = OHV1atEnd); 
+        
+// OHV Endposition abh�ngig von durchfahrener Spur an Position N und ob Spurwechsel oder nicht
+	OHV1 >= LaengeStrecke & OHV1atEnd = 0 & OHV1leftright = 2 -> 
+		(1-p_spurwechselZone2):(OHV1atEnd' = 2)&(OHV1' = OHV1)&(OHV1atN' = OHV1atN)&(OHV1leftright' = OHV1leftright) + 
+        (p_spurwechselZone2):(OHV1atEnd' = 1)&(OHV1' = OHV1)&(OHV1atN' = OHV1atN)&(OHV1leftright' = OHV1leftright);
+        
+	OHV1 >= LaengeStrecke & OHV1atEnd = 0 & OHV1leftright < 2 -> 
+		(1-p_spurwechselZone2):(OHV1atEnd' = 1)&(OHV1' = OHV1)&(OHV1atN' = OHV1atN)&(OHV1leftright' = OHV1leftright) + 
+        (p_spurwechselZone2):(OHV1atEnd' = 2)&(OHV1' = OHV1)&(OHV1atN' = OHV1atN)&(OHV1leftright' = OHV1leftright);
+        
+// OHV komplett durchgefahren und wieder weg
+	!(OHV1 = -2) & !(OHV1atEnd = 0) -> (OHV1' = -2)&(OHV1atN' = OHV1atN)&(OHV1leftright' = OHV1leftright)&(OHV1atEnd' = OHV1atEnd);
+    (OHV1 = -2) -> (OHV1' = -2)&(OHV1atN' = OHV1atN)&(OHV1leftright' = OHV1leftright)&(OHV1atEnd' = OHV1atEnd);
+    
+endcomponent
+
+component ohv2 
+OHV2: [-2..24] init -1;			//(LaengeStrecke + speed5 - 1)
+// OHV2leftright speichert, ob OHV auf linker (=1) oder rechter (=2) Spur N passiert. N�tig f�r Spurwechselbedingung
+OHV2leftright: [0..2] init 0;
+// OHV2atN 0 = noch nicht da, 1 = detected, -1 = wieder weg
+OHV2atN: [-1..1] init 0;
+// OHV2atEnd 0 = noch nicht da, 1 = kleiner Tunnel, 2 = gro�er Tunnel
+OHV2atEnd: [0..2] init 0;
+	(OHV2atEnd = 0) & (OHV2 = -1) -> 
+		     p_auftauchenOHV :(OHV2' =  0)&(OHV2atN' = OHV2atN)&(OHV2leftright' = OHV2leftright)&(OHV2atEnd' = OHV2atEnd) + 
+        (1 - p_auftauchenOHV):(OHV2' = -1)&(OHV2atN' = OHV2atN)&(OHV2leftright' = OHV2leftright)&(OHV2atEnd' = OHV2atEnd);
+        
+// Fortbewegung in Zone 1
+	(OHV2atEnd = 0) & ((OHV2 < 10) & !(OHV2 <= -1)) -> 
+		p_stop  :(OHV2' = OHV2         )&(OHV2atN' = OHV2atN)&(OHV2leftright' = OHV2leftright)&(OHV2atEnd' = OHV2atEnd) + 
+        p_speed1:(OHV2' = OHV2 + speed1)&(OHV2atN' = OHV2atN)&(OHV2leftright' = OHV2leftright)&(OHV2atEnd' = OHV2atEnd) + 
+        p_speed2:(OHV2' = OHV2 + speed2)&(OHV2atN' = OHV2atN)&(OHV2leftright' = OHV2leftright)&(OHV2atEnd' = OHV2atEnd) + 
+        p_speed3:(OHV2' = OHV2 + speed3)&(OHV2atN' = OHV2atN)&(OHV2leftright' = OHV2leftright)&(OHV2atEnd' = OHV2atEnd) + 
+        p_speed4:(OHV2' = OHV2 + speed4)&(OHV2atN' = OHV2atN)&(OHV2leftright' = OHV2leftright)&(OHV2atEnd' = OHV2atEnd) + 
+        p_speed5:(OHV2' = OHV2 + speed5)&(OHV2atN' = OHV2atN)&(OHV2leftright' = OHV2leftright)&(OHV2atEnd' = OHV2atEnd);
+        
+// Passieren von N
+	(OHV2atEnd = 0) & ((OHV2 < LaengeStrecke) & OHV2atN = 0  & !(OHV2 < 10)) -> 
+		 p_stop                           :(OHV2' = OHV2)&(OHV2atN' = OHV2atN)&(OHV2leftright' = OHV2leftright)&(OHV2atEnd' = OHV2atEnd) + 
+        (p_speed1 * p_linkeSpurBeiN)      :(OHV2' = OHV2 + speed1)&(OHV2atN' = 1)&(OHV2leftright' = 1)&(OHV2atEnd' = OHV2atEnd) + 
+        (p_speed1 * (1 - p_linkeSpurBeiN)):(OHV2' = OHV2 + speed1)&(OHV2atN' = 1)&(OHV2leftright' = 2)&(OHV2atEnd' = OHV2atEnd) + 
+        (p_speed2 * p_linkeSpurBeiN)      :(OHV2' = OHV2 + speed2)&(OHV2atN' = 1)&(OHV2leftright' = 1)&(OHV2atEnd' = OHV2atEnd) + 
+        (p_speed2 * (1 - p_linkeSpurBeiN)):(OHV2' = OHV2 + speed2)&(OHV2atN' = 1)&(OHV2leftright' = 2)&(OHV2atEnd' = OHV2atEnd) + 
+        (p_speed3 * p_linkeSpurBeiN)      :(OHV2' = OHV2 + speed3)&(OHV2atN' = 1)&(OHV2leftright' = 1)&(OHV2atEnd' = OHV2atEnd) + 
+        (p_speed3 * (1 - p_linkeSpurBeiN)):(OHV2' = OHV2 + speed3)&(OHV2atN' = 1)&(OHV2leftright' = 2)&(OHV2atEnd' = OHV2atEnd) + 
+        (p_speed4 * p_linkeSpurBeiN)      :(OHV2' = OHV2 + speed4)&(OHV2atN' = 1)&(OHV2leftright' = 1)&(OHV2atEnd' = OHV2atEnd) + 
+        (p_speed4 * (1 - p_linkeSpurBeiN)):(OHV2' = OHV2 + speed4)&(OHV2atN' = 1)&(OHV2leftright' = 2)&(OHV2atEnd' = OHV2atEnd) + 
+        (p_speed5 * p_linkeSpurBeiN)      :(OHV2' = OHV2 + speed5)&(OHV2atN' = 1)&(OHV2leftright' = 1)&(OHV2atEnd' = OHV2atEnd) + 
+        (p_speed5 * (1 - p_linkeSpurBeiN)):(OHV2' = OHV2 + speed5)&(OHV2atN' = 1)&(OHV2leftright' = 2)&(OHV2atEnd' = OHV2atEnd);
+        
+		
+// Fortbewegung in Zone2
+	(OHV2atEnd = 0) & ((OHV2 < LaengeStrecke) & (OHV2atN = 1) & !(OHV2 < 10)) -> 
+		p_stop  :(OHV2' = OHV2         )&(OHV2atN' = -1)&(OHV2leftright' = OHV2leftright)&(OHV2atEnd' = OHV2atEnd) + 
+        p_speed1:(OHV2' = OHV2 + speed1)&(OHV2atN' = -1)&(OHV2leftright' = OHV2leftright)&(OHV2atEnd' = OHV2atEnd) + 
+        p_speed2:(OHV2' = OHV2 + speed2)&(OHV2atN' = -1)&(OHV2leftright' = OHV2leftright)&(OHV2atEnd' = OHV2atEnd) +
+        p_speed3:(OHV2' = OHV2 + speed3)&(OHV2atN' = -1)&(OHV2leftright' = OHV2leftright)&(OHV2atEnd' = OHV2atEnd) +
+        p_speed4:(OHV2' = OHV2 + speed4)&(OHV2atN' = -1)&(OHV2leftright' = OHV2leftright)&(OHV2atEnd' = OHV2atEnd) +
+        p_speed5:(OHV2' = OHV2 + speed5)&(OHV2atN' = -1)&(OHV2leftright' = OHV2leftright)&(OHV2atEnd' = OHV2atEnd);
+        
+	(OHV2atEnd = 0) & ((OHV2 < LaengeStrecke) & (OHV2atN = -1) & !(OHV2 < 10)) -> 
+		p_stop  :(OHV2' = OHV2         )&(OHV2atN' = OHV2atN)&(OHV2leftright' = OHV2leftright)&(OHV2atEnd' = OHV2atEnd) + 
+        p_speed1:(OHV2' = OHV2 + speed1)&(OHV2atN' = OHV2atN)&(OHV2leftright' = OHV2leftright)&(OHV2atEnd' = OHV2atEnd) + 
+        p_speed2:(OHV2' = OHV2 + speed2)&(OHV2atN' = OHV2atN)&(OHV2leftright' = OHV2leftright)&(OHV2atEnd' = OHV2atEnd) + 
+        p_speed3:(OHV2' = OHV2 + speed3)&(OHV2atN' = OHV2atN)&(OHV2leftright' = OHV2leftright)&(OHV2atEnd' = OHV2atEnd) + 
+        p_speed4:(OHV2' = OHV2 + speed4)&(OHV2atN' = OHV2atN)&(OHV2leftright' = OHV2leftright)&(OHV2atEnd' = OHV2atEnd) + 
+        p_speed5:(OHV2' = OHV2 + speed5)&(OHV2atN' = OHV2atN)&(OHV2leftright' = OHV2leftright)&(OHV2atEnd' = OHV2atEnd); 
+        
+// OHV Endposition abh�ngig von durchfahrener Spur an Position N und ob Spurwechsel oder nicht
+	OHV2 >= LaengeStrecke & OHV2atEnd = 0 & OHV2leftright = 2 -> 
+		(1-p_spurwechselZone2):(OHV2atEnd' = 2)&(OHV2' = OHV2)&(OHV2atN' = OHV2atN)&(OHV2leftright' = OHV2leftright) + 
+        (  p_spurwechselZone2):(OHV2atEnd' = 1)&(OHV2' = OHV2)&(OHV2atN' = OHV2atN)&(OHV2leftright' = OHV2leftright);
+        
+	OHV2 >= LaengeStrecke & OHV2atEnd = 0 & OHV2leftright < 2 -> 
+		(1-p_spurwechselZone2):(OHV2atEnd' = 1)&(OHV2' = OHV2)&(OHV2atN' = OHV2atN)&(OHV2leftright' = OHV2leftright) + 
+        (  p_spurwechselZone2):(OHV2atEnd' = 2)&(OHV2' = OHV2)&(OHV2atN' = OHV2atN)&(OHV2leftright' = OHV2leftright);
+        
+// OHV komplett durchgefahren und wieder weg
+	!(OHV2 = -2) & !(OHV2atEnd = 0) -> (OHV2' = -2)&(OHV2atN' = OHV2atN)&(OHV2leftright' = OHV2leftright)&(OHV2atEnd' = OHV2atEnd);
+     (OHV2 = -2) -> (OHV2' = -2)&(OHV2atN' = OHV2atN)&(OHV2leftright' = OHV2leftright)&(OHV2atEnd' = OHV2atEnd);
+endcomponent
+
+/////////////////////
+// Timer
+/////////////////////
+
+component ti1
+Ti1: [-1..18] init -1;
+	et_V -> (Ti1' = LaengeTimer);
+	(Ti1 = -1) & !et_V-> (Ti1' = -1);
+// n�chste Zeile n�tig, um Fall "beide OHVs wieder weg" abzudecken
+	(ohv1.OHV1 = -2 & ohv2.OHV2 = -2) & !( et_V | (Ti1 = -1) ) -> 
+		(Ti1' = Ti1);
+	!( (ohv1.OHV1 = -2 & ohv2.OHV2 = -2) | ( et_V | (Ti1 = -1) ) ) -> 
+		(Ti1' = Ti1 - 1);
+endcomponent
+
+component ti2
+Ti2: [-1..18] init -1;
+	(et_N) & (co_pre.CO_pre > 0) -> (Ti2' = LaengeTimer);
+	(Ti2 = -1) & !( (et_N) & (co_pre.CO_pre > 0) )-> (Ti2' = -1);
+// n�chste Zeile n�tig, um Fall "beide OHVs wieder weg" abzudecken
+	(ohv1.OHV1 = -2 & ohv2.OHV2 = -2) & !( ((et_N) & (co_pre.CO_pre > 0)) | (Ti2 = -1) ) -> 
+		(Ti2' = Ti2);
+	!( (ohv1.OHV1 = -2 & ohv2.OHV2 = -2) | ( ((et_N) & (co_pre.CO_pre > 0)) | (Ti2 = -1) ) ) -> 
+		(Ti2' = Ti2 - 1);
+endcomponent
+
+/////////////////////
+// Fehler durch Overtime
+/////////////////////
+
+component overtime11
+Overtime11: [-1..1] init -1;
+	(ti1.Ti1 = 0) & (ohv1.OHV1 < 10) & (ohv1.OHV1 > 0) -> (Overtime11' = 1);
+	Overtime11 = 1 & !((ti1.Ti1 = 0) & (ohv1.OHV1 < 10) & (ohv1.OHV1 > 0)) -> (Overtime11' = 1);
+	!(Overtime11 = 1 | ((ti1.Ti1 = 0) & (ohv1.OHV1 < 10) & (ohv1.OHV1 > 0)) ) -> (Overtime11' = 0);
+endcomponent
+
+component overtime12
+Overtime12: [-1..1] init -1;
+	(ti2.Ti2 = 0) & (ohv1.OHV1 < LaengeStrecke) & (ohv1.OHV1 > 0) -> (Overtime12' = 1);
+	Overtime12 = 1 & !((ti2.Ti2 = 0) & (ohv1.OHV1 < LaengeStrecke) & (ohv1.OHV1 > 0)) -> (Overtime12' = 1);
+	!(Overtime12 = 1 | ((ti2.Ti2 = 0) & (ohv1.OHV1 < LaengeStrecke) & (ohv1.OHV1 > 0)) ) -> (Overtime12' = 0);
+endcomponent
+
+component overtime21 //= overtime11[Overtime11 = Overtime21, OHV1 = OHV2]
+Overtime21: [-1..1] init -1;
+	(ti1.Ti1 = 0) & (ohv2.OHV2 < 10) & (ohv2.OHV2 > 0) -> (Overtime21' = 1);
+	Overtime21 = 1 & !((ti1.Ti1 = 0) & (ohv2.OHV2 < 10) & (ohv2.OHV2 > 0)) -> (Overtime21' = 1);
+	!(Overtime21 = 1 | ((ti1.Ti1 = 0) & (ohv2.OHV2 < 10) & (ohv2.OHV2 > 0)) ) -> (Overtime21' = 0);
+endcomponent
+
+component overtime22 //= overtime12[Overtime12 = Overtime22, OHV1 = OHV2]
+Overtime22: [-1..1] init -1;
+	(ti2.Ti2 = 0) & (ohv2.OHV2 < LaengeStrecke) & (ohv2.OHV2 > 0) -> (Overtime22' = 1);
+	Overtime22 = 1 & !((ti2.Ti2 = 0) & (ohv2.OHV2 < LaengeStrecke) & (ohv2.OHV2 > 0)) -> (Overtime22' = 1);
+	!(Overtime22 = 1 | ((ti2.Ti2 = 0) & (ohv2.OHV2 < LaengeStrecke) & (ohv2.OHV2 > 0)) ) -> (Overtime22' = 0);
+endcomponent
+
+/////////////////////
+// Fehler bei Lichtschranken
+/////////////////////
+
+component fehldetektionV
+FehldetektionV: [0..1] init 0;
+    !(ohv1.OHV1 = -2 & ohv2.OHV2 = -2) -> 	(1-p_fehldetektionV):(FehldetektionV' = FehldetektionV) + 
+        									(p_fehldetektionV):(FehldetektionV' = 1);
+    (ohv1.OHV1 = -2 & ohv2.OHV2 = -2) -> 	(FehldetektionV' = FehldetektionV);
+endcomponent
+
+component fehldetektionN //= fehldetektionV[FehldetektionV = FehldetektionN, p_fehldetektionV = p_fehldetektionN]
+FehldetektionN: [0..1] init 0;
+    !(ohv1.OHV1 = -2 & ohv2.OHV2 = -2) -> 	(1- p_fehldetektionN):(FehldetektionN' = FehldetektionN) + 
+        									(p_fehldetektionN):(FehldetektionN' = 1);
+    (ohv1.OHV1 = -2 & ohv2.OHV2 = -2) ->    (FehldetektionN' = FehldetektionN);
+endcomponent
+
+/////////////////////
+// Fehler bei ODMWna
+/////////////////////
+
+component misdetektionODMWna //= fehldetektionV[FehldetektionV = MisdetektionODMWna, p_fehldetektionV = p_misdetektionODMWna]
+ MisdetektionODMWna: [0..1] init 0;
+    !(ohv1.OHV1 = -2 & ohv2.OHV2 = -2)  -> 	(1- p_misdetektionODMWna):( MisdetektionODMWna' = MisdetektionODMWna) + 
+        									( p_misdetektionODMWna):( MisdetektionODMWna' = 1);
+    (ohv1.OHV1 = -2 & ohv2.OHV2 = -2) ->    ( MisdetektionODMWna' = MisdetektionODMWna);
+endcomponent
+
+component fehldetektionODMWna //= fehldetektionV[FehldetektionV = FehldetektionODMWna, p_fehldetektionV = p_fehldetektionODMWna]
+ FehldetektionODMWna: [0..1] init 0;
+    !(ohv1.OHV1 = -2 & ohv2.OHV2 = -2) ->   (1- p_fehldetektionODMWna):( FehldetektionODMWna' = FehldetektionODMWna) + 
+        									( p_fehldetektionODMWna):( FehldetektionODMWna' = 1);
+    (ohv1.OHV1 = -2 & ohv2.OHV2 = -2) ->    ( FehldetektionODMWna' = FehldetektionODMWna);
+endcomponent
+
+component hODMWna //= fehldetektionV[FehldetektionV = HODMWna, p_fehldetektionV = p_hohesFahrzeugBeiODMWnaKeinOHV]
+ HODMWna: [0..1] init 0;
+    !(ohv1.OHV1 = -2 & ohv2.OHV2 = -2) ->   (1 - p_hohesFahrzeugBeiODMWnaKeinOHV):( HODMWna' = HODMWna) + 
+        									( p_hohesFahrzeugBeiODMWnaKeinOHV):( HODMWna' = 1);
+    (ohv1.OHV1 = -2 & ohv2.OHV2 = -2) ->    ( HODMWna' = HODMWna);
+endcomponent
+
+/////////////////////
+// Fehler bei ODleft
+/////////////////////
+
+component misdetektionODleft //= fehldetektionV[FehldetektionV = MisdetektionODleft, p_fehldetektionV = p_misdetektionODleft]
+ MisdetektionODleft: [0..1] init 0;
+    !(ohv1.OHV1 = -2 & ohv2.OHV2 = -2) ->   (1- p_misdetektionODleft):( MisdetektionODleft' = MisdetektionODleft) + 
+        									( p_misdetektionODleft):( MisdetektionODleft' = 1);
+    (ohv1.OHV1 = -2 & ohv2.OHV2 = -2) ->    ( MisdetektionODleft' = MisdetektionODleft);
+endcomponent
+
+component fehldetektionODleft //= fehldetektionV[FehldetektionV = FehldetektionODleft, p_fehldetektionV = p_fehldetektionODleft]
+ FehldetektionODleft: [0..1] init 0;
+    !(ohv1.OHV1 = -2 & ohv2.OHV2 = -2) ->   (1- p_fehldetektionODleft):( FehldetektionODleft' = FehldetektionODleft) + 
+        									( p_fehldetektionODleft):( FehldetektionODleft' = 1);
+    (ohv1.OHV1 = -2 & ohv2.OHV2 = -2) ->    ( FehldetektionODleft' = FehldetektionODleft);
+endcomponent
+
+component hODleft //= fehldetektionV[FehldetektionV = HODleft, p_fehldetektionV = p_hohesFahrzeugBeiODleftKeinOHV]
+ HODleft: [0..1] init 0;
+    !(ohv1.OHV1 = -2 & ohv2.OHV2 = -2) ->   (1- p_hohesFahrzeugBeiODleftKeinOHV):( HODleft' = HODleft) + 
+        									(p_hohesFahrzeugBeiODleftKeinOHV):( HODleft' = 1);
+    (ohv1.OHV1 = -2 & ohv2.OHV2 = -2) ->    ( HODleft' = HODleft);
+endcomponent
+
+/////////////////////
+// Fehler bei ODright
+/////////////////////
+
+component misdetektionODright //= fehldetektionV[FehldetektionV = MisdetektionODright, p_fehldetektionV = p_misdetektionODright]
+ MisdetektionODright: [0..1] init 0;
+    !(ohv1.OHV1 = -2 & ohv2.OHV2 = -2) ->   (1- p_misdetektionODright):( MisdetektionODright' = MisdetektionODright) + 
+        									(p_misdetektionODright):( MisdetektionODright' = 1);
+    (ohv1.OHV1 = -2 & ohv2.OHV2 = -2) ->    ( MisdetektionODright' = MisdetektionODright);
+endcomponent
+
+component fehldetektionODright// = fehldetektionV[FehldetektionV = FehldetektionODright, p_fehldetektionV = p_fehldetektionODright]
+ FehldetektionODright: [0..1] init 0;
+    !(ohv1.OHV1 = -2 & ohv2.OHV2 = -2) ->   (1- p_fehldetektionODright):( FehldetektionODright' = FehldetektionODright) + 
+        									(p_fehldetektionODright):( FehldetektionODright' = 1);
+    (ohv1.OHV1 = -2 & ohv2.OHV2 = -2) ->    ( FehldetektionODright' = FehldetektionODright);
+        
+endcomponent
+
+component hODright //= fehldetektionV[FehldetektionV = HODright, p_fehldetektionV = p_hohesFahrzeugBeiODrightKeinOHV]
+ HODright: [0..1] init 0;
+    !(ohv1.OHV1 = -2 & ohv2.OHV2 = -2) ->   (1- p_hohesFahrzeugBeiODrightKeinOHV):( HODright' = HODright) + 
+        									(p_hohesFahrzeugBeiODrightKeinOHV):( HODright' = 1);
+    (ohv1.OHV1 = -2 & ohv2.OHV2 = -2) ->    ( HODright' = HODright);
+endcomponent
+
+//--SPEC  AG(G683.CO_POST = 1 -> !(G659.TI2 = -1))
+
+endcomponent
+
+SPEC AG !(HH.ohv1.OHV1atEnd = 1);
+// kein ohv am Ende
+// ohv kommt an und nicht gesperrt
+// gesperrt und es ist kein ohv da
+
+//SPEC Pmax=?[F(ohv1.OHV1atEnd = 1 | ohv1.OHV1atEnd = 1)];
+//SPEC Pmax=?[((true) U<500 (ohv1.OHV1atEnd = 1 | ohv1.OHV1atEnd = 1))];
+

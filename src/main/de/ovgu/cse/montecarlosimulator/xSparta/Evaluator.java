@@ -32,8 +32,8 @@ import java.util.List;
  */
 public class Evaluator {
     public static void main(String[] args) throws IOException, SamlException{
-    	String samlFileLocation = "D:/models/powerSupply_bare2017.saml";//Saml file path here for model
-    	String resulFileLocation = "D:/result.csv";//Target csv path here for results
+    	String samlFileLocation = "C:\\Data\\mcs\\montecarlosimulator\\models\\powerSupply_bare2017.saml";//Saml file path here for model
+    	String resulFileLocation = "C:\\Data\\mcs\\montecarlosimulator\\results\\powerSupply_bare2017.csv";//Target csv path here for results
     	if(args.length == 2) {
         	samlFileLocation = args[0].toString();
             resulFileLocation = args[1].toString();
@@ -224,53 +224,53 @@ public class Evaluator {
      */
     private static List<int[]> getHazardPaths(){
         List<int[]> pt = new LinkedList<>();
-        int[] tmpPath   = {1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0};
-        pt.add(tmpPath);
-        int[] tmpPath2  = {1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,1};
-        pt.add(tmpPath2);
-        int[] tmpPath3  = {1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,2};
-        pt.add(tmpPath3);
-        int[] tmpPath4  = {1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,3};
-        pt.add(tmpPath4);
-        int[] tmpPath5  = {1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,4};
-        pt.add(tmpPath5);
-        int[] tmpPath6  = {1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0};
-        pt.add(tmpPath6);
-        int[] tmpPath7  = {1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,1};
-        pt.add(tmpPath7);
-        int[] tmpPath8  = {1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,2};
-        pt.add(tmpPath8);
-        int[] tmpPath9  = {1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,3};
-        pt.add(tmpPath9);
-        int[] tmpPath10 = {1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,4};
-        pt.add(tmpPath10);
-        int[] tmpPath11 = {1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0};
-        pt.add(tmpPath11);
-        int[] tmpPath12 = {1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,1};
-        pt.add(tmpPath12);
-        int[] tmpPath13 = {1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,2};
-        pt.add(tmpPath13);
-        int[] tmpPath14 = {1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,3};
-        pt.add(tmpPath14);
-        int[] tmpPath15 = {1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,4};
-        pt.add(tmpPath15);
-        int[] tmpPath16 = {1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0};
-        pt.add(tmpPath16);
-        int[] tmpPath17 = {1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,1};
-        pt.add(tmpPath17);
-        int[] tmpPath18 = {1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,2};
-        pt.add(tmpPath18);
-        int[] tmpPath19 = {1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,3};
-        pt.add(tmpPath19);
-        int[] tmpPath20 = {1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,4};
-        pt.add(tmpPath20);
-        int[] tmpPath21 = {1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0};
-        pt.add(tmpPath21);
-        int[] tmpPath22 = {1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,1};
-        pt.add(tmpPath22);
-        int[] tmpPath23 = {1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,2};
-        pt.add(tmpPath23);
-        int[] tmpPath24 = {1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,3};
+		int[] tmpPath   = {1,0,1,0,1,0,1,0,1,0};
+        pt.add(tmpPath);   
+        int[] tmpPath2  = {1,0,1,0,1,0,1,0,1,1};
+        pt.add(tmpPath2);  
+        int[] tmpPath3  = {1,0,1,0,1,0,1,0,1,2};
+        pt.add(tmpPath3);  
+        int[] tmpPath4  = {1,0,1,0,1,0,1,0,1,3};
+        pt.add(tmpPath4);  
+        int[] tmpPath5  = {1,0,1,0,1,0,1,0,1,4};
+        pt.add(tmpPath5);  
+        int[] tmpPath6  = {1,0,1,0,1,0,1,0,1,0};
+        pt.add(tmpPath6);  
+        int[] tmpPath7  = {1,0,1,0,1,0,1,0,1,1};
+        pt.add(tmpPath7);  
+        int[] tmpPath8  = {1,0,1,0,1,0,1,0,1,2};
+        pt.add(tmpPath8);  
+        int[] tmpPath9  = {1,0,1,0,1,0,1,0,1,3};
+        pt.add(tmpPath9);  
+        int[] tmpPath10 = {1,0,1,0,1,0,1,0,1,4};
+        pt.add(tmpPath10); 
+        int[] tmpPath11 = {1,0,1,0,1,0,1,0,1,0};
+        pt.add(tmpPath11); 
+        int[] tmpPath12 = {1,0,1,0,1,0,1,0,1,1};
+        pt.add(tmpPath12); 
+        int[] tmpPath13 = {1,0,1,0,1,0,1,0,1,2};
+        pt.add(tmpPath13); 
+        int[] tmpPath14 = {1,0,1,0,1,0,1,0,1,3};
+        pt.add(tmpPath14); 
+        int[] tmpPath15 = {1,0,1,0,1,0,1,0,1,4};
+        pt.add(tmpPath15); 
+        int[] tmpPath16 = {1,0,1,0,1,0,1,0,1,0};
+        pt.add(tmpPath16); 
+        int[] tmpPath17 = {1,0,1,0,1,0,1,0,1,1};
+        pt.add(tmpPath17); 
+        int[] tmpPath18 = {1,0,1,0,1,0,1,0,1,2};
+        pt.add(tmpPath18); 
+        int[] tmpPath19 = {1,0,1,0,1,0,1,0,1,3};
+        pt.add(tmpPath19); 
+        int[] tmpPath20 = {1,0,1,0,1,0,1,0,1,4};
+        pt.add(tmpPath20); 
+        int[] tmpPath21 = {1,0,1,0,1,0,1,0,1,0};
+        pt.add(tmpPath21); 
+        int[] tmpPath22 = {1,0,1,0,1,0,1,0,1,1};
+        pt.add(tmpPath22); 
+        int[] tmpPath23 = {1,0,1,0,1,0,1,0,1,2};
+        pt.add(tmpPath23); 
+        int[] tmpPath24 = {1,0,1,0,1,0,1,0,1,3};
         pt.add(tmpPath24);
         
         return pt;
