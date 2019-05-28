@@ -9,21 +9,25 @@ public class Frprmn extends Dlinemethod{
 
     int iter;
     BigDecimal fret;
-    BigDecimal ftol = new BigDecimal("1e-8");
+    BigDecimal ftol = new BigDecimal("1e-64");
 
     public Frprmn(){
         this.m_probWeight = BigDecimal.ZERO;
     }
+
+
 
     public Frprmn(BigDecimal _probWeight, final BigDecimal[] _relPathWeigth) {
         this.m_probWeight = _probWeight;
         this.m_relPathProbWeight = _relPathWeigth;
     }
     public BigDecimal[] minimize(BigDecimal[] pp, List<int[]> witnessPaths, int[] p_distMap){
+//        double annealingTemp = m_probWeight.doubleValue() / Math.log((double)1/(double)0.9);
+        double annealingTemp = m_probWeight.doubleValue() * 0.1;
         int ITMAX = 100;
         this.p_distMap = p_distMap;
-        BigDecimal EPS = new BigDecimal("1e-18");
-        BigDecimal GTOL = new BigDecimal("1e-8");
+        BigDecimal EPS = new BigDecimal("1e-64");
+        BigDecimal GTOL = new BigDecimal("1e-32");
         BigDecimal gg, dgg;
         int n = pp.length;
 //        p = pp.clone();
@@ -42,11 +46,15 @@ public class Frprmn extends Dlinemethod{
             xi[i] = h[i] = g[i];
         }
 
+        SimulatedAnealing simAn = new SimulatedAnealing(this.m_probWeight, new BigDecimal("10e-9"), pp, p_distMap, witnessPaths, this.m_relPathProbWeight );
+
         for(int its=0; its<ITMAX; its++){
             iter = its;
 
             //execute the line minimization on xi
-            fret = linmin(witnessPaths);
+            fret = linmin(pp, witnessPaths);
+            fret = simAn.optimize(p,100);
+
             // 2*(neuer Wert - alter Wert) <= e-8 * ( neuer Wert + alter Wert + EPS
             if(new BigDecimal(2).multiply(fret.subtract(fp).abs()).compareTo(ftol.multiply(fret.abs().add(fp.abs()).add(EPS))) < 1){
                 return p;
@@ -67,6 +75,8 @@ public class Frprmn extends Dlinemethod{
                 return p;
             }
 
+            // searching in the neighborhood
+
             // ==> update xi
             dgg =gg = BigDecimal.ZERO;
             for (int i=0; i < n; i++){
@@ -83,6 +93,8 @@ public class Frprmn extends Dlinemethod{
                 xi[i] = h[i] = g[i].add(gam.multiply(h[i]));
             }
             // <== update xi
+
+            //update temperature
         }
         System.out.println("Too many iterations! Death!!!");
         return p;
