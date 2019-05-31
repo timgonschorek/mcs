@@ -103,9 +103,8 @@ public class Evaluator {
         // define the hazard paths. Later on we will compute them depending on the model. For this steo, however, it is
         // sufficient to rely on a static definition of the paths. These paths are real paths generated from the original
         // model.
-        LoadPaths pathGen = new LoadPaths("")
-        List<int[]> pt =
-        //getHazardPaths();
+//        LoadPaths pathGen = new LoadPaths("");
+        List<int[]> pt = getHazardPaths();
 
 
         // your calculation starts here!!!
@@ -160,7 +159,7 @@ public class Evaluator {
         	
         	BigDecimal heursiticValue = GoalVarFuncDefinition.funVariance(probs, p, pt, relPathWeigth);
             System.out.println("heuristic value = " + heursiticValue.toString());
-            BigDecimal varianceValue=sim(p, 10, filePath, stub);
+            BigDecimal varianceValue=sim(p, 100000, filePath, stub);
             try {
 				writeCsv(heursiticValue,varianceValue,p,resulFileLocation);
 			} catch (IOException e) {
