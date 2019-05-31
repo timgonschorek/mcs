@@ -1,5 +1,6 @@
 package de.ovgu.cse.montecarlosimulator.xSparta;
 
+import de.ovgu.cse.montecarlosimulator.heuristics.path.LoadPaths;
 import de.ovgu.cse.montecarlosimulator.heuristics.path.util.PathHelper;
 import de.ovgu.cse.montecarlosimulator.optimizer.GoalVarFuncDefinition;
 import de.ovgu.cse.montecarlosimulator.sampling.models.compiler.ISampler;
@@ -102,7 +103,9 @@ public class Evaluator {
         // define the hazard paths. Later on we will compute them depending on the model. For this steo, however, it is
         // sufficient to rely on a static definition of the paths. These paths are real paths generated from the original
         // model.
-        List<int[]> pt = getHazardPaths();
+        LoadPaths pathGen = new LoadPaths("")
+        List<int[]> pt =
+        //getHazardPaths();
 
 
         // your calculation starts here!!!
@@ -134,16 +137,21 @@ public class Evaluator {
                     sampleProbs.add(tmp.clone());
                 }
           	}*/
-        
-        
+
+        ModelTranslatorStub stub = new ModelTranslatorStub(filePath);
         //calculate the value for the heuristic function here
         float percentCounter = 0;
         for (BigDecimal[] p : sampleProbs) {
+
+            //TODO: you generate array with a zero. That is not intended by theses methods and therefore the tool will crash!!!
+            if(!check4zero(p)){
+                continue;
+            }
         	System.out.println("_________________________________________________________________________________");
-        	System.out.println("___________________________"+percentCounter/100+"% Completed"+"_________________________________________");
+        	System.out.println("___________________________"+percentCounter/sampleProbs.size()*100.0+"% Completed"+"_________________________________________");
         	System.out.println("_________________________________________________________________________________");
         	percentCounter+=1;
-        	System.out.println(p[0].toString()+"|"+p[1].toString()+"|"+p[2].toString()+"|"+p[3].toString()+"|"+p[4].toString()+"|"+p[5].toString());
+        	System.out.println(p[0].toString()+"|"+p[1].toString()+"|"+p[2].toString()+"|"+p[3].toString()+"|"+p[4].toString()+"|"+p[5].toString()+"|"+p[6].toString()+"|"+p[7].toString()+"|"+p[8].toString()+"|"+p[9].toString());
         	System.out.println("arrays len: "+probs.length+" "+p.length+" "+pt.size());
         	
         	BigDecimal[] relPathWeigth = new BigDecimal[pt.size()];
@@ -152,7 +160,7 @@ public class Evaluator {
         	
         	BigDecimal heursiticValue = GoalVarFuncDefinition.funVariance(probs, p, pt, relPathWeigth);
             System.out.println("heuristic value = " + heursiticValue.toString());
-            BigDecimal varianceValue=sim(p, 100000, filePath);
+            BigDecimal varianceValue=sim(p, 10, filePath, stub);
             try {
 				writeCsv(heursiticValue,varianceValue,p,resulFileLocation);
 			} catch (IOException e) {
@@ -162,7 +170,7 @@ public class Evaluator {
     }
 
     // start the simulation
-    private static BigDecimal sim(BigDecimal[] sampleProbs, int samples, String filePath) throws IOException, SamlException{
+    private static BigDecimal sim(BigDecimal[] sampleProbs, int samples, String filePath, ModelTranslatorStub _modelStub) throws IOException, SamlException{
         BigDecimal sum = new BigDecimal(0);
         List<BigDecimal> props = new LinkedList<>();
         BigDecimal var = new BigDecimal(0);
@@ -174,9 +182,9 @@ public class Evaluator {
             // only has three failure modes, i.e., only six probabilistic transitions.
             //NpsTwo path = new NpsTwo(sampleProbs);
             // now returning a <code>SamplingResult<\code> instead of simple <code>BigDecimal<\code> result.
-        	ModelTranslatorStub stub = new ModelTranslatorStub(filePath);
-        	ISampler path = stub.getPathSamplerClass(sampleProbs);
-        	SamplingResult t1 = path.run(100);
+        	//==> init this only once!!! ModelTranslatorStub stub = new ModelTranslatorStub(filePath);
+        	ISampler path = _modelStub.getPathSamplerClass(sampleProbs);
+        	SamplingResult t1 = path.run(10);
 
             if (t1.getProbRatio().compareTo(new BigDecimal(0)) > 0) {
                 hits++;
@@ -274,6 +282,15 @@ public class Evaluator {
         pt.add(tmpPath24);
         
         return pt;
+    }
+
+    private static boolean check4zero(BigDecimal[] _sampleProbs){
+        for(BigDecimal tmpP : _sampleProbs) {
+            if (tmpP.compareTo(BigDecimal.ZERO) == 0) {
+                return false;
+            }
+        }
+        return true;
     }
     
 }

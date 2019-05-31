@@ -75,7 +75,7 @@ component dba1
 	!power & obs = 6 -> obs'=obs;
 endcomponent
 
-SPEC G!(dba1.obs = 6);
+SPEC F<=8(dba1.obs = 6);
 // beide (Diesel und Trafo) Circuitbreaker verbunden
 // wie Wahrscheinlich ist Hazardfreiheit
 // wie Wahrscheinlich ist, dass der Diesel generell startet
