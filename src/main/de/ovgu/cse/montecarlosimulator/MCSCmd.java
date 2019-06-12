@@ -6,7 +6,7 @@ import de.ovgu.cse.montecarlosimulator.heuristics.path.SatDccaGenerator;
 import de.ovgu.cse.montecarlosimulator.heuristics.path.SimpleModelCheck;
 import de.ovgu.cse.montecarlosimulator.sampling.CILevel;
 import de.ovgu.cse.montecarlosimulator.sampling.SimulationResult;
-import de.ovgu.cse.satdcca.SatDcca;
+import de.ovgu.cse.satdcca.*;
 import de.ovgu.cse.vecs.saml.exceptions.SamlException;
 import org.apache.commons.cli.*;
 
@@ -19,7 +19,7 @@ import java.util.List;
 
 public class MCSCmd {
 // TODO: wo kommt der Fehler mit __COMP__ und nicht __COMP__ her?
-// TODO: SAML System als Parameter fuer die ModelTranslatorStub Klasse
+
     public static void main(String[] args) {
         System.out.println("This is the new MonteCarlo Simulator Version 0.0.1");
 
@@ -36,7 +36,7 @@ public class MCSCmd {
         int noRuns = Integer.parseInt(cmd.getOptionValue("r"));
 
 
-        SatDcca.ToolOption option = SatDcca.ToolOption.NUXMV;
+        SatDccaGenerator.ToolOption option = SatDccaGenerator.ToolOption.NUXMV;
 
         String toolPath = "nuxmv";
         if(tp != null){
@@ -46,7 +46,7 @@ public class MCSCmd {
         if(t != null) {
             switch (t) {
                 case "1":
-                    option = SatDcca.ToolOption.NUXMV;
+                    option = SatDccaGenerator.ToolOption.NUXMV;
                     break;
 //            case "2":
 //            	option = SatDcca.ToolOption.PRISM;

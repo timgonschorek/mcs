@@ -89,7 +89,7 @@ public class SimulatedAnealing {
         BigDecimal optimalFctVal = GoalVarFuncDefinition.funVariance(this.m_originProb, _pNew, this.m_witnessPaths, this.m_relPathProbWeights);
         BigDecimal probOffsetSum = BigDecimal.ZERO;
         LinkedList<BigDecimal> lastRndNo = new LinkedList<>();
-        while (this.m_annealingTemp.compareTo(BigDecimal.ZERO) > 0){
+        while (this.m_annealingTemp.compareTo(new BigDecimal("5e-15")) > 0){
             for (int i = 0; i < _maxItCnt; i++) {
                 //build the gaussian cloud around the current probability vector
                 for (int distPtr = 0; distPtr < this.m_dist.length; distPtr++) {
@@ -134,6 +134,7 @@ public class SimulatedAnealing {
 
     private BigDecimal calcNormProbOffset(BigDecimal _offset, BigDecimal _p){
         BigDecimal tmpProb = _p.add(_offset);
+//        System.out.println(tmpProb.toEngineeringString());
         if(tmpProb.compareTo(m_minBorder) <= 0){
             return m_minBorder;
         }else if (tmpProb.compareTo(m_maxBorder) >= 0){
@@ -142,5 +143,4 @@ public class SimulatedAnealing {
             return tmpProb;
         }
     }
-
 }

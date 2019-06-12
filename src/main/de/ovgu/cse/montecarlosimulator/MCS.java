@@ -80,7 +80,7 @@ public class MCS {
         //Frprmn opti = new Frprmn(pathWeight, relPathWeigth);
         SimulatedAnealing opti = new SimulatedAnealing(pathWeight, new BigDecimal("0.1"), probs, probCorrespondingAssId, pt, relPathWeigth);
 
-        opti.optimize(pNew, 10000);
+        opti.optimize(pNew, 1000);
 
         ModelTranslatorStub stub = new ModelTranslatorStub(_filePath);
 // start MonteCarlo simulation

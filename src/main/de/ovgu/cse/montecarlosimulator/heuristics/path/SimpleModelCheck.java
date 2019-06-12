@@ -33,7 +33,7 @@ public class SimpleModelCheck implements ISamplePathGenerator{
 		VECS
 	}
 	private String toolPath;
-	private SatDcca.ToolOption tool;
+	private SatDccaGenerator.ToolOption tool;
 	
 
     public SimpleModelCheck(){

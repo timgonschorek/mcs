@@ -3,6 +3,7 @@ package de.ovgu.cse.montecarlosimulator.heuristics.path;
 import com.opencsv.CSVWriter;
 import de.ovgu.cse.montecarlosimulator.utils.SMTInterpolConnector;
 import de.ovgu.cse.satdcca.SatDcca;
+import de.ovgu.cse.satdcca.SatDccaNuXmv;
 import de.ovgu.cse.satdcca.SatDccaResult;
 import de.ovgu.cse.vecs.saml.SamlSystem;
 import de.ovgu.cse.vecs.saml.exceptions.modification.SamlTransformationException;
@@ -23,21 +24,26 @@ import java.util.List;
 
 
 public class SatDccaGenerator implements ISamplePathGenerator {
+    public enum ToolOption{
+        NUXMV,
+        ABC,
+        IIMC
+    }
     private String toolPath = "nuXmv.exe";
-    private SatDcca.ToolOption tool = SatDcca.ToolOption.NUXMV;
+    private ToolOption tool = ToolOption.NUXMV;
 
     public SatDccaGenerator(){
 
     }
 
-    public SatDccaGenerator(SatDcca.ToolOption option, String toolPath){
+    public SatDccaGenerator(ToolOption option, String toolPath){
         this.tool = option;
         this.toolPath = toolPath;
     }
 
     @Override
     public List<int[]> getSamplePaths(SamlSystem activeSamlSystem, SamlSystem transformed, ProbabilisticAssignment[] probID, StringBuilder debug, boolean printPath) {
-        SatDcca dccaAnalyzer = new SatDcca(tool, toolPath);
+        SatDccaNuXmv dccaAnalyzer = new SatDccaNuXmv();
 //        NuSMVCounterExample ex = new NuSMVCounterExample();
         List<SatDccaResult> ret = new LinkedList<>();
         List<NuSMVCounterExample> hazardPaths = new LinkedList<>();
@@ -45,6 +51,7 @@ public class SatDccaGenerator implements ISamplePathGenerator {
 
         try {
             //copy saml system since we do not want to have the observer within the sampling model
+            ret = dccaAnalyzer.executeDcca(new SamlSystem(activeSamlSystem), debug);
             ret = dccaAnalyzer.executeDcca(new SamlSystem(activeSamlSystem), debug);
           //  hazardPaths =dccaAnalyzer.executeDcca(new SamlSystem(activeSamlSystem), debug);
         } catch (SamlValidationException | SamlTransformationException e) {
