@@ -36,9 +36,9 @@ public class GoalVarFuncDefinition {
             if(denominator.compareTo(BigDecimal.ZERO) == 0){
                 System.out.println("Devision by Zero");
             }
-            varSum = varSum.add(numerator.pow(2).divide(denominator, MathContext.DECIMAL128));//.multiply(_relPathProbWeights[ptrWitnessPath++]));.multiply(_relPathProbWeights[ptrWitnessPath++])
+            varSum = varSum.add(numerator.pow(2).divide(denominator.multiply(_relPathProbWeights[ptrWitnessPath++]), MathContext.DECIMAL128));//.multiply(_relPathProbWeights[ptrWitnessPath++]));.multiply(_relPathProbWeights[ptrWitnessPath++])
         }
-        System.out.println("variance: " + varSum + "\n");
+//        System.out.println("variance: " + varSum + "\n");
         return varSum;
     }
 
@@ -56,7 +56,7 @@ public class GoalVarFuncDefinition {
     public static BigDecimal[] dfunVariance(BigDecimal[] p, BigDecimal[] pSampled, List<int[]> witnessPaths, int[] p_distMap, BigDecimal[] _relPathProbWeights) {
         BigDecimal numerator = BigDecimal.ONE;
         int ptrWitnessPath = 0;
-        BigDecimal denominator = BigDecimal.ONE;//_relPathProbWeights[ptrWitnessPath++];
+        BigDecimal denominator = _relPathProbWeights[ptrWitnessPath++];//BigDecimal.ONE;
         BigDecimal[] derivatives = new BigDecimal[p.length];
 //        BigDecimal partialNumerator = new BigDecimal(0); // if not set should lead to division by zero
 
@@ -80,9 +80,9 @@ public class GoalVarFuncDefinition {
                     }
                     derivatives[k] = derivatives[k].add(numerator.pow(2).multiply(new BigDecimal(factor)).divide(denominator, MathContext.DECIMAL128));//.multiply(_relPathProbWeights[ptrWitnessPath]));.multiply(_relPathProbWeights[ptrWitnessPath])
                     numerator = BigDecimal.ONE;
-                    denominator = BigDecimal.ONE;
+                    denominator = _relPathProbWeights[ptrWitnessPath++];//BigDecimal.ONE;
                 }
-                ptrWitnessPath++;
+                //ptrWitnessPath++;
             }
         }
         //project the derivatives on the hyperplane where the sum of the probabilities belonging to the same disitrbution is one and therefor normalize the

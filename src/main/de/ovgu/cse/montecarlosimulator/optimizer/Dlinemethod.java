@@ -16,7 +16,7 @@ public class Dlinemethod {
     BigDecimal[] m_relPathProbWeight;
 
     int[] p_distMap;
-    protected BigDecimal linmin(List<int[]> witnessPaths){
+    protected BigDecimal linmin(BigDecimal[] _p_start, List<int[]> witnessPaths){
         BigDecimal ax, xx, xmin;
         n = p.length;
         Df1dim df1dim = new Df1dim(p, xi, witnessPaths, this.p_distMap, this.m_probWeight, this.m_relPathProbWeight);
@@ -48,7 +48,6 @@ public class Dlinemethod {
 //            tmpSum.add(xi[i]);
 //            System.out.print(xi[i].setScale(9, RoundingMode.HALF_EVEN).toString() + "\n");
         }
-
         for(int i=0; i < n; i++) {
                 if ( p[i].add(xi[i]).compareTo(bMin) > 0 && p[i].add(xi[i]).compareTo(bMax) < 0) {
                     p[i] = p[i].add(xi[i]);
@@ -60,6 +59,7 @@ public class Dlinemethod {
 //                System.out.println("pi: " + p[i].setScale(9, RoundingMode.HALF_EVEN).toString());
         }
 //        System.out.println("*****************************************");
+        //TODO: warum kann dise Methode negative Funktionswerte ausgeben?
         return dBrent.fmin;
     }
 }
