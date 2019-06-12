@@ -58,7 +58,7 @@ public class SimulatedAnealing {
      * @param _witnessPaths
      * @param _relPathProbWeights
      */
-    SimulatedAnealing(BigDecimal _probWeight, BigDecimal _minBorder, BigDecimal[] _originProb, int[] _dist, List<int[]> _witnessPaths, BigDecimal[] _relPathProbWeights){
+    public SimulatedAnealing(BigDecimal _probWeight, BigDecimal _minBorder, BigDecimal[] _originProb, int[] _dist, List<int[]> _witnessPaths, BigDecimal[] _relPathProbWeights){
         //this.m_annealingTemp = _probWeight.divide(new BigDecimal(Math.log((double)1/0.9))); //TODO ausrechnen!!! ==> 0.10536
         this.m_annealingTemp = _probWeight.divide(new BigDecimal("0.10536"),MathContext.DECIMAL128);
         this.m_nd = new NormalDistribution(0, 0.1);
@@ -82,40 +82,40 @@ public class SimulatedAnealing {
      * @param _maxItCnt
      * @return
      */
-    public BigDecimal optimize(BigDecimal[] _pNew, int _maxItCnt){
+    public BigDecimal optimize(BigDecimal[] _pNew, int _maxItCnt) {
         int probPtr = 0;
         BigDecimal[] tempProb = this.m_originProb.clone();
         //find the current optimal function value
         BigDecimal optimalFctVal = GoalVarFuncDefinition.funVariance(this.m_originProb, _pNew, this.m_witnessPaths, this.m_relPathProbWeights);
         BigDecimal probOffsetSum = BigDecimal.ZERO;
         LinkedList<BigDecimal> lastRndNo = new LinkedList<>();
-
-        for(int i =0; i < _maxItCnt; i++){
-            //build the gaussian cloud around the current probability vector
-            for (int distPtr = 0; distPtr < this.m_dist.length; distPtr++){
-                lastRndNo.add(calcNormProbOffset(new BigDecimal(Double.toString(m_nd.sample())), _pNew[distPtr]));
-                probOffsetSum = probOffsetSum.add(lastRndNo.getLast());
-                // search for a change in the distribution id so we cover one distribution
-                if((distPtr + 1 < this.m_dist.length) && this.m_dist[distPtr] == this.m_dist[distPtr + 1]){
-                    continue;
+        while (this.m_annealingTemp.compareTo(BigDecimal.ZERO) > 0){
+            for (int i = 0; i < _maxItCnt; i++) {
+                //build the gaussian cloud around the current probability vector
+                for (int distPtr = 0; distPtr < this.m_dist.length; distPtr++) {
+                    lastRndNo.add(calcNormProbOffset(new BigDecimal(Double.toString(m_nd.sample())), _pNew[distPtr]));
+                    probOffsetSum = probOffsetSum.add(lastRndNo.getLast());
+                    // search for a change in the distribution id so we cover one distribution
+                    if ((distPtr + 1 < this.m_dist.length) && this.m_dist[distPtr] == this.m_dist[distPtr + 1]) {
+                        continue;
+                    }
+                    // found end of a distribution
+                    for (; probPtr < distPtr + 1; probPtr++) {
+                        BigDecimal tmpLstRnd = lastRndNo.pop();
+                        System.out.println(tmpLstRnd.subtract(probOffsetSum.divide(new BigDecimal("2"), MathContext.DECIMAL128)));
+                        System.out.println(_pNew[probPtr]);
+                        //                    tempProb[probPtr] = _pNew[probPtr].add(tmpLstRnd.subtract(probOffsetSum.divide(new BigDecimal("2"), MathContext.DECIMAL128)));
+                        tempProb[probPtr] = calcNormProbOffset(tmpLstRnd.subtract(probOffsetSum.divide(new BigDecimal("2"), MathContext.DECIMAL128)), _pNew[probPtr]);
+                        System.out.println("p" + probPtr + ": " + tempProb[probPtr].toString());
+                    }
+                    if (askUpdateValue(tempProb, optimalFctVal)) {
+                        _pNew = tempProb;
+                    }
+                    probOffsetSum = BigDecimal.ZERO;
                 }
-                // found end of a distribution
-                for( ;probPtr < distPtr + 1; probPtr++){
-                    BigDecimal tmpLstRnd = 	lastRndNo.pop();
-                    System.out.println(tmpLstRnd.subtract(probOffsetSum.divide(new BigDecimal("2"), MathContext.DECIMAL128)));
-                    System.out.println(_pNew[probPtr]);
-//                    tempProb[probPtr] = _pNew[probPtr].add(tmpLstRnd.subtract(probOffsetSum.divide(new BigDecimal("2"), MathContext.DECIMAL128)));
-                    tempProb[probPtr] = calcNormProbOffset(tmpLstRnd.subtract(probOffsetSum.divide(new BigDecimal("2"), MathContext.DECIMAL128)), _pNew[probPtr]);
-                    System.out.println("p" + probPtr + ": " + tempProb[probPtr].toString());
-                }
-                if(askUpdateValue(tempProb, optimalFctVal)){
-                    _pNew = tempProb;
-                }
-                probOffsetSum = BigDecimal.ZERO;
             }
+            coolingTmp();
         }
-        coolingTmp();
-
         return optimalFctVal;
     }
 

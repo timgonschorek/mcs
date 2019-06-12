@@ -5,6 +5,7 @@ import de.ovgu.cse.montecarlosimulator.heuristics.path.ISamplePathGenerator;
 import de.ovgu.cse.montecarlosimulator.heuristics.path.util.PathHelper;
 import de.ovgu.cse.montecarlosimulator.optimizer.Frprmn;
 
+import de.ovgu.cse.montecarlosimulator.optimizer.SimulatedAnealing;
 import de.ovgu.cse.montecarlosimulator.sampling.CILevel;
 
 import de.ovgu.cse.montecarlosimulator.sampling.models.compiler.ISampler;
@@ -60,9 +61,12 @@ public class MCS {
 //TODO: convert the List<Integer> implementation to int[]
         int[] probCorrespondingAssId = new int[arraySize];
         int[] probChangable = new int[arraySize];
+        BigDecimal[] pNew = new BigDecimal[arraySize];
+
         for (int i = 0; i < arraySize; i++) {
             probCorrespondingAssId[i] = correlations.get(i).intValue();
             probChangable[i] = 1;   // we can change all probabilities
+            pNew[i] = new BigDecimal("0.5");
         }
         double[] pm = new double[arraySize];
         for (int i = 0; i < arraySize; i++) {
@@ -73,13 +77,17 @@ public class MCS {
         BigDecimal[] relPathWeigth = new BigDecimal[pt.size()];
 // calc the overall probabilistic weight over all paths
         BigDecimal pathWeight = PathHelper.calcProbWeight(pt, probs, relPathWeigth);
-        Frprmn opti = new Frprmn(pathWeight, relPathWeigth);
-        BigDecimal[] sampled = opti.minimize(probs, pt, probCorrespondingAssId);
+        //Frprmn opti = new Frprmn(pathWeight, relPathWeigth);
+        SimulatedAnealing opti = new SimulatedAnealing(pathWeight, new BigDecimal("0.1"), probs, probCorrespondingAssId, pt, relPathWeigth);
+
+        opti.optimize(pNew, 10000);
+
         ModelTranslatorStub stub = new ModelTranslatorStub(_filePath);
 // start MonteCarlo simulation
         List<SimulationResult> simulationResults = new LinkedList<>();
         for (int c = 1; c <= _noRuns; c++) {
-            SimulationResult result = simulate(_noSamplesPerRun, _pathLength, _ciLevel, sampled, stub);
+            SimulationResult result = simulate(_noSamplesPerRun, _pathLength, _ciLevel, pNew, stub);
+//            SimulationResult result = simulate(_noSamplesPerRun, _pathLength, _ciLevel, sampled, stub);
             result.setTrainingPathProb(pathWeight);
             simulationResults.add(result);
         }
