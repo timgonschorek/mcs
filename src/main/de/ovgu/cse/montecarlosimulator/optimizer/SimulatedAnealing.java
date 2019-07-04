@@ -59,7 +59,7 @@ public class SimulatedAnealing {
      * @param _relPathProbWeights
      */
     public SimulatedAnealing(BigDecimal _probWeight, BigDecimal _minBorder, BigDecimal[] _originProb, int[] _dist, List<int[]> _witnessPaths, BigDecimal[] _relPathProbWeights){
-        //this.m_annealingTemp = _probWeight.divide(new BigDecimal(Math.log((double)1/0.9))); //TODO ausrechnen!!! ==> 0.10536
+        //this.m_annealingTemp = _probWeight.divide(new BigDecimal(Math.log((double)1/0.9))); ==> 0.10536
         this.m_annealingTemp = _probWeight.divide(new BigDecimal("0.10536"),MathContext.DECIMAL128);
         this.m_nd = new NormalDistribution(0, 0.1);
         this.m_minBorder = _minBorder;
@@ -77,6 +77,7 @@ public class SimulatedAnealing {
     }
 
     /**
+     * This is the main function responsible for the annealing simulation.
      *
      * @param _pNew
      * @param _maxItCnt
@@ -87,12 +88,14 @@ public class SimulatedAnealing {
         BigDecimal[] tempProb = this.m_originProb.clone();
         //find the current optimal function value
         BigDecimal optimalFctVal = GoalVarFuncDefinition.funVariance(this.m_originProb, _pNew, this.m_witnessPaths, this.m_relPathProbWeights);
+        //sum used for projecting the transition probabilities of all transitions of one distribution in the plane where they sum up to one
         BigDecimal probOffsetSum = BigDecimal.ZERO;
         LinkedList<BigDecimal> lastRndNo = new LinkedList<>();
         while (this.m_annealingTemp.compareTo(new BigDecimal("5e-15")) > 0){
             for (int i = 0; i < _maxItCnt; i++) {
                 //build the gaussian cloud around the current probability vector
                 for (int distPtr = 0; distPtr < this.m_dist.length; distPtr++) {
+                    //computes the new variable value relative to the generated random number
                     lastRndNo.add(calcNormProbOffset(new BigDecimal(Double.toString(m_nd.sample())), _pNew[distPtr]));
                     probOffsetSum = probOffsetSum.add(lastRndNo.getLast());
                     // search for a change in the distribution id so we cover one distribution
@@ -102,12 +105,10 @@ public class SimulatedAnealing {
                     // found end of a distribution
                     for (; probPtr < distPtr + 1; probPtr++) {
                         BigDecimal tmpLstRnd = lastRndNo.pop();
-                        System.out.println(tmpLstRnd.subtract(probOffsetSum.divide(new BigDecimal("2"), MathContext.DECIMAL128)));
-                        System.out.println(_pNew[probPtr]);
-                        //                    tempProb[probPtr] = _pNew[probPtr].add(tmpLstRnd.subtract(probOffsetSum.divide(new BigDecimal("2"), MathContext.DECIMAL128)));
+                        //normalize all transition probabilities of the particular distribution
                         tempProb[probPtr] = calcNormProbOffset(tmpLstRnd.subtract(probOffsetSum.divide(new BigDecimal("2"), MathContext.DECIMAL128)), _pNew[probPtr]);
-                        System.out.println("p" + probPtr + ": " + tempProb[probPtr].toString());
                     }
+                    // check if we update the solution
                     if (askUpdateValue(tempProb, optimalFctVal)) {
                         _pNew = tempProb;
                     }
