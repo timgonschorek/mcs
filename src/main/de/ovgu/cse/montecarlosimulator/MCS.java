@@ -75,10 +75,11 @@ public class MCS {
 // generate the counter example sampling paths
         List<int[]> pt = generator.getSamplePaths(activeSamlSystem, transformed, probID, debug, true);
         BigDecimal[] relPathWeigth = new BigDecimal[pt.size()];
+        int[] ptrHighestProbPath = new int[1];
 // calc the overall probabilistic weight over all paths
-        BigDecimal pathWeight = PathHelper.calcProbWeight(pt, probs, relPathWeigth);
+        BigDecimal pathWeight = PathHelper.calcProbWeight(pt, probs, relPathWeigth, ptrHighestProbPath);
         //Frprmn opti = new Frprmn(pathWeight, relPathWeigth);
-        SimulatedAnealing opti = new SimulatedAnealing(pathWeight, new BigDecimal("0.1"), probs, probCorrespondingAssId, pt, relPathWeigth);
+        SimulatedAnealing opti = new SimulatedAnealing(pathWeight, new BigDecimal("0.000000001"), probs, probCorrespondingAssId, pt, relPathWeigth, ptrHighestProbPath[0]);
 
         opti.optimize(pNew, 1000);
 

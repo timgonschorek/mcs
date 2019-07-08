@@ -49,7 +49,8 @@ public class SamplePathDistribution {
 //        LoadPaths pathGen = new LoadPaths("C:/Users/Tim Gonschorek/Documents/repos/sources/montecarlosimulator/src/test/resources/nps_3faults.paths.json");
         List<int[]> pt = pathGen.getSamplePaths(activeSamlSystem, transformed, retriever.getProbID(), new StringBuilder(), false);
         BigDecimal[] relPathWeigths = new BigDecimal[pt.size()];
-        BigDecimal pathWeight = PathHelper.calcProbWeight(pt, probs, relPathWeigths);
+        int[] ptrHighestProbPath = new int[1];
+        BigDecimal pathWeight = PathHelper.calcProbWeight(pt, probs, relPathWeigths, ptrHighestProbPath);
         Frprmn opti = new Frprmn(pathWeight, relPathWeigths);
         int[] probCorrespondingAssId = new int[arraySize];
         int[] probChangable = new int[arraySize];
@@ -60,7 +61,8 @@ public class SamplePathDistribution {
         }
         BigDecimal[] sampled = opti.minimize(probs, pt, probCorrespondingAssId);
         BigDecimal[] relPathWeigths2 = new BigDecimal[pt.size()];
-        BigDecimal pathWeight2 = PathHelper.calcProbWeight(pt, sampled, relPathWeigths2);
+        int[] ptrHighestProbPath2 = new int[1];
+        BigDecimal pathWeight2 = PathHelper.calcProbWeight(pt, sampled, relPathWeigths2, ptrHighestProbPath2);
 
         System.out.println("Prob: " + pathWeight.setScale(32, RoundingMode.HALF_EVEN).toString() + " - " + pathWeight2.setScale(32, RoundingMode.HALF_EVEN).toString());
 
