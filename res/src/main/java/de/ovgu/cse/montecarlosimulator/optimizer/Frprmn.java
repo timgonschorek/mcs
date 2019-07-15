@@ -46,7 +46,7 @@ public class Frprmn extends Dlinemethod{
             xi[i] = h[i] = g[i];
         }
 
-        SimulatedAnealing simAn = new SimulatedAnealing(this.m_probWeight, new BigDecimal("10e-9"), pp, p_distMap, witnessPaths, this.m_relPathProbWeight );
+        SimulatedAnealing simAn = new SimulatedAnealing(this.m_probWeight, new BigDecimal("10e-9"), pp, p_distMap, witnessPaths, this.m_relPathProbWeight,1 );
 
         for(int its=0; its<ITMAX; its++){
             iter = its;

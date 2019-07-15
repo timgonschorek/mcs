@@ -1,9 +1,11 @@
 package de.ovgu.cse.montecarlosimulator.optimizer;
 
+import de.ovgu.cse.montecarlosimulator.heuristics.path.util.PathHelper;
 import org.apache.commons.math3.distribution.NormalDistribution;
 
 import java.math.BigDecimal;
 import java.math.MathContext;
+import java.math.RoundingMode;
 import java.util.*;
 
 public class SimulatedAnealing {
@@ -50,6 +52,7 @@ public class SimulatedAnealing {
 
     private int[] m_dist;
 
+    private int m_ptrHighestProbPath;
     /**
      *
      * @param _probWeight
@@ -58,10 +61,10 @@ public class SimulatedAnealing {
      * @param _witnessPaths
      * @param _relPathProbWeights
      */
-    public SimulatedAnealing(BigDecimal _probWeight, BigDecimal _minBorder, BigDecimal[] _originProb, int[] _dist, List<int[]> _witnessPaths, BigDecimal[] _relPathProbWeights){
+    public SimulatedAnealing(BigDecimal _probWeight, BigDecimal _minBorder, BigDecimal[] _originProb, int[] _dist, List<int[]> _witnessPaths, BigDecimal[] _relPathProbWeights, int _ptrHighestProbPath){
         //this.m_annealingTemp = _probWeight.divide(new BigDecimal(Math.log((double)1/0.9))); ==> 0.10536
-        this.m_annealingTemp = _probWeight.divide(new BigDecimal("0.10536"),MathContext.DECIMAL128);
-        this.m_nd = new NormalDistribution(0, 0.1);
+        this.m_annealingTemp = _probWeight.divide(new BigDecimal("0.10536"),MathContext.DECIMAL64);
+        this.m_nd = new NormalDistribution(0, 1);
         this.m_minBorder = _minBorder;
         this.m_maxBorder = BigDecimal.ONE.subtract(_minBorder);
         this.m_its = 0;
@@ -70,10 +73,13 @@ public class SimulatedAnealing {
         this.m_witnessPaths = _witnessPaths;
         this.m_relPathProbWeights = _relPathProbWeights;
         this.m_dist = _dist;
+        this.m_ptrHighestProbPath = _ptrHighestProbPath;
+        this.m_relPathProbWeights[this.m_ptrHighestProbPath] = this.m_relPathProbWeights[this.m_ptrHighestProbPath].multiply(new BigDecimal("0.1"));
+        System.out.println(this.m_relPathProbWeights[this.m_ptrHighestProbPath].toString());
     }
 
     private void coolingTmp(){
-        this.m_annealingTemp = this.m_annealingTemp.divide(new BigDecimal(Math.log(2.72 + m_its)), MathContext.DECIMAL128);
+        this.m_annealingTemp = this.m_annealingTemp.divide(new BigDecimal(Math.log(2.72 + m_its)), MathContext.DECIMAL64);
     }
 
     /**
@@ -87,7 +93,7 @@ public class SimulatedAnealing {
         int probPtr = 0;
         BigDecimal[] tempProb = this.m_originProb.clone();
         //find the current optimal function value
-        BigDecimal optimalFctVal = GoalVarFuncDefinition.funVariance(this.m_originProb, _pNew, this.m_witnessPaths, this.m_relPathProbWeights);
+        BigDecimal optimalFctVal = new BigDecimal("1e200");
         //sum used for projecting the transition probabilities of all transitions of one distribution in the plane where they sum up to one
         BigDecimal probOffsetSum = BigDecimal.ZERO;
         LinkedList<BigDecimal> lastRndNo = new LinkedList<>();
@@ -96,7 +102,7 @@ public class SimulatedAnealing {
                 //build the gaussian cloud around the current probability vector
                 for (int distPtr = 0; distPtr < this.m_dist.length; distPtr++) {
                     //computes the new variable value relative to the generated random number
-                    lastRndNo.add(calcNormProbOffset(new BigDecimal(Double.toString(m_nd.sample())), _pNew[distPtr]));
+                    lastRndNo.add(calcNormProbOffset(new BigDecimal(Double.toString(m_nd.sample())), tempProb[distPtr]));
                     probOffsetSum = probOffsetSum.add(lastRndNo.getLast());
                     // search for a change in the distribution id so we cover one distribution
                     if ((distPtr + 1 < this.m_dist.length) && this.m_dist[distPtr] == this.m_dist[distPtr + 1]) {
@@ -106,13 +112,14 @@ public class SimulatedAnealing {
                     for (; probPtr < distPtr + 1; probPtr++) {
                         BigDecimal tmpLstRnd = lastRndNo.pop();
                         //normalize all transition probabilities of the particular distribution
-                        tempProb[probPtr] = calcNormProbOffset(tmpLstRnd.subtract(probOffsetSum.divide(new BigDecimal("2"), MathContext.DECIMAL128)), _pNew[probPtr]);
+                        tempProb[probPtr] = calcNormProbOffset(tmpLstRnd.subtract(probOffsetSum.divide(new BigDecimal("2"), MathContext.DECIMAL64)), tempProb[probPtr]);
                     }
                     // check if we update the solution
-                    if (askUpdateValue(tempProb, optimalFctVal)) {
-                        _pNew = tempProb;
-                    }
                     probOffsetSum = BigDecimal.ZERO;
+                }
+                probPtr = 0;
+                if (askUpdateValue(tempProb, optimalFctVal)) {
+                    _pNew = tempProb;
                 }
             }
             coolingTmp();
@@ -122,10 +129,12 @@ public class SimulatedAnealing {
 
     private boolean askUpdateValue(BigDecimal[] _tmpProbNew, BigDecimal _minFctVal) {
         BigDecimal tmpFctVal = GoalVarFuncDefinition.funVariance(this.m_originProb, _tmpProbNew, this.m_witnessPaths, this.m_relPathProbWeights);
-        if(tmpFctVal.compareTo(_minFctVal) < 0){
+//        System.out.println(tmpFctVal.setScale(16, RoundingMode.HALF_EVEN).toEngineeringString());
+        System.out.println(PathHelper.calcPathWeight(this.m_witnessPaths.get(this.m_ptrHighestProbPath), _tmpProbNew).setScale(64, RoundingMode.HALF_EVEN).toEngineeringString());
+        if(tmpFctVal.compareTo(_minFctVal) < 0 && PathHelper.calcPathWeight(this.m_witnessPaths.get(this.m_ptrHighestProbPath), _tmpProbNew).compareTo(this.m_relPathProbWeights[this.m_ptrHighestProbPath]) > -1){
             _minFctVal = tmpFctVal;
             return true;
-        }else if(m_rnd.nextDouble() < Math.exp(tmpFctVal.subtract(_minFctVal).negate().divide(m_annealingTemp, MathContext.DECIMAL128).doubleValue())){
+        }else if(m_rnd.nextDouble() < Math.exp(tmpFctVal.subtract(_minFctVal).negate().divide(m_annealingTemp, MathContext.DECIMAL64).doubleValue())&& PathHelper.calcPathWeight(this.m_witnessPaths.get(this.m_ptrHighestProbPath), _tmpProbNew).compareTo(this.m_relPathProbWeights[this.m_ptrHighestProbPath]) > -1){
             _minFctVal = tmpFctVal;
             return true;
         }else{

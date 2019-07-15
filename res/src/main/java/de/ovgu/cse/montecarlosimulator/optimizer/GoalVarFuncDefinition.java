@@ -29,14 +29,14 @@ public class GoalVarFuncDefinition {
             numerator = BigDecimal.ONE;
             denominator = BigDecimal.ONE;
             for (int i = 0; i < p.length; i++) {
-                numerator = numerator.multiply(p[i].pow(witness[i], MathContext.DECIMAL128));
-                denominator = denominator.multiply(pSampled[i].pow(witness[i], MathContext.DECIMAL128));
+                numerator = numerator.multiply(p[i].pow(witness[i], MathContext.DECIMAL64));
+                denominator = denominator.multiply(pSampled[i].pow(witness[i], MathContext.DECIMAL64));
             }
 //            System.out.println(denominator.setScale(20, RoundingMode.HALF_DOWN));
             if(denominator.compareTo(BigDecimal.ZERO) == 0){
                 System.out.println("Devision by Zero");
             }
-            varSum = varSum.add(numerator.pow(2).divide(denominator.multiply(_relPathProbWeights[ptrWitnessPath++]), MathContext.DECIMAL128));//.multiply(_relPathProbWeights[ptrWitnessPath++]));.multiply(_relPathProbWeights[ptrWitnessPath++])
+            varSum = varSum.add(numerator.pow(2).divide(denominator, MathContext.DECIMAL64));//.multiply(_relPathProbWeights[ptrWitnessPath++]));.multiply(_relPathProbWeights[ptrWitnessPath++])
         }
 //        System.out.println("variance: " + varSum + "\n");
         return varSum;
@@ -71,14 +71,14 @@ public class GoalVarFuncDefinition {
                     }
                     for (int i = 0; i < p.length; i++) {
                         if (i == k) {
-                            denominator = denominator.multiply(pSampled[i].pow(witness[i] - 1, MathContext.DECIMAL128));
+                            denominator = denominator.multiply(pSampled[i].pow(witness[i] - 1, MathContext.DECIMAL64));
                             factor = witness[i] * (-1);
 //                            partialNumerator = numerator.multiply(new BigDecimal(factor));
                         } else {
-                            denominator = denominator.multiply(pSampled[i].pow(witness[i], MathContext.DECIMAL128));
+                            denominator = denominator.multiply(pSampled[i].pow(witness[i], MathContext.DECIMAL64));
                         }
                     }
-                    derivatives[k] = derivatives[k].add(numerator.pow(2).multiply(new BigDecimal(factor)).divide(denominator, MathContext.DECIMAL128));//.multiply(_relPathProbWeights[ptrWitnessPath]));.multiply(_relPathProbWeights[ptrWitnessPath])
+                    derivatives[k] = derivatives[k].add(numerator.pow(2).multiply(new BigDecimal(factor)).divide(denominator, MathContext.DECIMAL64));//.multiply(_relPathProbWeights[ptrWitnessPath]));.multiply(_relPathProbWeights[ptrWitnessPath])
                     numerator = BigDecimal.ONE;
                     denominator = _relPathProbWeights[ptrWitnessPath++];//BigDecimal.ONE;
                 }
@@ -92,7 +92,7 @@ public class GoalVarFuncDefinition {
         BigDecimal distDValue = BigDecimal.ZERO;
         for(int i=0; i < p.length; i++){
             if(p_distMap[i] != distId ){
-                BigDecimal normVal = distDValue.divide(new BigDecimal( i - ptr_distStart), MathContext.DECIMAL128); //mean value of derivatives
+                BigDecimal normVal = distDValue.divide(new BigDecimal( i - ptr_distStart), MathContext.DECIMAL64); //mean value of derivatives
                 for(; ptr_distStart < i; ptr_distStart++){
                     derivatives[ptr_distStart] = derivatives[ptr_distStart].subtract(normVal);
                 }
@@ -102,7 +102,7 @@ public class GoalVarFuncDefinition {
             distDValue = distDValue.add(derivatives[i]);
         }
         int i = p_distMap.length;
-        BigDecimal normVal = distDValue.divide(new BigDecimal( i - ptr_distStart), MathContext.DECIMAL128); //mean value of derivatives
+        BigDecimal normVal = distDValue.divide(new BigDecimal( i - ptr_distStart), MathContext.DECIMAL64); //mean value of derivatives
         for(; ptr_distStart < i; ptr_distStart++){
             derivatives[ptr_distStart] = derivatives[ptr_distStart].subtract(normVal);
         }

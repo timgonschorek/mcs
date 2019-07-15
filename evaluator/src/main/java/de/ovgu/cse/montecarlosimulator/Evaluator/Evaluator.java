@@ -69,7 +69,8 @@ public class Evaluator {
             e.printStackTrace();
         }
         BigDecimal[] relPathWeigth = new BigDecimal[pt.size()];
-        BigDecimal pathWeight = PathHelper.calcProbWeight(pt, probs, relPathWeigth);
+        int[] ptrHighestProbPath = new int[1];
+        BigDecimal pathWeight = PathHelper.calcProbWeight(pt, probs, relPathWeigth, ptrHighestProbPath);
 
         int ptrDistMap = 1;
         int ptrLastNewDist = 0;
