@@ -5,28 +5,30 @@ import de.ovgu.cse.montecarlosimulator.optimizer.goalfunc.Df1dim;
 import java.math.BigDecimal;
 import java.math.MathContext;
 import java.math.RoundingMode;
+import java.util.ArrayList;
 import java.util.List;
 
 public class Dlinemethod {
-    protected BigDecimal[] p = new BigDecimal[1], xi = new BigDecimal[1];
+    protected List<BigDecimal> p = new ArrayList<>();
+    protected BigDecimal[] xi = new BigDecimal[1];
     int n;
     BigDecimal bMin = new BigDecimal(1e-9);
     BigDecimal bMax = BigDecimal.ONE.subtract(bMin);
     BigDecimal m_probWeight;
     BigDecimal[] m_relPathProbWeight;
 
-    int[] p_distMap;
-    protected BigDecimal linmin(BigDecimal[] _p_start, List<int[]> witnessPaths){
+    List<Integer> p_distMap;
+    protected BigDecimal linmin(List<int[]> witnessPaths){
         BigDecimal ax, xx, xmin;
-        n = p.length;
-        Df1dim df1dim = new Df1dim(p, xi, witnessPaths, this.p_distMap, this.m_probWeight, this.m_relPathProbWeight);
+        n = p.size();
+        Df1dim df1dim = new Df1dim(p, xi, witnessPaths, p_distMap, m_probWeight, m_relPathProbWeight);
 
         //initial values for bracketing search
         ax = new BigDecimal(0);
         xx = new BigDecimal("10e11");
 
         DBrent dBrent = new DBrent();
-        dBrent.bracket(ax, xx, p, witnessPaths, df1dim);
+        dBrent.bracket(ax, xx, witnessPaths, df1dim);
 
         xmin = dBrent.minimize(df1dim);
 
@@ -49,12 +51,12 @@ public class Dlinemethod {
 //            System.out.print(xi[i].setScale(9, RoundingMode.HALF_EVEN).toString() + "\n");
         }
         for(int i=0; i < n; i++) {
-                if ( p[i].add(xi[i]).compareTo(bMin) > 0 && p[i].add(xi[i]).compareTo(bMax) < 0) {
-                    p[i] = p[i].add(xi[i]);
-                } else if( p[i].add(xi[i]).compareTo(bMin) < 1) {
-                    p[i] = bMin;
-                } else if( p[i].add(xi[i]).compareTo(bMax) > -1) {
-                    p[i] = bMax;
+                if ( p.get(i).add(xi[i]).compareTo(bMin) > 0 && p.get(i).add(xi[i]).compareTo(bMax) < 0) {
+                    p.set(i, p.get(i).add(xi[i]));
+                } else if( p.get(i).add(xi[i]).compareTo(bMin) < 1) {
+                    p.set(i, bMin);
+                } else if( p.get(i).add(xi[i]).compareTo(bMax) > -1) {
+                    p.set(i, bMax);
                 }
 //                System.out.println("pi: " + p[i].setScale(9, RoundingMode.HALF_EVEN).toString());
         }

@@ -15,7 +15,7 @@ public class PathHelper {
      * @param _relPathProb  output array containing the normalized probabilities of each path
      * @return  sum of all path probabilities
      */
-    public static BigDecimal calcProbWeight(List<int[]> _paths, BigDecimal[] _probs, BigDecimal[] _relPathProb, int[] _ptrHighestProbPath) {
+    public static BigDecimal calcProbWeight(List<int[]> _paths, List<BigDecimal> _probs, BigDecimal[] _relPathProb, int[] _ptrHighestProbPath) {
         BigDecimal ret = BigDecimal.ZERO;
         BigDecimal highestPathWeight = BigDecimal.ZERO;
         BigDecimal[] pathWeights = new BigDecimal[_paths.size()];
@@ -37,10 +37,10 @@ public class PathHelper {
         
         return ret;
     }
-    public static BigDecimal calcPathWeight(int[] _path, BigDecimal[] _probs){
+    public static BigDecimal calcPathWeight(int[] _path, List<BigDecimal> _probs){
         BigDecimal pathWeight = BigDecimal.ONE;
         for (int i = 0; i < _path.length; i++) {
-            pathWeight = pathWeight.multiply(_probs[i].pow(_path[i]));
+            pathWeight = pathWeight.multiply(_probs.get(i).pow(_path[i]));
         }
 
         return pathWeight;

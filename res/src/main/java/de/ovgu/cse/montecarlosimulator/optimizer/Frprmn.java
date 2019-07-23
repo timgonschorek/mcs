@@ -2,12 +2,12 @@ package de.ovgu.cse.montecarlosimulator.optimizer;
 
 import java.math.BigDecimal;
 import java.math.MathContext;
-import java.math.RoundingMode;
+import java.util.ArrayList;
 import java.util.List;
 
 public class Frprmn extends Dlinemethod{
 
-    int iter;
+    private int iter;
     BigDecimal fret;
     BigDecimal ftol = new BigDecimal("1e-64");
 
@@ -21,7 +21,7 @@ public class Frprmn extends Dlinemethod{
         this.m_probWeight = _probWeight;
         this.m_relPathProbWeight = _relPathWeigth;
     }
-    public BigDecimal[] minimize(BigDecimal[] pp, List<int[]> witnessPaths, int[] p_distMap){
+    public List<BigDecimal> minimize(List<BigDecimal> pp, List<int[]> witnessPaths, List<Integer> p_distMap){
 //        double annealingTemp = m_probWeight.doubleValue() / Math.log((double)1/(double)0.9);
         double annealingTemp = m_probWeight.doubleValue() * 0.1;
         int ITMAX = 100;
@@ -29,7 +29,7 @@ public class Frprmn extends Dlinemethod{
         BigDecimal EPS = new BigDecimal("1e-64");
         BigDecimal GTOL = new BigDecimal("1e-32");
         BigDecimal gg, dgg;
-        int n = pp.length;
+        int n = pp.size();
 //        p = pp.clone();
         p = initVector(p_distMap);
 
@@ -52,7 +52,7 @@ public class Frprmn extends Dlinemethod{
             iter = its;
 
             //execute the line minimization on xi
-            fret = linmin(pp, witnessPaths);
+            fret = linmin(witnessPaths);
             fret = simAn.optimize(p,100);
 
             // 2*(neuer Wert - alter Wert) <= e-8 * ( neuer Wert + alter Wert + EPS
@@ -66,7 +66,7 @@ public class Frprmn extends Dlinemethod{
             BigDecimal den = fp.max(BigDecimal.ONE);
 
             for(int i=0; i < n; i++) {
-                BigDecimal temp = xi[i].abs().multiply(p[i].abs().max(BigDecimal.ONE)).divide(den,MathContext.DECIMAL128);
+                BigDecimal temp = xi[i].abs().multiply(p.get(i).abs().max(BigDecimal.ONE)).divide(den,MathContext.DECIMAL128);
                 if (temp.compareTo(test) > 0) {
                     test = temp;
                 }
@@ -99,25 +99,20 @@ public class Frprmn extends Dlinemethod{
         System.out.println("Too many iterations! Death!!!");
         return p;
     }
-    private BigDecimal[] initVector(int[] _distMap){
-        BigDecimal[] p = new BigDecimal[_distMap.length];
+    private List<BigDecimal> initVector(List<Integer> _distMap){
+        List<BigDecimal> p = new ArrayList<BigDecimal>(_distMap.size());
         int distId = 1;
         int ptr_distStart  = 0;
-        for(int i=0; i <= p.length; i++){
-            if(i == _distMap.length || _distMap[i] != distId){
+        for(int i=0; i <= p.size(); i++){
+            if(i == _distMap.size() || _distMap.get(i) != distId){
                 BigDecimal normVal = BigDecimal.ONE.divide(new BigDecimal( i - ptr_distStart),MathContext.DECIMAL128); //mean value of derivatives
                 for(; ptr_distStart < i; ptr_distStart++){
-                    p[ptr_distStart] = normVal.add(BigDecimal.ZERO);
+                    p.set(ptr_distStart, normVal.add(BigDecimal.ZERO));
                 }
-                if (i<p_distMap.length)
-                    distId = p_distMap[i];
+                if (i<p_distMap.size())
+                    distId = p_distMap.get(i);
             }
         }
-//        int i = _distMap.length;
-//        BigDecimal normVal = distDValue.divide(new BigDecimal( i - ptr_distStart)); //mean value of derivatives
-//        for(; ptr_distStart < i; ptr_distStart++){
-//            derivatives[ptr_distStart] = derivatives[ptr_distStart].subtract(normVal);
-//        }
         return p;
     }
 }

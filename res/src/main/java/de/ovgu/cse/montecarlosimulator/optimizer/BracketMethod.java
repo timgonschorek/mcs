@@ -33,7 +33,7 @@ public class BracketMethod {
      * @param a the left initial guess of the bracket interval
      * @param b the right initial guess of the bracket interval
      */
-    void bracket(BigDecimal a, BigDecimal b,BigDecimal[] p, List<int[]> witnessPaths, Df1dim df1dim){
+    void bracket(BigDecimal a, BigDecimal b, List<int[]> witnessPaths, Df1dim df1dim){
 //        System.out.println("Call Bracket Method");
         this.ax = a;
         this.bx = b;

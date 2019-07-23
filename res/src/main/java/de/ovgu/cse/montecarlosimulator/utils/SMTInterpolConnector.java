@@ -21,7 +21,7 @@ import java.math.BigInteger;
 import java.util.*;
 
 public class SMTInterpolConnector {
-    private LoggingScript m_script;
+    private Script m_script;
     private LinkedList<Declaration> m_requiredStateVars;
     private LinkedList<String> m_alreadyDeclared;
     private LinkedList<String> m_alreadyDeclaredDash;
@@ -32,14 +32,8 @@ public class SMTInterpolConnector {
     private StringBuilder m_smtProg = new StringBuilder();
 
     public SMTInterpolConnector(SamlSystem samlSystem, ProbabilisticAssignment[] probID){
-        Script _m_script = new SMTInterpol();
-        try {
-            //TODO: Dustin sagen, dass das ne mega geile Idee ist :)
-			m_script = new LoggingScript(_m_script, "src/test/resources/smtinterpol_log.txt", true);
-		} catch (FileNotFoundException e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
-		}
+        m_script = new SMTInterpol();
+
 
         m_script.setOption(":interactive-mode", true);
         m_script.setOption(":produce-assignments", true);

@@ -51,41 +51,34 @@ public class MCS {
 // retrieve information necessary for setting up the optimization heuristic environment as probabilistic assignments,
 // the probabilities and the which probabilities can be changed, and what are the min values for the minimization of
 // optimized probability
-        ProbabilisticAssignmentRetriever retriever = new ProbabilisticAssignmentRetriever(transformed);
-        retriever.retrieveProbabilisticAssignments();
+        ProbabilisticAssignmentRetriever r = new ProbabilisticAssignmentRetriever(transformed);
+        r.retrieveProbabilisticAssignments();
 
-        int arraySize = retriever.getNumProbabilisticAss();
-        BigDecimal[] probs = retriever.getProbabilities().toArray(new BigDecimal[arraySize]);
-        List<Integer> correlations = retriever.getCorrelations();
-        ProbabilisticAssignment[] probID = retriever.getProbID();
+        int arraySize = r.getNumProbabilisticAss();
+        List<Integer> correlations = r.getCorrelations();
+        ProbabilisticAssignment[] probID = r.getProbID();
 //TODO: convert the List<Integer> implementation to int[]
-        int[] probCorrespondingAssId = new int[arraySize];
-        int[] probChangable = new int[arraySize];
-        BigDecimal[] pNew = new BigDecimal[arraySize];
+        ArrayList<BigDecimal> pNew = new ArrayList<>();
+        for (int i=0; i < arraySize; i++){
+            pNew.add(new BigDecimal("0.5"));
+        }
 
-        for (int i = 0; i < arraySize; i++) {
-            probCorrespondingAssId[i] = correlations.get(i).intValue();
-            probChangable[i] = 1;   // we can change all probabilities
-            pNew[i] = new BigDecimal("0.5");
-        }
-        double[] pm = new double[arraySize];
-        for (int i = 0; i < arraySize; i++) {
-            pm[i] = _minSamplingProb;
-        }
 // generate the counter example sampling paths
         List<int[]> pt = generator.getSamplePaths(activeSamlSystem, transformed, probID, debug, true);
         BigDecimal[] relPathWeigth = new BigDecimal[pt.size()];
         int[] ptrHighestProbPath = new int[1];
 // calc the overall probabilistic weight over all paths
-        BigDecimal pathWeight = PathHelper.calcProbWeight(pt, probs, relPathWeigth, ptrHighestProbPath);
+        BigDecimal pathWeight = PathHelper.calcProbWeight(pt, r.getProbabilities(), relPathWeigth, ptrHighestProbPath);
         //Frprmn opti = new Frprmn(pathWeight, relPathWeigth);
-        SimulatedAnealing opti = new SimulatedAnealing(pathWeight, new BigDecimal("0.000000001"), probs, probCorrespondingAssId, pt, relPathWeigth, ptrHighestProbPath[0]);
+        SimulatedAnealing opti = new SimulatedAnealing(pathWeight, new BigDecimal("0.000000001"), r.getProbabilities(), r.getCorrelations(), pt, relPathWeigth, ptrHighestProbPath[0]);
 
         opti.optimize(pNew, 1000);
 
         ModelTranslatorStub stub = new ModelTranslatorStub(_filePath);
 // start MonteCarlo simulation
         List<SimulationResult> simulationResults = new LinkedList<>();
+
+// TODO hier parallelisieren
         for (int c = 1; c <= _noRuns; c++) {
             SimulationResult result = simulate(_noSamplesPerRun, _pathLength, _ciLevel, pNew, stub);
 //            SimulationResult result = simulate(_noSamplesPerRun, _pathLength, _ciLevel, sampled, stub);
@@ -96,15 +89,15 @@ public class MCS {
         return simulationResults;
     }
 
-    public SimulationResult simulate(final int _noSamplesPerRun, final int _pathLength, CILevel _ciLevel, BigDecimal[] _sampled, ModelTranslatorStub _modelContructor) throws IOException, SamlException {
+    public SimulationResult simulate(final int _noSamplesPerRun, final int _lPath, CILevel _ciLvl, List<BigDecimal> _sampled, ModelTranslatorStub _modelContructor) throws IOException, SamlException {
         SamplingEvaluator samplingEval = new SamplingEvaluator(_sampled);
         System.out.println("sample no: ");
         for (int i = 0; i < _noSamplesPerRun; i++) {
             System.out.print(i + "\r");
             ISampler path = _modelContructor.getPathSamplerClass(_sampled);
-            samplingEval.addResult(path.run(_pathLength));
+            samplingEval.addResult(path.run(_lPath));
         }
-        return samplingEval.getSimResult(_ciLevel);
+        return samplingEval.getSimResult(_ciLvl);
     }
 }
 

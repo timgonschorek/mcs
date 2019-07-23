@@ -35,11 +35,11 @@ public class SamplingEvaluator {
     private List<SamplingResult> m_results = new LinkedList<>();
     private CILevel ciLevel;
 
-    private BigDecimal[] m_samplingProbs;
+    private List<BigDecimal> m_samplingProbs;
     /**
      * \brief Constructor of the <code>SamplingEvaluator</code> class.
      */
-    public SamplingEvaluator(BigDecimal[] _sampledProbs){
+    public SamplingEvaluator(List<BigDecimal> _sampledProbs){
 
         this.m_samplingResults = new ArrayList<>();
         this.m_samplingProbs = _sampledProbs;
@@ -64,7 +64,7 @@ public class SamplingEvaluator {
      * @return value of the actual probability of the sampling
      */
     public BigDecimal getProbability(){
-        return this.m_acc_probRatio.divide(new BigDecimal(this.m_noResults), MathContext.DECIMAL128);
+        return m_acc_probRatio.divide(new BigDecimal(m_noResults), MathContext.DECIMAL128);
     }
 
     /**
@@ -74,12 +74,12 @@ public class SamplingEvaluator {
     public BigDecimal getVariance(){
         BigDecimal var = BigDecimal.ZERO;
         BigDecimal estimate = getProbability();
-        Iterator<SamplingResult> it = this.m_results.iterator();
+        Iterator<SamplingResult> it = m_results.iterator();
         while( it.hasNext()){
             var = var.add(it.next().getVarProbRatio().subtract(estimate).pow(2));
         }
 
-        return var.divide(new BigDecimal(this.m_noResults), 64, RoundingMode.HALF_DOWN);
+        return var.divide(new BigDecimal(m_noResults), 64, RoundingMode.HALF_DOWN);
     }
 
 
@@ -117,7 +117,7 @@ public class SamplingEvaluator {
         BigDecimal dInterval = sd.divide(new BigDecimal(Math.sqrt((double)this.m_noResults)),MathContext.DECIMAL128)
                                     .multiply(new BigDecimal(nd.inverseCumulativeProbability(ci_level_half)));
 
-        return new SimulationResult(estimate, var, dInterval, _ciLevel, this.m_noHits, this.m_noResults, this.m_samplingProbs);
+        return new SimulationResult(estimate, var, dInterval, _ciLevel, m_noHits, m_noResults, m_samplingProbs);
     }
 
 }
