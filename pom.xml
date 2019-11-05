@@ -14,14 +14,6 @@
         <module>mcscmd</module>
     </modules>
 
-    <!--repositories>
-        <repository>
-            <id>cse-1</id>
-            <name>CSE Nexus Server</name>
-            <url>http://sit.ovgu.de:8081/repository/vecsrelated/</url>
-        </repository>
-    </repositories-->
-
     <properties>
         <!-- set every encoding to UTF-8 -->
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -35,7 +27,7 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
-                <version>3.1</version>
+                <version>3.8.1</version>
                 <configuration>
                     <encoding>${project.build.sourceEncoding}</encoding>
                     <source>${java-version}</source>
@@ -57,12 +49,13 @@
             <version>5.1.0</version>
             <scope>compile</scope>
         </dependency>
-        <dependency>
+        <!--dependency>
             <groupId>de.ovgu.cse.vecs.saml</groupId>
             <artifactId>de.ovgu.cse.vecs.standalone</artifactId>
             <version>3.3.3-SNAPSHOT</version>
             <scope>compile</scope>
-        </dependency>
+        </dependency-->
+
         <!-- https://mvnrepository.com/artifact/org.apache.commons/commons-math3 -->
         <dependency>
             <groupId>org.apache.commons</groupId>
@@ -74,6 +67,11 @@
             <artifactId>satdcca</artifactId>
             <version>1.0-SNAPSHOT</version>
             <scope>compile</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-compiler-plugin</artifactId>
+            <version>3.8.1</version>
         </dependency>
     </dependencies>
 

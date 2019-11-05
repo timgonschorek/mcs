@@ -9,6 +9,15 @@
     </parent>
     <modelVersion>4.0.0</modelVersion>
     <artifactId>res</artifactId>
+
+    <repositories>
+        <repository>
+            <id>cse-1</id>
+            <name>CSE Nexus Server</name>
+            <url>http://sit.ovgu.de/</url>
+        </repository>
+    </repositories>
+
     <build>
         <plugins>
             <plugin>
@@ -23,4 +32,11 @@
             </plugin>
         </plugins>
     </build>
+    <dependencies>
+        <dependency>
+            <groupId>de.ovgu.cse.vecs.saml</groupId>
+            <artifactId>de.ovgu.cse.vecs.standalone</artifactId>
+            <version>3.3.4-SNAPSHOT</version>
+        </dependency>
+    </dependencies>
 </project>
