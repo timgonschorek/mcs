@@ -11,6 +11,8 @@ import de.ovgu.cse.vecs.saml.exceptions.SamlException;
 import de.ovgu.cse.vecs.saml.saml.ProbabilisticAssignment;
 import org.apache.commons.cli.*;
 
+import java.io.BufferedWriter;
+import java.io.FileWriter;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -48,14 +50,8 @@ public class Evaluator {
 
         SamlSystem activeSamlSystem = null;
         SamlSystem transformed = null;
-        try {
-            activeSamlSystem = SamlFileHelper.getSamlSystemFromFile(samlFilePath);
-            transformed = SamlFileHelper.prepareSamlSystem(activeSamlSystem);
-        } catch (IOException e) {
-            e.printStackTrace();
-        } catch (SamlException e) {
-            e.printStackTrace();
-        }
+
+
         ProbabilisticAssignmentRetriever r = new ProbabilisticAssignmentRetriever(transformed);
         r.retrieveProbabilisticAssignments();
         int arraySize = r.getNumProbabilisticAss();
@@ -81,12 +77,16 @@ public class Evaluator {
             test = new HeuristicEvaluator(r.getCorrelations(), r.getProbabilities(), pt, relPathWeigth, ptrHighestProbPath[0], cmd.getOptionValue("resolution"));
         }
 
+        BufferedWriter bufferedWriter = null;
         try {
-            test.startTest(out);
-            ResultFileWriter.writeOutput(new StringBuilder(out), outputFilePath);
+            bufferedWriter = new BufferedWriter(new FileWriter(outputFilePath, false));
         } catch (IOException e) {
             e.printStackTrace();
         }
+
+        test.startTest(bufferedWriter);
+            //ResultFileWriter.writeOutput(bufferedWriter, outputFilePath);
+
     }
 
     private static String genCsvHeader(int _cntPAs){

@@ -21,7 +21,7 @@ import java.util.List;
 
 public class MCSCmd {
     public static void main(String[] args) {
-        System.out.println("This is the new MonteCarlo Simulator Version 0.0.1");
+        System.out.println("This is the new MonteCarlo Simulator Version 0.1.1");
 
         CommandLine cmd = parseInput(args);
         String mode = cmd.getOptionValue("mode");
@@ -42,10 +42,15 @@ public class MCSCmd {
         if(tp != null){
             toolPath = tp;
         }
-
+        try {
+            option = SatDccaGenerator.ToolOption.valueOf(t);
+        }catch (IllegalArgumentException e){
+            System.err.println("The tool " + t + "is not a valid parameter!");
+            System.err.println("Valdi parameters");
+        }
         if(t != null) {
             switch (t) {
-                case "1":
+                case "nuxmv":
                     option = SatDccaGenerator.ToolOption.NUXMV;
                     break;
 //            case "2":

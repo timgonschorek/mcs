@@ -6,7 +6,7 @@ import java.io.IOException;
 
 public class ResultFileWriter {
 
-    public static void writeOutput(StringBuilder _output, String _outFilePath) throws IOException {
+    public static void writeOutput(Appendable _output, String _outFilePath) throws IOException {
         BufferedWriter writer = new BufferedWriter(new FileWriter(_outFilePath));
         try {
             writer.write(_output.toString());
