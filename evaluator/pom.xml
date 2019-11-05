@@ -21,13 +21,18 @@
             <version>17.0.0</version>
             <scope>compile</scope>
         </dependency>
+        <dependency>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-assembly-plugin</artifactId>
+            <version>3.1.1</version>
+        </dependency>
     </dependencies>
     <build>
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-assembly-plugin</artifactId>
-                <version>2.4</version>
+                <version>3.1.1</version>
                 <configuration>
                     <descriptorRefs>
                         <descriptorRef>jar-with-dependencies</descriptorRef>
@@ -39,7 +44,6 @@
                             <mainClass>de.ovgu.cse.montecarlosimulator.Evaluator.Evaluator</mainClass>
                         </manifest>
                     </archive>
-                    <descriptor>install.xml</descriptor>
                     <finalName>
                         mcs-eval
                     </finalName>
