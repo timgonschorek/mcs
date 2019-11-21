@@ -14,7 +14,7 @@
         <repository>
             <id>cse-1</id>
             <name>CSE Nexus Server</name>
-            <url>http://sit.ovgu.de/</url>
+            <url>http://sit.ovgu.de/repository/vecsrelated/</url>
         </repository>
     </repositories>
 
