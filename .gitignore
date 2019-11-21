@@ -5,6 +5,7 @@
 **/*.jar # needs two separate rules to be able to include jars in the lib folder!
 *.war
 *.ear
+*.class
 
 # Repositories
 bin/

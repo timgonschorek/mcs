@@ -11,6 +11,7 @@ import java.util.Arrays;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.concurrent.Semaphore;
+import java.util.stream.Collectors;
 
 public class HeuristicEvaluator implements IEvaluatorTest {
     private final BigDecimal[] relPathProbwWeights;
@@ -29,6 +30,11 @@ public class HeuristicEvaluator implements IEvaluatorTest {
 
     HeuristicEvaluator(List<Integer> _probCorrespondingAssId, List<BigDecimal> _probs, List<int[]> _witnessPaths,
                        BigDecimal[] _relPathProbwWeights, int _ptrHighWitnessPath, String _probResolution) {
+        this(_probCorrespondingAssId, _probs, _probCorrespondingAssId.stream().distinct().collect(Collectors.toList()), _witnessPaths, _relPathProbwWeights, _ptrHighWitnessPath, _probResolution);
+
+    }
+        HeuristicEvaluator(List<Integer> _probCorrespondingAssId, List<BigDecimal> _probs, List<Integer> _assIdOfInterest, List<int[]> _witnessPaths,
+                BigDecimal[] _relPathProbwWeights, int _ptrHighWitnessPath, String _probResolution) {
         this.probs = _probs;
         this.witnessPaths = _witnessPaths;
         this.relPathProbwWeights = _relPathProbwWeights;
@@ -45,13 +51,26 @@ public class HeuristicEvaluator implements IEvaluatorTest {
 
 
         while (ptrDistMap < _probCorrespondingAssId.size()) {
+//            while(!_assIdOfInterest.contains(_probCorrespondingAssId.get(ptrDistMap - 1))){
+//                ptrLastNewDist = ptrDistMap;
+//                ptrDistMap++;
+//            }
             if (_probCorrespondingAssId.get(ptrDistMap) > _probCorrespondingAssId.get(ptrDistMap - 1)) {
                 int noProbs = ptrDistMap - ptrLastNewDist;
                 BigDecimal[] tmpProbs = new BigDecimal[noProbs];
-                for (int i = 0; i < noProbs; i++) {
-                    tmpProbs[i] = new BigDecimal(resolution).multiply(BigDecimal.valueOf(0.1));
-                }
-                while (incrementProbArray(tmpProbs)) {
+                if(_assIdOfInterest.contains(_probCorrespondingAssId.get(ptrDistMap - 1))) {
+                    for (int i = 0; i < noProbs; i++) {
+                        tmpProbs[i] = new BigDecimal(resolution);
+                    }
+                    while (incrementProbArray(tmpProbs)) {
+                        List<BigDecimal> tmpProbList = new LinkedList<BigDecimal>();
+                        tmpProbList.addAll(Arrays.asList(tmpProbs));
+                        permuterTmp.add(tmpProbList);
+                    }
+                }else{
+                    for (int i = 0; i < noProbs; i++) {
+                        tmpProbs[i] = this.probs.get(ptrLastNewDist + i + 1);
+                    }
                     List<BigDecimal> tmpProbList = new LinkedList<BigDecimal>();
                     tmpProbList.addAll(Arrays.asList(tmpProbs));
                     permuterTmp.add(tmpProbList);
@@ -67,23 +86,41 @@ public class HeuristicEvaluator implements IEvaluatorTest {
 
         ptrDistMap++;
         while (ptrDistMap < _probCorrespondingAssId.size()) {
+//            while(!_assIdOfInterest.contains(_probCorrespondingAssId.get(ptrDistMap - 1)) && ptrDistMap < _probCorrespondingAssId.size()){
+//                ptrLastNewDist = ptrDistMap;
+//                ptrDistMap++;
+//            }
+            if (ptrDistMap >= _probCorrespondingAssId.size()){
+                break;
+            }
+            //search for a new distribution id for clustering the probabilistic transitions or we reached the last element
             if (_probCorrespondingAssId.get(ptrDistMap) > _probCorrespondingAssId.get(ptrDistMap - 1)
                     || ptrDistMap + 1 == _probCorrespondingAssId.size()) {
+
                 if (ptrDistMap + 1 == _probCorrespondingAssId.size()) {
                     ptrDistMap++;
                 }
+                // number of probabilistic transition of the current distribution
                 int noProbs = ptrDistMap - ptrLastNewDist;
                 BigDecimal[] tmpProbs = new BigDecimal[noProbs];
-                for (int i = 0; i < noProbs; i++) {
-                    tmpProbs[i] = new BigDecimal(resolution).multiply(BigDecimal.valueOf(0.1));
-                }
-                while (incrementProbArray(tmpProbs)) {
-//                    for (List<BigDecimal> probVector : permuter) {
+                if(_assIdOfInterest.contains(_probCorrespondingAssId.get(ptrDistMap - 1))) {
+                    for (int i = 0; i < noProbs; i++) {
+                        tmpProbs[i] = new BigDecimal(resolution);
+                    }
+                    while (incrementProbArray(tmpProbs)) {
+                        List<BigDecimal> tmpProbList = new LinkedList<BigDecimal>();
+                        tmpProbList.addAll(Arrays.asList(tmpProbs));
+                        permuterTmp.add(tmpProbList);
+                    }
+                }else{
+                    for (int i = 0; i < noProbs; i++) {
+                        tmpProbs[i] = this.probs.get(ptrLastNewDist + i);
+                    }
                     List<BigDecimal> tmpProbList = new LinkedList<BigDecimal>();
                     tmpProbList.addAll(Arrays.asList(tmpProbs));
                     permuterTmp.add(tmpProbList);
-                //}
                 }
+
                 ptrLastNewDist = ptrDistMap;
                 permuter.add(new ArrayList<>(permuterTmp));
                 maxElements.add(permuterTmp.size());
@@ -91,6 +128,7 @@ public class HeuristicEvaluator implements IEvaluatorTest {
             }
             ptrDistMap++;
         }
+            permuter.stream().forEach( f -> System.out.print(f));
     }
 
     protected boolean incrementProbArray(BigDecimal[] _probArray) {
@@ -164,7 +202,15 @@ public class HeuristicEvaluator implements IEvaluatorTest {
             permBatch.add(new LinkedList<>(permCollector));
             permCollector = new LinkedList<>();
 
-            if (i % 1000000 == 0){
+            if (i % 1000000 == 0 || i + 2 == totalCnt){
+                for (List<BigDecimal> testProbs : permBatch){
+                    System.out.print("Probs: [");
+                    for(BigDecimal tmpprob : testProbs){
+                        System.out.print(tmpprob);
+                        System.out.print(", ");
+                    }
+                    System.out.println("]");
+                }
                 System.out.println("Batch no " + batchCnt++);
                 System.out.println(permBatch.size());
                 permBatch.parallelStream().forEach(p -> {
@@ -185,9 +231,7 @@ public class HeuristicEvaluator implements IEvaluatorTest {
         BigDecimal varFctVal = GoalVarFuncDefinition.funVariance(probs,
                                                                  _testProbs,
                                                                  witnessPaths, relPathProbwWeights);
-
-
-
+//        System.out.println(varFctVal.toEngineeringString());
         try {
             semaphoreCnt.acquire();
         } catch (InterruptedException e) {
@@ -196,20 +240,22 @@ public class HeuristicEvaluator implements IEvaluatorTest {
         cnt++;
         System.out.print(success + "(" + cnt + ")\\" + totalCnt + "\r");
         semaphoreCnt.release();
-
+        StringBuilder resultString = new StringBuilder();
         BigDecimal highestPathProb = PathHelper.calcPathWeight(witnessPaths.get(ptrHighWitnessPath), _testProbs);
-        if (highestPathProb.compareTo(BigDecimal.valueOf(0.000000001)) < 0)
-            return;
-        {
-            success++;
-            _out.append(varFctVal.toEngineeringString()).append(",");
-            _out.append(highestPathProb.toEngineeringString());
-            for (BigDecimal it2 : _testProbs) {
-                _out.append(",").append(it2.toEngineeringString());
-            }
-            _out.append(System.lineSeparator());
+//        if (highestPathProb.compareTo(BigDecimal.valueOf(0.000000001)) < 0)
+//            return;
+//        {
+//            success++;
+        resultString.append(varFctVal.toEngineeringString()).append(",");
+        resultString.append(highestPathProb.toEngineeringString());
+        for (BigDecimal it2 : _testProbs) {
+            resultString.append(",").append(it2.toEngineeringString());
         }
+        resultString.append(System.lineSeparator());
+        _out.append(resultString);
+//        }
 
     }
 
 }
+ 
