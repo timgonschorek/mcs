@@ -1,19 +1,15 @@
 package de.ovgu.cse.montecarlosimulator.Evaluator;
 
-import de.ovgu.cse.montecarlosimulator.heuristics.path.ISamplePathGenerator;
-import de.ovgu.cse.montecarlosimulator.heuristics.path.LoadPaths;
-import de.ovgu.cse.montecarlosimulator.heuristics.path.util.PathHelper;
+import de.ovgu.cse.montecarlosimulator.res.heuristics.path.ISamplePathGenerator;
+import de.ovgu.cse.montecarlosimulator.res.heuristics.path.LoadPaths;
+import de.ovgu.cse.montecarlosimulator.res.heuristics.path.util.PathHelper;
 import de.ovgu.cse.montecarlosimulator.utils.ProbabilisticAssignmentRetriever;
 import de.ovgu.cse.montecarlosimulator.utils.ResultFileWriter;
 import de.ovgu.cse.montecarlosimulator.utils.SamlFileHelper;
 import de.ovgu.cse.vecs.saml.SamlSystem;
 import de.ovgu.cse.vecs.saml.exceptions.SamlException;
-import org.apache.commons.cli.CommandLine;
 
-import java.io.BufferedWriter;
-import java.io.FileWriter;
 import java.io.IOException;
-import java.lang.reflect.Array;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Arrays;

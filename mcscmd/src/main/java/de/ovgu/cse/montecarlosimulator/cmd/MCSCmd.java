@@ -2,20 +2,18 @@ package de.ovgu.cse.montecarlosimulator.cmd;
 
 import de.ovgu.cse.montecarlosimulator.MCS;
 import de.ovgu.cse.montecarlosimulator.PathGenOption;
-import de.ovgu.cse.montecarlosimulator.heuristics.path.ISamplePathGenerator;
-import de.ovgu.cse.montecarlosimulator.heuristics.path.LoadPaths;
-import de.ovgu.cse.montecarlosimulator.heuristics.path.SatDccaGenerator;
-import de.ovgu.cse.montecarlosimulator.heuristics.path.SimpleModelCheck;
-import de.ovgu.cse.montecarlosimulator.sampling.CILevel;
-import de.ovgu.cse.montecarlosimulator.sampling.SimulationResult;
-import de.ovgu.cse.satdcca.*;
+import de.ovgu.cse.montecarlosimulator.res.heuristics.path.ISamplePathGenerator;
+import de.ovgu.cse.montecarlosimulator.res.heuristics.path.LoadPaths;
+import de.ovgu.cse.montecarlosimulator.res.heuristics.path.SatDccaGenerator;
+import de.ovgu.cse.montecarlosimulator.res.heuristics.path.SimpleModelCheck;
+import de.ovgu.cse.montecarlosimulator.res.sampling.CILevel;
+import de.ovgu.cse.montecarlosimulator.res.sampling.SimulationResult;
 import de.ovgu.cse.vecs.saml.exceptions.SamlException;
 import org.apache.commons.cli.*;
 
 import java.io.BufferedWriter;
 import java.io.FileWriter;
 import java.io.IOException;
-import java.math.BigDecimal;
 import java.util.LinkedList;
 import java.util.List;
 
@@ -42,23 +40,12 @@ public class MCSCmd {
         if(tp != null){
             toolPath = tp;
         }
-        try {
-            option = SatDccaGenerator.ToolOption.valueOf(t);
-        }catch (IllegalArgumentException e){
-            System.err.println("The tool " + t + "is not a valid parameter!");
-            System.err.println("Valdi parameters");
-        }
         if(t != null) {
-            switch (t) {
-                case "nuxmv":
-                    option = SatDccaGenerator.ToolOption.NUXMV;
-                    break;
-//            case "2":
-//            	option = SatDcca.ToolOption.PRISM;
-//            	break;
-//            case "3":
-//            	option = SatDcca.ToolOption.VECS;
-//            	break;
+            try {
+                option = SatDccaGenerator.ToolOption.valueOf(t);
+            } catch (IllegalArgumentException e) {
+                System.err.println("The tool " + t + "is not a valid parameter!");
+                System.err.println("Valdi parameters");
             }
         }
 

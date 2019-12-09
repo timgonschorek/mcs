@@ -1,15 +1,22 @@
 package de.ovgu.cse.montecarlosimulator.utils;
 
 import java.io.BufferedWriter;
+import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.sql.Timestamp;
+import java.util.Date;
 
 public class ResultFileWriter implements Appendable {
     private BufferedWriter m_writer;
 
     public ResultFileWriter(String _outFilePath){
+//        Date date= new Date();
+//        long time = date.getTime();
+//        Timestamp ts = new Timestamp(time);
+        String fileName = /*ts.getYear() + ts.getMonth() + ts.getDay() + ts.getHours() + ts.getMinutes() + ts.getSeconds() +*/ _outFilePath;
         try {
-            m_writer = new BufferedWriter(new FileWriter(_outFilePath));
+            m_writer = new BufferedWriter(new FileWriter(new File(fileName)));
         } catch (IOException e) {
             e.printStackTrace();
         }

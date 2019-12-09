@@ -1,17 +1,16 @@
 package de.ovgu.cse.montecarlosimulator;
 
-import de.ovgu.cse.montecarlosimulator.heuristics.path.ISamplePathGenerator;
+import de.ovgu.cse.montecarlosimulator.res.heuristics.path.ISamplePathGenerator;
 
-import de.ovgu.cse.montecarlosimulator.heuristics.path.util.PathHelper;
-import de.ovgu.cse.montecarlosimulator.optimizer.Frprmn;
+import de.ovgu.cse.montecarlosimulator.res.heuristics.path.util.PathHelper;
+import de.ovgu.cse.montecarlosimulator.res.optimizer.Frprmn;
 
-import de.ovgu.cse.montecarlosimulator.optimizer.SimulatedAnealing;
-import de.ovgu.cse.montecarlosimulator.sampling.CILevel;
+import de.ovgu.cse.montecarlosimulator.res.sampling.CILevel;
 
-import de.ovgu.cse.montecarlosimulator.sampling.models.compiler.ISampler;
-import de.ovgu.cse.montecarlosimulator.sampling.models.compiler.translated.ModelTranslatorStub;
-import de.ovgu.cse.montecarlosimulator.sampling.SamplingEvaluator;
-import de.ovgu.cse.montecarlosimulator.sampling.SimulationResult;
+import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.ISampler;
+import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.translated.ModelTranslatorStub;
+import de.ovgu.cse.montecarlosimulator.res.sampling.SamplingEvaluator;
+import de.ovgu.cse.montecarlosimulator.res.sampling.SimulationResult;
 import de.ovgu.cse.montecarlosimulator.utils.SamlFileHelper;
 import de.ovgu.cse.vecs.saml.SamlSystem;
 import de.ovgu.cse.vecs.saml.exceptions.SamlException;
@@ -69,8 +68,8 @@ public class MCS {
         int[] ptrHighestProbPath = new int[1];
 // calc the overall probabilistic weight over all paths
         BigDecimal pathWeight = PathHelper.calcProbWeight(pt, r.getProbabilities(), relPathWeigth, ptrHighestProbPath);
-        //Frprmn opti = new Frprmn(pathWeight, relPathWeigth);
-        SimulatedAnealing opti = new SimulatedAnealing(pathWeight, new BigDecimal("0.000000001"), r.getProbabilities(), r.getCorrelations(), pt, relPathWeigth, ptrHighestProbPath[0]);
+        Frprmn opti = new Frprmn(pathWeight, relPathWeigth, r.getProbabilities(), pt, r.getCorrelations());
+        //SimulatedAnealing opti = new SimulatedAnealing(pathWeight, new BigDecimal("0.000000001"), r.getProbabilities(), r.getCorrelations(), pt, relPathWeigth, ptrHighestProbPath[0]);
 
         opti.optimize(pNew, 1000);
 

@@ -1,17 +1,20 @@
 package de.ovgu.cse.montecarlosimulator.Evaluator;
 
-import de.ovgu.cse.montecarlosimulator.heuristics.path.util.PathHelper;
-import de.ovgu.cse.montecarlosimulator.optimizer.GoalVarFuncDefinition;
+import de.ovgu.cse.montecarlosimulator.res.heuristics.path.util.PathHelper;
+import de.ovgu.cse.montecarlosimulator.res.optimizer.GoalVarFuncDefinition;
 
 
 import java.io.IOException;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.concurrent.Semaphore;
 import java.util.stream.Collectors;
+
+import static java.lang.Thread.sleep;
 
 public class HeuristicEvaluator implements IEvaluatorTest {
     private final BigDecimal[] relPathProbwWeights;
@@ -69,7 +72,7 @@ public class HeuristicEvaluator implements IEvaluatorTest {
                     }
                 }else{
                     for (int i = 0; i < noProbs; i++) {
-                        tmpProbs[i] = this.probs.get(ptrLastNewDist + i + 1);
+                        tmpProbs[i] = this.probs.get(ptrLastNewDist + i);
                     }
                     List<BigDecimal> tmpProbList = new LinkedList<BigDecimal>();
                     tmpProbList.addAll(Arrays.asList(tmpProbs));
@@ -128,7 +131,7 @@ public class HeuristicEvaluator implements IEvaluatorTest {
             }
             ptrDistMap++;
         }
-            permuter.stream().forEach( f -> System.out.print(f));
+          //  permuter.stream().forEach( f -> System.out.print(f));
     }
 
     protected boolean incrementProbArray(BigDecimal[] _probArray) {
@@ -203,16 +206,16 @@ public class HeuristicEvaluator implements IEvaluatorTest {
             permCollector = new LinkedList<>();
 
             if (i % 1000000 == 0 || i + 2 == totalCnt){
-                for (List<BigDecimal> testProbs : permBatch){
-                    System.out.print("Probs: [");
-                    for(BigDecimal tmpprob : testProbs){
-                        System.out.print(tmpprob);
-                        System.out.print(", ");
-                    }
-                    System.out.println("]");
-                }
-                System.out.println("Batch no " + batchCnt++);
-                System.out.println(permBatch.size());
+//                for (List<BigDecimal> testProbs : permBatch){
+//                    System.out.print("Probs: [");
+//                    for(BigDecimal tmpprob : testProbs){
+//                        System.out.print(tmpprob);
+//                        System.out.print(", ");
+//                    }
+//                    System.out.println("]");
+//                }
+//                System.out.println("Batch no " + batchCnt++);
+//                System.out.println(permBatch.size());
                 permBatch.parallelStream().forEach(p -> {
                     try {
                         runFct(p, _out);
@@ -220,10 +223,15 @@ public class HeuristicEvaluator implements IEvaluatorTest {
                         ex.printStackTrace();
                     }
                 });
+                try {
+                    sleep(30000);
+                } catch (InterruptedException e) {
+                    e.printStackTrace();
+                }
                 permBatch.clear();
+
             }
         }
-
         return true;
     }
 
@@ -232,6 +240,22 @@ public class HeuristicEvaluator implements IEvaluatorTest {
                                                                  _testProbs,
                                                                  witnessPaths, relPathProbwWeights);
 //        System.out.println(varFctVal.toEngineeringString());
+
+        StringBuilder resultString = new StringBuilder();
+        BigDecimal highestPathProb = PathHelper.calcPathWeight(witnessPaths.get(ptrHighWitnessPath), _testProbs);
+//        if (highestPathProb.compareTo(BigDecimal.valueOf(0.000000001)) < 0)
+//            return;
+//        {
+//            success++;
+        resultString.append(varFctVal.setScale(21, RoundingMode.HALF_DOWN)).append(",");
+        resultString.append(highestPathProb.setScale(21, RoundingMode.HALF_DOWN));
+        for (BigDecimal it2 : _testProbs) {
+            resultString.append(",").append(it2.toEngineeringString());
+        }
+        resultString.append(System.lineSeparator());
+        _out.append(resultString);
+//        }
+
         try {
             semaphoreCnt.acquire();
         } catch (InterruptedException e) {
@@ -240,20 +264,6 @@ public class HeuristicEvaluator implements IEvaluatorTest {
         cnt++;
         System.out.print(success + "(" + cnt + ")\\" + totalCnt + "\r");
         semaphoreCnt.release();
-        StringBuilder resultString = new StringBuilder();
-        BigDecimal highestPathProb = PathHelper.calcPathWeight(witnessPaths.get(ptrHighWitnessPath), _testProbs);
-//        if (highestPathProb.compareTo(BigDecimal.valueOf(0.000000001)) < 0)
-//            return;
-//        {
-//            success++;
-        resultString.append(varFctVal.toEngineeringString()).append(",");
-        resultString.append(highestPathProb.toEngineeringString());
-        for (BigDecimal it2 : _testProbs) {
-            resultString.append(",").append(it2.toEngineeringString());
-        }
-        resultString.append(System.lineSeparator());
-        _out.append(resultString);
-//        }
 
     }
 
