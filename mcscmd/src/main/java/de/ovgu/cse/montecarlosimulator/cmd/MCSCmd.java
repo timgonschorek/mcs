@@ -37,17 +37,8 @@ public class MCSCmd {
         SatDccaGenerator.ToolOption option = SatDccaGenerator.ToolOption.NUXMV;
 
         String toolPath = "nuxmv";
-        if(tp != null){
-            toolPath = tp;
-        }
-        if(t != null) {
-            try {
-                option = SatDccaGenerator.ToolOption.valueOf(t);
-            } catch (IllegalArgumentException e) {
-                System.err.println("The tool " + t + "is not a valid parameter!");
-                System.err.println("Valdi parameters");
-            }
-        }
+
+
 
         //default is load paths
         ISamplePathGenerator generator = null;
@@ -60,6 +51,17 @@ public class MCSCmd {
         switch(mode == null ? "" : mode){
             case "de/ovgu/cse/satdcca":
                 mcsOption = PathGenOption.SATDCCA;
+                if(t != null) {
+                    try {
+                        option = SatDccaGenerator.ToolOption.valueOf(t);
+                        if(tp != null){
+                            toolPath = tp;
+                        }
+                    } catch (IllegalArgumentException e) {
+                        System.err.println("The tool " + t + "is not a valid parameter!");
+                        System.err.println("Valdi parameters");
+                    }
+                }
                 generator = new SatDccaGenerator(option, toolPath);
                 break;
             case "loadpaths":
@@ -72,6 +74,9 @@ public class MCSCmd {
                 break;
             case "modelcheck":
                 mcsOption = PathGenOption.MODELCHECK;
+                if(tp != null){
+                    toolPath = tp;
+                }
                 generator = new SimpleModelCheck();
                 break;
         }

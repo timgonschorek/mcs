@@ -41,7 +41,6 @@ public class MCS {
      * @param _ciLevel
      * @param _noRuns
      */
-    //TODO: ==> für Optimierung Modell nur einmal laden!!!
     public List<SimulationResult> sampleModelEx(String _filePath, StringBuilder debug, ISamplePathGenerator generator, final int _pathLength, final int _noSamplesPerRun, final CILevel _ciLevel, final int _noRuns, final double _minSamplingProb) throws IOException, SamlException {
         // translate the system
         activeSamlSystem = SamlFileHelper.getSamlSystemFromFile(_filePath);
