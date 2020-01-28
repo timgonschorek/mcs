@@ -55,10 +55,10 @@ public class Frprmn extends Dlinemethod implements IOptimizer{
             iter = its;
 
             //execute the line minimization on xi
-            fret = simAn.optimize(p,100);
+            fret = linmin(witnessPaths);
             p.stream().forEach(e -> System.out.print(e + "\t"));
             System.out.println();
-            fret = linmin(witnessPaths);
+            fret = simAn.optimize(p,100);
             p.stream().forEach(e -> System.out.print(e + "\t"));
             System.out.println();
             // 2*(neuer Wert - alter Wert) <= e-8 * ( neuer Wert + alter Wert + EPS

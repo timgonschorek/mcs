@@ -48,7 +48,7 @@ public class LoadPaths implements ISamplePathGenerator {
 
         Gson gson = new GsonBuilder().create();
         JsonPathGenResult p = gson.fromJson(jsonReader, JsonPathGenResult.class);
-
+        printPath(p.getPaths());
         SMTInterpolConnector con;
         for(HashMap<String, HashMap<Integer, String>> path : p.getPaths()){
             int[] retPath = new int[probID.length];
@@ -61,6 +61,36 @@ public class LoadPaths implements ISamplePathGenerator {
             ret.add(retPath);
         }
         return ret;
+    }
+
+    /**
+     * \brief prints all variables of a path representing a failed state of a failure component
+     * @param _paths
+     */
+    public void printPath(List<HashMap<String, HashMap<Integer, String>>> _paths){
+        int cnt_path  = 1;
+        for(HashMap<String, HashMap<Integer, String>> path : _paths) {
+            Set<String> vars = path.keySet();
+            Iterator<String> it = vars.iterator();
+            while (it.hasNext()) {
+                String tmpVarName = it.next();
+                if(!tmpVarName.contains("fail")){
+                    it.remove();
+                }
+            }
+            System.out.println("***** Path: " + cnt_path++ + " *****");
+            for (String v : vars){
+                System.out.print(v + "\t");
+            }
+            System.out.print("\n");
+
+            for (int i = 0; i < path.get(vars.iterator().next()).size(); i++){
+                for (String varName : vars) {
+                    System.out.print(path.get(varName).get(i) + "\t");
+                }
+                System.out.print("\n");
+            }
+        }
     }
 
     @Deprecated
