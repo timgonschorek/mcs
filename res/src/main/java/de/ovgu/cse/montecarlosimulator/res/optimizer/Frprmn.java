@@ -55,9 +55,12 @@ public class Frprmn extends Dlinemethod implements IOptimizer{
             iter = its;
 
             //execute the line minimization on xi
-            fret = linmin(witnessPaths);
             fret = simAn.optimize(p,100);
-
+            p.stream().forEach(e -> System.out.print(e + "\t"));
+            System.out.println();
+            fret = linmin(witnessPaths);
+            p.stream().forEach(e -> System.out.print(e + "\t"));
+            System.out.println();
             // 2*(neuer Wert - alter Wert) <= e-8 * ( neuer Wert + alter Wert + EPS
             if(new BigDecimal(2).multiply(fret.subtract(fp).abs()).compareTo(ftol.multiply(fret.abs().add(fp.abs()).add(EPS))) < 1){
                 _pNew.clear();
@@ -66,6 +69,8 @@ public class Frprmn extends Dlinemethod implements IOptimizer{
             }
             fp=fret;
             xi = GoalVarFuncDefinition.dfunVariance(pp, p, witnessPaths, p_distMap, this.m_relPathProbWeight);
+
+            System.out.println(xi.toString() + "\n");
 
             BigDecimal test = BigDecimal.ZERO;
             BigDecimal den = fp.max(BigDecimal.ONE);

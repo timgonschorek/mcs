@@ -57,9 +57,10 @@ public class MCS {
         ProbabilisticAssignment[] probID = r.getProbID();
 //TODO: convert the List<Integer> implementation to int[]
         ArrayList<BigDecimal> pNew = new ArrayList<>();
-        for (int i=0; i < arraySize; i++){
-            pNew.add(new BigDecimal("0.5"));
-        }
+//        for (int i=0; i < arraySize; i++){
+//            pNew.add(new BigDecimal("0.5"));
+//        }
+        pNew.addAll(r.getProbabilities());
 
 // generate the counter example sampling paths
         List<int[]> pt = generator.getSamplePaths(activeSamlSystem, transformed, probID, debug, true);
@@ -72,6 +73,17 @@ public class MCS {
 
         opti.optimize(pNew, 1000);
 
+//        pNew = new ArrayList(Arrays.asList(new BigDecimal("0.00001"),new BigDecimal("0.99999"), new BigDecimal("0.00001"),new BigDecimal("0.99999"), new BigDecimal("0.003758249348823436490523888975086357"),new BigDecimal("0.9962417506511765628384358786738758462"), new BigDecimal("0.00001"),new BigDecimal("0.99999"),new BigDecimal("0.00001"),new BigDecimal("0.99999")));
+//        pNew = new ArrayList(Arrays.asList(new BigDecimal("0.47666849870819846487869326204278661"),
+//                                           new BigDecimal("0.52333150129180154086170389921097932"),
+//                                           new BigDecimal("0.3758249348823436490523888975086357"),
+//                                           new BigDecimal("0.6241750651176562838435878673875846"),
+//                                           new BigDecimal("0.3758249348823436490523888975086357"),
+//                                           new BigDecimal("0.62417506511765628384358786738758462"),
+//                                           new BigDecimal("0.3958566966447704904531914468318643"),
+//                                           new BigDecimal("0.6041433033552295100965839000268249"),
+//                                           new BigDecimal("0.3758249348823436490523888975086357"),
+//                                           new BigDecimal("0.6241750651176562838435878673875846")));
         ModelTranslatorStub stub = new ModelTranslatorStub(_filePath);
 // start MonteCarlo simulation
         List<SimulationResult> simulationResults = new LinkedList<>();

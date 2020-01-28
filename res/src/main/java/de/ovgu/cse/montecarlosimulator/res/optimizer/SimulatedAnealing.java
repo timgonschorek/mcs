@@ -1,9 +1,11 @@
 package de.ovgu.cse.montecarlosimulator.res.optimizer;
 
+import com.google.inject.internal.cglib.core.$RejectModifierPredicate;
 import de.ovgu.cse.montecarlosimulator.res.heuristics.path.util.PathHelper;
 import org.apache.commons.math3.distribution.NormalDistribution;
 
 import java.math.BigDecimal;
+import java.math.BigInteger;
 import java.math.MathContext;
 import java.util.*;
 
@@ -50,7 +52,6 @@ public class SimulatedAnealing implements IOptimizer{
     private BigDecimal[] m_relPathProbWeights;
 
     private List<Integer> m_dist;
-//    private int[] m_dist;
 
     private int m_ptrHighestProbPath;
 
@@ -138,7 +139,7 @@ public class SimulatedAnealing implements IOptimizer{
     private boolean askUpdateValue(List<BigDecimal> _tmpProbNew, BigDecimal _minFctVal) {
         BigDecimal tmpFctVal = GoalVarFuncDefinition.funVariance(m_originProb, _tmpProbNew, m_witnessPaths,
                                                                  m_relPathProbWeights);
-        if (tmpFctVal.compareTo(_minFctVal) < 0 && PathHelper.calcPathWeight(m_witnessPaths.get(m_ptrHighestProbPath), _tmpProbNew).compareTo(m_relPathProbWeights[m_ptrHighestProbPath]) > -1) {
+        if ((tmpFctVal.compareTo(_minFctVal) < 0) && PathHelper.calcPathWeight(m_witnessPaths.get(m_ptrHighestProbPath), _tmpProbNew).compareTo(m_relPathProbWeights[m_ptrHighestProbPath]) > -1) {
             _minFctVal = tmpFctVal;
             return true;
         } else if (m_rnd.nextDouble() < Math.exp(tmpFctVal.subtract(_minFctVal).negate().divide(m_annealingTemp,
@@ -150,15 +151,51 @@ public class SimulatedAnealing implements IOptimizer{
         }
     }
 
+
+    /**
+     * \brief adds the offset to the current probability
+     *
+     * This method computes the new probability vector by adding the value of _offset to the current probability _p. Thereby
+     * it ensures that the boundaries are not violated. After the offset is generated we check whether we are within the
+     * borders. If not, we bounce the probability back at the borders regarding the value and direction.
+     *
+     * @param _offset   value to be added to the current probability
+     * @param _p    current probability
+     * @return  new probability within min and max borders regarding the offset
+     */
     private BigDecimal calcNormProbOffset(BigDecimal _offset, BigDecimal _p) {
         BigDecimal tmpProb = _p.add(_offset);
-//        System.out.println(tmpProb.toEngineeringString());
+
+        // if the probability is less than ZERO, we go to the right with even numbers and to the left with odd numbers
+        if (tmpProb.compareTo(BigDecimal.ZERO) <= 0) {
+            if((tmpProb.intValue() & 1) == 1){ //odd number
+                tmpProb = MathHelper.getDigits(tmpProb);
+                tmpProb = BigDecimal.ONE.subtract(tmpProb);
+            }else{ //even number
+                tmpProb = MathHelper.getDigits(tmpProb);
+                tmpProb = BigDecimal.ZERO.add(tmpProb);
+            }
+        // if the probability is greater than ONE, we go to the right with odd numbers and to the left with even numbers
+        } else if (tmpProb.compareTo(BigDecimal.ONE) >= 0) {
+            if((tmpProb.intValue() & 1) == 1){ //odd number
+                tmpProb = MathHelper.getDigits(tmpProb);
+                tmpProb = BigDecimal.ZERO.add(tmpProb);
+            }else{ //even number
+                tmpProb = MathHelper.getDigits(tmpProb);
+                tmpProb = BigDecimal.ONE.subtract(tmpProb);
+            }
+        }  else { //if we don't have to manipulate the offset result save the last comparison
+            return tmpProb;
+        }
+
+        //check whether we are between ONE\ZERO and the borders, i.e., outside the borders
         if (tmpProb.compareTo(m_minBorder) <= 0) {
             return m_minBorder;
         } else if (tmpProb.compareTo(m_maxBorder) >= 0) {
             return m_maxBorder;
-        } else {
+        } else{
             return tmpProb;
         }
     }
+
 }
