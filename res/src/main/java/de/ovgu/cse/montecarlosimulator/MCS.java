@@ -5,6 +5,7 @@ import de.ovgu.cse.montecarlosimulator.res.heuristics.path.ISamplePathGenerator;
 import de.ovgu.cse.montecarlosimulator.res.heuristics.path.util.PathHelper;
 import de.ovgu.cse.montecarlosimulator.res.optimizer.Frprmn;
 
+import de.ovgu.cse.montecarlosimulator.res.optimizer.SimulatedAnealing;
 import de.ovgu.cse.montecarlosimulator.res.sampling.CILevel;
 
 import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.ISampler;
@@ -68,12 +69,12 @@ public class MCS {
         int[] ptrHighestProbPath = new int[1];
 // calc the overall probabilistic weight over all paths
         BigDecimal pathWeight = PathHelper.calcProbWeight(pt, r.getProbabilities(), relPathWeigth, ptrHighestProbPath);
-        Frprmn opti = new Frprmn(pathWeight, relPathWeigth, r.getProbabilities(), pt, r.getCorrelations());
-        //SimulatedAnealing opti = new SimulatedAnealing(pathWeight, new BigDecimal("0.000000001"), r.getProbabilities(), r.getCorrelations(), pt, relPathWeigth, ptrHighestProbPath[0]);
+        //Frprmn opti = new Frprmn(pathWeight, relPathWeigth, r.getProbabilities(), pt, r.getCorrelations());
+        SimulatedAnealing opti = new SimulatedAnealing(pathWeight, new BigDecimal("0.000000001"), r.getProbabilities(), r.getCorrelations(), pt, relPathWeigth, ptrHighestProbPath[0]);
 
-        opti.optimize(pNew, 1000);
+        opti.optimize(pNew, 100);
 
-//        pNew = new ArrayList(Arrays.asList(new BigDecimal("0.00001"),new BigDecimal("0.99999"), new BigDecimal("0.00001"),new BigDecimal("0.99999"), new BigDecimal("0.003758249348823436490523888975086357"),new BigDecimal("0.9962417506511765628384358786738758462"), new BigDecimal("0.00001"),new BigDecimal("0.99999"),new BigDecimal("0.00001"),new BigDecimal("0.99999")));
+
 //        pNew = new ArrayList(Arrays.asList(new BigDecimal("0.47666849870819846487869326204278661"),
 //                                           new BigDecimal("0.52333150129180154086170389921097932"),
 //                                           new BigDecimal("0.3758249348823436490523888975086357"),

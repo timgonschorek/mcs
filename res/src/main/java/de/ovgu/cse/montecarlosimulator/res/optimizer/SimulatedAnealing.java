@@ -1,12 +1,10 @@
 package de.ovgu.cse.montecarlosimulator.res.optimizer;
 
-import com.google.inject.internal.cglib.core.$RejectModifierPredicate;
-import de.ovgu.cse.montecarlosimulator.res.heuristics.path.util.PathHelper;
 import org.apache.commons.math3.distribution.NormalDistribution;
 
 import java.math.BigDecimal;
-import java.math.BigInteger;
 import java.math.MathContext;
+import java.math.RoundingMode;
 import java.util.*;
 
 public class SimulatedAnealing implements IOptimizer{
@@ -95,20 +93,23 @@ public class SimulatedAnealing implements IOptimizer{
      */
     public BigDecimal optimize(List<BigDecimal> _pNew, int _maxItCnt) {
         int probPtr = 0;
+        int cntAnnSteo = 0;
         List<BigDecimal> tempProb = new ArrayList<>(this.m_originProb);
         //find the current optimal function value
-        BigDecimal optimalFctVal = new BigDecimal("1e200");
+        //BigDecimal optimalFctVal = new BigDecimal("1e200");
+        OptiFctValue optimalFctVal = new OptiFctValue(new BigDecimal("1e200"));
         //sum used for projecting the transition probabilities of all transitions of one distribution in the plane
         // where they sum up to one
         BigDecimal probOffsetSum = BigDecimal.ZERO;
         LinkedList<BigDecimal> lastRndNo = new LinkedList<>();
         while (m_annealingTemp.compareTo(new BigDecimal("5e-15")) > 0) {
+            if(cntAnnSteo % 100 ==0)
+                System.out.println("Annealing Step " + cntAnnSteo++);
             for (int i = 0; i < _maxItCnt; i++) {
                 //build the gaussian cloud around the current probability vector
                 for (int distPtr = 0; distPtr < m_dist.size(); distPtr++) {
                     //computes the new variable value relative to the generated random number
-                    lastRndNo.add(calcNormProbOffset(new BigDecimal(Double.toString(m_nd.sample())),
-                                                     tempProb.get(distPtr)));
+                    lastRndNo.add(calcNormProbOffset(new BigDecimal(Double.toString(m_nd.sample())), tempProb.get(distPtr)));
                     probOffsetSum = probOffsetSum.add(lastRndNo.getLast());
                     // search for a change in the distribution id so we cover one distribution
                     if ((distPtr + 1 < m_dist.size()) && m_dist.get(distPtr) == m_dist.get(distPtr + 1)) {
@@ -119,13 +120,12 @@ public class SimulatedAnealing implements IOptimizer{
                         BigDecimal tmpLstRnd = lastRndNo.pop();
                         //normalize all transition probabilities of the particular distribution
                         tempProb.set(probPtr,
-                                     calcNormProbOffset(tmpLstRnd.subtract(probOffsetSum.divide(new BigDecimal("2"),
-                                                                                                MathContext.DECIMAL64)), tempProb.get(probPtr)));
+                                     tmpLstRnd.divide(probOffsetSum, 32, RoundingMode.HALF_DOWN));
                     }
-                    // check if we update the solution
                     probOffsetSum = BigDecimal.ZERO;
                 }
                 probPtr = 0;
+                // check if we update the solution
                 if (askUpdateValue(tempProb, optimalFctVal)) {
                     _pNew.clear();
                     _pNew.addAll(tempProb);
@@ -133,18 +133,32 @@ public class SimulatedAnealing implements IOptimizer{
             }
             coolingTmp();
         }
-        return optimalFctVal;
+        return optimalFctVal.getFctVal();
     }
 
-    private boolean askUpdateValue(List<BigDecimal> _tmpProbNew, BigDecimal _minFctVal) {
+
+    private boolean askUpdateValue(List<BigDecimal> _tmpProbNew, OptiFctValue _minFctVal) {
+
+
         BigDecimal tmpFctVal = GoalVarFuncDefinition.funVariance(m_originProb, _tmpProbNew, m_witnessPaths,
                                                                  m_relPathProbWeights);
-        if ((tmpFctVal.compareTo(_minFctVal) < 0) && PathHelper.calcPathWeight(m_witnessPaths.get(m_ptrHighestProbPath), _tmpProbNew).compareTo(m_relPathProbWeights[m_ptrHighestProbPath]) > -1) {
-            _minFctVal = tmpFctVal;
+//        System.out.println(_minFctVal.setScale(32, RoundingMode.HALF_DOWN).stripTrailingZeros().toEngineeringString());
+
+        if (_minFctVal.isNewValLowerAndUpdate(tmpFctVal)){// && PathHelper.calcPathWeight(m_witnessPaths.get(m_ptrHighestProbPath), _tmpProbNew).compareTo(m_relPathProbWeights[m_ptrHighestProbPath]) > -1) {
+            for (BigDecimal t_prob : _tmpProbNew) {
+                System.out.print(t_prob.setScale(9, RoundingMode.HALF_DOWN).toEngineeringString() + " - ");
+            }
+            System.out.print("Min\n");
+            System.out.println(tmpFctVal.setScale(32, RoundingMode.HALF_DOWN).stripTrailingZeros().toEngineeringString() + "\n");
+            //TODO: extra class to hold the value!!!
             return true;
-        } else if (m_rnd.nextDouble() < Math.exp(tmpFctVal.subtract(_minFctVal).negate().divide(m_annealingTemp,
-                                                                                                MathContext.DECIMAL64).doubleValue()) && PathHelper.calcPathWeight(m_witnessPaths.get(m_ptrHighestProbPath), _tmpProbNew).compareTo(this.m_relPathProbWeights[m_ptrHighestProbPath]) > -1) {
-            _minFctVal = tmpFctVal;
+        } else if (m_rnd.nextDouble() < Math.exp(tmpFctVal.subtract(_minFctVal.getFctVal()).negate().divide(m_annealingTemp, MathContext.DECIMAL64).doubleValue())){// && PathHelper.calcPathWeight(m_witnessPaths.get(m_ptrHighestProbPath), _tmpProbNew).compareTo(this.m_relPathProbWeights[m_ptrHighestProbPath]) > -1) {
+            _minFctVal.setFctVal(tmpFctVal);
+            for (BigDecimal t_prob : _tmpProbNew) {
+                System.out.print(t_prob.setScale(9, RoundingMode.HALF_DOWN).toEngineeringString() + " - ");
+            }
+            System.out.print("Prob\n");
+            System.out.println(tmpFctVal.setScale(32, RoundingMode.HALF_DOWN).stripTrailingZeros().toEngineeringString() + "\n");
             return true;
         } else {
             return false;
@@ -196,6 +210,35 @@ public class SimulatedAnealing implements IOptimizer{
         } else{
             return tmpProb;
         }
+    }
+
+    private class OptiFctValue{
+        BigDecimal m_fctVal;
+
+
+        private OptiFctValue(){/* do not use...*/ }
+
+        public OptiFctValue(BigDecimal _val){
+            this.m_fctVal = _val;
+        }
+
+        public boolean isNewValLowerAndUpdate(BigDecimal _val) {
+            if (this.m_fctVal.compareTo(_val) > 0) {
+                setFctVal(_val);
+                return true;
+            } else {
+                return false;
+            }
+        }
+
+        public void setFctVal(BigDecimal _val){
+            this.m_fctVal = _val;
+        }
+
+        public BigDecimal getFctVal(){
+            return this.m_fctVal;
+        }
+
     }
 
 }

@@ -4,7 +4,9 @@ import de.ovgu.cse.montecarlosimulator.res.heuristics.path.ISamplePathGenerator;
 import de.ovgu.cse.montecarlosimulator.res.heuristics.path.LoadPaths;
 import de.ovgu.cse.montecarlosimulator.res.heuristics.path.util.PathHelper;
 import de.ovgu.cse.montecarlosimulator.utils.ProbabilisticAssignmentRetriever;
+import de.ovgu.cse.montecarlosimulator.utils.SamlFileHelper;
 import de.ovgu.cse.vecs.saml.SamlSystem;
+import de.ovgu.cse.vecs.saml.exceptions.SamlException;
 import org.apache.commons.cli.*;
 
 import java.io.BufferedWriter;
@@ -46,7 +48,14 @@ public class Evaluator {
 
         SamlSystem activeSamlSystem = null;
         SamlSystem transformed = null;
-
+        try {
+            activeSamlSystem = SamlFileHelper.getSamlSystemFromFile(samlFilePath);
+        } catch (IOException e) {
+            e.printStackTrace();
+        } catch (SamlException e) {
+            e.printStackTrace();
+        }
+        transformed = SamlFileHelper.prepareSamlSystem(activeSamlSystem);
 
         ProbabilisticAssignmentRetriever r = new ProbabilisticAssignmentRetriever(transformed);
         r.retrieveProbabilisticAssignments();
