@@ -103,7 +103,8 @@ public class SimulatedAnealing implements IOptimizer{
         BigDecimal probOffsetSum = BigDecimal.ZERO;
         LinkedList<BigDecimal> lastRndNo = new LinkedList<>();
         while (m_annealingTemp.compareTo(new BigDecimal("5e-15")) > 0) {
-            System.out.println("Annealing Step " + cntAnnSteo++);
+            if(cntAnnSteo % 100 ==0)
+                System.out.println("Annealing Step " + cntAnnSteo++);
             for (int i = 0; i < _maxItCnt; i++) {
                 //build the gaussian cloud around the current probability vector
                 for (int distPtr = 0; distPtr < m_dist.size(); distPtr++) {
@@ -118,10 +119,6 @@ public class SimulatedAnealing implements IOptimizer{
                     for (; probPtr < distPtr + 1; probPtr++) {
                         BigDecimal tmpLstRnd = lastRndNo.pop();
                         //normalize all transition probabilities of the particular distribution
-//                        tempProb.set(probPtr,
-//                                     calcNormProbOffset(tmpLstRnd.subtract(probOffsetSum.divide(new BigDecimal("2"),
-//                                                                                                MathContext.DECIMAL64)),
-//                                                                                            tempProb.get(probPtr)));
                         tempProb.set(probPtr,
                                      tmpLstRnd.divide(probOffsetSum, 32, RoundingMode.HALF_DOWN));
                     }

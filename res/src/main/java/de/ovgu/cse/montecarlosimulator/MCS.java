@@ -5,6 +5,7 @@ import de.ovgu.cse.montecarlosimulator.res.heuristics.path.ISamplePathGenerator;
 import de.ovgu.cse.montecarlosimulator.res.heuristics.path.util.PathHelper;
 import de.ovgu.cse.montecarlosimulator.res.optimizer.Frprmn;
 
+import de.ovgu.cse.montecarlosimulator.res.optimizer.SimulatedAnealing;
 import de.ovgu.cse.montecarlosimulator.res.sampling.CILevel;
 
 import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.ISampler;
@@ -68,21 +69,11 @@ public class MCS {
         int[] ptrHighestProbPath = new int[1];
 // calc the overall probabilistic weight over all paths
         BigDecimal pathWeight = PathHelper.calcProbWeight(pt, r.getProbabilities(), relPathWeigth, ptrHighestProbPath);
-        Frprmn opti = new Frprmn(pathWeight, relPathWeigth, r.getProbabilities(), pt, r.getCorrelations());
-        //SimulatedAnealing opti = new SimulatedAnealing(pathWeight, new BigDecimal("0.000000001"), r.getProbabilities(), r.getCorrelations(), pt, relPathWeigth, ptrHighestProbPath[0]);
+        //Frprmn opti = new Frprmn(pathWeight, relPathWeigth, r.getProbabilities(), pt, r.getCorrelations());
+        SimulatedAnealing opti = new SimulatedAnealing(pathWeight, new BigDecimal("0.000000001"), r.getProbabilities(), r.getCorrelations(), pt, relPathWeigth, ptrHighestProbPath[0]);
 
-//        opti.optimize(pNew, 1000);
+        opti.optimize(pNew, 100);
 
-        pNew = new ArrayList(Arrays.asList(new BigDecimal("1.385732559713075016016052E-8"),
-                                           new BigDecimal("0.99999998614267440286924983983948"),
-                                           new BigDecimal("1.2387178370974523457704929E-7"),
-                                           new BigDecimal("0.99999987612821629025476542295071"),
-                                           new BigDecimal("2.279911613066676768128824E-8"),
-                                           new BigDecimal("0.99999997720088386933323231871176"),
-                                           new BigDecimal("0.02260761621163532913295587058273"),
-                                           new BigDecimal("0.97739238378836467086704412941727"),
-                                           new BigDecimal("1.375578002056263861238625E-8"),
-                                           new BigDecimal("0.99999998624421997943736138761375")	));
 
 //        pNew = new ArrayList(Arrays.asList(new BigDecimal("0.47666849870819846487869326204278661"),
 //                                           new BigDecimal("0.52333150129180154086170389921097932"),
