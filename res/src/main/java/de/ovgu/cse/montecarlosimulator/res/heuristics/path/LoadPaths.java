@@ -41,7 +41,8 @@ public class LoadPaths implements ISamplePathGenerator {
      * @return  the parsed counter example paths
      */
     @Override
-    public List<int[]> getSamplePaths(SamlSystem activeSamlSystem, SamlSystem transformed, ProbabilisticAssignment[] probID, StringBuilder debug, boolean printPath) throws IOException {
+    public List<int[]> getSamplePaths(SamlSystem activeSamlSystem, SamlSystem transformed, ProbabilisticAssignment[] probID,
+                                      StringBuilder debug, boolean printPath) throws IOException {
         List<int[]> ret = new LinkedList<>();
 
         JsonReader jsonReader = new JsonReader(new FileReader(m_inFile));
@@ -63,8 +64,10 @@ public class LoadPaths implements ISamplePathGenerator {
         return ret;
     }
 
+
     @Deprecated
-    public List<int[]> getSamplePathsSimple(SamlSystem activeSamlSystem, SamlSystem transformed, ProbabilisticAssignment[] probID, StringBuilder debug, boolean printPath) throws IOException {
+    public List<int[]> getSamplePathsSimple(SamlSystem activeSamlSystem, SamlSystem transformed, ProbabilisticAssignment[]
+                                            probID, StringBuilder debug, boolean printPath) throws IOException {
         List<int[]> ret = new LinkedList<>();
         for (String[] tmp : this.m_input) {
             int[] path = new int[tmp.length];
@@ -79,15 +82,19 @@ public class LoadPaths implements ISamplePathGenerator {
         return ret;
     }
 
+
     private List<String[]> readCsvInput(String _filePath) throws IOException {
         CSVReader reader = null;
         reader = new CSVReader(new FileReader(_filePath), ',');
         return reader.readAll();
     }
 
+
     protected List<String[]> getPaths() {
         return this.m_input;
     }
+
+
     protected void setPaths(List<String[]> _paths){
         this.m_input = _paths;
     }
