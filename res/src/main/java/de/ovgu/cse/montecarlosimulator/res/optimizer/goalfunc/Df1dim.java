@@ -1,6 +1,7 @@
 package de.ovgu.cse.montecarlosimulator.res.optimizer.goalfunc;
 
 import de.ovgu.cse.montecarlosimulator.res.optimizer.GoalVarFuncDefinition;
+import de.ovgu.cse.montecarlosimulator.res.optimizer.MathHelper;
 
 import java.math.BigDecimal;
 import java.util.Arrays;
@@ -15,7 +16,10 @@ public class Df1dim implements Idf1dim{
     List<Integer> p_distMap;
     int n;
     List<int[]> witnessPaths;
-
+    //min border for the prob optimization
+    protected BigDecimal m_minBorder;
+    //max border for the prob optimization
+    protected BigDecimal m_maxBorder;
     BigDecimal m_probWeight;
     BigDecimal[] m_relPathProbWeigths;
     /**
@@ -25,7 +29,7 @@ public class Df1dim implements Idf1dim{
      * @param witnessPaths
      * @param distMap
      */
-    public Df1dim(List<BigDecimal> pp, BigDecimal[] xii, List<int[]> witnessPaths, List<Integer> distMap, BigDecimal _probWeight, BigDecimal[] _relPathProbWeigths){
+    public Df1dim(List<BigDecimal> pp, BigDecimal[] xii, List<int[]> witnessPaths, List<Integer> distMap, BigDecimal _probWeight, BigDecimal[] _relPathProbWeigths, BigDecimal _minBorder, BigDecimal _maxBorder){
         this.p = pp;
         this.xi = xii;
         n = pp.size();
@@ -36,6 +40,9 @@ public class Df1dim implements Idf1dim{
 
         this.m_probWeight = _probWeight.pow(2);
         this.m_relPathProbWeigths = _relPathProbWeigths;
+
+        this.m_maxBorder = _maxBorder;
+        this.m_minBorder = _minBorder;
     }
 
     /**
@@ -46,32 +53,63 @@ public class Df1dim implements Idf1dim{
      */
     public BigDecimal funcd(BigDecimal scalar){
         for(int i=0; i < n; i++){
-//            System.out.println("p[" + i + "] = " + p[i] + " --- x[" + i + "] = " + xi[i]);
-            BigDecimal xtTemp =  p.get(i).add(scalar.multiply(xi[i]));
-//            System.out.print("xt[" + i + "] = " + xt[i] + " --- ");
-            if (xtTemp.compareTo(BigDecimal.ZERO) < 0 ){
-               xt[i] = xtTemp.subtract(new BigDecimal(xtTemp.intValue()));
-//                xt[i] = new BigDecimal("0.000000001");
-                if(xt[i].compareTo(BigDecimal.ZERO) == 0){
-                    xt[i]=new BigDecimal("1e-9");
-                }
-            }
-            else if (xtTemp.compareTo(BigDecimal.ONE) > 0 ){
-                xt[i] = BigDecimal.ONE.subtract(xtTemp.subtract(new BigDecimal(xtTemp.intValue())));
-                if(xt[i].compareTo(BigDecimal.ONE) == 0){
-                    xt[i]=new BigDecimal("0.999999999");
-                }
-            }else{
-                xt[i] = xtTemp;
-            }
-            if(xt[i].compareTo(BigDecimal.ZERO) == 0){
-                System.out.println("Zero in Df1Dim");
-            }
+            // xtTemp =  //p.get(i).add(scalar.multiply(xi[i]));
+            xt[i] = calcNormProbOffset(scalar.multiply(xi[i]), p.get(i));
+//            if (xtTemp.compareTo(BigDecimal.ZERO) < 0 ){
+//               xt[i] = xtTemp.subtract(new BigDecimal(xtTemp.intValue()));
+//                if(xt[i].compareTo(BigDecimal.ZERO) == 0){
+//                    xt[i]=new BigDecimal("1e-9");
+//                }
+//            }
+//            else if (xtTemp.compareTo(BigDecimal.ONE) > 0 ){
+//                xt[i] = BigDecimal.ONE.subtract(xtTemp.subtract(new BigDecimal(xtTemp.intValue())));
+//                if(xt[i].compareTo(BigDecimal.ONE) == 0){
+//                    xt[i]=new BigDecimal("0.999999999");
+//                }
+//            }else{
+//                xt[i] = xtTemp;
+//            }
+//            if(xt[i].compareTo(BigDecimal.ZERO) == 0){
+//                System.out.println("Zero in Df1Dim");
+//            }
         }
  //       System.out.println("scalar: " + scalar.setScale(9, RoundingMode.HALF_DOWN) + "\n");// + " --- p[" + i + "] = " + p[i] + " --- x[" + i + "] = " + xi[i] + " --- xt[" + i + "] = " + xt[i]);
-        return GoalVarFuncDefinition.funVariance(p, Arrays.asList(xt), witnessPaths, this.m_relPathProbWeigths);//.subtract(this.m_probWeight);//subtract(new BigDecimal("6.760887345657626E-16"));//.subtract(new BigDecimal("1.0487882347E-9"));//.subtract(new BigDecimal("8.7499E-16"));//.subtract(new BigDecimal("0.3455802"));
+        return GoalVarFuncDefinition.funVariance(p, Arrays.asList(xt), witnessPaths, this.m_relPathProbWeigths).subtract(this.m_probWeight);//subtract(new BigDecimal("6.760887345657626E-16"));//.subtract(new BigDecimal("1.0487882347E-9"));//.subtract(new BigDecimal("8.7499E-16"));//.subtract(new BigDecimal("0.3455802"));
     }
+    private BigDecimal calcNormProbOffset(BigDecimal _offset, BigDecimal _p) {
+        BigDecimal tmpProb = _p.add(_offset);
 
+        // if the probability is less than ZERO, we go to the right with even numbers and to the left with odd numbers
+        if (tmpProb.compareTo(BigDecimal.ZERO) <= 0) {
+            if((tmpProb.intValue() & 1) == 1){ //odd number
+                tmpProb = MathHelper.getDigits(tmpProb);
+                tmpProb = BigDecimal.ONE.subtract(tmpProb);
+            }else{ //even number
+                tmpProb = MathHelper.getDigits(tmpProb);
+                tmpProb = BigDecimal.ZERO.add(tmpProb);
+            }
+            // if the probability is greater than ONE, we go to the right with odd numbers and to the left with even numbers
+        } else if (tmpProb.compareTo(BigDecimal.ONE) >= 0) {
+            if((tmpProb.intValue() & 1) == 1){ //odd number
+                tmpProb = MathHelper.getDigits(tmpProb);
+                tmpProb = BigDecimal.ZERO.add(tmpProb);
+            }else{ //even number
+                tmpProb = MathHelper.getDigits(tmpProb);
+                tmpProb = BigDecimal.ONE.subtract(tmpProb);
+            }
+        }  else { //if we don't have to manipulate the offset result save the last comparison
+            return tmpProb;
+        }
+
+        //check whether we are between ONE\ZERO and the borders, i.e., outside the borders
+        if (tmpProb.compareTo(m_minBorder) <= 0) {
+            return m_minBorder;
+        } else if (tmpProb.compareTo(m_maxBorder) >= 0) {
+            return m_maxBorder;
+        } else{
+            return tmpProb;
+        }
+    }
     /**
      * \brief computes the derivative of the function as sum of the partial derivatives of our heuristic function
      *

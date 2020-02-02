@@ -3,11 +3,13 @@ package de.ovgu.cse.montecarlosimulator;
 import de.ovgu.cse.montecarlosimulator.res.heuristics.path.ISamplePathGenerator;
 
 import de.ovgu.cse.montecarlosimulator.res.heuristics.path.util.PathHelper;
+import de.ovgu.cse.montecarlosimulator.res.optimizer.AdaMax;
 import de.ovgu.cse.montecarlosimulator.res.optimizer.Frprmn;
 
 import de.ovgu.cse.montecarlosimulator.res.optimizer.SimulatedAnealing;
 import de.ovgu.cse.montecarlosimulator.res.sampling.CILevel;
 
+import de.ovgu.cse.montecarlosimulator.res.sampling.SamplingResult;
 import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.ISampler;
 import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.translated.ModelTranslatorStub;
 import de.ovgu.cse.montecarlosimulator.res.sampling.SamplingEvaluator;
@@ -21,6 +23,7 @@ import de.ovgu.cse.vecs.saml.saml.*;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.util.*;
+import java.util.concurrent.*;
 
 /**
  * \brief Main class of the Importance Sampling MonteCarlo Simulator
@@ -69,33 +72,27 @@ public class MCS {
         int[] ptrHighestProbPath = new int[1];
 // calc the overall probabilistic weight over all paths
         BigDecimal pathWeight = PathHelper.calcProbWeight(pt, r.getProbabilities(), relPathWeigth, ptrHighestProbPath);
-        //Frprmn opti = new Frprmn(pathWeight, relPathWeigth, r.getProbabilities(), pt, r.getCorrelations());
-        SimulatedAnealing opti = new SimulatedAnealing(pathWeight, new BigDecimal("0.000000001"), r.getProbabilities(), r.getCorrelations(), pt, relPathWeigth, ptrHighestProbPath[0]);
+        //Frprmn opti = new Frprmn(pathWeight, relPathWeigth, r.getProbabilities(), pt, r.getCorrelations(), new BigDecimal("0.000000001"), BigDecimal.ONE.subtract(new BigDecimal("0.000000001")));
+        //SimulatedAnealing opti = new SimulatedAnealing(pathWeight, new BigDecimal("0.000000001"), r.getProbabilities(), r.getCorrelations(), pt, relPathWeigth, ptrHighestProbPath[0]);
+        AdaMax opti = new AdaMax(new BigDecimal("0.002"), new BigDecimal("0.9"), new BigDecimal("0.999"),
+                                 pathWeight, new BigDecimal("0.000000001"), r.getProbabilities(), r.getCorrelations(),
+                                 pt, relPathWeigth, BigDecimal.ONE.subtract(new BigDecimal("0.000000001")));
 
         opti.optimize(pNew, 100);
 
-
-//        pNew = new ArrayList(Arrays.asList(new BigDecimal("0.47666849870819846487869326204278661"),
-//                                           new BigDecimal("0.52333150129180154086170389921097932"),
-//                                           new BigDecimal("0.3758249348823436490523888975086357"),
-//                                           new BigDecimal("0.6241750651176562838435878673875846"),
-//                                           new BigDecimal("0.3758249348823436490523888975086357"),
-//                                           new BigDecimal("0.62417506511765628384358786738758462"),
-//                                           new BigDecimal("0.3958566966447704904531914468318643"),
-//                                           new BigDecimal("0.6041433033552295100965839000268249"),
-//                                           new BigDecimal("0.3758249348823436490523888975086357"),
-//                                           new BigDecimal("0.6241750651176562838435878673875846")));
         ModelTranslatorStub stub = new ModelTranslatorStub(_filePath);
 // start MonteCarlo simulation
         List<SimulationResult> simulationResults = new LinkedList<>();
 
-// TODO hier parallelisieren
+        long start = System.currentTimeMillis();
         for (int c = 1; c <= _noRuns; c++) {
-            SimulationResult result = simulate(_noSamplesPerRun, _pathLength, _ciLevel, pNew, stub);
+            SimulationResult result = simulatePar(_noSamplesPerRun, _pathLength, _ciLevel, pNew, stub);
 //            SimulationResult result = simulate(_noSamplesPerRun, _pathLength, _ciLevel, sampled, stub);
             result.setTrainingPathProb(pathWeight);
             simulationResults.add(result);
         }
+        long elapsed = System.currentTimeMillis() - start;
+        System.out.println(String.format("Elapsed time: %d ms", elapsed));
 
         return simulationResults;
     }
@@ -103,11 +100,50 @@ public class MCS {
     public SimulationResult simulate(final int _noSamplesPerRun, final int _lPath, CILevel _ciLvl, List<BigDecimal> _sampled, ModelTranslatorStub _modelContructor) throws IOException, SamlException {
         SamplingEvaluator samplingEval = new SamplingEvaluator(_sampled);
         System.out.println("sample no: ");
+
         for (int i = 0; i < _noSamplesPerRun; i++) {
             System.out.print(i + "\r");
             ISampler path = _modelContructor.getPathSamplerClass(_sampled);
             samplingEval.addResult(path.run(_lPath));
         }
+        return samplingEval.getSimResult(_ciLvl);
+    }
+    public SimulationResult simulatePar(final int _noSamplesPerRun, final int _lPath, CILevel _ciLvl, List<BigDecimal> _sampled, ModelTranslatorStub _modelContructor) throws IOException, SamlException {
+        SamplingEvaluator samplingEval = new SamplingEvaluator(_sampled);
+        System.out.println("sample no: ");
+
+        List<Callable<SamplingResult>> tasks = new ArrayList<Callable<SamplingResult>>();
+        for (int i = 0; i < _noSamplesPerRun; i++) {
+            int finalI = i;
+            Callable<SamplingResult> c = () -> {
+                ISampler path = _modelContructor.getPathSamplerClass(_sampled);
+                return path.run(_lPath);
+            };
+            tasks.add(c);
+        }
+
+        //ExecutorService exec = Executors.newCachedThreadPool();
+        // some other exectuors you could try to see the different behaviours
+         ExecutorService exec = Executors.newFixedThreadPool(3);
+        // ExecutorService exec = Executors.newSingleThreadExecutor();
+        try {
+            long start = System.currentTimeMillis();
+            List<Future<SamplingResult>> results = exec.invokeAll(tasks);
+            for (Future<SamplingResult> fr : results) {
+                try {
+                    samplingEval.addResult(fr.get());
+                } catch (InterruptedException e) {
+                    e.printStackTrace();
+                } catch (ExecutionException e) {
+                    e.printStackTrace();
+                }
+            }
+        } catch (InterruptedException e) {
+            e.printStackTrace();
+        } finally {
+            exec.shutdown();
+        }
+
         return samplingEval.getSimResult(_ciLvl);
     }
 }

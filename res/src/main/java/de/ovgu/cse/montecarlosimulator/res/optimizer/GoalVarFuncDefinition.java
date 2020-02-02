@@ -52,10 +52,11 @@ public class GoalVarFuncDefinition {
      * @param witnessPaths
      * @return
      */
-    public static BigDecimal[] dfunVariance(List<BigDecimal> p, List<BigDecimal> pSampled, List<int[]> witnessPaths, List<Integer> p_distMap, BigDecimal[] _relPathProbWeights) {
+    public static BigDecimal[] dfunVariance(List<BigDecimal> p, List<BigDecimal> pSampled, List<int[]> witnessPaths,
+                                            List<Integer> p_distMap, BigDecimal[] _relPathProbWeights) {
         BigDecimal numerator = BigDecimal.ONE;
         int ptrWitnessPath = 0;
-        BigDecimal denominator = _relPathProbWeights[ptrWitnessPath++];//BigDecimal.ONE;
+        BigDecimal denominator = BigDecimal.ONE;//_relPathProbWeights[ptrWitnessPath++];//BigDecimal.ONE;
         BigDecimal[] derivatives = new BigDecimal[p.size()];
 //        BigDecimal partialNumerator = new BigDecimal(0); // if not set should lead to division by zero
 
@@ -66,11 +67,11 @@ public class GoalVarFuncDefinition {
                 if(witness[k] > 0) { //if prob is not on path then derivate is zero
                     int factor = 1;
                     for (int i = 0; i < p.size(); i++) {
-                        numerator = numerator.multiply(p.get(i).pow(witness[i], MathContext.DECIMAL128));
+                        numerator = numerator.multiply(p.get(i).pow(witness[i], MathContext.DECIMAL64));
                     }
                     for (int i = 0; i < p.size(); i++) {
                         if (i == k) {
-                            denominator = denominator.multiply(pSampled.get(i).pow(witness[i] - 1, MathContext.DECIMAL64));
+                            denominator = denominator.multiply(pSampled.get(i).pow(witness[i] + 1, MathContext.DECIMAL64));
                             factor = witness[i] * (-1);
 //                            partialNumerator = numerator.multiply(new BigDecimal(factor));
                         } else {
@@ -79,7 +80,7 @@ public class GoalVarFuncDefinition {
                     }
                     derivatives[k] = derivatives[k].add(numerator.pow(2).multiply(new BigDecimal(factor)).divide(denominator, MathContext.DECIMAL64));//.multiply(_relPathProbWeights[ptrWitnessPath]));.multiply(_relPathProbWeights[ptrWitnessPath])
                     numerator = BigDecimal.ONE;
-                    denominator = _relPathProbWeights[ptrWitnessPath++];//BigDecimal.ONE;
+                    denominator = BigDecimal.ONE;//_relPathProbWeights[ptrWitnessPath++];//BigDecimal.ONE;
                 }
                 //ptrWitnessPath++;
             }

@@ -13,16 +13,22 @@ public class Frprmn extends Dlinemethod implements IOptimizer{
     List<BigDecimal> pp;
     List<int[]> witnessPaths;
 
+    BigDecimal m_minBorder;
+    BigDecimal m_maxBorder;
+
     public Frprmn(){
         this.m_probWeight = BigDecimal.ZERO;
     }
 
-    public Frprmn(BigDecimal _probWeight, final BigDecimal[] _relPathWeigth, List<BigDecimal> _pp, List<int[]> _witnessPaths, List<Integer> _p_distMap) {
+    public Frprmn(BigDecimal _probWeight, final BigDecimal[] _relPathWeigth, List<BigDecimal> _pp, List<int[]> _witnessPaths, List<Integer> _p_distMap, BigDecimal _minBorder, BigDecimal _maxBorder) {
         this.m_probWeight = _probWeight;
         this.m_relPathProbWeight = _relPathWeigth;
         this.pp = _pp;
         this.witnessPaths = _witnessPaths;
         this.p_distMap = _p_distMap;
+        this.m_minBorder = _minBorder;
+        this.m_maxBorder= _maxBorder;
+
     }
     public BigDecimal optimize(List<BigDecimal> _pNew, int _maxItCnt) {
 
@@ -58,7 +64,7 @@ public class Frprmn extends Dlinemethod implements IOptimizer{
             fret = simAn.optimize(p,100);
             p.stream().forEach(e -> System.out.print(e + "\t"));
             System.out.println();
-            fret = linmin(witnessPaths);
+            fret = linmin(witnessPaths, m_minBorder, m_maxBorder);
             p.stream().forEach(e -> System.out.print(e + "\t"));
             System.out.println();
             // 2*(neuer Wert - alter Wert) <= e-8 * ( neuer Wert + alter Wert + EPS

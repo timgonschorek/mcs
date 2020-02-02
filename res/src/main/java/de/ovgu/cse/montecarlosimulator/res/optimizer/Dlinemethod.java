@@ -17,10 +17,10 @@ public class Dlinemethod {
     BigDecimal[] m_relPathProbWeight;
 
     List<Integer> p_distMap;
-    protected BigDecimal linmin(List<int[]> witnessPaths){
+    protected BigDecimal linmin(List<int[]> witnessPaths, BigDecimal _minBorder, BigDecimal _maxBorder){
         BigDecimal ax, xx, xmin;
         n = p.size();
-        Df1dim df1dim = new Df1dim(p, xi, witnessPaths, p_distMap, m_probWeight, m_relPathProbWeight);
+        Df1dim df1dim = new Df1dim(p, xi, witnessPaths, p_distMap, m_probWeight, m_relPathProbWeight, _minBorder, _maxBorder);
 
         //initial values for bracketing search
         ax = new BigDecimal(0);

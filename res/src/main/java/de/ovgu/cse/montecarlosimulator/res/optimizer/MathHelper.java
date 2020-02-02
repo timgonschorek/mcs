@@ -20,7 +20,7 @@ public class MathHelper {
         }
     }
 
-    static BigDecimal getDigits(BigDecimal _input){
+    public static BigDecimal getDigits(BigDecimal _input){
         _input = _input.stripTrailingZeros();
         _input = _input.remainder(BigDecimal.ONE);
         return _input;
