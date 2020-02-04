@@ -45,7 +45,9 @@ public class MCS {
      * @param _ciLevel
      * @param _noRuns
      */
-    public List<SimulationResult> sampleModelEx(String _filePath, StringBuilder debug, ISamplePathGenerator generator, final int _pathLength, final int _noSamplesPerRun, final CILevel _ciLevel, final int _noRuns, final double _minSamplingProb) throws IOException, SamlException {
+    public List<SimulationResult> sampleModelEx(String _filePath, StringBuilder debug, ISamplePathGenerator generator,
+                                                final int _pathLength, final int _noSamplesPerRun, final CILevel _ciLevel,
+                                                final int _noRuns, final double _minSamplingProb) throws IOException, SamlException {
         // translate the system
         activeSamlSystem = SamlFileHelper.getSamlSystemFromFile(_filePath);
         SamlSystem transformed = SamlFileHelper.prepareSamlSystem(activeSamlSystem);
@@ -59,11 +61,8 @@ public class MCS {
         int arraySize = r.getNumProbabilisticAss();
         List<Integer> correlations = r.getCorrelations();
         ProbabilisticAssignment[] probID = r.getProbID();
-//TODO: convert the List<Integer> implementation to int[]
         ArrayList<BigDecimal> pNew = new ArrayList<>();
-//        for (int i=0; i < arraySize; i++){
-//            pNew.add(new BigDecimal("0.5"));
-//        }
+
         pNew.addAll(r.getProbabilities());
 
 // generate the counter example sampling paths
