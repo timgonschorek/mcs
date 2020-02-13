@@ -177,9 +177,9 @@ public class SMTInterpolConnector {
         String sfx = "";
         if (nextState) {
             sfx = "_dash";
-            System.out.println("Next State: ");
+            //           System.out.println("Next State: ");
         }else{
-            System.out.println("current state: ");
+            //           System.out.println("current state: ");
         }
         StringBuffer varName = new StringBuffer();
         StringBuffer val = new StringBuffer();
@@ -190,17 +190,17 @@ public class SMTInterpolConnector {
             if (fqn.contains("fmObs")) {
                 continue;
             }
-//            if(!this.m_alreadyDeclaredDash.contains(fqn)) {
-//                s.declareFun(fqn, new Sort[0], s.sort("Int"));
-//                this.m_alreadyDeclaredDash.add(fqn);
-//            }
+            if(!this.m_alreadyDeclaredDash.contains(fqn)) {
+                s.declareFun(fqn, new Sort[0], s.sort("Int"));
+                this.m_alreadyDeclaredDash.add(fqn);
+            }
             s.assertTerm(s.term("=", s.term(fqn), s.numeral(valuation.getValue().toBigInteger())));
             varName.append(fqn).append("\t").append(", ");
             val.append(valuation.getValue().toBigInteger()).append("\t").append(", ");
         }
         out.append(varName).append("\n");
         out.append(val).append("\n");
-        System.out.println(out);
+        //System.out.println(out);
 
     }
 

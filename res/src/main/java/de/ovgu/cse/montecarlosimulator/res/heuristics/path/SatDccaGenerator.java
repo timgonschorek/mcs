@@ -50,7 +50,7 @@ public class SatDccaGenerator implements ISamplePathGenerator {
 
         try {
             //copy saml system since we do not want to have the observer within the sampling model
-            ret = dccaAnalyzer.executeDcca(new SamlSystem(activeSamlSystem), debug);
+//            ret = dccaAnalyzer.executeDcca(new SamlSystem(activeSamlSystem), debug);
             ret = dccaAnalyzer.executeDcca(new SamlSystem(activeSamlSystem), debug);
           //  hazardPaths =dccaAnalyzer.executeDcca(new SamlSystem(activeSamlSystem), debug);
         } catch (SamlValidationException | SamlTransformationException e) {
@@ -68,7 +68,6 @@ public class SatDccaGenerator implements ISamplePathGenerator {
             List<Integer> blackList = new LinkedList<>();
             List<ProbabilisticAssignment> tmp = Arrays.asList(probID);
             EcoreUtil2.getAllContentsOfType(transformed.getAst(), Component.class).stream().filter(c -> cutSet.contains(c.getName())).forEach(c -> blackList.add(tmp.indexOf(c.getContent().getUpdate().get(0).getAssignments().getNondeterministicAssignment().get(0).getProbabilisticAssignments().getProbabilisticAssignment().get(1))));
-            EcoreUtil2.getAllContentsOfType(transformed.getAst(), Component.class).stream().filter(c -> cutSet.contains(c.getName())).forEach(c -> blackList.add(tmp.indexOf(c.getContent().getUpdate().get(2).getAssignments().getNondeterministicAssignment().get(0).getProbabilisticAssignments().getProbabilisticAssignment().get(1))));
 //            EcoreUtil2.getAllContentsOfType(transformed.getAst(), Component.class).stream().filter(c -> !cutSet.contains(c.getName()))0;
 //            .forEach(c -> blackList.add(tmp.indexOf(c.getContent().getUpdate().get(0).getAssignments().getNondeterministicAssignment().get(0).getProbabilisticAssignments().getProbabilisticAssignment().get(3))));
 

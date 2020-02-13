@@ -1,5 +1,5 @@
 package de.ovgu.cse.montecarlosimulator;
 
 public enum PathGenOption {
-    SATDCCA, LOADPATHS, MODELCHECK
+    SATDCCA, LOADPATHS, MODELCHECK, OPTIPATHGEN
 }

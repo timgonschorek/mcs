@@ -2,10 +2,7 @@ package de.ovgu.cse.montecarlosimulator.cmd;
 
 import de.ovgu.cse.montecarlosimulator.MCS;
 import de.ovgu.cse.montecarlosimulator.PathGenOption;
-import de.ovgu.cse.montecarlosimulator.res.heuristics.path.ISamplePathGenerator;
-import de.ovgu.cse.montecarlosimulator.res.heuristics.path.LoadPaths;
-import de.ovgu.cse.montecarlosimulator.res.heuristics.path.SatDccaGenerator;
-import de.ovgu.cse.montecarlosimulator.res.heuristics.path.SimpleModelCheck;
+import de.ovgu.cse.montecarlosimulator.res.heuristics.path.*;
 import de.ovgu.cse.montecarlosimulator.res.sampling.CILevel;
 import de.ovgu.cse.montecarlosimulator.res.sampling.SimulationResult;
 import de.ovgu.cse.vecs.saml.exceptions.SamlException;
@@ -72,6 +69,10 @@ public class MCSCmd {
                     e.printStackTrace();
                 }
                 break;
+            case "optipathgen":
+                mcsOption = PathGenOption.OPTIPATHGEN;
+                    generator = new OptiPathGen(pathsfilePath);
+                break;
             case "modelcheck":
                 mcsOption = PathGenOption.MODELCHECK;
                 if(tp != null){
@@ -86,7 +87,7 @@ public class MCSCmd {
         List<SimulationResult> results = new LinkedList<>();
         try {
             results = mcs.sampleModelEx(filePath, out, generator, pathLength, sampleSize,
-                    CILevel.five, noRuns, 0.000000001);
+                    CILevel.one, noRuns, 0.000000001);
         } catch (IOException e) {
             e.printStackTrace();
         } catch (SamlException e) {
