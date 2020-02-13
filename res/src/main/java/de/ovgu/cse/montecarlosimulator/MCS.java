@@ -18,6 +18,7 @@ import de.ovgu.cse.montecarlosimulator.utils.SamlFileHelper;
 import de.ovgu.cse.vecs.saml.SamlSystem;
 import de.ovgu.cse.vecs.saml.exceptions.SamlException;
 import de.ovgu.cse.montecarlosimulator.utils.ProbabilisticAssignmentRetriever;
+import de.ovgu.cse.vecs.saml.exceptions.validation.SamlValidationException;
 import de.ovgu.cse.vecs.saml.saml.*;
 
 import java.io.IOException;
@@ -50,6 +51,9 @@ public class MCS {
                                                 final int _noRuns, final double _minSamplingProb) throws IOException, SamlException {
         // translate the system
         activeSamlSystem = SamlFileHelper.getSamlSystemFromFile(_filePath);
+        if(!checkForRightSpec(activeSamlSystem)) {
+            throw new SamlValidationException("Wrong specification provided!");
+        }
         SamlSystem transformed = SamlFileHelper.prepareSamlSystem(activeSamlSystem);
 
 // retrieve information necessary for setting up the optimization heuristic environment as probabilistic assignments,
@@ -144,6 +148,20 @@ public class MCS {
         }
 
         return samplingEval.getSimResult(_ciLvl);
+    }
+
+    boolean checkForRightSpec(SamlSystem _system){
+        List<Spec> specs = _system.getAst().getSpec();
+        if(specs.size() > 1){
+            System.err.println("Saml model contains too many specifications!");
+            return false;
+        }
+        if(!(specs.get(0).getContent() instanceof BoundedFinally)){
+            System.err.println("Specification of wrong type. Only bounded finally is supported!");
+            return false;
+        }
+
+        return true;
     }
 }
 

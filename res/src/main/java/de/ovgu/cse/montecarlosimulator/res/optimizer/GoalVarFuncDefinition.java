@@ -35,7 +35,7 @@ public class GoalVarFuncDefinition {
             if(denominator.compareTo(BigDecimal.ZERO) == 0){
                 System.out.println("Devision by Zero");
             }
-            varSum = varSum.add(numerator.pow(2).divide(denominator, MathContext.DECIMAL64));//.multiply(_relPathProbWeights[ptrWitnessPath++]));.multiply(_relPathProbWeights[ptrWitnessPath++])
+            varSum = varSum.add(numerator.pow(2).divide(denominator, MathContext.DECIMAL64).multiply(_relPathProbWeights[ptrWitnessPath++]));
         }
 //        System.out.println("variance: " + varSum + "\n");
         return varSum;

@@ -46,7 +46,7 @@ public class MCSCmd {
         }
         PathGenOption mcsOption;
         switch(mode == null ? "" : mode){
-            case "de/ovgu/cse/satdcca":
+            case "satdcca":
                 mcsOption = PathGenOption.SATDCCA;
                 if(t != null) {
                     try {
