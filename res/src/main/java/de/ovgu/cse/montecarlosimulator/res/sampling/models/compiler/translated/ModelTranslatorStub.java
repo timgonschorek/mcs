@@ -23,7 +23,7 @@ public class ModelTranslatorStub {
     static Constructor<?> m_cons;
     public ModelTranslatorStub(String _pathToModel) throws IOException, SamlException {
         StringBuffer javaCode = SamlFileHelper.getSimulationJavaCode(_pathToModel);
-//        System.out.println(javaCode);
+        //System.out.println(javaCode);
         // create an empty source file
         File sourceFile = File.createTempFile("PathSampler", ".java");
         // generate the source code, using the source filename as the class name
@@ -32,7 +32,6 @@ public class ModelTranslatorStub {
         FileWriter writer = new FileWriter(sourceFile);
         writer.write(String.format(javaCode.toString(), classname, classname));
         writer.close();
-
         // compile the source file
         JavaCompiler compiler = ToolProvider.getSystemJavaCompiler();
         StandardJavaFileManager fileManager = compiler.getStandardFileManager(null, null, null);

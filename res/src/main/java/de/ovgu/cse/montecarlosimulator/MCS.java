@@ -14,6 +14,7 @@ import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.ISampler;
 import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.translated.ModelTranslatorStub;
 import de.ovgu.cse.montecarlosimulator.res.sampling.SamplingEvaluator;
 import de.ovgu.cse.montecarlosimulator.res.sampling.SimulationResult;
+import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.translated.Nps3;
 import de.ovgu.cse.montecarlosimulator.utils.SamlFileHelper;
 import de.ovgu.cse.vecs.saml.SamlSystem;
 import de.ovgu.cse.vecs.saml.exceptions.SamlException;
@@ -31,7 +32,7 @@ import java.util.concurrent.*;
  */
 public class MCS {
     private SamlSystem activeSamlSystem;
-
+    private int cnt;
     public MCS() {
     }
 
@@ -79,9 +80,9 @@ public class MCS {
         //SimulatedAnealing opti = new SimulatedAnealing(pathWeight, new BigDecimal("0.000000001"), r.getProbabilities(), r.getCorrelations(), pt, relPathWeigth, ptrHighestProbPath[0]);
         AdaMax opti = new AdaMax(new BigDecimal("0.002"), new BigDecimal("0.9"), new BigDecimal("0.999"),
                                  pathWeight, new BigDecimal("0.000000001"), r.getProbabilities(), r.getCorrelations(),
-                                 pt, relPathWeigth, BigDecimal.ONE.subtract(new BigDecimal("0.000000001")));
+                                 pt, relPathWeigth, new BigDecimal("10e-46"));
 
-        opti.optimize(pNew, 100);
+        opti.optimize(pNew, 1000);
 
         ModelTranslatorStub stub = new ModelTranslatorStub(_filePath);
 // start MonteCarlo simulation
@@ -90,7 +91,7 @@ public class MCS {
         long start = System.currentTimeMillis();
         for (int c = 1; c <= _noRuns; c++) {
             SimulationResult result = simulatePar(_noSamplesPerRun, _pathLength, _ciLevel, pNew, stub);
-//            SimulationResult result = simulate(_noSamplesPerRun, _pathLength, _ciLevel, sampled, stub);
+//            SimulationResult result = simulate(_noSamplesPerRun, _pathLength, _ciLevel, pNew, stub);
             result.setTrainingPathProb(pathWeight);
             simulationResults.add(result);
         }
@@ -103,10 +104,11 @@ public class MCS {
     public SimulationResult simulate(final int _noSamplesPerRun, final int _lPath, CILevel _ciLvl, List<BigDecimal> _sampled, ModelTranslatorStub _modelContructor) throws IOException, SamlException {
         SamplingEvaluator samplingEval = new SamplingEvaluator(_sampled);
         System.out.println("sample no: ");
-
+        BigDecimal[] tmp = new BigDecimal[_sampled.size()];
         for (int i = 0; i < _noSamplesPerRun; i++) {
             System.out.print(i + "\r");
-            ISampler path = _modelContructor.getPathSamplerClass(_sampled);
+            //ISampler path = _modelContructor.getPathSamplerClass(_sampled);
+            ISampler path = new Nps3(_sampled.toArray(tmp));
             samplingEval.addResult(path.run(_lPath));
         }
         return samplingEval.getSimResult(_ciLvl);
@@ -120,7 +122,15 @@ public class MCS {
             int finalI = i;
             Callable<SamplingResult> c = () -> {
                 ISampler path = _modelContructor.getPathSamplerClass(_sampled);
+
+//                SamplingResult ret =path.run(_lPath);
+//
+//                new Thread(() -> {
+//                    printNo();
+//                }).start();
+//                return ret;
                 return path.run(_lPath);
+
             };
             tasks.add(c);
         }
@@ -129,11 +139,13 @@ public class MCS {
         // some other exectuors you could try to see the different behaviours
          ExecutorService exec = Executors.newFixedThreadPool(3);
         // ExecutorService exec = Executors.newSingleThreadExecutor();
+        int sno = 1;
         try {
             long start = System.currentTimeMillis();
             List<Future<SamplingResult>> results = exec.invokeAll(tasks);
             for (Future<SamplingResult> fr : results) {
                 try {
+                    System.out.print(sno++ + "\r");
                     samplingEval.addResult(fr.get());
                 } catch (InterruptedException e) {
                     e.printStackTrace();
@@ -141,6 +153,8 @@ public class MCS {
                     e.printStackTrace();
                 }
             }
+            System.out.print(sno++ + "\r\n");
+
         } catch (InterruptedException e) {
             e.printStackTrace();
         } finally {
@@ -148,6 +162,10 @@ public class MCS {
         }
 
         return samplingEval.getSimResult(_ciLvl);
+    }
+
+    void printNo(){
+        System.out.print(this.cnt++ + "\r");
     }
 
     boolean checkForRightSpec(SamlSystem _system){

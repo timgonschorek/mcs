@@ -116,8 +116,9 @@ public class SamplingEvaluator {
         }
         BigDecimal dInterval = sd.divide(new BigDecimal(Math.sqrt((double)this.m_noResults)),MathContext.DECIMAL128)
                                     .multiply(new BigDecimal(nd.inverseCumulativeProbability(ci_level_half)));
-
-        return new SimulationResult(estimate, var, dInterval, _ciLevel, m_noHits, m_noResults, m_samplingProbs);
+        BigDecimal dInterval01 = sd.divide(new BigDecimal(Math.sqrt((double)this.m_noResults)),MathContext.DECIMAL128)
+                .multiply(new BigDecimal(nd.inverseCumulativeProbability(.995)));
+        return new SimulationResult(estimate, var, dInterval, dInterval01, _ciLevel, m_noHits, m_noResults, m_samplingProbs);
     }
 
 }

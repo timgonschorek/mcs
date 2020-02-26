@@ -34,9 +34,9 @@
     </build>
     <dependencies>
         <dependency>
-            <groupId>de.ovgu.cse.vecs.saml</groupId>
+            <groupId>de.ovgu.cse.vecs</groupId>
             <artifactId>de.ovgu.cse.vecs.standalone</artifactId>
-            <version>3.3.4-SNAPSHOT</version>
+            <version>3.3.4-2bb7a43bb</version>
         </dependency>
     </dependencies>
 </project>
