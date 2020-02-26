@@ -14,7 +14,6 @@ import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.ISampler;
 import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.translated.ModelTranslatorStub;
 import de.ovgu.cse.montecarlosimulator.res.sampling.SamplingEvaluator;
 import de.ovgu.cse.montecarlosimulator.res.sampling.SimulationResult;
-import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.translated.Nps3;
 import de.ovgu.cse.montecarlosimulator.utils.SamlFileHelper;
 import de.ovgu.cse.vecs.saml.SamlSystem;
 import de.ovgu.cse.vecs.saml.exceptions.SamlException;
@@ -107,8 +106,7 @@ public class MCS {
         BigDecimal[] tmp = new BigDecimal[_sampled.size()];
         for (int i = 0; i < _noSamplesPerRun; i++) {
             System.out.print(i + "\r");
-            //ISampler path = _modelContructor.getPathSamplerClass(_sampled);
-            ISampler path = new Nps3(_sampled.toArray(tmp));
+            ISampler path = _modelContructor.getPathSamplerClass(_sampled);
             samplingEval.addResult(path.run(_lPath));
         }
         return samplingEval.getSimResult(_ciLvl);
@@ -119,17 +117,12 @@ public class MCS {
 
         List<Callable<SamplingResult>> tasks = new ArrayList<Callable<SamplingResult>>();
         for (int i = 0; i < _noSamplesPerRun; i++) {
-            int finalI = i;
             Callable<SamplingResult> c = () -> {
                 ISampler path = _modelContructor.getPathSamplerClass(_sampled);
 
-//                SamplingResult ret =path.run(_lPath);
-//
-//                new Thread(() -> {
-//                    printNo();
-//                }).start();
-//                return ret;
-                return path.run(_lPath);
+                SamplingResult ret =path.run(_lPath);
+                printNo();
+                return ret;
 
             };
             tasks.add(c);
@@ -153,8 +146,6 @@ public class MCS {
                     e.printStackTrace();
                 }
             }
-            System.out.print(sno++ + "\r\n");
-
         } catch (InterruptedException e) {
             e.printStackTrace();
         } finally {
@@ -178,7 +169,6 @@ public class MCS {
             System.err.println("Specification of wrong type. Only bounded finally is supported!");
             return false;
         }
-
         return true;
     }
 }
