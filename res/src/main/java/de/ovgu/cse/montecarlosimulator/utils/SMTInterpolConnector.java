@@ -680,7 +680,6 @@ public class SMTInterpolConnector {
             s.declareFun(fqn, new Sort[0], sort);
             this.m_alreadyDeclared.add(fqn);
         }
-
         return s.term(getCleanFqn(src.getElement().getRef()));
     }
 
