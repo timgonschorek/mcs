@@ -255,11 +255,17 @@ public class SMTInterpolConnector {
 
 
     private Term addToScript(IgnorableNode src, Script s){
+        if (src instanceof NondeterministicAssignments) {
+            return addToScript((NondeterministicAssignments) src, s);
+        }
         if (src instanceof NondeterministicAssignment) {
             return addToScript((NondeterministicAssignment) src, s);
         }
         if (src instanceof ProbabilisticAssignments) {
             return addToScript((ProbabilisticAssignments) src, s);
+        }
+        if (src instanceof ProbabilisticAssignment) {
+            return addToScript((ProbabilisticAssignment) src, s);
         }
         if (src instanceof NextStateAssignments) {
             return addToScript((NextStateAssignments) src, s);
@@ -271,13 +277,13 @@ public class SMTInterpolConnector {
     }
 
     private Term addToScript(NondeterministicAssignment src, Script s) {
-//        if(src.isIgnored()) {
-//            IgnorableNode tmp = src;
-//            while(tmp.isIgnored()) {
-//                tmp = (IgnorableNode) tmp.getRelayTarget();
-//            }
-//            return addToScript(tmp, s);
-//        }
+        if(src.isIgnored()) {
+            IgnorableNode tmp = src;
+            while(tmp.isIgnored()) {
+                tmp = (IgnorableNode) tmp.getRelayTarget();
+            }
+            return addToScript(tmp, s);
+        }
         return addToScript(src.getProbabilisticAssignments(), s);
     }
 
@@ -353,7 +359,7 @@ public class SMTInterpolConnector {
     private Term addToScript(NewState src, Script s) {
         m_requiredStateVars.add(src.getRef());
         String suffix = "_dash";
-       // String fqn = SamlAstHelper.getFQN(src.getRef());
+        // String fqn = SamlAstHelper.getFQN(src.getRef());
         String fqn = getCleanFqn(src.getRef());//SamlAstHelper.getFQN(src.getRef());
         if(!this.m_alreadyDeclared.contains(fqn)) {
             s.declareFun(fqn, new Sort[0], s.sort("Int"));
@@ -436,7 +442,7 @@ public class SMTInterpolConnector {
         }
 
         if( src instanceof PathUntil ){
-         return addToScript((PathUntilImpl)src, s);
+            return addToScript((PathUntilImpl)src, s);
         }
 
         if( src instanceof BoundedUntil ){
