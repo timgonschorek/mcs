@@ -8,12 +8,12 @@
 *.class
 
 # Repositories
-bin/
-bundles/
-target/
-auto/
-compiled/
-out/
+*/bin/
+*/bundles/
+*/target/
+*/auto/
+*/compiled/
+*/out/
 
 # Include Libary
 !lib/
