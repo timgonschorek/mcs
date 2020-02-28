@@ -75,3 +75,7 @@ de.ovgu.cse.vecs.saml/lib/gson-2.6.1.jar
 .metadata/
 .recommenders/
 **/.settings/
+/evaluator/target/
+/evaluator/target/
+/evaluator/target/
+/evaluator/target/

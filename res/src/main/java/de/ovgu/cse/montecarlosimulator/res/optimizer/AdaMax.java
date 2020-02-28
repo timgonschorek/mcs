@@ -1,6 +1,7 @@
 package de.ovgu.cse.montecarlosimulator.res.optimizer;
 
 import java.math.BigDecimal;
+import java.math.MathContext;
 import java.math.RoundingMode;
 import java.util.*;
 
@@ -87,16 +88,16 @@ public class AdaMax implements IOptimizer {
                 updateSum = BigDecimal.ZERO;
             }
             newFunValue = GoalVarFuncDefinition.funVariance(m_originProb, _pNew, m_witnessPaths, m_relPathProbWeights);
-//            for (BigDecimal t_prob : updateVal) {
-//                System.out.print(t_prob.setScale(9, RoundingMode.HALF_DOWN).toEngineeringString() + " - ");
-//            }
-//            System.out.println();
-//            for (BigDecimal t_prob : _pNew) {
-//                System.out.print(t_prob.setScale(9, RoundingMode.HALF_DOWN).toEngineeringString() + " - ");
-//            }
-//            System.out.println(newFunValue.setScale(64, RoundingMode.HALF_DOWN).stripTrailingZeros().toEngineeringString() + "\n");
+            for (BigDecimal t_prob : updateVal) {
+                System.out.print(t_prob.setScale(9, RoundingMode.HALF_DOWN).toEngineeringString() + " - ");
+            }
+            System.out.println();
+            for (BigDecimal t_prob : _pNew) {
+                System.out.print(t_prob.setScale(9, RoundingMode.HALF_DOWN).toEngineeringString() + " - ");
+            }
+            System.out.println(newFunValue.setScale(128, RoundingMode.HALF_DOWN).stripTrailingZeros().toEngineeringString() + "\n");
 
-        }while (lstFunValue.subtract(newFunValue).abs().compareTo(m_convergenceEpsilon) > 0 && (--_maxItCnt) >= 0);
+        }while (lstFunValue.subtract(newFunValue, MathContext.DECIMAL128).abs(MathContext.DECIMAL128).compareTo(m_convergenceEpsilon) > 0 && (--_maxItCnt) >= 0);
 
         return newFunValue;
     }

@@ -106,7 +106,7 @@ public class MCSCmd {
     private static void writeResults(String _outFilePath, List<SimulationResult> _results) throws IOException {
         StringBuilder out = new StringBuilder();
 
-        String outLine = "Estimate ; Hits ; Variance ; RE ; CiWidth ; pathProb ; sample probs";
+        String outLine = "Estimate ; Hits ; Variance ; RE ; Ci05Width ; Ci05-; Ci05+ ; Ci01Width ; Ci01-; Ci01+ ; pathProb ; sample probs";
         out.append(outLine).append(System.lineSeparator());
         System.out.println(outLine);
         for (SimulationResult res: _results){

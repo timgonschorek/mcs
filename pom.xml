@@ -75,7 +75,7 @@
         <dependency>
             <groupId>de.ovgu.cse.vecs</groupId>
             <artifactId>de.ovgu.cse.vecs.satdcca</artifactId>
-            <version>1.1-20200205.222039-9</version>
+            <version>1.1-20200227.015627-31</version>
         </dependency>
         <dependency>
             <groupId>de.ovgu.cse.vecs</groupId>
