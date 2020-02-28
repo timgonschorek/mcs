@@ -76,6 +76,6 @@ de.ovgu.cse.vecs.saml/lib/gson-2.6.1.jar
 .recommenders/
 **/.settings/
 /evaluator/target/
-/evaluator/target/
-/evaluator/target/
-/evaluator/target/
+
+/mcscmd/target/
+/out/
