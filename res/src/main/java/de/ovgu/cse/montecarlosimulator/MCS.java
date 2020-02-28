@@ -22,6 +22,7 @@ import de.ovgu.cse.vecs.saml.exceptions.validation.SamlValidationException;
 import de.ovgu.cse.vecs.saml.saml.*;
 
 import java.io.IOException;
+import java.lang.reflect.Array;
 import java.math.BigDecimal;
 import java.util.*;
 import java.util.concurrent.*;
@@ -67,7 +68,8 @@ public class MCS {
         ProbabilisticAssignment[] probID = r.getProbID();
         ArrayList<BigDecimal> pNew = new ArrayList<>();
 
-        pNew.addAll(r.getProbabilities());
+        //pNew.addAll(r.getProbabilities());//setupProbs(r);
+        pNew = setupProbs(r);
 
 // generate the counter example sampling paths
         List<int[]> pt = generator.getSamplePaths(activeSamlSystem, transformed, probID, debug, true);
@@ -76,12 +78,16 @@ public class MCS {
 // calc the overall probabilistic weight over all paths
         BigDecimal pathWeight = PathHelper.calcProbWeight(pt, r.getProbabilities(), relPathWeigth, ptrHighestProbPath);
         //Frprmn opti = new Frprmn(pathWeight, relPathWeigth, r.getProbabilities(), pt, r.getCorrelations(), new BigDecimal("0.000000001"), BigDecimal.ONE.subtract(new BigDecimal("0.000000001")));
-        //SimulatedAnealing opti = new SimulatedAnealing(pathWeight, new BigDecimal("0.000000001"), r.getProbabilities(), r.getCorrelations(), pt, relPathWeigth, ptrHighestProbPath[0]);
-        AdaMax opti = new AdaMax(new BigDecimal("0.002"), new BigDecimal("0.9"), new BigDecimal("0.999"),
-                                 pathWeight, new BigDecimal("0.000000001"), r.getProbabilities(), r.getCorrelations(),
-                                 pt, relPathWeigth, new BigDecimal("10e-46"));
+        SimulatedAnealing opti = new SimulatedAnealing(pathWeight, new BigDecimal("0.000000001"), r.getProbabilities(), r.getCorrelations(), pt, relPathWeigth, ptrHighestProbPath[0]);
+//        opti.optimize(pNew, 1);
 
-        opti.optimize(pNew, 1000);
+
+
+        AdaMax opti2 = new AdaMax(new BigDecimal("0.002"), new BigDecimal("0.9"), new BigDecimal("0.999"),
+                                 pathWeight, new BigDecimal("0.000000001"), r.getProbabilities(), r.getCorrelations(),
+                                 pt, relPathWeigth, new BigDecimal("10e-64"));
+
+        opti2.optimize(pNew, 10000);
 
         ModelTranslatorStub stub = new ModelTranslatorStub(_filePath);
 // start MonteCarlo simulation
@@ -119,7 +125,6 @@ public class MCS {
         for (int i = 0; i < _noSamplesPerRun; i++) {
             Callable<SamplingResult> c = () -> {
                 ISampler path = _modelContructor.getPathSamplerClass(_sampled);
-
                 SamplingResult ret =path.run(_lPath);
                 printNo();
                 return ret;
@@ -170,6 +175,30 @@ public class MCS {
             return false;
         }
         return true;
+    }
+
+    ArrayList<BigDecimal> setupProbs(ProbabilisticAssignmentRetriever r){
+        ArrayList<BigDecimal> ret = new ArrayList<>();
+        int ptr = 0;
+        int lastDistNo = r.getCorrelations().get(0);
+        int lastProIdx = 0;
+        for (int i=1; i <= r.getCorrelations().size(); i++){
+            if(i != r.getCorrelations().size() && r.getCorrelations().get(i) == lastDistNo){
+                lastDistNo = r.getCorrelations().get(i);
+                continue;
+            }else{
+                double even = (double)1 / (i - lastProIdx);
+                for(; lastProIdx < i; lastProIdx++){
+                    ret.add(new BigDecimal(even));
+                }
+                if(i < r.getCorrelations().size()) {
+                    lastDistNo = r.getCorrelations().get(i);
+                }
+            }
+
+        }
+
+        return ret;
     }
 }
 
