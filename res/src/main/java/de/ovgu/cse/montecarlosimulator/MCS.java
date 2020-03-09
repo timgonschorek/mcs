@@ -6,6 +6,7 @@ import de.ovgu.cse.montecarlosimulator.res.heuristics.path.util.PathHelper;
 import de.ovgu.cse.montecarlosimulator.res.optimizer.AdaMax;
 import de.ovgu.cse.montecarlosimulator.res.optimizer.Frprmn;
 
+import de.ovgu.cse.montecarlosimulator.res.optimizer.GoalVarFuncDefinition;
 import de.ovgu.cse.montecarlosimulator.res.optimizer.SimulatedAnealing;
 import de.ovgu.cse.montecarlosimulator.res.sampling.CILevel;
 
@@ -22,8 +23,8 @@ import de.ovgu.cse.vecs.saml.exceptions.validation.SamlValidationException;
 import de.ovgu.cse.vecs.saml.saml.*;
 
 import java.io.IOException;
-import java.lang.reflect.Array;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.*;
 import java.util.concurrent.*;
 
@@ -78,17 +79,23 @@ public class MCS {
 // calc the overall probabilistic weight over all paths
         BigDecimal pathWeight = PathHelper.calcProbWeight(pt, r.getProbabilities(), relPathWeigth, ptrHighestProbPath);
         //Frprmn opti = new Frprmn(pathWeight, relPathWeigth, r.getProbabilities(), pt, r.getCorrelations(), new BigDecimal("0.000000001"), BigDecimal.ONE.subtract(new BigDecimal("0.000000001")));
-        SimulatedAnealing opti = new SimulatedAnealing(pathWeight, new BigDecimal("0.000000001"), r.getProbabilities(), r.getCorrelations(), pt, relPathWeigth, ptrHighestProbPath[0]);
+
+        GoalVarFuncDefinition gvfd = new GoalVarFuncDefinition(r.getProbabilities(), pt);
+
+//        SimulatedAnealing opti = new SimulatedAnealing(pathWeight, new BigDecimal("0.000000001"), r.getProbabilities(), r.getCorrelations(), pt, relPathWeigth, ptrHighestProbPath[0], gvfd);
 //        opti.optimize(pNew, 1);
 
 
 
         AdaMax opti2 = new AdaMax(new BigDecimal("0.002"), new BigDecimal("0.9"), new BigDecimal("0.999"),
                                  pathWeight, new BigDecimal("0.000000001"), r.getProbabilities(), r.getCorrelations(),
-                                 pt, relPathWeigth, new BigDecimal("10e-64"));
+                                 pt, relPathWeigth, new BigDecimal("10e-64"), gvfd);
 
-        opti2.optimize(pNew, 10000);
-
+        opti2.optimize(pNew, 50000);
+        System.out.println();
+        for (BigDecimal t_prob : pNew) {
+            System.out.print(t_prob.setScale(9, RoundingMode.HALF_DOWN).toEngineeringString() + " - ");
+        }
         ModelTranslatorStub stub = new ModelTranslatorStub(_filePath);
 // start MonteCarlo simulation
         List<SimulationResult> simulationResults = new LinkedList<>();

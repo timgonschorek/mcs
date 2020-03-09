@@ -53,6 +53,8 @@ public class SimulatedAnealing implements IOptimizer{
 
     private int m_ptrHighestProbPath;
 
+    private GoalVarFuncDefinition m_gvfd;
+
     /**
      * @param _probWeight
      * @param _minBorder
@@ -62,7 +64,7 @@ public class SimulatedAnealing implements IOptimizer{
      */
     public SimulatedAnealing(BigDecimal _probWeight, BigDecimal _minBorder, List<BigDecimal> _originProb,
                              List<Integer> _dist, List<int[]> _witnessPaths, BigDecimal[] _relPathProbWeights,
-                             int _ptrHighestProbPath) {
+                             int _ptrHighestProbPath, GoalVarFuncDefinition _gvfd) {
         //this.m_annealingTemp = _probWeight.divide(new BigDecimal(Math.log((double)1/0.9))); ==> 0.10536
         this.m_annealingTemp = _probWeight.divide(new BigDecimal("0.10536"), MathContext.DECIMAL64);
         this.m_nd = new NormalDistribution(0, 1);
@@ -77,6 +79,7 @@ public class SimulatedAnealing implements IOptimizer{
         this.m_ptrHighestProbPath = _ptrHighestProbPath;
         this.m_relPathProbWeights[this.m_ptrHighestProbPath] =
                 this.m_relPathProbWeights[this.m_ptrHighestProbPath].multiply(new BigDecimal("0.1"));
+        this.m_gvfd = _gvfd;
     }
 
     private void coolingTmp() {
@@ -140,8 +143,7 @@ public class SimulatedAnealing implements IOptimizer{
     private boolean askUpdateValue(List<BigDecimal> _tmpProbNew, OptiFctValue _minFctVal) {
 
 
-        BigDecimal tmpFctVal = GoalVarFuncDefinition.funVariance(m_originProb, _tmpProbNew, m_witnessPaths,
-                                                                 m_relPathProbWeights);
+        BigDecimal tmpFctVal = this.m_gvfd.funVariance(m_originProb, _tmpProbNew, m_witnessPaths, m_relPathProbWeights);
 //        System.out.println(_minFctVal.setScale(32, RoundingMode.HALF_DOWN).stripTrailingZeros().toEngineeringString());
 
         if (_minFctVal.isNewValLowerAndUpdate(tmpFctVal)){// && PathHelper.calcPathWeight(m_witnessPaths.get(m_ptrHighestProbPath), _tmpProbNew).compareTo(m_relPathProbWeights[m_ptrHighestProbPath]) > -1) {

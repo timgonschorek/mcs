@@ -2,6 +2,7 @@ package de.ovgu.cse.montecarlosimulator.res.optimizer;
 
 import java.math.BigDecimal;
 import java.math.MathContext;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -10,6 +11,18 @@ import java.util.List;
  * a set of hazard paths and the corresponding probability vector.
  */
 public class GoalVarFuncDefinition {
+    List<BigDecimal> m_precalced_numerators = new ArrayList<>();
+
+    public GoalVarFuncDefinition(List<BigDecimal> _p, List<int[]> _witnessPaths){
+        for (int[] witness : _witnessPaths) {
+            BigDecimal numerator = BigDecimal.ONE;
+            for (int i = 0; i < _p.size(); i++) {
+                numerator = numerator.multiply(_p.get(i).pow(witness[i], MathContext.DECIMAL64));
+            }
+            m_precalced_numerators.add(numerator.pow(2));
+        }
+    }
+
     /**
      * This represents a function evaluation for the variance function with
      *          funcVariance=sum_witnessPaths{(P[i]^[wintessPath[i])^2/P_sampled[i]^[wintessPath[i]}.
@@ -19,23 +32,24 @@ public class GoalVarFuncDefinition {
      * @param witnessPaths  List containing an int array representing all calculated witness paths
      * @return
      */
-    public static BigDecimal funVariance(List<BigDecimal> p, List<BigDecimal> pSampled, List<int[]> witnessPaths, BigDecimal[] _relPathProbWeights) {
+    public BigDecimal funVariance(List<BigDecimal> p, List<BigDecimal> pSampled, List<int[]> witnessPaths, BigDecimal[] _relPathProbWeights) {
         BigDecimal numerator, denominator;
         BigDecimal varSum = BigDecimal.ZERO;
 
         int ptrWitnessPath = 0;
         for (int[] witness : witnessPaths){
-            numerator = BigDecimal.ONE;
+            numerator = this.m_precalced_numerators.get(ptrWitnessPath);
             denominator = BigDecimal.ONE;
             for (int i = 0; i < p.size(); i++) {
-                numerator = numerator.multiply(p.get(i).pow(witness[i], MathContext.DECIMAL128));
-                denominator = denominator.multiply(pSampled.get(i).pow(witness[i], MathContext.DECIMAL128));
+//                numerator = numerator.multiply(p.get(i).pow(witness[i], MathContext.DECIMAL128));
+                denominator = denominator.multiply(pSampled.get(i).pow(witness[i], MathContext.DECIMAL64));
             }
 //            System.out.println(denominator.setScale(20, RoundingMode.HALF_DOWN));
             if(denominator.compareTo(BigDecimal.ZERO) == 0){
-                System.out.println("Devision by Zero");
+                System.out.println("Division by Zero");
             }
-            varSum = varSum.add(numerator.pow(2).divide(denominator, MathContext.DECIMAL128).multiply(_relPathProbWeights[ptrWitnessPath++]));
+//            varSum = varSum.add(numerator.pow(2).divide(denominator, MathContext.DECIMAL64).multiply(_relPathProbWeights[ptrWitnessPath++]));
+            varSum = varSum.add(numerator.divide(denominator, MathContext.DECIMAL64).multiply(_relPathProbWeights[ptrWitnessPath++]));
         }
 //        System.out.println("variance: " + varSum + "\n");
         return varSum;
@@ -52,7 +66,7 @@ public class GoalVarFuncDefinition {
      * @param witnessPaths
      * @return
      */
-    public static BigDecimal[] dfunVariance(List<BigDecimal> p, List<BigDecimal> pSampled, List<int[]> witnessPaths,
+    public BigDecimal[] dfunVariance(List<BigDecimal> p, List<BigDecimal> pSampled, List<int[]> witnessPaths,
                                             List<Integer> p_distMap, BigDecimal[] _relPathProbWeights) {
         BigDecimal numerator = BigDecimal.ONE;
         int ptrWitnessPath = 0;
@@ -66,9 +80,10 @@ public class GoalVarFuncDefinition {
             for (int[] witness : witnessPaths) {
                 if(witness[k] > 0) { //if prob is not on path then derivate is zero
                     int factor = 1;
-                    for (int i = 0; i < p.size(); i++) {
-                        numerator = numerator.multiply(p.get(i).pow(witness[i], MathContext.DECIMAL64));
-                    }
+                    numerator = this.m_precalced_numerators.get(ptrWitnessPath++);
+//                    for (int i = 0; i < p.size(); i++) {
+//                        numerator = numerator.multiply(p.get(i).pow(witness[i], MathContext.DECIMAL64));
+//                    }
                     for (int i = 0; i < p.size(); i++) {
                         if (i == k) {
                             denominator = denominator.multiply(pSampled.get(i).pow(witness[i] + 1, MathContext.DECIMAL64));
@@ -78,8 +93,9 @@ public class GoalVarFuncDefinition {
                             denominator = denominator.multiply(pSampled.get(i).pow(witness[i], MathContext.DECIMAL64));
                         }
                     }
-                    derivatives[k] = derivatives[k].add(numerator.pow(2).multiply(new BigDecimal(factor)).divide(denominator, MathContext.DECIMAL64));//.multiply(_relPathProbWeights[ptrWitnessPath]));.multiply(_relPathProbWeights[ptrWitnessPath])
-                    numerator = BigDecimal.ONE;
+//                    derivatives[k] = derivatives[k].add(numerator.pow(2).multiply(new BigDecimal(factor)).divide(denominator, MathContext.DECIMAL64));//.multiply(_relPathProbWeights[ptrWitnessPath]));.multiply(_relPathProbWeights[ptrWitnessPath])
+                    derivatives[k] = derivatives[k].add(numerator.multiply(new BigDecimal(factor)).divide(denominator, MathContext.DECIMAL64));//.multiply(_relPathProbWeights[ptrWitnessPath]));.multiply(_relPathProbWeights[ptrWitnessPath])
+//                    numerator = BigDecimal.ONE;
                     denominator = BigDecimal.ONE;//_relPathProbWeights[ptrWitnessPath++];//BigDecimal.ONE;
                 }
                 //ptrWitnessPath++;

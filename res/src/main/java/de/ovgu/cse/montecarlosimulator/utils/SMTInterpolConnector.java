@@ -5,17 +5,13 @@ import de.ovgu.cse.vecs.saml.SamlSystem;
 import de.ovgu.cse.vecs.saml.external.modelchecking.smv.nusmv.structure.NuSMVCounterExample;
 import de.ovgu.cse.vecs.saml.helper.SamlAstHelper;
 import de.ovgu.cse.vecs.saml.helper.ValueParseHelper;
-import de.ovgu.cse.vecs.saml.helper.parsing.SamlParseHelper;
 import de.ovgu.cse.vecs.saml.saml.*;
 import de.ovgu.cse.vecs.saml.saml.impl.*;
 import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistoryState;
 import de.uni_freiburg.informatik.ultimate.logic.*;
 import de.uni_freiburg.informatik.ultimate.smtinterpol.smtlib2.SMTInterpol;
-import org.eclipse.xtext.Assignment;
 import org.eclipse.xtext.EcoreUtil2;
 
-import java.io.FileNotFoundException;
-import java.lang.reflect.Array;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.util.*;

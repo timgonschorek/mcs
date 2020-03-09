@@ -16,10 +16,11 @@ public class AdaMax implements IOptimizer {
     List<int[]> m_witnessPaths;
     BigDecimal[] m_relPathProbWeights;
     BigDecimal m_convergenceEpsilon;
+    GoalVarFuncDefinition m_goalVarFuncDefinition;
 
     public AdaMax(BigDecimal _alpha, BigDecimal _beta1, BigDecimal _beta2, BigDecimal _probWeight, BigDecimal _minBorder,
                   List<BigDecimal> _originProb, List<Integer> _dist, List<int[]> _witnessPaths, BigDecimal[] _relPathProbWeights,
-                  BigDecimal _convergenceEpsilon){
+                  BigDecimal _convergenceEpsilon, GoalVarFuncDefinition _gvfd){
         this.m_alpha =_alpha;
         this.m_beta1 =  _beta1;
         this.m_beta1Pow = BigDecimal.ONE;
@@ -33,6 +34,7 @@ public class AdaMax implements IOptimizer {
         this.m_witnessPaths = _witnessPaths;
         this.m_relPathProbWeights = _relPathProbWeights;
         this.m_convergenceEpsilon = _convergenceEpsilon;
+        this.m_goalVarFuncDefinition = _gvfd;
     }
 
     @Override
@@ -48,7 +50,7 @@ public class AdaMax implements IOptimizer {
         BigDecimal updateSum = BigDecimal.ZERO;
         BigDecimal alphaDivBeta1Pow;
         BigDecimal lstFunValue;
-        BigDecimal newFunValue = GoalVarFuncDefinition.funVariance(m_originProb, _pNew, m_witnessPaths, m_relPathProbWeights);
+        BigDecimal newFunValue = m_goalVarFuncDefinition.funVariance(m_originProb, _pNew, m_witnessPaths, m_relPathProbWeights);
         LinkedList<BigDecimal> lastRndNo = new LinkedList<>();
 
         do{
@@ -56,7 +58,7 @@ public class AdaMax implements IOptimizer {
             t++;
             m_beta1Pow = m_beta1Pow.multiply(m_beta1);
             alphaDivBeta1Pow = m_alpha.divide(BigDecimal.ONE.subtract(m_beta1Pow), 32, RoundingMode.HALF_DOWN);
-            g = GoalVarFuncDefinition.dfunVariance(m_originProb, _pNew, m_witnessPaths, m_dist, m_relPathProbWeights);
+            g = m_goalVarFuncDefinition.dfunVariance(m_originProb, _pNew, m_witnessPaths, m_dist, m_relPathProbWeights);
 
             int probPtr = 0;
             for (int distPtr = 0; distPtr < size; distPtr++) {
@@ -87,17 +89,20 @@ public class AdaMax implements IOptimizer {
                 }
                 updateSum = BigDecimal.ZERO;
             }
-            newFunValue = GoalVarFuncDefinition.funVariance(m_originProb, _pNew, m_witnessPaths, m_relPathProbWeights);
-            for (BigDecimal t_prob : updateVal) {
-                System.out.print(t_prob.setScale(9, RoundingMode.HALF_DOWN).toEngineeringString() + " - ");
+            newFunValue = m_goalVarFuncDefinition.funVariance(m_originProb, _pNew, m_witnessPaths, m_relPathProbWeights);
+//            for (BigDecimal t_prob : updateVal) {
+//                System.out.print(t_prob.setScale(9, RoundingMode.HALF_DOWN).toEngineeringString() + " - ");
+//            }
+//            System.out.println();
+//            for (BigDecimal t_prob : _pNew) {
+//                System.out.print(t_prob.setScale(9, RoundingMode.HALF_DOWN).toEngineeringString() + " - ");
+//            }
+//            System.out.println(newFunValue.setScale(128, RoundingMode.HALF_DOWN).stripTrailingZeros().toEngineeringString() + "\n");
+            if(_maxItCnt % 1000 == 0){
+                System.out.println(_maxItCnt);
+                System.out.println(newFunValue.setScale(64, RoundingMode.HALF_DOWN).stripTrailingZeros().toEngineeringString() + "\n");
             }
-            System.out.println();
-            for (BigDecimal t_prob : _pNew) {
-                System.out.print(t_prob.setScale(9, RoundingMode.HALF_DOWN).toEngineeringString() + " - ");
-            }
-            System.out.println(newFunValue.setScale(128, RoundingMode.HALF_DOWN).stripTrailingZeros().toEngineeringString() + "\n");
-
-        }while (lstFunValue.subtract(newFunValue, MathContext.DECIMAL128).abs(MathContext.DECIMAL128).compareTo(m_convergenceEpsilon) > 0 && (--_maxItCnt) >= 0);
+        }while (lstFunValue.subtract(newFunValue, MathContext.DECIMAL64).abs(MathContext.DECIMAL64).compareTo(m_convergenceEpsilon) > 0 && (--_maxItCnt) >= 0);
 
         return newFunValue;
     }

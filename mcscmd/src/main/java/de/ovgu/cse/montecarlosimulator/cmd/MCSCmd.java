@@ -19,7 +19,7 @@ public class MCSCmd {
         System.out.println("This is the new MonteCarlo Simulator Version 0.1.1");
 
         CommandLine cmd = parseInput(args);
-        String mode = cmd.getOptionValue("mode");
+        PathGenOption mode = searchEnum(PathGenOption.class, cmd.getOptionValue("mode"));
         String t = cmd.getOptionValue("tool");
         String tp = cmd.getOptionValue("toolpath");
         String filePath = cmd.getOptionValue("f");
@@ -39,15 +39,14 @@ public class MCSCmd {
 
         //default is load paths
         ISamplePathGenerator generator = null;
-        try {
-            generator = new LoadPaths(pathsfilePath);
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-        PathGenOption mcsOption;
-        switch(mode == null ? "" : mode){
-            case "satdcca":
-                mcsOption = PathGenOption.SATDCCA;
+//        try {
+//            generator = new LoadPaths(pathsfilePath);
+//        } catch (IOException e) {
+//            e.printStackTrace();
+//        }
+
+        switch(mode){
+            case SATDCCA:
                 if(t != null) {
                     try {
                         option = SatDccaGenerator.ToolOption.valueOf(t);
@@ -61,20 +60,21 @@ public class MCSCmd {
                 }
                 generator = new SatDccaGenerator(option, toolPath);
                 break;
-            case "loadpaths":
-                mcsOption = PathGenOption.LOADPATHS;
+            case LOADPATHS:
                 try {
                     generator = new LoadPaths(pathsfilePath);
                 } catch (IOException e) {
                     e.printStackTrace();
                 }
                 break;
-            case "optipathgen":
-                mcsOption = PathGenOption.OPTIPATHGEN;
-                    generator = new OptiPathGen(pathsfilePath);
+            case OPTIPATHGEN:
+                try {
+                    generator = new OptiPathGen(OptiPathGen.Solver.valueOf(cmd.getOptionValue("ps")),cmd.getOptionValue("mcs"));
+                } catch (IOException e) {
+                    e.printStackTrace();
+                }
                 break;
-            case "modelcheck":
-                mcsOption = PathGenOption.MODELCHECK;
+            case MODELCHECK:
                 if(tp != null){
                     toolPath = tp;
                 }
@@ -151,6 +151,14 @@ public class MCSCmd {
         mode.setRequired(true);
         options.addOption(mode);
 
+        Option mcsPath = new Option("mcs", "mcs-file", true, "path to the minimal cut set file");
+        mcsPath.setRequired(false);
+        options.addOption(mcsPath);
+
+        Option pathGenSolver = new Option("ps", "pathgen-solver", true, "Solver to be used for the optiBMC generator {z3, optiZ3, mathsat, optiMathsat}");
+        pathGenSolver.setRequired(false);
+        options.addOption(pathGenSolver);
+
         Option filePath = new Option("f", "file", true, "saml file containing model");
         mode.setRequired(true);
         options.addOption(filePath);
@@ -188,5 +196,16 @@ public class MCSCmd {
             System.exit(1);
             return null;
         }
+    }
+
+
+    public static <T extends Enum<?>> T searchEnum(Class<T> enumeration,
+                                                   String search) {
+        for (T each : enumeration.getEnumConstants()) {
+            if (each.name().compareToIgnoreCase(search) == 0) {
+                return each;
+            }
+        }
+        return null;
     }
 }

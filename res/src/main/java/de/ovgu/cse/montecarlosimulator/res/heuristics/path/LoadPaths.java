@@ -4,14 +4,16 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.stream.JsonReader;
 import com.opencsv.CSVReader;
+import de.ovgu.cse.montecarlosimulator.res.heuristics.path.util.JsonPathGenResult;
 import de.ovgu.cse.montecarlosimulator.utils.SMTInterpolConnector;
 import de.ovgu.cse.vecs.saml.SamlSystem;
 import de.ovgu.cse.vecs.saml.saml.ProbabilisticAssignment;
-import de.ovgu.cse.montecarlosimulator.res.heuristics.path.util.JsonPathGenResult;
 
 import java.io.FileReader;
 import java.io.IOException;
-import java.util.*;
+import java.util.HashMap;
+import java.util.LinkedList;
+import java.util.List;
 
 /**
  * \brief Loads a file containing a counter example file related to a saml model

@@ -22,6 +22,8 @@ public class Df1dim implements Idf1dim{
     protected BigDecimal m_maxBorder;
     BigDecimal m_probWeight;
     BigDecimal[] m_relPathProbWeigths;
+
+    GoalVarFuncDefinition m_gvfd;
     /**
      * \brief constructor
      * @param pp
@@ -29,7 +31,7 @@ public class Df1dim implements Idf1dim{
      * @param witnessPaths
      * @param distMap
      */
-    public Df1dim(List<BigDecimal> pp, BigDecimal[] xii, List<int[]> witnessPaths, List<Integer> distMap, BigDecimal _probWeight, BigDecimal[] _relPathProbWeigths, BigDecimal _minBorder, BigDecimal _maxBorder){
+    public Df1dim(List<BigDecimal> pp, BigDecimal[] xii, List<int[]> witnessPaths, List<Integer> distMap, BigDecimal _probWeight, BigDecimal[] _relPathProbWeigths, BigDecimal _minBorder, BigDecimal _maxBorder, GoalVarFuncDefinition _gvfd){
         this.p = pp;
         this.xi = xii;
         n = pp.size();
@@ -43,6 +45,8 @@ public class Df1dim implements Idf1dim{
 
         this.m_maxBorder = _maxBorder;
         this.m_minBorder = _minBorder;
+
+        this.m_gvfd = _gvfd;
     }
 
     /**
@@ -74,7 +78,7 @@ public class Df1dim implements Idf1dim{
 //            }
         }
  //       System.out.println("scalar: " + scalar.setScale(9, RoundingMode.HALF_DOWN) + "\n");// + " --- p[" + i + "] = " + p[i] + " --- x[" + i + "] = " + xi[i] + " --- xt[" + i + "] = " + xt[i]);
-        return GoalVarFuncDefinition.funVariance(p, Arrays.asList(xt), witnessPaths, this.m_relPathProbWeigths).subtract(this.m_probWeight);//subtract(new BigDecimal("6.760887345657626E-16"));//.subtract(new BigDecimal("1.0487882347E-9"));//.subtract(new BigDecimal("8.7499E-16"));//.subtract(new BigDecimal("0.3455802"));
+        return this.m_gvfd.funVariance(p, Arrays.asList(xt), witnessPaths, this.m_relPathProbWeigths).subtract(this.m_probWeight);//subtract(new BigDecimal("6.760887345657626E-16"));//.subtract(new BigDecimal("1.0487882347E-9"));//.subtract(new BigDecimal("8.7499E-16"));//.subtract(new BigDecimal("0.3455802"));
     }
     private BigDecimal calcNormProbOffset(BigDecimal _offset, BigDecimal _p) {
         BigDecimal tmpProb = _p.add(_offset);
@@ -118,7 +122,7 @@ public class Df1dim implements Idf1dim{
      */
     public BigDecimal dfuncd(BigDecimal scalar){
         BigDecimal df1 = BigDecimal.ZERO;
-        this.dft = GoalVarFuncDefinition.dfunVariance(p, Arrays.asList(xt), witnessPaths, this.p_distMap, this.m_relPathProbWeigths);
+        this.dft = this.m_gvfd.dfunVariance(p, Arrays.asList(xt), witnessPaths, this.p_distMap, this.m_relPathProbWeigths);
         for (int i=0; i < n; i++){
             df1 = df1.add(this.dft[i].multiply(this.xi[i]));
         }

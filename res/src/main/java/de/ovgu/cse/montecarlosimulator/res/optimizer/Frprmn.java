@@ -16,11 +16,13 @@ public class Frprmn extends Dlinemethod implements IOptimizer{
     BigDecimal m_minBorder;
     BigDecimal m_maxBorder;
 
+    GoalVarFuncDefinition m_gvfd;
+
     public Frprmn(){
         this.m_probWeight = BigDecimal.ZERO;
     }
 
-    public Frprmn(BigDecimal _probWeight, final BigDecimal[] _relPathWeigth, List<BigDecimal> _pp, List<int[]> _witnessPaths, List<Integer> _p_distMap, BigDecimal _minBorder, BigDecimal _maxBorder) {
+    public Frprmn(BigDecimal _probWeight, final BigDecimal[] _relPathWeigth, List<BigDecimal> _pp, List<int[]> _witnessPaths, List<Integer> _p_distMap, BigDecimal _minBorder, BigDecimal _maxBorder, GoalVarFuncDefinition _gvfd) {
         this.m_probWeight = _probWeight;
         this.m_relPathProbWeight = _relPathWeigth;
         this.pp = _pp;
@@ -28,7 +30,7 @@ public class Frprmn extends Dlinemethod implements IOptimizer{
         this.p_distMap = _p_distMap;
         this.m_minBorder = _minBorder;
         this.m_maxBorder= _maxBorder;
-
+        this.m_gvfd = _gvfd;
     }
     public BigDecimal optimize(List<BigDecimal> _pNew, int _maxItCnt) {
 
@@ -47,15 +49,15 @@ public class Frprmn extends Dlinemethod implements IOptimizer{
         BigDecimal[] h = new BigDecimal[n];
 
         xi = new BigDecimal[n];
-        BigDecimal fp = GoalVarFuncDefinition.funVariance(pp, p, witnessPaths, this.m_relPathProbWeight);
-        xi = GoalVarFuncDefinition.dfunVariance(pp, p, witnessPaths, p_distMap, this.m_relPathProbWeight);
+        BigDecimal fp = this.m_gvfd.funVariance(pp, p, witnessPaths, this.m_relPathProbWeight);
+        xi = this.m_gvfd.dfunVariance(pp, p, witnessPaths, p_distMap, this.m_relPathProbWeight);
 
         for(int i=0; i < n; i++){
             g[i] = xi[i].negate();
             xi[i] = h[i] = g[i];
         }
 
-        SimulatedAnealing simAn = new SimulatedAnealing(this.m_probWeight, new BigDecimal("10e-9"), pp, p_distMap, witnessPaths, this.m_relPathProbWeight,1 );
+        SimulatedAnealing simAn = new SimulatedAnealing(this.m_probWeight, new BigDecimal("10e-9"), pp, p_distMap, witnessPaths, this.m_relPathProbWeight,1 , this.m_gvfd);
 
         for(int its=0; its<ITMAX; its++){
             iter = its;
@@ -64,7 +66,7 @@ public class Frprmn extends Dlinemethod implements IOptimizer{
             fret = simAn.optimize(p,100);
             p.stream().forEach(e -> System.out.print(e + "\t"));
             System.out.println();
-            fret = linmin(witnessPaths, m_minBorder, m_maxBorder);
+            fret = linmin(witnessPaths, m_minBorder, m_maxBorder, m_gvfd);
             p.stream().forEach(e -> System.out.print(e + "\t"));
             System.out.println();
             // 2*(neuer Wert - alter Wert) <= e-8 * ( neuer Wert + alter Wert + EPS
@@ -74,7 +76,7 @@ public class Frprmn extends Dlinemethod implements IOptimizer{
                 return fp;
             }
             fp=fret;
-            xi = GoalVarFuncDefinition.dfunVariance(pp, p, witnessPaths, p_distMap, this.m_relPathProbWeight);
+            xi = this.m_gvfd.dfunVariance(pp, p, witnessPaths, p_distMap, this.m_relPathProbWeight);
 
             System.out.println(xi.toString() + "\n");
 
