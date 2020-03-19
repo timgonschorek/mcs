@@ -236,7 +236,7 @@ public class HeuristicEvaluator implements IEvaluatorTest {
     }
 
     public void runFct(List<BigDecimal> _testProbs, Appendable _out) throws IOException {
-        BigDecimal varFctVal = GoalVarFuncDefinition.funVariance(probs,
+        BigDecimal varFctVal = GoalVarFuncDefinition.funVarianceTest(probs,
                                                                  _testProbs,
                                                                  witnessPaths, relPathProbwWeights);
 //        System.out.println(varFctVal.toEngineeringString());

@@ -125,5 +125,26 @@ public class GoalVarFuncDefinition {
         return derivatives;
     }
 
+    public static BigDecimal funVarianceTest(List<BigDecimal> p, List<BigDecimal> pSampled, List<int[]> witnessPaths, BigDecimal[] _relPathProbWeights) {
+        BigDecimal numerator, denominator;
+        BigDecimal varSum = BigDecimal.ZERO;
+
+        int ptrWitnessPath = 0;
+        for (int[] witness : witnessPaths){
+            numerator = BigDecimal.ONE;
+            denominator = BigDecimal.ONE;
+            for (int i = 0; i < p.size(); i++) {
+                numerator = numerator.multiply(p.get(i).pow(witness[i], MathContext.DECIMAL64));
+                denominator = denominator.multiply(pSampled.get(i).pow(witness[i], MathContext.DECIMAL64));
+            }
+//            System.out.println(denominator.setScale(20, RoundingMode.HALF_DOWN));
+            if(denominator.compareTo(BigDecimal.ZERO) == 0){
+                System.out.println("Devision by Zero");
+            }
+            varSum = varSum.add(numerator.pow(2).divide(denominator, MathContext.DECIMAL64));//.multiply(_relPathProbWeights[ptrWitnessPath++]));.multiply(_relPathProbWeights[ptrWitnessPath++])
+        }
+//        System.out.println("variance: " + varSum + "\n");
+        return varSum;
+    }
 
 }

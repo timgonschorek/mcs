@@ -71,7 +71,7 @@ public class AdaMax implements IOptimizer {
                 BigDecimal gAbs = g[distPtr].abs();
                 u.set(distPtr, maxCandidate.compareTo(gAbs) > 0 ? maxCandidate : gAbs);
                 if(u.get(distPtr).compareTo(BigDecimal.ZERO) != 0) {
-                    updateVal.set(distPtr, calcNormProbOffset(alphaDivBeta1Pow.multiply(m.get(distPtr).divide(u.get(distPtr), 32, RoundingMode.HALF_DOWN)).negate(), _pNew.get(distPtr)));
+                    updateVal.set(distPtr, calcNormProbOffset(alphaDivBeta1Pow.multiply(m.get(distPtr).divide(u.get(distPtr), 64, RoundingMode.HALF_DOWN)).negate(), _pNew.get(distPtr)));
                 }else{
                     updateVal.set(distPtr, BigDecimal.ZERO);
                 }
@@ -84,7 +84,7 @@ public class AdaMax implements IOptimizer {
                 for (; probPtr < distPtr + 1; probPtr++) {
                     //normalize all transition probabilities of the particular distribution
                     if(updateSum.compareTo(BigDecimal.ZERO) != 0) {
-                        _pNew.set(probPtr, updateVal.get(probPtr).divide(updateSum, 32, RoundingMode.HALF_DOWN));
+                        _pNew.set(probPtr, updateVal.get(probPtr).divide(updateSum, 64, RoundingMode.HALF_DOWN));
                     }
                 }
                 updateSum = BigDecimal.ZERO;

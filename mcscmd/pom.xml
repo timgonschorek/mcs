@@ -39,7 +39,7 @@
                     <finalName>
                         mcs
                     </finalName>
-                    <appendAssemblyId>true</appendAssemblyId>
+                    <appendAssemblyId>false</appendAssemblyId>
                 </configuration>
                 <executions>
                     <execution>
