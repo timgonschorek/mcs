@@ -17,10 +17,11 @@ public class AdaMax implements IOptimizer {
     BigDecimal[] m_relPathProbWeights;
     BigDecimal m_convergenceEpsilon;
     GoalVarFuncDefinition m_goalVarFuncDefinition;
+    boolean m_verbosity;
 
     public AdaMax(BigDecimal _alpha, BigDecimal _beta1, BigDecimal _beta2, BigDecimal _probWeight, BigDecimal _minBorder,
                   List<BigDecimal> _originProb, List<Integer> _dist, List<int[]> _witnessPaths, BigDecimal[] _relPathProbWeights,
-                  BigDecimal _convergenceEpsilon, GoalVarFuncDefinition _gvfd){
+                  BigDecimal _convergenceEpsilon, GoalVarFuncDefinition _gvfd, boolean _v){
         this.m_alpha =_alpha;
         this.m_beta1 =  _beta1;
         this.m_beta1Pow = BigDecimal.ONE;
@@ -35,6 +36,7 @@ public class AdaMax implements IOptimizer {
         this.m_relPathProbWeights = _relPathProbWeights;
         this.m_convergenceEpsilon = _convergenceEpsilon;
         this.m_goalVarFuncDefinition = _gvfd;
+        this.m_verbosity = _v;
     }
 
     @Override
@@ -98,9 +100,11 @@ public class AdaMax implements IOptimizer {
 //                System.out.print(t_prob.setScale(9, RoundingMode.HALF_DOWN).toEngineeringString() + " - ");
 //            }
 //            System.out.println(newFunValue.setScale(128, RoundingMode.HALF_DOWN).stripTrailingZeros().toEngineeringString() + "\n");
-            if(_maxItCnt % 1000 == 0){
-                System.out.println(_maxItCnt);
-                System.out.println(newFunValue.setScale(64, RoundingMode.HALF_DOWN).stripTrailingZeros().toEngineeringString() + "\n");
+            if(m_verbosity) {
+                if (_maxItCnt % 1000 == 0) {
+                    System.out.println(_maxItCnt);
+                    System.out.println(newFunValue.setScale(64, RoundingMode.HALF_DOWN).stripTrailingZeros().toEngineeringString() + "\n");
+                }
             }
         }while (lstFunValue.subtract(newFunValue, MathContext.DECIMAL64).abs(MathContext.DECIMAL64).compareTo(m_convergenceEpsilon) > 0 && (--_maxItCnt) >= 0);
 

@@ -43,6 +43,8 @@ public class MCS {
      *  - the optimization itself
      *  - the simulation of with the given set of the sampled probabilities
      *
+     * TODO: kurz erklären, wie hier die Zusammenhänge sind, wann was ausgeführt wir etc.
+     *
      * @param _filePath        path to the saml model
      * @param debug            return of the debug output
      * @param generator        generator method implementing the {@ref ISamplePathGenerator} interface
@@ -57,7 +59,7 @@ public class MCS {
                                       final int _pathLength, final int _noSamplesPerRun, final CILevel _ciLevel,
                                       final int _noRuns, final double _minSamplingProb, final Timer _t) throws IOException,
             SamlException {
-        return mcs(_filePath, debug, generator, _pathLength, _noSamplesPerRun, _ciLevel, _noRuns, _minSamplingProb, _t, 1);
+        return mcs(_filePath, debug, generator, _pathLength, _noSamplesPerRun, _ciLevel, _noRuns, _minSamplingProb, _t, 1, false);
     }
 
     /**
@@ -83,7 +85,7 @@ public class MCS {
      */
     public List<SimulationResult> mcs(String _filePath, StringBuilder _debug, ISamplePathGenerator _generator,
                                       final int _pathLength, final int _noSamplesPerRun, final CILevel _ciLevel,
-                                      final int _noRuns, final double _minSamplingProb, final Timer _t, int _noThreads)
+                                      final int _noRuns, final double _minSamplingProb, final Timer _t, int _noThreads, boolean _v)
             throws IOException, SamlException {
 
         _t.startMCS();
@@ -125,7 +127,7 @@ public class MCS {
         _t.startOpti();
         AdaMax opti = new AdaMax(new BigDecimal("0.002"), new BigDecimal("0.9"), new BigDecimal("0.999"),
                                   pathWeight, new BigDecimal(Double.toString(_minSamplingProb)), r.getProbabilities(),
-                                  r.getCorrelations(), pt, relPathWeigth, new BigDecimal("10e-64"), gvfd);
+                                  r.getCorrelations(), pt, relPathWeigth, new BigDecimal("10e-64"), gvfd, _v);
         opti.optimize(pNew, 50000);
         _t.endOpti();
 // start MonteCarlo simulation
@@ -163,7 +165,7 @@ public class MCS {
                                         int _simThreads) {
 
         SamplingEvaluator samplingEval = new SamplingEvaluator(_sampled);
-        System.out.println("sample no: ");
+        //System.out.println("sample no: ");
 
         List<Callable<SamplingResult>> tasks = new ArrayList<Callable<SamplingResult>>();
         for (int i = 0; i < _noSamplesPerRun; i++) {
@@ -182,7 +184,7 @@ public class MCS {
             List<Future<SamplingResult>> results = exec.invokeAll(tasks);
             for (Future<SamplingResult> fr : results) {
                 try {
-                    System.out.print(sno++ + "\r");
+                    //System.out.print(sno++ + "\r");
                     samplingEval.addResult(fr.get());
                 } catch (InterruptedException e) {
                     e.printStackTrace();

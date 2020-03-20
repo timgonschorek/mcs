@@ -63,10 +63,8 @@ public class Timer {
 
 
     public void endSim(){
-        if(m_endSim != 0){
-            m_simTimes.add(m_endSim);
-        }
         m_endSim = m_watch.getTime(TimeUnit.MILLISECONDS) - m_startSim;
+        m_simTimes.add(m_endSim);
     }
 
     public String getMcsTimeAsString(){

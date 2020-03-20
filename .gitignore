@@ -79,3 +79,6 @@ de.ovgu.cse.vecs.saml/lib/gson-2.6.1.jar
 
 /mcscmd/target/
 /out/
+/evaluator/target/maven-archiver/
+/evaluator/target/
+

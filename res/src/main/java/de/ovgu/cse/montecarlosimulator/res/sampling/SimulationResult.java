@@ -82,10 +82,9 @@ public class SimulationResult {
         out.append(getTrainingPathProb().toEngineeringString() + ";");
 
         for (BigDecimal sampledP : getSampleProbs()){
-            out.append(sampledP.toEngineeringString() + ";");
+            out.append(sampledP.toEngineeringString());
         }
 
-        out.append("\n");
         return out.toString();
     }
 }

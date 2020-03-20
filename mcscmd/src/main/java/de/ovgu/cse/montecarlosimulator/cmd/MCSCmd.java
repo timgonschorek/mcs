@@ -12,6 +12,9 @@ import org.apache.commons.cli.*;
 import java.io.BufferedWriter;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.LinkedList;
 import java.util.List;
 
@@ -33,7 +36,8 @@ public class MCSCmd {
         int noRuns = Integer.parseInt(cmd.getOptionValue("r"));
         int pathPerCutSet = Integer.parseInt(cmd.getOptionValue("ppcs"));
         int noThreads = cmd.hasOption("threads") ? Integer.parseInt(cmd.getOptionValue("threads")) : 1;
-        double minProb = cmd.hasOption("minprob") ? Integer.parseInt(cmd.getOptionValue("minprob")) : 1;
+        double minProb = cmd.hasOption("minprob") ? Double.parseDouble(cmd.getOptionValue("minprob")) : 1;
+        boolean verbosity = cmd.hasOption("verbosity") ? true : false;
 
         SatDccaGenerator.ToolOption option = SatDccaGenerator.ToolOption.NUXMV;
 
@@ -52,7 +56,7 @@ public class MCSCmd {
                         }
                     } catch (IllegalArgumentException e) {
                         System.err.println("The tool " + t + "is not a valid parameter!");
-                        System.err.println("Valdi parameters");
+                        System.err.println("Valid parameters");
                     }
                 }
                 generator = new SatDccaGenerator(option, toolPath);
@@ -86,14 +90,14 @@ public class MCSCmd {
         Timer timer = new Timer();
         try {
             results = mcs.mcs(filePath, out, generator, pathLength, sampleSize, CILevel.one, noRuns, minProb, timer,
-                              noThreads);
+                              noThreads, verbosity);
         } catch (IOException e) {
             e.printStackTrace();
         } catch (SamlException e) {
             e.printStackTrace();
         } finally {
             try {
-                writeResults(outFilePath, results, timer, true);
+                writeResults(outFilePath, results, timer, verbosity);
             } catch (IOException e) {
                 e.printStackTrace();
             }
@@ -124,20 +128,30 @@ public class MCSCmd {
         String outLine = "Estimate;Hits;Variance;RE;Ci05Width;Ci05-;Ci05+;Ci01Width;Ci01-;Ci01+;pathProb;sampleProbs;" +
                 "timeMCS;timedcca;timePath;timeOpti;timeSim";
         out.append(outLine).append(System.lineSeparator());
-        System.out.println(outLine);
+        if(_toCmdOut) {
+            System.out.println(outLine);
+        }
         for (SimulationResult res : _results) {
             String t = _t.getTimeString();
             outLine = res.toCsvLine();
-            System.out.println(outLine + ";" + t);
-            out.append(outLine + ";" + t);
+            if(_toCmdOut) {
+                System.out.println(outLine + ";" + t);
+            }
+            out.append(outLine + ";" + t).append(System.lineSeparator());
         }
-        BufferedWriter writer = new BufferedWriter(new FileWriter(_outFilePath));
-        try {
-            writer.write(out.toString());
-        } catch (IOException e) {
-            e.printStackTrace();
-        } finally {
-            writer.close();
+        if(!_outFilePath.isEmpty()) {
+            Path outPath = Paths.get(_outFilePath);
+            if(Files.notExists(outPath)){
+                outPath = Files.createFile(outPath);
+            }
+            BufferedWriter writer = new BufferedWriter(new FileWriter(outPath.toFile()));
+            try {
+                writer.write(out.toString());
+            } catch (IOException e) {
+                e.printStackTrace();
+            } finally {
+                writer.close();
+            }
         }
     }
 
@@ -154,15 +168,20 @@ public class MCSCmd {
      * <p>
      * At the moment, the current set of input parameters are supported:
      * <p>
-     * -f,--file <arg>                  saml file containing model -l,--length <arg>                maximum length of a
-     * simulation trace -m,--mode <arg>                  path gen mode -mcs,--mcs-file <arg>            path to the
-     * minimal cut set file -mp,--minprob <arg>              minimum possible transition probability for the sampling
-     * probability optimization -o,--outFile <arg>               csv file for saving simulation results -p,--paths <arg>
-     *                 path to file containing training paths -ppcs,--paths-per-cutset <arg>   number of paths to be
-     * generated per cute set -ps,--pathgen-solver <arg>       Solver to be used for the optiBMC generator {z3, optiZ3,
-     * mathsat, optiMathsat} -r,--runs <arg>                  no of simulation runs -s,--samples <arg>               no
-     * of samples per run -t,--tool <arg>                  tool name -th,--threads <arg>              number of threads
-     * to be used for the optimization -tp,--toolpath <arg>             tool path
+     *  -f,--file <arg>         saml file containing model
+     *  -l,--length <arg>       maximum length of a simulation trace
+     *  -m,--mode <arg>         path gen mode
+     *  -mcs,--mcs-file <arg>   path to the minimal cut set file
+     *  -mp,--minprob <arg>     minimum possible transition probability for the sampling probability optimization
+     *  -o,--outFile <arg>      csv file for saving simulation results
+     *  -p,--paths <arg>        path to file containing training paths
+     *  -ppcs,--paths-per-cutset <arg>   number of paths to be generated per cute set
+     *  -ps,--pathgen-solver <arg>       Solver to be used for the optiBMC generator {z3, optiZ3, mathsat, optiMathsat}
+     *  -r,--runs <arg>         no of simulation runs
+     *  -s,--samples <arg>      no of samples per run
+     *  -t,--tool <arg>         tool name
+     *  -th,--threads <arg>     number of threads to be used for the optimization
+     *  -tp,--toolpath <arg>    tool path
      *
      * @param args
      * @return
@@ -236,6 +255,10 @@ public class MCSCmd {
                 "simulation results");
         outFile.setRequired(true);
         options.addOption(outFile);
+
+        Option verbosity = new Option("v", "verbosity", true, "verbosity level");
+        verbosity.setRequired(false);
+        options.addOption(verbosity);
 
         /*
          * End of Option section
