@@ -29,6 +29,7 @@ public class MCSCmd {
         String outFilePath = cmd.getOptionValue("o");
 
         int pathLength = Integer.parseInt(cmd.getOptionValue("l"));
+        int pathgenPathLength = cmd.hasOption("pl") ? Integer.parseInt(cmd.getOptionValue("pl")) : pathLength;
         int sampleSize = Integer.parseInt(cmd.getOptionValue("s"));
         int noRuns = Integer.parseInt(cmd.getOptionValue("r"));
         int pathPerCutSet = Integer.parseInt(cmd.getOptionValue("ppcs"));
@@ -67,7 +68,7 @@ public class MCSCmd {
             case OPTIPATHGEN:
                 try {
                     generator = new OptiPathGen(OptiPathGen.Solver.valueOf(cmd.getOptionValue("ps")),
-                                                cmd.getOptionValue("mcs"), pathLength, pathPerCutSet);
+                                                cmd.getOptionValue("mcs"), pathgenPathLength, pathPerCutSet);
                 } catch (IOException e) {
                     e.printStackTrace();
                 }
@@ -223,6 +224,11 @@ public class MCSCmd {
                 "simulation trace");
         pathLength.setRequired(true);
         options.addOption(pathLength);
+
+        Option pathgenPathLength = new Option("pl", "pathgen-length", true, "maximum " +
+                "length of a sample path used for the optimization");
+        pathgenPathLength.setRequired(true);
+        options.addOption(pathgenPathLength);
 
         Option sampleSize = new Option("s", "samples", true, "no of samples per run");
         sampleSize.setRequired(true);
