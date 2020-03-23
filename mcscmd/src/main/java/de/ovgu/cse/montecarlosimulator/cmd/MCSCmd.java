@@ -34,7 +34,7 @@ public class MCSCmd {
         int noRuns = Integer.parseInt(cmd.getOptionValue("r"));
         int pathPerCutSet = Integer.parseInt(cmd.getOptionValue("ppcs"));
         int noThreads = cmd.hasOption("threads") ? Integer.parseInt(cmd.getOptionValue("threads")) : 1;
-        double minProb = cmd.hasOption("minprob") ? Integer.parseInt(cmd.getOptionValue("minprob")) : 1;
+        double minProb = cmd.hasOption("minprob") ? Double.parseDouble(cmd.getOptionValue("minprob")) : 1;
 
         SatDccaGenerator.ToolOption option = SatDccaGenerator.ToolOption.NUXMV;
 
