@@ -1,9 +1,17 @@
 package de.ovgu.cse.montecarlosimulator.res.optimizer;
 
+import org.apache.commons.lang3.time.StopWatch;
+import org.apache.commons.math3.util.Pair;
+import org.eclipse.xtext.common.types.access.binary.BinaryClass;
+
 import java.math.BigDecimal;
 import java.math.MathContext;
 import java.math.RoundingMode;
 import java.util.*;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicReference;
+
+import static org.apache.commons.math3.util.FastMath.abs;
 
 public class AdaMax implements IOptimizer {
     /*** AdaMax params */
@@ -38,59 +46,86 @@ public class AdaMax implements IOptimizer {
         this.m_goalVarFuncDefinition = _gvfd;
         this.m_verbosity = _v;
     }
-
-    @Override
-    public BigDecimal optimize(List<BigDecimal> _pNew, int _maxItCnt) {
+@Override
+//    public BigDecimal optimize(List<BigDecimal> _pNew, int _maxItCnt) {
+    public BigDecimal optimize(BigDecimal[] _pNew, int _maxItCnt) {
         int t = 0;
-        int size = _pNew.size();
-        ArrayList<BigDecimal> m = new ArrayList<>(Collections.nCopies(_pNew.size(), BigDecimal.ZERO));
-        ArrayList<BigDecimal> u = new ArrayList<>(Collections.nCopies(_pNew.size(), BigDecimal.ZERO));
+        int size = _pNew.length;
+//        ArrayList<BigDecimal> m = new ArrayList<>(Collections.nCopies(_pNew.size(), BigDecimal.ZERO));
+        BigDecimal[] m = new BigDecimal[_pNew.length];
+        Collections.nCopies(_pNew.length, BigDecimal.ZERO).toArray(m);
+//        ArrayList<BigDecimal> u = new ArrayList<>(Collections.nCopies(_pNew.size(), BigDecimal.ZERO));
+        BigDecimal[] u =  new BigDecimal[_pNew.length];
+        Collections.nCopies(_pNew.length, BigDecimal.ZERO).toArray(u);
         BigDecimal[] g = new BigDecimal[size];
-        List<BigDecimal>  pLst = new ArrayList<>(_pNew);
         BigDecimal oneMinBeta1 = BigDecimal.ONE.subtract(m_beta1);
-        ArrayList<BigDecimal> updateVal = new ArrayList<>(Collections.nCopies(_pNew.size(), BigDecimal.ZERO));
-        BigDecimal updateSum = BigDecimal.ZERO;
+//        ArrayList<BigDecimal> updateVal = new ArrayList<>(Collections.nCopies(_pNew.size(), BigDecimal.ZERO));
+        BigDecimal[] updateVal = new BigDecimal[_pNew.length];
+        Collections.nCopies(_pNew.length, BigDecimal.ZERO).toArray(updateVal);
         BigDecimal alphaDivBeta1Pow;
         BigDecimal lstFunValue;
-        BigDecimal newFunValue = m_goalVarFuncDefinition.funVariance(m_originProb, _pNew, m_witnessPaths, m_relPathProbWeights);
-        LinkedList<BigDecimal> lastRndNo = new LinkedList<>();
 
+        List<Pair<Integer,Integer>> distrib_cnt = new LinkedList<>();
+        int distId = m_dist.get(0);
+        int  lastPtrDist = 0;
+        for (int i=1; i < m_dist.size(); i++) {
+            if (m_dist.get(i) != distId) {
+                distrib_cnt.add(Pair.create(Integer.valueOf(lastPtrDist), Integer.valueOf(i-1)));
+                distId = m_dist.get(i);
+                lastPtrDist = i;
+            }
+        }
+        distrib_cnt.add(Pair.create(Integer.valueOf(lastPtrDist), Integer.valueOf(m_dist.size()-1)));
+
+//        double lstFunValue;
+        BigDecimal newFunValue = m_goalVarFuncDefinition.funVariance(m_originProb, _pNew, m_witnessPaths, m_relPathProbWeights);
+//        double newFunValue = m_goalVarFuncDefinition.funVariance(m_originProb, _pNew, m_witnessPaths, m_relPathProbWeights);
+        LinkedList<BigDecimal> lastRndNo = new LinkedList<>();
+        StopWatch watch = new StopWatch();
+        watch.start();
+        long stoptime = watch.getTime(TimeUnit.MILLISECONDS);
         do{
             lstFunValue = newFunValue;
             t++;
             m_beta1Pow = m_beta1Pow.multiply(m_beta1);
             alphaDivBeta1Pow = m_alpha.divide(BigDecimal.ONE.subtract(m_beta1Pow), 32, RoundingMode.HALF_DOWN);
-            g = m_goalVarFuncDefinition.dfunVariance(m_originProb, _pNew, m_witnessPaths, m_dist, m_relPathProbWeights);
+            g = m_goalVarFuncDefinition.dfunVariance(m_originProb, _pNew, m_witnessPaths, distrib_cnt, m_relPathProbWeights);
 
             int probPtr = 0;
-            for (int distPtr = 0; distPtr < size; distPtr++) {
-                //update m
-                BigDecimal mLst = m.get(distPtr);
-                m.set(distPtr, m_beta1.multiply(mLst).add(oneMinBeta1.multiply(g[distPtr])));
+//
+            BigDecimal[] finalG = g;
+            BigDecimal finalAlphaDivBeta1Pow = alphaDivBeta1Pow;
 
-                //update u
-                BigDecimal maxCandidate = m_beta2.multiply(u.get(distPtr));
-                BigDecimal gAbs = g[distPtr].abs();
-                u.set(distPtr, maxCandidate.compareTo(gAbs) > 0 ? maxCandidate : gAbs);
-                if(u.get(distPtr).compareTo(BigDecimal.ZERO) != 0) {
-                    updateVal.set(distPtr, calcNormProbOffset(alphaDivBeta1Pow.multiply(m.get(distPtr).divide(u.get(distPtr), 64, RoundingMode.HALF_DOWN)).negate(), _pNew.get(distPtr)));
-                }else{
-                    updateVal.set(distPtr, BigDecimal.ZERO);
-                }
-                updateSum = updateSum.add(updateVal.get(distPtr));
-                // search for a change in the distribution id so we cover one distribution
-                if ((distPtr + 1 < m_dist.size()) && m_dist.get(distPtr) == m_dist.get(distPtr + 1)) {
-                    continue;
+            distrib_cnt.parallelStream().forEach(pair -> {
+                BigDecimal updateSum = BigDecimal.ZERO;
+                BigDecimal mLst;
+                BigDecimal maxCandidate;
+                BigDecimal gAbs;
+                //update m
+                for (int distPtr = pair.getFirst(); distPtr <= pair.getSecond(); distPtr++) {
+
+                    mLst = m[distPtr];
+                    m[distPtr] = m_beta1.multiply(mLst).add(oneMinBeta1.multiply(finalG[distPtr]));
+
+                    //update u
+                    maxCandidate = m_beta2.multiply(u[distPtr]);
+                    gAbs = finalG[distPtr].abs();
+                    u[distPtr] = (maxCandidate.compareTo(gAbs) > 0 ? maxCandidate : gAbs);
+                    if (u[distPtr].compareTo(BigDecimal.ZERO) != 0) {
+                        updateVal[distPtr] = calcNormProbOffset(finalAlphaDivBeta1Pow.multiply(m[distPtr].divide(u[distPtr], 32, RoundingMode.HALF_DOWN)).negate(), _pNew[distPtr]);
+                    } else {
+                        updateVal[distPtr] = BigDecimal.ZERO;
+                    }
+                    updateSum = updateSum.add(updateVal[distPtr]);
+                    // search for a change in the distribution id so we cover one distribution
                 }
                 // found end of a distribution
-                for (; probPtr < distPtr + 1; probPtr++) {
-                    //normalize all transition probabilities of the particular distribution
+                for (int distPtr = pair.getFirst(); distPtr <= pair.getSecond(); distPtr++) { //normalize all transition probabilities of the particular distribution
                     if(updateSum.compareTo(BigDecimal.ZERO) != 0) {
-                        _pNew.set(probPtr, updateVal.get(probPtr).divide(updateSum, 64, RoundingMode.HALF_DOWN));
+                        _pNew[probPtr] = updateVal[probPtr].divide(updateSum, 32, RoundingMode.HALF_DOWN);
                     }
                 }
-                updateSum = BigDecimal.ZERO;
-            }
+            });
             newFunValue = m_goalVarFuncDefinition.funVariance(m_originProb, _pNew, m_witnessPaths, m_relPathProbWeights);
 //            for (BigDecimal t_prob : updateVal) {
 //                System.out.print(t_prob.setScale(9, RoundingMode.HALF_DOWN).toEngineeringString() + " - ");
@@ -103,10 +138,14 @@ public class AdaMax implements IOptimizer {
             if(m_verbosity) {
                 if (_maxItCnt % 1000 == 0) {
                     System.out.println(_maxItCnt);
-                    System.out.println(newFunValue.setScale(64, RoundingMode.HALF_DOWN).stripTrailingZeros().toEngineeringString() + "\n");
+//                    System.out.println(newFunValue.setScale(64, RoundingMode.HALF_DOWN).stripTrailingZeros().toEngineeringString() + "\n");
+                    System.out.println(newFunValue+ "\n");
+                    System.out.println(String.format("%d ms", watch.getTime(TimeUnit.MILLISECONDS) - stoptime));
+                    stoptime = watch.getTime(TimeUnit.MILLISECONDS);
                 }
             }
-        }while (lstFunValue.subtract(newFunValue, MathContext.DECIMAL64).abs(MathContext.DECIMAL64).compareTo(m_convergenceEpsilon) > 0 && (--_maxItCnt) >= 0);
+//        }while (abs(lstFunValue - newFunValue) > 0.000000000000000000000000000000001d && (--_maxItCnt) >= 0);
+        }while (lstFunValue.subtract(newFunValue, MathContext.DECIMAL32).abs(MathContext.DECIMAL32).compareTo(m_convergenceEpsilon) > 0 && (--_maxItCnt) >= 0);
 
         return newFunValue;
     }

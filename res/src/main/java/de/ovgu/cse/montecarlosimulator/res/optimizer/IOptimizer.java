@@ -5,5 +5,5 @@ import java.util.List;
 
 public interface IOptimizer {
 
-    BigDecimal optimize(List<BigDecimal> _pNew, int _maxItCnt);
+    BigDecimal optimize(BigDecimal[] _pNew, int _maxItCnt);
 }

@@ -4,6 +4,7 @@ import de.ovgu.cse.montecarlosimulator.res.heuristics.path.ISamplePathGenerator;
 import de.ovgu.cse.montecarlosimulator.res.heuristics.path.util.PathHelper;
 import de.ovgu.cse.montecarlosimulator.res.optimizer.AdaMax;
 import de.ovgu.cse.montecarlosimulator.res.optimizer.GoalVarFuncDefinition;
+import de.ovgu.cse.montecarlosimulator.res.optimizer.GoalVarFuncDefinitionDouble;
 import de.ovgu.cse.montecarlosimulator.res.sampling.CILevel;
 import de.ovgu.cse.montecarlosimulator.res.sampling.SamplingResult;
 import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.ISampler;
@@ -20,6 +21,8 @@ import de.ovgu.cse.vecs.saml.saml.*;
 
 import java.io.IOException;
 import java.math.BigDecimal;
+import java.math.MathContext;
+import java.math.RoundingMode;
 import java.util.*;
 import java.util.concurrent.*;
 
@@ -114,6 +117,7 @@ public class MCS {
 // generate the counter example sampling paths
         _t.startPath();
         List<int[]> pt = _generator.getSamplePaths(activeSamlSystem, transformed, probID, _debug, true);
+
         BigDecimal[] relPathWeigth = new BigDecimal[pt.size()];
         int[] ptrHighestProbPath = new int[1];
 // calc the overall probabilistic weight over all paths
@@ -125,10 +129,13 @@ public class MCS {
 
 //execute the optimization
         _t.startOpti();
+        BigDecimal test = new BigDecimal("0.01");
         AdaMax opti = new AdaMax(new BigDecimal("0.002"), new BigDecimal("0.9"), new BigDecimal("0.999"),
                                   pathWeight, new BigDecimal(Double.toString(_minSamplingProb)), r.getProbabilities(),
                                   r.getCorrelations(), pt, relPathWeigth, new BigDecimal("10e-64"), gvfd, _v);
-        opti.optimize(pNew, 50000);
+        BigDecimal[] pnew2 = new BigDecimal[pNew.size()];
+        pNew.toArray(pnew2);
+        opti.optimize(pnew2, 50000);
         _t.endOpti();
 // start MonteCarlo simulation
         ModelTranslatorStub stub = new ModelTranslatorStub(_filePath);
@@ -160,7 +167,7 @@ public class MCS {
      * @param _simThreads
      * @return
      */
-    public SimulationResult simulatePar(final int _noSamplesPerRun, final int _lPath, CILevel _ciLvl,
+    public synchronized SimulationResult simulatePar(final int _noSamplesPerRun, final int _lPath, CILevel _ciLvl,
                                         List<BigDecimal> _sampled, ModelTranslatorStub _modelContructor,
                                         int _simThreads) {
 
