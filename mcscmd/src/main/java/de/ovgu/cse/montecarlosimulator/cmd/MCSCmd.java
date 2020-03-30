@@ -15,8 +15,11 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.stream.Stream;
 
 public class MCSCmd {
 
@@ -33,7 +36,9 @@ public class MCSCmd {
 
         int pathLength = Integer.parseInt(cmd.getOptionValue("l"));
         int pathgenPathLength = cmd.hasOption("pl") ? Integer.parseInt(cmd.getOptionValue("pl")) : pathLength;
-        int sampleSize = Integer.parseInt(cmd.getOptionValue("s"));
+        ArrayList<Integer> sampleSize = new ArrayList<Integer>();
+        String sOption = cmd.getOptionValue("s");
+        Arrays.asList(sOption.substring(1, sOption.length() - 1).split(",")).forEach( s -> sampleSize.add(Integer.parseInt(s)));
         int noRuns = Integer.parseInt(cmd.getOptionValue("r"));
         int pathPerCutSet = Integer.parseInt(cmd.getOptionValue("ppcs"));
         int noThreads = cmd.hasOption("threads") ? Integer.parseInt(cmd.getOptionValue("threads")) : 1;
@@ -87,10 +92,10 @@ public class MCSCmd {
 
         MCS mcs = new MCS();
         StringBuilder out = new StringBuilder();
-        List<SimulationResult> results = new LinkedList<>();
+        List<List<List<SimulationResult>>> results = new LinkedList<>();
         Timer timer = new Timer();
         try {
-            results = mcs.mcs(filePath, out, generator, pathLength, sampleSize, CILevel.one, noRuns, minProb, timer,
+            results = mcs.mcs(filePath, out, generator, pathLength, sampleSize, CILevel.five, noRuns, minProb, timer,
                               noThreads, verbosity);
         } catch (IOException e) {
             e.printStackTrace();
@@ -122,23 +127,29 @@ public class MCSCmd {
      * @param _toCmdOut
      * @throws IOException
      */
-    private static void writeResults(String _outFilePath, List<SimulationResult> _results, Timer _t, boolean _toCmdOut)
+    private static void writeResults(String _outFilePath, List<List<List<SimulationResult>>> _results, Timer _t, boolean _toCmdOut)
             throws IOException {
         StringBuilder out = new StringBuilder();
 
-        String outLine = "Estimate;Hits;Variance;RE;Ci05Width;Ci05-;Ci05+;Ci01Width;Ci01-;Ci01+;pathProb;sampleProbs;" +
+        String outLine = "Estimate;Hits;BatchSize;Variance;RE;Ci05Width;Ci05-;Ci05+;Ci01Width;Ci01-;Ci01+;pathProb;sampleProbs;" +
                 "timeMCS;timedcca;timePath;timeOpti;timeSim";
         out.append(outLine).append(System.lineSeparator());
         if(_toCmdOut) {
             System.out.println(outLine);
         }
-        for (SimulationResult res : _results) {
+        for(List<List<SimulationResult>> resultStack : _results) {
             String t = _t.getTimeString();
-            outLine = res.toCsvLine();
-            if(_toCmdOut) {
-                System.out.println(outLine + ";" + t);
+            for(List<SimulationResult> bacthRes : resultStack) {
+                for (SimulationResult res : bacthRes) {
+                    outLine = res.toCsvLine();
+                    if (_toCmdOut) {
+                        System.out.println(outLine + ";" + t);
+                    }
+                    out.append(outLine + ";" + t).append(System.lineSeparator());
+                }
+                System.out.println();
             }
-            out.append(outLine + ";" + t).append(System.lineSeparator());
+            System.out.println("\nNext Run");
         }
         if(!_outFilePath.isEmpty()) {
             Path outPath = Paths.get(_outFilePath);

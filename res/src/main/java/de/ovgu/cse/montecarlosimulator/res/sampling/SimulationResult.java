@@ -65,6 +65,7 @@ public class SimulationResult {
         StringBuilder out = new StringBuilder();
         out.append(getEstimate() + ";");
         out.append(getHits() + ";");
+        out.append(getNoSamples() + ";");
         out.append(getVariance() + ";");
         if (getEstimate().compareTo(BigDecimal.ZERO) < 1 ) {
             out.append("-1").append(";");
