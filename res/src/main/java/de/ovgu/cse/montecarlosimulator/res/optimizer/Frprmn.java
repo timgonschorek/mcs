@@ -5,7 +5,7 @@ import java.math.MathContext;
 import java.util.ArrayList;
 import java.util.List;
 
-public class Frprmn extends Dlinemethod implements IOptimizer{
+public class Frprmn extends Dlinemethod{//} implements IOptimizer{
 
     private int iter;
     BigDecimal fret;
@@ -49,8 +49,8 @@ public class Frprmn extends Dlinemethod implements IOptimizer{
         BigDecimal[] h = new BigDecimal[n];
 
         xi = new BigDecimal[n];
-        BigDecimal fp = this.m_gvfd.funVariance(pp, p, witnessPaths, this.m_relPathProbWeight);
-        xi = this.m_gvfd.dfunVariance(pp, p, witnessPaths, p_distMap, this.m_relPathProbWeight);
+        BigDecimal fp = BigDecimal.ZERO;//this.m_gvfd.funVariance(pp, p, witnessPaths, this.m_relPathProbWeight);
+//        xi = this.m_gvfd.dfunVariance(pp, p, witnessPaths, p_distMap, this.m_relPathProbWeight);
 
         for(int i=0; i < n; i++){
             g[i] = xi[i].negate();
@@ -76,7 +76,7 @@ public class Frprmn extends Dlinemethod implements IOptimizer{
                 return fp;
             }
             fp=fret;
-            xi = this.m_gvfd.dfunVariance(pp, p, witnessPaths, p_distMap, this.m_relPathProbWeight);
+//            xi = this.m_gvfd.dfunVariance(pp, p, witnessPaths, p_distMap, this.m_relPathProbWeight);
 
             System.out.println(xi.toString() + "\n");
 

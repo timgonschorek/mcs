@@ -7,7 +7,7 @@ import java.math.MathContext;
 import java.math.RoundingMode;
 import java.util.*;
 
-public class SimulatedAnealing implements IOptimizer{
+public class SimulatedAnealing {//implements IOptimizer{
 
     //outer loop cooling down
 
@@ -143,7 +143,7 @@ public class SimulatedAnealing implements IOptimizer{
     private boolean askUpdateValue(List<BigDecimal> _tmpProbNew, OptiFctValue _minFctVal) {
 
 
-        BigDecimal tmpFctVal = this.m_gvfd.funVariance(m_originProb, _tmpProbNew, m_witnessPaths, m_relPathProbWeights);
+        BigDecimal tmpFctVal = BigDecimal.ZERO;//this.m_gvfd.funVariance(m_originProb, _tmpProbNew, m_witnessPaths, m_relPathProbWeights);
 //        System.out.println(_minFctVal.setScale(32, RoundingMode.HALF_DOWN).stripTrailingZeros().toEngineeringString());
 
         if (_minFctVal.isNewValLowerAndUpdate(tmpFctVal)){// && PathHelper.calcPathWeight(m_witnessPaths.get(m_ptrHighestProbPath), _tmpProbNew).compareTo(m_relPathProbWeights[m_ptrHighestProbPath]) > -1) {

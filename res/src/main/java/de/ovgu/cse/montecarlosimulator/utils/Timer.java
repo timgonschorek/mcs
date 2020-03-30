@@ -80,7 +80,7 @@ public class Timer {
     }
 
     public String getPathTimeAsString(){
-        return String.format("%d ms", m_endOpti);
+        return String.format("%d ms", m_endPath);
     }
 
     public String getSimTimeAsString(){
