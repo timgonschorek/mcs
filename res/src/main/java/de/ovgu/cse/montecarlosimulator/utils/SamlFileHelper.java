@@ -101,7 +101,7 @@ public class SamlFileHelper {
         SamlSystem system = getSamlSystemFromFile(_filePath);
         StringBuffer transformedSystem = new StringBuffer();
 
-        ModificationStack2 stack = new ModificationStack2(system, Modifier.Names.MCSJAVATC);
+        ModificationStack2 stack = new ModificationStack2(system, Modifier.Names.MCSJAVA);
         stack.performModifications(transformedSystem);
 
         return transformedSystem;

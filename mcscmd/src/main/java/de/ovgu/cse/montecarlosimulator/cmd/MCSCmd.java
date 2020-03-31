@@ -38,7 +38,11 @@ public class MCSCmd {
         int pathgenPathLength = cmd.hasOption("pl") ? Integer.parseInt(cmd.getOptionValue("pl")) : pathLength;
         ArrayList<Integer> sampleSize = new ArrayList<Integer>();
         String sOption = cmd.getOptionValue("s");
-        Arrays.asList(sOption.substring(1, sOption.length() - 1).split(",")).forEach( s -> sampleSize.add(Integer.parseInt(s)));
+        if(sOption.contains("{")) {
+            Arrays.asList(sOption.substring(1, sOption.length() - 1).split(",")).forEach(s -> sampleSize.add(Integer.parseInt(s)));
+        } else {
+            sampleSize.add(Integer.parseInt(sOption));
+        }
         int noRuns = Integer.parseInt(cmd.getOptionValue("r"));
         int pathPerCutSet = Integer.parseInt(cmd.getOptionValue("ppcs"));
         int noThreads = cmd.hasOption("threads") ? Integer.parseInt(cmd.getOptionValue("threads")) : 1;
