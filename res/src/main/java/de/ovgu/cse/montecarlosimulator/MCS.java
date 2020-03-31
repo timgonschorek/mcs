@@ -4,7 +4,6 @@ import de.ovgu.cse.montecarlosimulator.res.heuristics.path.ISamplePathGenerator;
 import de.ovgu.cse.montecarlosimulator.res.heuristics.path.util.PathHelper;
 import de.ovgu.cse.montecarlosimulator.res.optimizer.AdaMax;
 import de.ovgu.cse.montecarlosimulator.res.optimizer.GoalVarFuncDefinition;
-import de.ovgu.cse.montecarlosimulator.res.optimizer.GoalVarFuncDefinitionDouble;
 import de.ovgu.cse.montecarlosimulator.res.sampling.CILevel;
 import de.ovgu.cse.montecarlosimulator.res.sampling.SamplingResult;
 import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.ISampler;
@@ -118,12 +117,12 @@ public class MCS {
         _t.endDCCA();
 // generate the counter example sampling paths
         _t.startPath();
-        List<int[]> pt = _generator.getSamplePaths(activeSamlSystem, transformed, probID, _debug, true);
+        List<int[]> pt = _generator.getSamplePaths(activeSamlSystem, transformed, probID, _debug, false);
 
-        BigDecimal[] relPathWeigth = new BigDecimal[pt.size()];
-        int[] ptrHighestProbPath = new int[1];
-// calc the overall probabilistic weight over all paths
-        BigDecimal pathWeight = PathHelper.calcProbWeight(pt, r.getProbabilities(), relPathWeigth, ptrHighestProbPath);
+//        BigDecimal[] relPathWeigth = new BigDecimal[pt.size()];
+//        int[] ptrHighestProbPath = new int[1];
+//// calc the overall probabilistic weight over all paths
+//        BigDecimal pathWeight = PathHelper.calcProbWeight(pt, r.getProbabilities(), relPathWeigth, ptrHighestProbPath);
         //Frprmn opti = new Frprmn(pathWeight, relPathWeigth, r.getProbabilities(), pt, r.getCorrelations(), new
         // BigDecimal("0.000000001"), BigDecimal.ONE.subtract(new BigDecimal("0.000000001")));
         _t.endPath();
@@ -150,11 +149,12 @@ public class MCS {
         for(Apfloat p : pNew) {
             pp.add(new BigDecimal(String.valueOf(p.doubleValue())));
         }
-        for (BigDecimal t : pp){
-            System.out.print(t.toEngineeringString() + ";" );
-        }
+
         System.out.println();
         for (int c = 1; c <= _noRuns; c++) {
+            if(_v){
+                System.out.println("***Run " + c);
+            }
             _t.startSim();
             List<List<SimulationResult>> result = simulatePar(_noSamplesPerRun, _pathLength, _ciLevel, pp, stub, _noThreads);
             //result.setTrainingPathProb(pathWeight);

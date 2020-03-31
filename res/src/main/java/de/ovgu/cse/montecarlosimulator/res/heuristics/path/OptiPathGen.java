@@ -49,7 +49,8 @@ public class OptiPathGen implements ISamplePathGenerator {
 
         String pathAsJSON = computeSamplePaths(samlModelAsJson, m_cutset, m_solver.name(), m_pathPerCutSet, m_pathLength);
         List<int[]> ret = new LinkedList<>();
-        System.out.println(pathAsJSON);
+        if(printPath)
+            System.out.println(pathAsJSON);
         Gson gson = new GsonBuilder().create();
         JsonPathGenResult p = gson.fromJson(pathAsJSON, JsonPathGenResult.class);
 
