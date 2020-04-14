@@ -107,7 +107,8 @@ public class MCSCmd {
             e.printStackTrace();
         } finally {
             try {
-                writeResults(outFilePath, results, timer, verbosity);
+//                writeResults(outFilePath, results, timer, verbosity);
+                writeResults(outFilePath, results, timer, false);
             } catch (IOException e) {
                 e.printStackTrace();
             }

@@ -4,17 +4,14 @@ import org.apache.commons.math3.util.Pair;
 
 import java.math.BigDecimal;
 import java.math.MathContext;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
-import org.apfloat.Apfloat;
-import org.apfloat.ApfloatMath;
-import org.apfloat.Apint;
 
-import static org.apfloat.ApfloatMath.pow;
 
 /**
  * This is a static class containing static function definitions for our probabilities minimization problem. The context
@@ -22,19 +19,19 @@ import static org.apfloat.ApfloatMath.pow;
  * a set of hazard paths and the corresponding probability vector.
  */
 public class GoalVarFuncDefinition {
-    List<Apfloat> m_precalced_numerators = new ArrayList<>();
+    List<BigDecimal> m_precalced_numerators = new ArrayList<>();
 
-    public GoalVarFuncDefinition(Apfloat[] _p, List<int[]> _witnessPaths){
+    public GoalVarFuncDefinition(BigDecimal[] _p, List<int[]> _witnessPaths){
         for (int[] witness : _witnessPaths) {
-            Apfloat numerator = Apfloat.ONE;
+            BigDecimal numerator = BigDecimal.ONE;
             for (int i = 0; i < _p.length; i++) {
-                numerator = numerator.multiply(pow(_p[i], witness[i]));
+                numerator = numerator.multiply(_p[i].pow(witness[i]));
             }
-            m_precalced_numerators.add(pow(numerator, 2));
+            m_precalced_numerators.add(numerator.pow(2));
         }
     }
 
-    public List<Apfloat> getM_precalced_numerators() {
+    public List<BigDecimal> getM_precalced_numerators() {
         return m_precalced_numerators;
     }
 
@@ -47,18 +44,18 @@ public class GoalVarFuncDefinition {
      * @param witnessPaths  List containing an int array representing all calculated witness paths
      * @return
      */
-    public Apfloat funVariance(Apfloat[] p, Apfloat[] pSampled, List<int[]> witnessPaths) {
-        final AtomicReference<Apfloat>[] varSum = new AtomicReference[]{new AtomicReference<>(Apfloat.ZERO)};
+    public BigDecimal funVariance(BigDecimal[] p, BigDecimal[] pSampled, List<int[]> witnessPaths) {
+        final AtomicReference<BigDecimal>[] varSum = new AtomicReference[]{new AtomicReference<>(BigDecimal.ZERO)};
 
         AtomicInteger ptrWitnessPath = new AtomicInteger();
         //for (int[] witness : witnessPaths){
         witnessPaths.parallelStream().forEach( witness -> {
-            Apfloat denominator;
-            denominator = Apfloat.ONE;
+            BigDecimal denominator;
+            denominator = BigDecimal.ONE;
             for (int i = 0; i < p.length; i++) {
-                denominator = denominator.multiply(pow(pSampled[i], witness[i]));
+                denominator = denominator.multiply(pSampled[i].pow(witness[i]));
             }
-            varSum[0].set(pow(m_precalced_numerators.get(ptrWitnessPath.getAndIncrement()), 2).divide(denominator).add(varSum[0].get()));//.multiply(_relPathProbWeights[ptrWitnessPath++]));
+            varSum[0].set(m_precalced_numerators.get(ptrWitnessPath.getAndIncrement()).pow(2).divide(denominator, 64, RoundingMode.HALF_DOWN).add(varSum[0].get()));//.multiply(_relPathProbWeights[ptrWitnessPath++]));
         });
 //        System.out.println("variance: " + varSum + "\n");
         return varSum[0].get();
@@ -75,15 +72,15 @@ public class GoalVarFuncDefinition {
      * @param witnessPaths
      * @return
      */
-    public Apfloat[] dfunVariance(Apfloat[] p, Apfloat[] pSampled, List<int[]> witnessPaths,
+    public BigDecimal[] dfunVariance(BigDecimal[] p, BigDecimal[] pSampled, List<int[]> witnessPaths,
                                      List<Pair<Integer,Integer>> p_distMap) {
 
-        Apfloat[] derivatives = new Apfloat[p.length];
+        BigDecimal[] derivatives = new BigDecimal[p.length];
 
         IntStream.rangeClosed(0, p.length-1).boxed().collect(Collectors.toList()).parallelStream().forEach( k -> {
-            derivatives[k] = Apfloat.ZERO;
+            derivatives[k] = BigDecimal.ZERO;
             int ptrWitnessPath = 0;
-            Apfloat denominator = Apfloat.ONE;
+            BigDecimal denominator = BigDecimal.ONE;
 
             for (int[] witness : witnessPaths) {
 
@@ -92,25 +89,25 @@ public class GoalVarFuncDefinition {
 
                     for (int i = 0; i < p.length; i++) {
                         if (i == k) {
-                            denominator = denominator.multiply(ApfloatMath.pow(pSampled[i], witness[i] + 1));
+                            denominator = denominator.multiply(pSampled[i].pow(witness[i] + 1));
                             factor = witness[i] * (-1);
                         } else {
-                            denominator = denominator.multiply(pow(pSampled[i], witness[i]));
+                            denominator = denominator.multiply(pSampled[i].pow(witness[i]));
                         }
                     }
-                    derivatives[k] = derivatives[k].add(this.m_precalced_numerators.get(ptrWitnessPath++).multiply(new Apfloat(factor, 64)).divide(denominator));//.multiply(_relPathProbWeights[ptrWitnessPath]));.multiply(_relPathProbWeights[ptrWitnessPath])
-                    denominator = Apfloat.ONE;//_relPathProbWeights[ptrWitnessPath++];//BigDecimal.ONE;
+                    derivatives[k] = derivatives[k].add(this.m_precalced_numerators.get(ptrWitnessPath++).multiply(new BigDecimal(factor)).divide(denominator, 64, RoundingMode.HALF_DOWN));//.multiply(_relPathProbWeights[ptrWitnessPath]));.multiply(_relPathProbWeights[ptrWitnessPath])
+                    denominator = BigDecimal.ONE;//_relPathProbWeights[ptrWitnessPath++];//BigDecimal.ONE;
                 }
             }
         });
         //project the derivatives on the hyperplane where the sum of the probabilities belonging to the same disitrbution is one and therefor normalize the
         //derivative values such they are centered around their mean value
         p_distMap.parallelStream().forEach( pair -> {
-            Apfloat distDValue = Apfloat.ZERO;
+            BigDecimal distDValue = BigDecimal.ZERO;
             for(int i=pair.getFirst(); i <= pair.getSecond(); i++) {
                 distDValue = distDValue.add(derivatives[i]);
             }
-            Apfloat normVal = distDValue.divide(new Apint(pair.getSecond() - pair.getFirst() +1)); //mean value of derivatives
+            BigDecimal normVal = distDValue.divide(new BigDecimal(pair.getSecond() - pair.getFirst() +1), 64, RoundingMode.HALF_DOWN); //mean value of derivatives
             for(int i=pair.getFirst(); i <= pair.getSecond(); i++){
                 derivatives[i] = derivatives[i].subtract(normVal);
             }
@@ -128,14 +125,14 @@ public class GoalVarFuncDefinition {
             numerator = BigDecimal.ONE;
             denominator = BigDecimal.ONE;
             for (int i = 0; i < p.size(); i++) {
-                numerator = numerator.multiply(p.get(i).pow(witness[i], MathContext.DECIMAL64));
-                denominator = denominator.multiply(pSampled.get(i).pow(witness[i], MathContext.DECIMAL64));
+                numerator = numerator.multiply(p.get(i).pow(witness[i]));
+                denominator = denominator.multiply(pSampled.get(i).pow(witness[i]));
             }
 //            System.out.println(denominator.setScale(20, RoundingMode.HALF_DOWN));
             if(denominator.compareTo(BigDecimal.ZERO) == 0){
                 System.out.println("Devision by Zero");
             }
-            varSum = varSum.add(numerator.pow(2).divide(denominator, MathContext.DECIMAL64));//.multiply(_relPathProbWeights[ptrWitnessPath++]));.multiply(_relPathProbWeights[ptrWitnessPath++])
+            varSum = varSum.add(numerator.pow(2).divide(denominator, 64, RoundingMode.HALF_DOWN));//.multiply(_relPathProbWeights[ptrWitnessPath++]));.multiply(_relPathProbWeights[ptrWitnessPath++])
         }
 //        System.out.println("variance: " + varSum + "\n");
         return varSum;

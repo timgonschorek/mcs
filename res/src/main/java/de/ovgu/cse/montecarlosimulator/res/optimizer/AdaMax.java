@@ -17,28 +17,28 @@ import static org.apache.commons.math3.util.FastMath.abs;
 
 public class AdaMax implements IOptimizer {
     /*** AdaMax params */
-    Apfloat m_alpha, m_beta1, m_beta1Pow, m_beta2;
+    BigDecimal m_alpha, m_beta1, m_beta1Pow, m_beta2;
 
     /*** problem specific values */
-    Apfloat m_minBorder, m_maxBorder;
-    Apfloat[] m_originProb;
+    BigDecimal m_minBorder, m_maxBorder;
+    BigDecimal[] m_originProb;
     List<Integer> m_dist;
     List<int[]> m_witnessPaths;
-    Apfloat[] m_relPathProbWeights;
-    Apfloat m_convergenceEpsilon;
+    BigDecimal[] m_relPathProbWeights;
+    BigDecimal m_convergenceEpsilon;
     GoalVarFuncDefinition m_goalVarFuncDefinition;
     boolean m_verbosity;
 
-    public AdaMax(Apfloat _alpha, Apfloat _beta1, Apfloat _beta2, Apfloat _minBorder,
-                  Apfloat[] _originProb, List<Integer> _dist, List<int[]> _witnessPaths,
-                  Apfloat _convergenceEpsilon, GoalVarFuncDefinition _gvfd, boolean _v){
+    public AdaMax(BigDecimal _alpha, BigDecimal _beta1, BigDecimal _beta2, BigDecimal _minBorder,
+                  BigDecimal[] _originProb, List<Integer> _dist, List<int[]> _witnessPaths,
+                  BigDecimal _convergenceEpsilon, GoalVarFuncDefinition _gvfd, boolean _v){
         this.m_alpha =_alpha;
         this.m_beta1 =  _beta1;
-        this.m_beta1Pow = Apfloat.ONE;
+        this.m_beta1Pow = BigDecimal.ONE;
         this.m_beta2 = _beta2;
 
         this.m_minBorder = _minBorder;
-        this.m_maxBorder = Apfloat.ONE.subtract(m_minBorder);
+        this.m_maxBorder = BigDecimal.ONE.subtract(m_minBorder);
         this.m_originProb = _originProb;
         this.m_dist = _dist;
         this.m_witnessPaths = _witnessPaths;
@@ -48,22 +48,22 @@ public class AdaMax implements IOptimizer {
     }
 @Override
 //    public BigDecimal optimize(List<BigDecimal> _pNew, int _maxItCnt) {
-    public Apfloat optimize(Apfloat[] _pNew, int _maxItCnt) {
+    public BigDecimal optimize(BigDecimal[] _pNew, int _maxItCnt) {
         int t = 0;
         int size = _pNew.length;
 //        ArrayList<BigDecimal> m = new ArrayList<>(Collections.nCopies(_pNew.size(), BigDecimal.ZERO));
-        Apfloat[] m = new Apfloat[_pNew.length];
-        Collections.nCopies(_pNew.length, Apfloat.ZERO).toArray(m);
+        BigDecimal[] m = new BigDecimal[_pNew.length];
+        Collections.nCopies(_pNew.length, BigDecimal.ZERO).toArray(m);
 //        ArrayList<BigDecimal> u = new ArrayList<>(Collections.nCopies(_pNew.size(), BigDecimal.ZERO));
-        Apfloat[] u =  new Apfloat[_pNew.length];
-        Collections.nCopies(_pNew.length, Apfloat.ZERO).toArray(u);
-        Apfloat[] g = new Apfloat[size];
-        Apfloat oneMinBeta1 = Apfloat.ONE.subtract(m_beta1);
+        BigDecimal[] u =  new BigDecimal[_pNew.length];
+        Collections.nCopies(_pNew.length, BigDecimal.ZERO).toArray(u);
+        BigDecimal[] g = new BigDecimal[size];
+        BigDecimal oneMinBeta1 = BigDecimal.ONE.subtract(m_beta1);
 //        ArrayList<BigDecimal> updateVal = new ArrayList<>(Collections.nCopies(_pNew.size(), BigDecimal.ZERO));
-        Apfloat[] updateVal = new Apfloat[_pNew.length];
-        Collections.nCopies(_pNew.length, Apfloat.ZERO).toArray(updateVal);
-        Apfloat alphaDivBeta1Pow;
-        Apfloat lstFunValue;
+        BigDecimal[] updateVal = new BigDecimal[_pNew.length];
+        Collections.nCopies(_pNew.length, BigDecimal.ZERO).toArray(updateVal);
+        BigDecimal alphaDivBeta1Pow;
+        BigDecimal lstFunValue;
 
         List<Pair<Integer,Integer>> distrib_cnt = new LinkedList<>();
         int distId = m_dist.get(0);
@@ -78,53 +78,54 @@ public class AdaMax implements IOptimizer {
         distrib_cnt.add(Pair.create(Integer.valueOf(lastPtrDist), Integer.valueOf(m_dist.size()-1)));
 
 //        double lstFunValue;
-        Apfloat newFunValue = m_goalVarFuncDefinition.funVariance(m_originProb, _pNew, m_witnessPaths);
+//        BigDecimal newFunValue = m_goalVarFuncDefinition.funVariance(m_originProb, _pNew, m_witnessPaths);
 //        double newFunValue = m_goalVarFuncDefinition.funVariance(m_originProb, _pNew, m_witnessPaths, m_relPathProbWeights);
-        LinkedList<Apfloat> lastRndNo = new LinkedList<>();
         StopWatch watch = new StopWatch();
         watch.start();
         long stoptime = watch.getTime(TimeUnit.MILLISECONDS);
+        BigDecimal[] pLast = _pNew.clone();
         do{
-            lstFunValue = newFunValue;
+            pLast = _pNew.clone();
+//            lstFunValue = newFunValue;
             t++;
-            m_beta1Pow = m_beta1Pow.multiply(m_beta1);
-            alphaDivBeta1Pow = m_alpha.divide(Apfloat.ONE.subtract(m_beta1Pow));
+            m_beta1Pow = m_beta1Pow.multiply(m_beta1, MathContext.DECIMAL64);
+            alphaDivBeta1Pow = m_alpha.divide(BigDecimal.ONE.subtract(m_beta1Pow), 9, RoundingMode.HALF_DOWN);
             g = m_goalVarFuncDefinition.dfunVariance(m_originProb, _pNew, m_witnessPaths, distrib_cnt);
 
-            Apfloat[] finalG = g;
-            Apfloat finalAlphaDivBeta1Pow = alphaDivBeta1Pow;
+            BigDecimal[] finalG = g;
+            BigDecimal finalAlphaDivBeta1Pow = alphaDivBeta1Pow;
 
             distrib_cnt.parallelStream().forEach(pair -> {
-                Apfloat updateSum = Apfloat.ZERO;
-                Apfloat mLst;
-                Apfloat maxCandidate;
-                Apfloat gAbs;
+                BigDecimal updateSum = BigDecimal.ZERO;
+                BigDecimal mLst;
+                BigDecimal maxCandidate;
+                BigDecimal gAbs;
                 //update m
                 for (int distPtr = pair.getFirst(); distPtr <= pair.getSecond(); distPtr++) {
 
                     mLst = m[distPtr];
-                    m[distPtr] = m_beta1.multiply(mLst).add(oneMinBeta1.multiply(finalG[distPtr]));
+                    m[distPtr] = m_beta1.multiply(mLst).add(oneMinBeta1.multiply(finalG[distPtr], MathContext.DECIMAL64));
 
                     //update u
-                    maxCandidate = m_beta2.multiply(u[distPtr]);
-                    gAbs = ApfloatMath.abs(finalG[distPtr]);
+                    maxCandidate = m_beta2.multiply(u[distPtr], MathContext.DECIMAL64);
+                    gAbs = finalG[distPtr].abs();
                     u[distPtr] = (maxCandidate.compareTo(gAbs) > 0 ? maxCandidate : gAbs);
-                    if (u[distPtr].compareTo(Apfloat.ZERO) != 0) {
-                        updateVal[distPtr] = calcNormProbOffset(finalAlphaDivBeta1Pow.multiply(m[distPtr].divide(u[distPtr])).negate(), _pNew[distPtr]);
+                    if (u[distPtr].compareTo(BigDecimal.ZERO) != 0) {
+                        updateVal[distPtr] = calcNormProbOffset(finalAlphaDivBeta1Pow.multiply(m[distPtr].divide(u[distPtr], 9, RoundingMode.HALF_DOWN), MathContext.DECIMAL64).negate(), _pNew[distPtr]);
                     } else {
-                        updateVal[distPtr] = Apfloat.ZERO;
+                        updateVal[distPtr] = BigDecimal.ZERO;
                     }
-                    updateSum = updateSum.add(updateVal[distPtr]);
+                    updateSum = updateSum.add(updateVal[distPtr], MathContext.DECIMAL64);
                     // search for a change in the distribution id so we cover one distribution
                 }
                 // found end of a distribution
                 for (int distPtr = pair.getFirst(); distPtr <= pair.getSecond(); distPtr++) { //normalize all transition probabilities of the particular distribution
-                    if(updateSum.compareTo(Apfloat.ZERO) != 0) {
-                        _pNew[distPtr] = updateVal[distPtr].divide(updateSum);
+                    if(updateSum.compareTo(BigDecimal.ZERO) != 0) {
+                        _pNew[distPtr] = updateVal[distPtr].divide(updateSum, 9, RoundingMode.HALF_DOWN);
                     }
                 }
             });
-            newFunValue = m_goalVarFuncDefinition.funVariance(m_originProb, _pNew, m_witnessPaths);
+//            newFunValue = m_goalVarFuncDefinition.funVariance(m_originProb, _pNew, m_witnessPaths);
 //            for (BigDecimal t_prob : updateVal) {
 //                System.out.print(t_prob.setScale(9, RoundingMode.HALF_DOWN).toEngineeringString() + " - ");
 //            }
@@ -136,38 +137,57 @@ public class AdaMax implements IOptimizer {
             if(m_verbosity) {
                 if (_maxItCnt % 1000 == 0) {
                     System.out.println(_maxItCnt);
-//                    System.out.println(newFunValue.setScale(64, RoundingMode.HALF_DOWN).stripTrailingZeros().toEngineeringString() + "\n");
+                    System.out.println(m_goalVarFuncDefinition.funVariance(m_originProb, _pNew, m_witnessPaths).setScale(64, RoundingMode.HALF_DOWN).stripTrailingZeros().toEngineeringString() + "\n");
                     System.out.println(String.format("%d ms", watch.getTime(TimeUnit.MILLISECONDS) - stoptime));
-                    System.out.println(newFunValue+ "\n");
+                    //System.out.println(newFunValue+ "\n");
                     stoptime = watch.getTime(TimeUnit.MILLISECONDS);
+                    for (BigDecimal t_prob : _pNew) {
+//                        System.out.print(t_prob.setScale(9, RoundingMode.HALF_DOWN).toEngineeringString() + " - ");
+                        System.out.print(t_prob.stripTrailingZeros().toEngineeringString() + " - ");
+                    }
+                    System.out.print("\n");
                 }
             }
 //        }while (abs(lstFunValue - newFunValue) > 0.000000000000000000000000000000001d && (--_maxItCnt) >= 0);
-        }while (ApfloatMath.abs(lstFunValue.subtract(newFunValue)).compareTo(m_convergenceEpsilon) > 0 && (--_maxItCnt) >= 0);
+//        }while (lstFunValue.subtract(newFunValue).abs().compareTo(m_convergenceEpsilon) > 0 && (--_maxItCnt) >= 0);
+        }while (!checkConvergence(pLast, _pNew, m_convergenceEpsilon) && (--_maxItCnt) >= 0);
 
-        return newFunValue;
+//        System.out.println(lstFunValue+ "\n");
+//        System.out.println(newFunValue+ "\n");
+
+        return m_goalVarFuncDefinition.funVariance(m_originProb, _pNew, m_witnessPaths);
     }
 
-    private Apfloat calcNormProbOffset(Apfloat _offset, Apfloat _p) {
-        Apfloat tmpProb = _p.add(_offset);
+    private boolean checkConvergence(BigDecimal[] _old, BigDecimal[] _new, BigDecimal _epsilon){
+        for (int i=0; i < _old.length; i++){
+            if(_old[i].subtract(_new[i]).abs().compareTo(_epsilon) > 0){
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private BigDecimal calcNormProbOffset(BigDecimal _offset, BigDecimal _p) {
+        BigDecimal tmpProb = _p.add(_offset);
 
         // if the probability is less than ZERO, we go to the right with even numbers and to the left with odd numbers
-        if (tmpProb.compareTo(Apfloat.ZERO) <= 0) {
+        if (tmpProb.compareTo(BigDecimal.ZERO) <= 0) {
             if((tmpProb.intValue() & 1) == 1){ //odd number
-//                tmpProb = MathHelper.getDigits(tmpProb);
-                tmpProb = Apfloat.ONE.subtract(tmpProb.frac());
+                tmpProb = MathHelper.getDigits(tmpProb);
+                tmpProb = BigDecimal.ONE.subtract(tmpProb);
             }else{ //even number
-//                tmpProb = MathHelper.getDigits(tmpProb);
-                tmpProb = tmpProb.frac();
+                tmpProb = MathHelper.getDigits(tmpProb);
+//                tmpProb = tmpProb;
             }
             // if the probability is greater than ONE, we go to the right with odd numbers and to the left with even numbers
-        } else if (tmpProb.compareTo(Apfloat.ONE) >= 0) {
+        } else if (tmpProb.compareTo(BigDecimal.ONE) >= 0) {
             if((tmpProb.intValue() & 1) == 1){ //odd number
+                tmpProb = MathHelper.getDigits(tmpProb);
 //                tmpProb = tmpProb.frac();
-                tmpProb = tmpProb.frac();
             }else{ //even number
-//                tmpProb = MathHelper.getDigits(tmpProb);
-                tmpProb = Apfloat.ONE.subtract(tmpProb.frac());
+                tmpProb = MathHelper.getDigits(tmpProb);
+                tmpProb = BigDecimal.ONE.subtract(tmpProb);
             }
         }  else { //if we don't have to manipulate the offset result save the last comparison
             return tmpProb;

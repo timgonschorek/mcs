@@ -17,7 +17,6 @@ import de.ovgu.cse.vecs.saml.exceptions.SamlException;
 import de.ovgu.cse.montecarlosimulator.utils.ProbabilisticAssignmentRetriever;
 import de.ovgu.cse.vecs.saml.exceptions.validation.SamlValidationException;
 import de.ovgu.cse.vecs.saml.saml.*;
-import org.apfloat.Apfloat;
 
 import java.io.IOException;
 import java.lang.reflect.Array;
@@ -110,8 +109,8 @@ public class MCS {
         int arraySize = r.getNumProbabilisticAss();
         List<Integer> correlations = r.getCorrelations();
         ProbabilisticAssignment[] probID = r.getProbID();
-        Apfloat[] pNew = new Apfloat[0];
-        pNew = setupProbs(r);
+        BigDecimal[] pNew = new BigDecimal[0];
+
 
         _t.startDCCA();
         _t.endDCCA();
@@ -128,38 +127,43 @@ public class MCS {
         _t.endPath();
 
         List<BigDecimal> rp = r.getProbabilities();
-        Apfloat[] originProbs = new Apfloat[rp.size()];
+        BigDecimal[] originProbs = new BigDecimal[rp.size()];
         for (int i=0; i < rp.size(); i++){
-            originProbs[i] = new Apfloat(rp.get(i), 64);
+            originProbs[i] =rp.get(i);
         }
         GoalVarFuncDefinition gvfd = new GoalVarFuncDefinition(originProbs, pt);
 
 //execute the optimization
         _t.startOpti();
-        BigDecimal test = new BigDecimal("0.01");
-        AdaMax opti = new AdaMax(new Apfloat("0.002", 64), new Apfloat("0.9", 64), new Apfloat("0.999", 64),
-                                  new Apfloat(Double.toString(_minSamplingProb), 64), originProbs,
-                                  r.getCorrelations(), pt, new Apfloat("10e-64"), gvfd, _v);
-        opti.optimize(pNew, 50000);
-        _t.endOpti();
-// start MonteCarlo simulation
-        ModelTranslatorStub stub = new ModelTranslatorStub(_filePath);
         List<List<List<SimulationResult>>> simulationResults = new LinkedList<>();
-        List<BigDecimal> pp = new ArrayList<>();
-        for(Apfloat p : pNew) {
-            pp.add(new BigDecimal(String.valueOf(p.doubleValue())));
-        }
 
-        System.out.println();
-        for (int c = 1; c <= _noRuns; c++) {
-            if(_v){
-                System.out.println("***Run " + c);
+        for(BigDecimal e : Arrays.asList(new BigDecimal("1e-6"), new BigDecimal("1e-7"), new BigDecimal("1e-8"), new BigDecimal("1e-9"))) {
+            BigDecimal test = new BigDecimal("0.01");
+            AdaMax opti = new AdaMax(new BigDecimal("0.002"), new BigDecimal("0.9"), new BigDecimal("0.999"),
+                                     new BigDecimal(Double.toString(_minSamplingProb)), originProbs,
+                                     r.getCorrelations(), pt, e, gvfd, _v);
+            pNew = setupProbs(r);
+            opti.optimize(pNew, 50000);
+            _t.endOpti();
+// start MonteCarlo simulation
+            ModelTranslatorStub stub = new ModelTranslatorStub(_filePath);
+            List<BigDecimal> pp = new ArrayList<>();
+            for (BigDecimal p : pNew) {
+                pp.add(new BigDecimal(String.valueOf(p.doubleValue())));
+                System.out.print(p.stripTrailingZeros().toEngineeringString() + " - ");
             }
-            _t.startSim();
-            List<List<SimulationResult>> result = simulatePar(_noSamplesPerRun, _pathLength, _ciLevel, pp, stub, _noThreads);
-            //result.setTrainingPathProb(pathWeight);
-            simulationResults.add(result);
-            _t.endSim();
+            System.out.print("\n");
+            System.out.println("************ epsilon = " + e.stripTrailingZeros().toEngineeringString());
+            for (int c = 1; c <= _noRuns; c++) {
+                if (_v) {
+                    System.out.println("***Run " + c);
+                }
+                _t.startSim();
+                List<List<SimulationResult>> result = simulatePar(_noSamplesPerRun, _pathLength, _ciLevel, pp, stub, _noThreads);
+                //result.setTrainingPathProb(pathWeight);
+                simulationResults.add(result);
+                _t.endSim();
+            }
         }
         _t.endMCS();
 
@@ -285,8 +289,8 @@ public class MCS {
      * @param r {@code ProbabilisticAssignmentRetriever} containing the information derived from the system model
      * @return  array with equally distributed probabilities
      */
-    Apfloat[] setupProbs(ProbabilisticAssignmentRetriever r) {
-        ArrayList<Apfloat> ret = new ArrayList<>();
+    BigDecimal[] setupProbs(ProbabilisticAssignmentRetriever r) {
+        ArrayList<BigDecimal> ret = new ArrayList<>();
         int ptr = 0, lastDistNo = r.getCorrelations().get(0), lastProIdx = 0;
         for (int i = 1; i <= r.getCorrelations().size(); i++) {
             if (i != r.getCorrelations().size() && r.getCorrelations().get(i) == lastDistNo) {
@@ -295,14 +299,14 @@ public class MCS {
             } else {
                 double even = (double) 1 / (i - lastProIdx);
                 for (; lastProIdx < i; lastProIdx++) {
-                    ret.add(new Apfloat(even, 64));
+                    ret.add(new BigDecimal(even));
                 }
                 if (i < r.getCorrelations().size()) {
                     lastDistNo = r.getCorrelations().get(i);
                 }
             }
         }
-        Apfloat[] returnArray = new Apfloat[ret.size()];
+        BigDecimal[] returnArray = new BigDecimal[ret.size()];
         ret.toArray(returnArray);
         return returnArray;
     }
