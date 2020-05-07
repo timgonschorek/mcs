@@ -20,8 +20,10 @@ import java.util.stream.IntStream;
  */
 public class GoalVarFuncDefinition {
     List<BigDecimal> m_precalced_numerators = new ArrayList<>();
+    BigDecimal[] m_relPathWeigth;
 
-    public GoalVarFuncDefinition(BigDecimal[] _p, List<int[]> _witnessPaths){
+    public GoalVarFuncDefinition(BigDecimal[] _p, List<int[]> _witnessPaths, BigDecimal[] _relPathWeigth) {
+        m_relPathWeigth = _relPathWeigth;
         for (int[] witness : _witnessPaths) {
             BigDecimal numerator = BigDecimal.ONE;
             for (int i = 0; i < _p.length; i++) {
@@ -37,11 +39,11 @@ public class GoalVarFuncDefinition {
 
     /**
      * This represents a function evaluation for the variance function with
-     *          funcVariance=sum_witnessPaths{(P[i]^[wintessPath[i])^2/P_sampled[i]^[wintessPath[i]}.
+     * funcVariance=sum_witnessPaths{(P[i]^[wintessPath[i])^2/P_sampled[i]^[wintessPath[i]}.
      *
-     * @param p array containing all probabilities of the probabilistic transitions
-     * @param pSampled  array containing all new probabilities for the probabilistic transitions for the sampling step
-     * @param witnessPaths  List containing an int array representing all calculated witness paths
+     * @param p            array containing all probabilities of the probabilistic transitions
+     * @param pSampled     array containing all new probabilities for the probabilistic transitions for the sampling step
+     * @param witnessPaths List containing an int array representing all calculated witness paths
      * @return
      */
     public BigDecimal funVariance(BigDecimal[] p, BigDecimal[] pSampled, List<int[]> witnessPaths) {
@@ -49,13 +51,14 @@ public class GoalVarFuncDefinition {
 
         AtomicInteger ptrWitnessPath = new AtomicInteger();
         //for (int[] witness : witnessPaths){
-        witnessPaths.parallelStream().forEach( witness -> {
+        witnessPaths.parallelStream().forEach(witness -> {
             BigDecimal denominator;
             denominator = BigDecimal.ONE;
             for (int i = 0; i < p.length; i++) {
                 denominator = denominator.multiply(pSampled[i].pow(witness[i]));
             }
-            varSum[0].set(m_precalced_numerators.get(ptrWitnessPath.getAndIncrement()).pow(2).divide(denominator, 64, RoundingMode.HALF_DOWN).add(varSum[0].get()));//.multiply(_relPathProbWeights[ptrWitnessPath++]));
+            int ptrwp = ptrWitnessPath.getAndIncrement();
+            varSum[0].set(m_precalced_numerators.get(ptrwp).pow(2).divide(denominator, 64, RoundingMode.HALF_DOWN).add(varSum[0].get()));//.multiply(m_relPathWeigth[ptrwp]));
         });
 //        System.out.println("variance: " + varSum + "\n");
         return varSum[0].get();
@@ -64,27 +67,27 @@ public class GoalVarFuncDefinition {
 
     /**
      * This represents the gradient of the variance function
-     *      funcVariance=sum_witnessPaths{(P[i]^[wintessPath[i])^2/P_sampled[i]^[wintessPath[i]},
+     * funcVariance=sum_witnessPaths{(P[i]^[wintessPath[i])^2/P_sampled[i]^[wintessPath[i]},
      * i.e., the partial derivatives for each p_sampled.
      *
-     * @param p array containing all probabilities of the probabilistic transitions
-     * @param pSampled  array containing all new probabilities for the probabilistic transitions for the sampling step
+     * @param p            array containing all probabilities of the probabilistic transitions
+     * @param pSampled     array containing all new probabilities for the probabilistic transitions for the sampling step
      * @param witnessPaths
      * @return
      */
     public BigDecimal[] dfunVariance(BigDecimal[] p, BigDecimal[] pSampled, List<int[]> witnessPaths,
-                                     List<Pair<Integer,Integer>> p_distMap) {
+                                     List<Pair<Integer, Integer>> p_distMap) {
 
         BigDecimal[] derivatives = new BigDecimal[p.length];
 
-        IntStream.rangeClosed(0, p.length-1).boxed().collect(Collectors.toList()).parallelStream().forEach( k -> {
+        IntStream.rangeClosed(0, p.length - 1).boxed().collect(Collectors.toList()).parallelStream().forEach(k -> {
             derivatives[k] = BigDecimal.ZERO;
             int ptrWitnessPath = 0;
             BigDecimal denominator = BigDecimal.ONE;
 
             for (int[] witness : witnessPaths) {
-
-                if(witness[k] > 0) { //if prob is not on path then derivate is zero
+                denominator = BigDecimal.ONE;//m_relPathWeigth[ptrWitnessPath];//
+                if (witness[k] > 0) { //if prob is not on path then derivate is zero
                     int factor = 1;
 
                     for (int i = 0; i < p.length; i++) {
@@ -95,33 +98,33 @@ public class GoalVarFuncDefinition {
                             denominator = denominator.multiply(pSampled[i].pow(witness[i]));
                         }
                     }
-                    derivatives[k] = derivatives[k].add(this.m_precalced_numerators.get(ptrWitnessPath++).multiply(new BigDecimal(factor)).divide(denominator, 64, RoundingMode.HALF_DOWN));//.multiply(_relPathProbWeights[ptrWitnessPath]));.multiply(_relPathProbWeights[ptrWitnessPath])
-                    denominator = BigDecimal.ONE;//_relPathProbWeights[ptrWitnessPath++];//BigDecimal.ONE;
+                    derivatives[k] = derivatives[k].add(this.m_precalced_numerators.get(ptrWitnessPath).multiply(new BigDecimal(factor)/*.multiply(m_relPathWeigth[ptrWitnessPath])*/).divide(denominator, 32, RoundingMode.HALF_DOWN)); //.multiply(_relPathProbWeights[ptrWitnessPath])
                 }
+                ptrWitnessPath++;
             }
         });
         //project the derivatives on the hyperplane where the sum of the probabilities belonging to the same disitrbution is one and therefor normalize the
         //derivative values such they are centered around their mean value
-        p_distMap.parallelStream().forEach( pair -> {
-            BigDecimal distDValue = BigDecimal.ZERO;
-            for(int i=pair.getFirst(); i <= pair.getSecond(); i++) {
-                distDValue = distDValue.add(derivatives[i]);
-            }
-            BigDecimal normVal = distDValue.divide(new BigDecimal(pair.getSecond() - pair.getFirst() +1), 64, RoundingMode.HALF_DOWN); //mean value of derivatives
-            for(int i=pair.getFirst(); i <= pair.getSecond(); i++){
-                derivatives[i] = derivatives[i].subtract(normVal);
-            }
-        });
+//        p_distMap.parallelStream().forEach(pair -> {
+//            BigDecimal distDValue = BigDecimal.ZERO;
+//            for (int i = pair.getFirst(); i <= pair.getSecond(); i++) {
+//                distDValue = distDValue.add(derivatives[i]);
+//            }
+//            BigDecimal normVal = distDValue.divide(new BigDecimal(pair.getSecond() - pair.getFirst() + 1), 64, RoundingMode.HALF_DOWN); //mean value of derivatives
+//            for (int i = pair.getFirst(); i <= pair.getSecond(); i++) {
+//                derivatives[i] = derivatives[i].subtract(normVal);
+//            }
+//        });
 
         return derivatives;
     }
 
-    public static BigDecimal funVarianceTest(List<BigDecimal> p, List<BigDecimal> pSampled, List<int[]> witnessPaths) {
+    public static BigDecimal funVarianceTest(List<BigDecimal> p, List<BigDecimal> pSampled, List<int[]> witnessPaths, BigDecimal[] relPathProbwWeights) {
         BigDecimal numerator, denominator;
         BigDecimal varSum = BigDecimal.ZERO;
 
         int ptrWitnessPath = 0;
-        for (int[] witness : witnessPaths){
+        for (int[] witness : witnessPaths) {
             numerator = BigDecimal.ONE;
             denominator = BigDecimal.ONE;
             for (int i = 0; i < p.size(); i++) {
@@ -129,7 +132,7 @@ public class GoalVarFuncDefinition {
                 denominator = denominator.multiply(pSampled.get(i).pow(witness[i]));
             }
 //            System.out.println(denominator.setScale(20, RoundingMode.HALF_DOWN));
-            if(denominator.compareTo(BigDecimal.ZERO) == 0){
+            if (denominator.compareTo(BigDecimal.ZERO) == 0) {
                 System.out.println("Devision by Zero");
             }
             varSum = varSum.add(numerator.pow(2).divide(denominator, 64, RoundingMode.HALF_DOWN));//.multiply(_relPathProbWeights[ptrWitnessPath++]));.multiply(_relPathProbWeights[ptrWitnessPath++])

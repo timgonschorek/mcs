@@ -2,6 +2,7 @@ package de.ovgu.cse.montecarlosimulator.res.sampling;
 
 import java.math.BigDecimal;
 import java.math.MathContext;
+import java.math.RoundingMode;
 import java.util.List;
 
 /**
@@ -70,7 +71,7 @@ public class SimulationResult {
         if (getEstimate().compareTo(BigDecimal.ZERO) < 1 ) {
             out.append("-1").append(";");
         } else {
-            out.append(BigDecimalUtil.bigSqrt(getVariance()).divide(getEstimate(), MathContext.DECIMAL128)).append(";");
+            out.append(BigDecimalUtil.bigSqrt(getVariance()).divide(getEstimate(),  64, RoundingMode.HALF_DOWN)).append(";");
         }
         out.append(getCiWidth()).append(";");
         out.append(getEstimate().subtract(getCiWidth()).toEngineeringString() + ";"
