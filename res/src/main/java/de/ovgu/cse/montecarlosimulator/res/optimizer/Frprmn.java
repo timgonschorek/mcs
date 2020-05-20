@@ -49,14 +49,14 @@ public class Frprmn extends Dlinemethod implements IOptimizer{
             xi[i] = h[i] = g[i];
         }
 
-        //SimulatedAnealing simAn = new SimulatedAnealing(this.m_probWeight, new BigDecimal("10e-9"), pp, p_distMap, witnessPaths, this.m_relPathProbWeight,1 );
+        SimulatedAnealing simAn = new SimulatedAnealing(this.m_probWeight, new BigDecimal("10e-9"), pp, p_distMap, witnessPaths, this.m_relPathProbWeight,1 );
 
         for(int its=0; its<ITMAX; its++){
             iter = its;
 
             //execute the line minimization on xi
             fret = linmin(witnessPaths);
-            //fret = simAn.optimize(p,100);
+            fret = simAn.optimize(p,100);
 
             // 2*(neuer Wert - alter Wert) <= e-8 * ( neuer Wert + alter Wert + EPS
             if(new BigDecimal(2).multiply(fret.subtract(fp).abs()).compareTo(ftol.multiply(fret.abs().add(fp.abs()).add(EPS))) < 1){
