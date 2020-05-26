@@ -1,21 +1,17 @@
 package de.ovgu.cse.montecarlosimulator.utils;
 
-import com.google.common.collect.Iterables;
-import com.google.gson.JsonObject;
 import de.ovgu.cse.vecs.saml.ISamlNode;
 import de.ovgu.cse.vecs.saml.SamlSystem;
 import de.ovgu.cse.vecs.saml.external.modelchecking.smv.nusmv.structure.NuSMVCounterExample;
 import de.ovgu.cse.vecs.saml.helper.SamlAstHelper;
+import de.ovgu.cse.vecs.saml.helper.ValueParseHelper;
 import de.ovgu.cse.vecs.saml.saml.*;
 import de.ovgu.cse.vecs.saml.saml.impl.*;
 import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistoryState;
 import de.uni_freiburg.informatik.ultimate.logic.*;
 import de.uni_freiburg.informatik.ultimate.smtinterpol.smtlib2.SMTInterpol;
-import org.eclipse.xtext.Assignment;
 import org.eclipse.xtext.EcoreUtil2;
 
-import java.io.FileNotFoundException;
-import java.lang.reflect.Array;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.util.*;
@@ -30,7 +26,7 @@ public class SMTInterpolConnector {
     private int m_dummyProbID = 0;
     private boolean m_alreadyInit = false;
     private StringBuilder m_smtProg = new StringBuilder();
-
+    private boolean m_COMP_KEY = false;
     public SMTInterpolConnector(SamlSystem samlSystem, ProbabilisticAssignment[] probID){
         m_script = new SMTInterpol();
 
@@ -131,13 +127,13 @@ public class SMTInterpolConnector {
             this.m_alreadyDeclaredDash.clear();
         }
 
-        System.out.println("ProbArray: ");
+//        System.out.println("ProbArray: ");
         LinkedList<Integer> ret = new LinkedList<>();
         for (int i = 0; i < probs.length; i++){
             ret.add(new Integer(probs[i]));
-            System.out.print(probs[i] + " , ");
+//            System.out.print(probs[i] + " , ");
         }
-        System.out.println();
+//        System.out.println();
         return ret;
     }
 
@@ -155,12 +151,15 @@ public class SMTInterpolConnector {
         for(Map.Entry<String, Integer> valuation : _state.entrySet()){
             String fqn = valuation.getKey() + sfx;
             //resolve discrepancy in fqn!!! TODO: define clean name spacing resolution
-//            fqn = fqn.replace("__COMP__", ".");
+
             if (fqn.contains("fmObs") || fqn.contains("__P_STATE__") || fqn.contains("__INITCOMP__") || fqn.contains("__P_PROB_UPDATE__")) {
                 continue;
             }
-//            //TODO: why the hack are ids with parentheses within the path???
+
+            fqn = fqn.replace("__COMP__", ".");
             try {
+//                System.out.println(fqn);
+
                 _s.assertTerm(_s.term("=", _s.term(fqn), _s.numeral(new BigInteger(valuation.getValue().toString()))));
             } catch (SMTLIBException e){
                 e.printStackTrace();
@@ -177,32 +176,36 @@ public class SMTInterpolConnector {
         String sfx = "";
         if (nextState) {
             sfx = "_dash";
-            System.out.println("Next State: ");
+            //           System.out.println("Next State: ");
         }else{
-            System.out.println("current state: ");
+            //           System.out.println("current state: ");
         }
         StringBuffer varName = new StringBuffer();
         StringBuffer val = new StringBuffer();
         StringBuffer out = new StringBuffer();
         for(Map.Entry<Declaration, BigDecimal> valuation : state.getNumericStateValues().entrySet()){
-            String fqn = SamlAstHelper.getFQN(valuation.getKey()) + sfx;
+            String fqn = getCleanFqn(valuation.getKey()) + sfx;//SamlAstHelper.getFQN(valuation.getKey()) + sfx;
 
             if (fqn.contains("fmObs")) {
                 continue;
             }
-//            if(!this.m_alreadyDeclaredDash.contains(fqn)) {
-//                s.declareFun(fqn, new Sort[0], s.sort("Int"));
-//                this.m_alreadyDeclaredDash.add(fqn);
-//            }
+            if(!this.m_alreadyDeclaredDash.contains(fqn)) {
+                s.declareFun(fqn, new Sort[0], s.sort("Int"));
+                this.m_alreadyDeclaredDash.add(fqn);
+            }
             s.assertTerm(s.term("=", s.term(fqn), s.numeral(valuation.getValue().toBigInteger())));
             varName.append(fqn).append("\t").append(", ");
             val.append(valuation.getValue().toBigInteger()).append("\t").append(", ");
         }
         out.append(varName).append("\n");
         out.append(val).append("\n");
-        System.out.println(out);
+        //System.out.println(out);
 
     }
+    private String getCleanFqn(Variable decl){
+        return SamlAstHelper.getFQN(decl).replace("__COMP__", ".");
+    }
+
 
     private void init(SamlSystem system, Script s){
         List<Term> tmpUpd = new LinkedList<>();
@@ -248,11 +251,17 @@ public class SMTInterpolConnector {
 
 
     private Term addToScript(IgnorableNode src, Script s){
+        if (src instanceof NondeterministicAssignments) {
+            return addToScript((NondeterministicAssignments) src, s);
+        }
         if (src instanceof NondeterministicAssignment) {
             return addToScript((NondeterministicAssignment) src, s);
         }
         if (src instanceof ProbabilisticAssignments) {
             return addToScript((ProbabilisticAssignments) src, s);
+        }
+        if (src instanceof ProbabilisticAssignment) {
+            return addToScript((ProbabilisticAssignment) src, s);
         }
         if (src instanceof NextStateAssignments) {
             return addToScript((NextStateAssignments) src, s);
@@ -298,7 +307,8 @@ public class SMTInterpolConnector {
 
         Term nextAss = addToScript(src.getNextStateAssignments(), s);
         Annotation a;
-        if(src.getProbability() != null){   // probability available
+        if(src.getProbability() != null && (ValueParseHelper.getNumericValue(src.getProbability()).compareTo(BigDecimal.ONE) <0)
+                && (ValueParseHelper.getNumericValue(src.getProbability()).compareTo(BigDecimal.ZERO) > 0)){   // probability available
             a = new Annotation(":named", "c_" + this.m_trID + "p_" + m_probID.get(src).toString());
         }else{
             a = new Annotation(":named", "c_" + this.m_trID + "p_" + Integer.toString(m_dummyProbID++));
@@ -345,7 +355,8 @@ public class SMTInterpolConnector {
     private Term addToScript(NewState src, Script s) {
         m_requiredStateVars.add(src.getRef());
         String suffix = "_dash";
-        String fqn = SamlAstHelper.getFQN(src.getRef());
+        // String fqn = SamlAstHelper.getFQN(src.getRef());
+        String fqn = getCleanFqn(src.getRef());//SamlAstHelper.getFQN(src.getRef());
         if(!this.m_alreadyDeclared.contains(fqn)) {
             s.declareFun(fqn, new Sort[0], s.sort("Int"));
             this.m_alreadyDeclared.add(fqn);
@@ -427,7 +438,7 @@ public class SMTInterpolConnector {
         }
 
         if( src instanceof PathUntil ){
-         return addToScript((PathUntilImpl)src, s);
+            return addToScript((PathUntilImpl)src, s);
         }
 
         if( src instanceof BoundedUntil ){
@@ -660,13 +671,12 @@ public class SMTInterpolConnector {
         if(tmpNode instanceof Declaration) {
             m_requiredStateVars.add((Declaration) tmpNode);
         }
-        String fqn = SamlAstHelper.getFQN(src.getElement().getRef());
+        String fqn = getCleanFqn(src.getElement().getRef());//SamlAstHelper.getFQN(src.getElement().getRef());
         if(!this.m_alreadyDeclared.contains(fqn)) {
             s.declareFun(fqn, new Sort[0], sort);
             this.m_alreadyDeclared.add(fqn);
         }
-
-        return s.term(SamlAstHelper.getFQN(src.getElement().getRef()));
+        return s.term(getCleanFqn(src.getElement().getRef()));
     }
 
 

@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 *.class
 
 # Package Files #
@@ -75,3 +76,89 @@ de.ovgu.cse.vecs.saml/lib/gson-2.6.1.jar
 .metadata/
 .recommenders/
 **/.settings/
+=======
+*.class
+
+# Package Files #
+/*.jar
+**/*.jar # needs two separate rules to be able to include jars in the lib folder!
+*.war
+*.ear
+*.class
+
+# Repositories
+*/bin/
+*/bundles/
+*/target/
+*/auto/
+*/compiled/
+*/out/
+
+# Include Libary
+!lib/
+!lib/*.jar
+!*/lib/
+!*/lib/*.jar
+
+# Generate
+*.xml_gen
+*.src-gen
+src-gen/
+xtend-gen/
+SamlOutputConfigurationProvider.java
+
+# Repositories
+bin/
+target/
+auto/
+output/
+tmp/
+*/target/
+
+# Linux
+.goutputstream*
+
+# Old HG
+.hg/
+.hgignore
+*.orig
+*._trace
+
+# IDE
+.idea
+*.iml
+*.eml
+
+# Additional Files
+*.aux
+*.dvi
+*.ps
+*.pdf
+*.log
+*.blg
+*.rel
+*.nav
+*.bbl
+*.out
+*.snm
+*.toc
+*.bak
+.idea/
+
+/java.io.IOException
+/java.util.ArrayList
+/org.junit.Assert.*
+/org.junit.BeforeClass
+/org.junit.Test
+de.ovgu.cse.vecs.saml/lib/gson-2.6.1.jar
+.metadata/
+.recommenders/
+**/.settings/
+/evaluator/target/
+
+/mcscmd/target/
+/out/
+/evaluator/target/maven-archiver/
+/evaluator/target/
+
+>>>>>>> refs/remotes/origin/develop

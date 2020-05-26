@@ -8,18 +8,37 @@
     <artifactId>montecarlosimulator</artifactId>
     <packaging>pom</packaging>
     <version>1.0-SNAPSHOT</version>
+
     <modules>
         <module>res</module>
         <module>evaluator</module>
         <module>mcscmd</module>
     </modules>
+
     <repositories>
         <repository>
             <id>cse-1</id>
             <name>CSE Nexus Server</name>
             <url>http://sit.ovgu.de/repository/vecsrelated/</url>
         </repository>
+        <repository>
+            <id>cse-2</id>
+            <name>CSE Nexus Server</name>
+            <url>http://sit.ovgu.de/repository/mcs/</url>
+        </repository>
     </repositories>
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <configuration>
+                    <source>8</source>
+                    <target>8</target>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
     <properties>
         <!-- set every encoding to UTF-8 -->
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -28,20 +47,6 @@
         <tycho-version>1.2.0</tycho-version>
         <java-version>1.8</java-version>
     </properties>
-    <build>
-        <plugins>
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-compiler-plugin</artifactId>
-                <version>3.8.1</version>
-                <configuration>
-                    <encoding>${project.build.sourceEncoding}</encoding>
-                    <source>${java-version}</source>
-                    <target>${java-version}</target>
-                </configuration>
-            </plugin>
-        </plugins>
-    </build>
 
     <dependencies>
         <dependency>
@@ -55,12 +60,6 @@
             <version>5.1.0</version>
             <scope>compile</scope>
         </dependency>
-        <!--dependency>
-            <groupId>de.ovgu.cse.vecs.saml</groupId>
-            <artifactId>de.ovgu.cse.vecs.standalone</artifactId>
-            <version>3.3.3-SNAPSHOT</version>
-            <scope>compile</scope>
-        </dependency-->
 
         <!-- https://mvnrepository.com/artifact/org.apache.commons/commons-math3 -->
         <dependency>
@@ -69,15 +68,20 @@
             <version>3.6.1</version>
         </dependency>
         <dependency>
-            <groupId>de.ovgu.cse.vecs</groupId>
-            <artifactId>satdcca</artifactId>
-            <version>1.0-SNAPSHOT</version>
-        </dependency>
-        <dependency>
             <groupId>org.apache.maven.plugins</groupId>
             <artifactId>maven-compiler-plugin</artifactId>
             <version>3.8.1</version>
         </dependency>
+        <dependency>
+            <groupId>de.ovgu.cse.vecs</groupId>
+            <artifactId>de.ovgu.cse.vecs.standalone</artifactId>
+            <!--version>3.3.4-1a65e320f</version-->
+            <version>3.3.4-2f03fb6b9</version>
+        </dependency>
+        <dependency>
+            <groupId>de.ovgu.cse.vecs</groupId>
+            <artifactId>de.ovgu.cse.vecs.satdcca</artifactId>
+            <version>1.1-20200227.015627-31</version>
+        </dependency>
     </dependencies>
-
 </project>

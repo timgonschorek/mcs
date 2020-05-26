@@ -1,30 +1,33 @@
 package de.ovgu.cse.montecarlosimulator.cmd;
 
 import de.ovgu.cse.montecarlosimulator.MCS;
-
 import de.ovgu.cse.montecarlosimulator.PathGenOption;
-import de.ovgu.cse.montecarlosimulator.res.heuristics.path.ISamplePathGenerator;
-import de.ovgu.cse.montecarlosimulator.res.heuristics.path.LoadPaths;
-import de.ovgu.cse.montecarlosimulator.res.heuristics.path.SatDccaGenerator;
-import de.ovgu.cse.montecarlosimulator.res.heuristics.path.SimpleModelCheck;
+import de.ovgu.cse.montecarlosimulator.res.heuristics.path.*;
 import de.ovgu.cse.montecarlosimulator.res.sampling.CILevel;
 import de.ovgu.cse.montecarlosimulator.res.sampling.SimulationResult;
+import de.ovgu.cse.montecarlosimulator.utils.Timer;
 import de.ovgu.cse.vecs.saml.exceptions.SamlException;
 import org.apache.commons.cli.*;
-
 
 import java.io.BufferedWriter;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.stream.Stream;
 
 public class MCSCmd {
+
     public static void main(String[] args) {
-        System.out.println("This is the new MonteCarlo Simulator Version 0.1.1");
+        System.out.println("This is the new MonteCarlo Simulator Version 1.1.0");
 
         CommandLine cmd = parseInput(args);
-        String mode = cmd.getOptionValue("mode");
+        PathGenOption mode = searchEnum(PathGenOption.class, cmd.getOptionValue("mode"));
         String t = cmd.getOptionValue("tool");
         String tp = cmd.getOptionValue("toolpath");
         String filePath = cmd.getOptionValue("f");
@@ -32,109 +35,180 @@ public class MCSCmd {
         String outFilePath = cmd.getOptionValue("o");
 
         int pathLength = Integer.parseInt(cmd.getOptionValue("l"));
-        int sampleSize = Integer.parseInt(cmd.getOptionValue("s"));
+        int pathgenPathLength = cmd.hasOption("pl") ? Integer.parseInt(cmd.getOptionValue("pl")) : pathLength;
+        ArrayList<Integer> sampleSize = new ArrayList<Integer>();
+        String sOption = cmd.getOptionValue("s");
+        if(sOption.contains("{")) {
+            Arrays.asList(sOption.substring(1, sOption.length() - 1).split(",")).forEach(s -> sampleSize.add(Integer.parseInt(s)));
+        } else {
+            sampleSize.add(Integer.parseInt(sOption));
+        }
         int noRuns = Integer.parseInt(cmd.getOptionValue("r"));
-
+        int pathPerCutSet = Integer.parseInt(cmd.getOptionValue("ppcs"));
+        int noThreads = cmd.hasOption("threads") ? Integer.parseInt(cmd.getOptionValue("threads")) : 1;
+        double minProb = cmd.hasOption("minprob") ? Double.parseDouble(cmd.getOptionValue("minprob")) : 1;
+        boolean verbosity = cmd.hasOption("verbosity") ? true : false;
 
         SatDccaGenerator.ToolOption option = SatDccaGenerator.ToolOption.NUXMV;
 
         String toolPath = "nuxmv";
-        if(tp != null){
-            toolPath = tp;
-        }
-        if(t != null) {
-            try {
-                option = SatDccaGenerator.ToolOption.valueOf(t);
-            } catch (IllegalArgumentException e) {
-                System.err.println("The tool " + t + "is not a valid parameter!");
-                System.err.println("Valdi parameters");
-            }
-        }
 
         //default is load paths
         ISamplePathGenerator generator = null;
-        try {
-            generator = new LoadPaths(pathsfilePath);
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-        PathGenOption mcsOption;
-        switch(mode == null ? "" : mode){
-            case "de/ovgu/cse/satdcca":
-                mcsOption = PathGenOption.SATDCCA;
+
+        switch (mode) {
+            case SATDCCA:
+                if (t != null) {
+                    try {
+                        option = SatDccaGenerator.ToolOption.valueOf(t);
+                        if (tp != null) {
+                            toolPath = tp;
+                        }
+                    } catch (IllegalArgumentException e) {
+                        System.err.println("The tool " + t + "is not a valid parameter!");
+                        System.err.println("Valid parameters");
+                    }
+                }
                 generator = new SatDccaGenerator(option, toolPath);
                 break;
-            case "loadpaths":
-                mcsOption = PathGenOption.LOADPATHS;
+            case LOADPATHS:
                 try {
                     generator = new LoadPaths(pathsfilePath);
                 } catch (IOException e) {
                     e.printStackTrace();
                 }
                 break;
-            case "modelcheck":
-                mcsOption = PathGenOption.MODELCHECK;
+            case OPTIPATHGEN:
+                try {
+                    generator = new OptiPathGen(OptiPathGen.Solver.valueOf(cmd.getOptionValue("ps")),
+                                                cmd.getOptionValue("mcs"), pathgenPathLength, pathPerCutSet);
+                } catch (IOException e) {
+                    e.printStackTrace();
+                }
+                break;
+            case MODELCHECK:
+                if (tp != null) {
+                    toolPath = tp;
+                }
                 generator = new SimpleModelCheck();
                 break;
         }
 
         MCS mcs = new MCS();
         StringBuilder out = new StringBuilder();
-        List<SimulationResult> results = new LinkedList<>();
+        List<List<List<SimulationResult>>> results = new LinkedList<>();
+        Timer timer = new Timer();
         try {
-            results = mcs.sampleModelEx(filePath, out, generator, pathLength, sampleSize,
-                    CILevel.five, noRuns, 0.000000001);
+            results = mcs.mcs(filePath, out, generator, pathLength, sampleSize, CILevel.five, noRuns, minProb, timer,
+                              noThreads, verbosity);
         } catch (IOException e) {
             e.printStackTrace();
         } catch (SamlException e) {
             e.printStackTrace();
-        }finally{
+        } finally {
             try {
-                writeResults(outFilePath, results);
+//                writeResults(outFilePath, results, timer, verbosity);
+                writeResults(outFilePath, results, timer, verbosity);
             } catch (IOException e) {
                 e.printStackTrace();
             }
         }
-
-
     }
 
-    private static void writeResults(String _outFilePath, List<SimulationResult> _results) throws IOException {
+
+    /**
+     * \brief writes the simulation as styles string
+     * <p>
+     * This method prints the {@link SimulationResult} results as styled string. It writes it to the required file and,
+     * if {@code _toCmdOut} is set to {@code True}, the results are also printed to the command line.
+     * <p>
+     * It prints the results as csv in the following style layout
+     * <p>
+     * --> Estimate;Hits;Variance;RE;Ci05Width;Ci05-;Ci05+;Ci01Width;Ci01-;Ci01+;pathProb;sample probs <--
+     *
+     * @param _outFilePath
+     * @param _results
+     * @param _t
+     * @param _toCmdOut
+     * @throws IOException
+     */
+    private static void writeResults(String _outFilePath, List<List<List<SimulationResult>>> _results, Timer _t, boolean _toCmdOut)
+            throws IOException {
         StringBuilder out = new StringBuilder();
 
-        String outLine = "Estimate ; Hits ; Variance ; RE ; CiWidth ; pathProb ; sample probs";
+        String outLine = "Estimate;Hits;BatchSize;Variance;RE;Ci05Width;Ci05-;Ci05+;Ci01Width;Ci01-;Ci01+;pathProb;sampleProbs;" +
+                "timeMCS;timedcca;timePath;timeOpti;timeSim";
         out.append(outLine).append(System.lineSeparator());
-        System.out.println(outLine);
-        for (SimulationResult res: _results){
-            outLine = res.toCsvLine();
+        if(_toCmdOut) {
             System.out.println(outLine);
-            out.append(outLine);
         }
-        BufferedWriter writer = new BufferedWriter(new FileWriter(_outFilePath));
-        try {
-            writer.write(out.toString());
-        } catch (IOException e) {
-            e.printStackTrace();
-        }finally {
-            writer.close();
+        for(List<List<SimulationResult>> resultStack : _results) {
+            String t = _t.getTimeString();
+            for(List<SimulationResult> bacthRes : resultStack) {
+                for (SimulationResult res : bacthRes) {
+                    outLine = res.toCsvLine();
+                    if (_toCmdOut) {
+                        System.out.println(outLine + ";" + t);
+                    }
+                    out.append(outLine + ";" + t).append(System.lineSeparator());
+                }
+                System.out.println();
+            }
+            System.out.println("\nNext Run");
+        }
+        if(!_outFilePath.isEmpty()) {
+            Path outPath = Paths.get(_outFilePath);
+            if(Files.notExists(outPath)){
+                outPath = Files.createFile(outPath);
+            }
+            BufferedWriter writer = new BufferedWriter(new FileWriter(outPath.toFile()));
+            try {
+                writer.write(out.toString());
+            } catch (IOException e) {
+                e.printStackTrace();
+            } finally {
+                writer.close();
+            }
         }
     }
 
 
-//    public static void main(String[] args) {
-//        System.out.println("This is the new MonteCarlo Simulator Version 0.0.1");
-//        MCS mcs = new MCS();
-////        mcs.sampleModel("C:\\Users\\Tim\\runtime-EclipseApplication\\optiSMTTest\\optiSMTTest.saml");
-//        StringBuilder debug = new StringBuilder();
-////        mcs.sampleModel("D:\\repos\\saml_models\\saml_nuclear-power-supply\\dsn2018\\powerSupply_bare2017.saml", debug);
-// //       mcs.sampleModel("src/test/resources/powerSupply_bare2017.saml", debug, MCS.PathGenOption.SATDCCA, SatDcca.ToolOption.NUXMV,"nuXmv.exe");
-//
-//
-//    }
-
+    /**
+     * \brief parses the cmd input string
+     * <p>
+     * This method parses the cmd input and sets the options values according to the configured options beneath. If a
+     * new parameter is required, add a new option as defined underneath after the section "Add new options star- ting
+     * from here".
+     * <p>
+     * For more information see the documentation of {@link org.apache.commons.cli.Options} documentation
+     * (https://commons.apache.org/proper/commons-cli/usage.html).
+     * <p>
+     * At the moment, the current set of input parameters are supported:
+     * <p>
+     *  -f,--file <arg>         saml file containing model
+     *  -l,--length <arg>       maximum length of a simulation trace
+     *  -m,--mode <arg>         path gen mode
+     *  -mcs,--mcs-file <arg>   path to the minimal cut set file
+     *  -mp,--minprob <arg>     minimum possible transition probability for the sampling probability optimization
+     *  -o,--outFile <arg>      csv file for saving simulation results
+     *  -p,--paths <arg>        path to file containing training paths
+     *  -ppcs,--paths-per-cutset <arg>   number of paths to be generated per cute set
+     *  -ps,--pathgen-solver <arg>       Solver to be used for the optiBMC generator {z3, optiZ3, mathsat, optiMathsat}
+     *  -r,--runs <arg>         no of simulation runs
+     *  -s,--samples <arg>      no of samples per run
+     *  -t,--tool <arg>         tool name
+     *  -th,--threads <arg>     number of threads to be used for the optimization
+     *  -tp,--toolpath <arg>    tool path
+     *
+     * @param args
+     * @return
+     */
     private static CommandLine parseInput(String[] args) {
         Options options = new Options();
 
+        /* *************************************************************************************************************
+         *                              Add new options starting from here                                             *
+         * *************************************************************************************************************/
         Option tool = new Option("t", "tool", true, "tool name");
         tool.setRequired(false);
         options.addOption(tool);
@@ -143,34 +217,74 @@ public class MCSCmd {
         toolPath.setRequired(false);
         options.addOption(toolPath);
 
+        Option threads = new Option("th", "threads", true, "number of threads to be " +
+                "used for the optimization");
+        threads.setRequired(false);
+        options.addOption(threads);
+
+        Option minProb = new Option("mp", "minprob", true, "minimum possible transition " +
+                "probability for the sampling probability optimization");
+        minProb.setRequired(false);
+        options.addOption(minProb);
+
         Option mode = new Option("m", "mode", true, "path gen mode");
         mode.setRequired(true);
         options.addOption(mode);
 
+        Option mcsPath = new Option("mcs", "mcs-file", true, "path to the minimal cut" +
+                " set file");
+        mcsPath.setRequired(false);
+        options.addOption(mcsPath);
+
+        Option pathsPerCutSet = new Option("ppcs", "paths-per-cutset", true, "number " +
+                "of paths to be generated per cut set");
+        pathsPerCutSet.setRequired(false);
+        options.addOption(pathsPerCutSet);
+
+        Option pathGenSolver = new Option("ps", "pathgen-solver", true, "Solver to be" +
+                " used for the optiBMC generator {z3, optiZ3, mathsat, optiMathsat}");
+        pathGenSolver.setRequired(false);
+        options.addOption(pathGenSolver);
+
         Option filePath = new Option("f", "file", true, "saml file containing model");
-        mode.setRequired(true);
+        filePath.setRequired(true);
         options.addOption(filePath);
 
-        Option pathsfilePath = new Option("p", "paths", true, "path to file containing training paths");
-        mode.setRequired(false);
+        Option pathsfilePath = new Option("p", "paths", true, "path to file containing" +
+                " training paths");
+        pathsfilePath.setRequired(false);
         options.addOption(pathsfilePath);
 
-        Option pathLength = new Option("l", "length", true, "maximum length of a simulation trace");
-        mode.setRequired(true);
+        Option pathLength = new Option("l", "length", true, "maximum length of a " +
+                "simulation trace");
+        pathLength.setRequired(true);
         options.addOption(pathLength);
 
+        Option pathgenPathLength = new Option("pl", "pathgen-length", true, "maximum " +
+                "length of a sample path used for the optimization");
+        pathgenPathLength.setRequired(true);
+        options.addOption(pathgenPathLength);
+
         Option sampleSize = new Option("s", "samples", true, "no of samples per run");
-        mode.setRequired(true);
+        sampleSize.setRequired(true);
         options.addOption(sampleSize);
 
-        Option noRuns = new Option("r", "runs", true, "no of runs ");
-        mode.setRequired(true);
+        Option noRuns = new Option("r", "runs", true, "no of simulation runs");
+        noRuns.setRequired(true);
         options.addOption(noRuns);
 
-        Option outFile = new Option("o", "outFile", true, "csv file for saving simulation results");
-        mode.setRequired(true);
+        Option outFile = new Option("o", "outFile", true, "csv file for saving " +
+                "simulation results");
+        outFile.setRequired(true);
         options.addOption(outFile);
 
+        Option verbosity = new Option("v", "verbosity", true, "verbosity level");
+        verbosity.setRequired(false);
+        options.addOption(verbosity);
+
+        /*
+         * End of Option section
+         */
         CommandLineParser parser = new DefaultParser();
         HelpFormatter formatter = new HelpFormatter();
 
@@ -179,10 +293,30 @@ public class MCSCmd {
         } catch (ParseException e) {
             e.printStackTrace();
             System.out.println(e.getMessage());
-            formatter.printHelp("utility-name", options);
+            formatter.printHelp("Monte Carlo Simulator", options);
 
             System.exit(1);
             return null;
         }
+    }
+
+
+    /**
+     * \brief parses enum non-case-sensitive
+     * <p>
+     * This methods searches for the correlating enum element within the enum type {@code Class<T> enumeration} for the
+     * {@code String search}. The correlation is non-case-sensitive, i.e., optiZ3 == OPTIZ3 == ... == optiz3.
+     *
+     * @param enumeration enumeration class from which the correlating enum element is requested
+     * @param search      search string for the enum element
+     * @return returns the enum element from the enumeration type corresponding to the search string
+     */
+    public static <T extends Enum<?>> T searchEnum(Class<T> enumeration, String search) {
+        for (T each : enumeration.getEnumConstants()) {
+            if (each.name().compareToIgnoreCase(search) == 0) {
+                return each;
+            }
+        }
+        return null;
     }
 }

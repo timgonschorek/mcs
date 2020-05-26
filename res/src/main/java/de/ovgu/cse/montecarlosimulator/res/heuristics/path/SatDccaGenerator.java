@@ -8,12 +8,20 @@ import de.ovgu.cse.vecs.saml.SamlSystem;
 import de.ovgu.cse.vecs.saml.exceptions.modification.SamlTransformationException;
 import de.ovgu.cse.vecs.saml.exceptions.validation.SamlValidationException;
 import de.ovgu.cse.vecs.saml.external.modelchecking.smv.nusmv.structure.NuSMVCounterExample;
-import de.ovgu.cse.vecs.saml.saml.Component;
-import de.ovgu.cse.vecs.saml.saml.ProbabilisticAssignment;
+import de.ovgu.cse.vecs.saml.saml.*;
 
+import de.ovgu.cse.vecs.saml.saml.impl.NotImpl;
+import de.ovgu.cse.vecs.saml.services.SamlGrammarAccess;
+import org.eclipse.emf.common.notify.Adapter;
+import org.eclipse.emf.common.notify.Notification;
+import org.eclipse.emf.common.util.EList;
+import org.eclipse.emf.common.util.TreeIterator;
+import org.eclipse.emf.ecore.*;
+import org.eclipse.emf.ecore.resource.Resource;
 import org.eclipse.xtext.EcoreUtil2;
 
 import java.io.IOException;
+import java.lang.reflect.InvocationTargetException;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.ArrayList;
@@ -50,8 +58,7 @@ public class SatDccaGenerator implements ISamplePathGenerator {
 
         try {
             //copy saml system since we do not want to have the observer within the sampling model
-            ret = dccaAnalyzer.executeDcca(new SamlSystem(activeSamlSystem), debug);
-            ret = dccaAnalyzer.executeDcca(new SamlSystem(activeSamlSystem), debug);
+            ret = dccaAnalyzer.executeDcca(setUpHazardSpec(activeSamlSystem), debug);
           //  hazardPaths =dccaAnalyzer.executeDcca(new SamlSystem(activeSamlSystem), debug);
         } catch (SamlValidationException | SamlTransformationException e) {
             e.printStackTrace();
@@ -68,14 +75,9 @@ public class SatDccaGenerator implements ISamplePathGenerator {
             List<Integer> blackList = new LinkedList<>();
             List<ProbabilisticAssignment> tmp = Arrays.asList(probID);
             EcoreUtil2.getAllContentsOfType(transformed.getAst(), Component.class).stream().filter(c -> cutSet.contains(c.getName())).forEach(c -> blackList.add(tmp.indexOf(c.getContent().getUpdate().get(0).getAssignments().getNondeterministicAssignment().get(0).getProbabilisticAssignments().getProbabilisticAssignment().get(1))));
-            EcoreUtil2.getAllContentsOfType(transformed.getAst(), Component.class).stream().filter(c -> cutSet.contains(c.getName())).forEach(c -> blackList.add(tmp.indexOf(c.getContent().getUpdate().get(2).getAssignments().getNondeterministicAssignment().get(0).getProbabilisticAssignments().getProbabilisticAssignment().get(1))));
-//            EcoreUtil2.getAllContentsOfType(transformed.getAst(), Component.class).stream().filter(c -> !cutSet.contains(c.getName()))0;
-//            .forEach(c -> blackList.add(tmp.indexOf(c.getContent().getUpdate().get(0).getAssignments().getNondeterministicAssignment().get(0).getProbabilisticAssignments().getProbabilisticAssignment().get(3))));
-
             for (NuSMVCounterExample ce : res.getCounterExample()) {
                 List<Integer> path = generateProbRelatedPaths(ce, transformed, probID);
                 for(Integer i : blackList) {
-                    System.out.println(i);
                     path.set(i.intValue(), new Integer(0));
                 }
 
@@ -121,6 +123,31 @@ public class SatDccaGenerator implements ISamplePathGenerator {
     public List<Integer> generateProbRelatedPaths(NuSMVCounterExample ce, SamlSystem activeSamlSystem, ProbabilisticAssignment[] probID){
         SMTInterpolConnector con = new SMTInterpolConnector(activeSamlSystem, probID);
         return con.retrieveProbAssignments(ce);
+    }
+
+    private SamlSystem setUpHazardSpec(SamlSystem _originalSystem) throws SamlValidationException {
+        //get a copy of the original saml system
+        SamlSystem tmpSystem = new SamlSystem(_originalSystem);
+        //get the first spec
+        List<Spec> hazardSpecS = new LinkedList<Spec>();
+        hazardSpecS.addAll(tmpSystem.getAst().getSpec());
+        if (hazardSpecS.size() > 1) {
+            throw new SamlValidationException("More than one specification within the model!");
+        }
+
+        // For mcs we get a finally spec. For SatDCCA, however, we require a Hazard spec, similar to a Globally. Therefore,
+        // we must negate the content of the original spec.
+        Spec hazardSpec = SamlFactory.eINSTANCE.createHazard();
+        Not negateFormula = SamlFactory.eINSTANCE.createNot();
+        Expression hazardFormula = hazardSpecS.get(0).getContent();
+        while (!(hazardFormula instanceof BoundedFinally)){
+            hazardFormula = ((Spec)hazardFormula).getContent();
+        }
+        hazardSpec.setContent(((BoundedFinally) hazardFormula).getFormula());
+        tmpSystem.getAst().getSpec().clear();
+        tmpSystem.getAst().getSpec().add(hazardSpec);
+
+        return tmpSystem;
     }
 
     public boolean printCE(){

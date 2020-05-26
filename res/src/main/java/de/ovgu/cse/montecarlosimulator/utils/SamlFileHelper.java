@@ -1,14 +1,20 @@
 package de.ovgu.cse.montecarlosimulator.utils;
 
-import java.io.File;
-import java.io.IOException;
 import de.ovgu.cse.vecs.saml.SamlSystem;
 import de.ovgu.cse.vecs.saml.exceptions.SamlException;
+import de.ovgu.cse.vecs.saml.external.jniAdaptor.JniAdaptor;
 import de.ovgu.cse.vecs.saml.helper.modification.ModificationStack2;
 import de.ovgu.cse.vecs.saml.helper.modification.Modifier;
 import de.ovgu.cse.vecs.saml.helper.parsing.IParseHelper;
 import de.ovgu.cse.vecs.saml.helper.parsing.SamlParseHelper;
 import de.ovgu.cse.vecs.saml.modification.translation.saml.FailureTranslator;
+import de.ovgu.cse.vecs.saml.saml.ProbabilisticAssignment;
+import de.ovgu.cse.vecs.saml.saml.impl.ProbabilisticAssignmentImpl;
+import org.eclipse.xtext.EcoreUtil2;
+
+import java.io.File;
+import java.io.IOException;
+import java.math.BigDecimal;
 
 public class SamlFileHelper {
     /**
@@ -54,6 +60,21 @@ public class SamlFileHelper {
         return system;
     }
 
+    /**
+     * This method is used to generate a JSON representation of the passed <code>SamlSystem</code>
+     * {@link SamlFileHelper#prepareSamlSystemAsJSON(SamlSystem)}. This JSON representation is intended to be used in
+     * connection with the BWMC path generator.
+     *
+     * @param _system
+     */
+    public static String prepareSamlSystemAsJSON(SamlSystem _system) {
+        StringBuffer transformedSystem = new StringBuffer("");
+        int arraySize = EcoreUtil2.getAllContentsOfType(_system.getAst(), ProbabilisticAssignmentImpl.class).size();
+
+        return JniAdaptor.getModelAsJsonStringFromSamlSystem(_system, new BigDecimal[arraySize], new int[arraySize],
+                new int[arraySize], new ProbabilisticAssignment[arraySize]);
+    }
+
 
     /**
      * Generates the ready to use <code>SamlSystem</code> for the ongoing processment. It loads the file and transfroms
@@ -80,7 +101,7 @@ public class SamlFileHelper {
         SamlSystem system = getSamlSystemFromFile(_filePath);
         StringBuffer transformedSystem = new StringBuffer();
 
-        ModificationStack2 stack = new ModificationStack2(system, Modifier.Names.MCSJAVA);
+        ModificationStack2 stack = new ModificationStack2(system, Modifier.Names.MCSJAVATC);
         stack.performModifications(transformedSystem);
 
         return transformedSystem;

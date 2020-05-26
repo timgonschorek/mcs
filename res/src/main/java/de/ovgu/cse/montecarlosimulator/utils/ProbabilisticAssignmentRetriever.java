@@ -72,17 +72,18 @@ public class ProbabilisticAssignmentRetriever {
 
         //retreieve information on probabilistic assignments from the system model
         for(ProbabilisticAssignments tmpProbA : this.tmpProbAsS){
-            if(!tmpProbA.isIgnored()){// && !ValueParseHelper.getProbabilityValue(tmpProb).equals(new BigDecimal(1))){
+            if(!tmpProbA.isIgnored()){
                 for (ProbabilisticAssignment tmpProb : tmpProbA.getProbabilisticAssignment()) {
-                    if(!tmpProb.isIgnored()) {
+                    if(!tmpProb.isIgnored() && ValueParseHelper.getProbabilityValue(tmpProb).compareTo(BigDecimal.ONE) < 0
+                            && ValueParseHelper.getProbabilityValue(tmpProb).compareTo(BigDecimal.ZERO) > 0) {
                         realProbs.add(tmpProb);
                         StringBuffer tmp = new StringBuffer();
-                        try {
-                            SamlAstHelper.serializeSamlAst(tmpProb, tmp);
-                            System.out.println(tmp);
-                        } catch (IOException e) {
-                            e.printStackTrace();
-                        }
+//                        try {
+//                            //SamlAstHelper.serializeSamlAst(tmpProb, tmp);
+//                            //System.out.println(tmp);
+//                        } catch (IOException e) {
+//                            e.printStackTrace();
+//                        }
                         correlations.add(this.trIdx);
                         probabilities.add(ValueParseHelper.getProbabilityValue(tmpProb));
                         this.arraySize++;
