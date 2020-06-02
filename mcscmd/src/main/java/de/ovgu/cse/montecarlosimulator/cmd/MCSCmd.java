@@ -24,7 +24,7 @@ import java.util.stream.Stream;
 public class MCSCmd {
 
     public static void main(String[] args) {
-        System.out.println("This is the new MonteCarlo Simulator Version 1.0.0");
+        System.out.println("This is the new MonteCarlo Simulator Version 1.1.0");
 
         CommandLine cmd = parseInput(args);
         PathGenOption mode = searchEnum(PathGenOption.class, cmd.getOptionValue("mode"));
@@ -108,7 +108,7 @@ public class MCSCmd {
         } finally {
             try {
 //                writeResults(outFilePath, results, timer, verbosity);
-                writeResults(outFilePath, results, timer, false);
+                writeResults(outFilePath, results, timer, verbosity);
             } catch (IOException e) {
                 e.printStackTrace();
             }

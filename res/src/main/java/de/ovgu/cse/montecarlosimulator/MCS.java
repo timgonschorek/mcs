@@ -7,6 +7,7 @@ import de.ovgu.cse.montecarlosimulator.res.optimizer.GoalVarFuncDefinition;
 import de.ovgu.cse.montecarlosimulator.res.sampling.CILevel;
 import de.ovgu.cse.montecarlosimulator.res.sampling.SamplingResult;
 import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.ISampler;
+import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.translated.FFB;
 import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.translated.ModelTranslatorStub;
 import de.ovgu.cse.montecarlosimulator.res.sampling.SamplingEvaluator;
 import de.ovgu.cse.montecarlosimulator.res.sampling.SimulationResult;
@@ -18,11 +19,13 @@ import de.ovgu.cse.montecarlosimulator.utils.ProbabilisticAssignmentRetriever;
 import de.ovgu.cse.vecs.saml.exceptions.validation.SamlValidationException;
 import de.ovgu.cse.vecs.saml.saml.*;
 
+import java.io.BufferedWriter;
+import java.io.FileWriter;
 import java.io.IOException;
-import java.lang.reflect.Array;
 import java.math.BigDecimal;
-import java.math.MathContext;
-import java.math.RoundingMode;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.*;
 import java.util.concurrent.*;
 
@@ -32,7 +35,8 @@ import java.util.concurrent.*;
 public class MCS {
     private SamlSystem activeSamlSystem;
     private int cnt;
-
+    HashMap<String, Integer> pathsMap = new HashMap<>();
+    HashMap<String, BigDecimal> pathsProps = new HashMap<>();
     public MCS() {
     }
 
@@ -106,22 +110,18 @@ public class MCS {
         ProbabilisticAssignmentRetriever r = new ProbabilisticAssignmentRetriever(transformed);
         r.retrieveProbabilisticAssignments();
 
-        int arraySize = r.getNumProbabilisticAss();
-        List<Integer> correlations = r.getCorrelations();
-        ProbabilisticAssignment[] probID = r.getProbID();
-        BigDecimal[] pNew = new BigDecimal[0];
-
-
         _t.startDCCA();
         _t.endDCCA();
+
 // generate the counter example sampling paths
         _t.startPath();
-        List<int[]> pt = _generator.getSamplePaths(activeSamlSystem, transformed, probID, _debug, false);
+        List<int[]> pt = _generator.getSamplePaths(activeSamlSystem, transformed, r.getProbID(), _debug, false);
 
-//        BigDecimal[] relPathWeigth = new BigDecimal[pt.size()];
-//        int[] ptrHighestProbPath = new int[1];
-//// calc the overall probabilistic weight over all paths
-//        BigDecimal pathWeight = PathHelper.calcProbWeight(pt, r.getProbabilities(), relPathWeigth, ptrHighestProbPath);
+        BigDecimal[] relPathWeigth = new BigDecimal[pt.size()];
+        int[] ptrHighestProbPath = new int[1];
+// calc the overall probabilistic weight over all paths
+        BigDecimal pathWeight = PathHelper.calcProbWeight(pt, r.getProbabilities(), relPathWeigth, ptrHighestProbPath);
+
         //Frprmn opti = new Frprmn(pathWeight, relPathWeigth, r.getProbabilities(), pt, r.getCorrelations(), new
         // BigDecimal("0.000000001"), BigDecimal.ONE.subtract(new BigDecimal("0.000000001")));
         _t.endPath();
@@ -130,40 +130,49 @@ public class MCS {
         BigDecimal[] originProbs = new BigDecimal[rp.size()];
         for (int i=0; i < rp.size(); i++){
             originProbs[i] =rp.get(i);
+            System.out.print(rp.get(i).doubleValue() + " ");
         }
-        GoalVarFuncDefinition gvfd = new GoalVarFuncDefinition(originProbs, pt);
+
+
+        for(int[] path : pt){
+            for (int beta : path){
+                System.out.print(beta + " ");
+            }
+            System.out.println(";");
+        }
+
+        GoalVarFuncDefinition gvfd = new GoalVarFuncDefinition(originProbs, pt, relPathWeigth);
 
 //execute the optimization
         _t.startOpti();
         List<List<List<SimulationResult>>> simulationResults = new LinkedList<>();
 
-        for(BigDecimal e : Arrays.asList(new BigDecimal("1e-6"), new BigDecimal("1e-7"), new BigDecimal("1e-8"), new BigDecimal("1e-9"))) {
-            BigDecimal test = new BigDecimal("0.01");
-            AdaMax opti = new AdaMax(new BigDecimal("0.002"), new BigDecimal("0.9"), new BigDecimal("0.999"),
-                                     new BigDecimal(Double.toString(_minSamplingProb)), originProbs,
-                                     r.getCorrelations(), pt, e, gvfd, _v);
-            pNew = setupProbs(r);
-            opti.optimize(pNew, 50000);
-            _t.endOpti();
+        AdaMax opti = new AdaMax(new BigDecimal("0.2"), new BigDecimal("0.9"), new BigDecimal("0.999"),
+                                 new BigDecimal(Double.toString(_minSamplingProb)), originProbs,
+                                 r.getCorrelations(), pt, new BigDecimal(Double.toString(_minSamplingProb)), gvfd, _v);
+
+        BigDecimal[] pNew = originProbs.clone();
+        opti.optimize(pNew, 50000);
+        _t.endOpti();
+
 // start MonteCarlo simulation
-            ModelTranslatorStub stub = new ModelTranslatorStub(_filePath);
-            List<BigDecimal> pp = new ArrayList<>();
-            for (BigDecimal p : pNew) {
-                pp.add(new BigDecimal(String.valueOf(p.doubleValue())));
-                System.out.print(p.stripTrailingZeros().toEngineeringString() + " - ");
+        ModelTranslatorStub stub = new ModelTranslatorStub(_filePath);
+        List<BigDecimal> pp = new ArrayList<>();
+
+        System.out.println("Final Probs: ");
+        for (BigDecimal p : pNew) {
+            pp.add(new BigDecimal(String.valueOf(p.doubleValue())));
+            System.out.print(p.stripTrailingZeros().toEngineeringString() + " - ");
+        }
+        System.out.print("\n");
+        for (int c = 1; c <= _noRuns; c++) {
+            if (_v) {
+                System.out.println("***Run " + c);
             }
-            System.out.print("\n");
-            System.out.println("************ epsilon = " + e.stripTrailingZeros().toEngineeringString());
-            for (int c = 1; c <= _noRuns; c++) {
-                if (_v) {
-                    System.out.println("***Run " + c);
-                }
-                _t.startSim();
-                List<List<SimulationResult>> result = simulatePar(_noSamplesPerRun, _pathLength, _ciLevel, pp, stub, _noThreads);
-                //result.setTrainingPathProb(pathWeight);
-                simulationResults.add(result);
-                _t.endSim();
-            }
+            _t.startSim();
+            List<List<SimulationResult>> result = simulatePar(_noSamplesPerRun, _pathLength, _ciLevel, pp, stub, _noThreads);
+            simulationResults.add(result);
+            _t.endSim();
         }
         _t.endMCS();
 
@@ -202,14 +211,21 @@ public class MCS {
         }
 
         List<Callable<SamplingResult>> tasks = new ArrayList<Callable<SamplingResult>>();
-
+//        BigDecimal[] tmp = new BigDecimal[_sampled.size()];
+//        _sampled.toArray(tmp);
         int sampleNum = _noSamplesPerRun.get(diffBatchSizes-1);
         for (int i = 0; i < sampleNum; i++) {
             Callable<SamplingResult> c = () -> {
+//                ISampler path = new FFB(tmp);//_modelContructor.getPathSamplerClass(_sampled);
                 ISampler path = _modelContructor.getPathSamplerClass(_sampled);
                 SamplingResult ret = path.run(_lPath);
+//                if(ret.getProb().compareTo(BigDecimal.ZERO) > 0) {
+//                    String ps = ((FFB) path).getPathString();
+//                    if (pathsMap.containsKey(ps)) {
+//                        pathsMap.put(ps, pathsMap.get(ps) + 1);
+//                    }
+//                }
                 return ret;
-
             };
             tasks.add(c);
         }
@@ -309,6 +325,24 @@ public class MCS {
         BigDecimal[] returnArray = new BigDecimal[ret.size()];
         ret.toArray(returnArray);
         return returnArray;
+    }
+
+    void writToFile(String _filePath, Appendable _out) throws IOException {
+        Path outPath = Paths.get(_filePath);
+        if(Files.notExists(outPath)){
+            outPath = Files.createFile(outPath);
+        }
+        BufferedWriter writer = new BufferedWriter(new FileWriter(outPath.toFile()));
+
+        try {
+            writer.write(_out.toString());
+        } catch (IOException e) {
+            e.printStackTrace();
+        } catch (NullPointerException e){
+            e.printStackTrace();
+        }finally {
+            writer.close();
+        }
     }
 }
 

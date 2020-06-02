@@ -88,8 +88,8 @@ public class AdaMax implements IOptimizer {
             pLast = _pNew.clone();
 //            lstFunValue = newFunValue;
             t++;
-            m_beta1Pow = m_beta1Pow.multiply(m_beta1, MathContext.DECIMAL64);
-            alphaDivBeta1Pow = m_alpha.divide(BigDecimal.ONE.subtract(m_beta1Pow), 9, RoundingMode.HALF_DOWN);
+            m_beta1Pow = m_beta1Pow.multiply(m_beta1);
+            alphaDivBeta1Pow = m_alpha.divide(BigDecimal.ONE.subtract(m_beta1Pow), 32, RoundingMode.HALF_DOWN);
             g = m_goalVarFuncDefinition.dfunVariance(m_originProb, _pNew, m_witnessPaths, distrib_cnt);
 
             BigDecimal[] finalG = g;
@@ -104,24 +104,34 @@ public class AdaMax implements IOptimizer {
                 for (int distPtr = pair.getFirst(); distPtr <= pair.getSecond(); distPtr++) {
 
                     mLst = m[distPtr];
-                    m[distPtr] = m_beta1.multiply(mLst).add(oneMinBeta1.multiply(finalG[distPtr], MathContext.DECIMAL64));
+                    m[distPtr] = m_beta1.multiply(mLst).add(oneMinBeta1.multiply(finalG[distPtr]));
 
                     //update u
-                    maxCandidate = m_beta2.multiply(u[distPtr], MathContext.DECIMAL64);
+                    maxCandidate = m_beta2.multiply(u[distPtr]);
                     gAbs = finalG[distPtr].abs();
                     u[distPtr] = (maxCandidate.compareTo(gAbs) > 0 ? maxCandidate : gAbs);
                     if (u[distPtr].compareTo(BigDecimal.ZERO) != 0) {
-                        updateVal[distPtr] = calcNormProbOffset(finalAlphaDivBeta1Pow.multiply(m[distPtr].divide(u[distPtr], 9, RoundingMode.HALF_DOWN), MathContext.DECIMAL64).negate(), _pNew[distPtr]);
+//                        updateVal[distPtr] = calcNormProbOffset(finalAlphaDivBeta1Pow.multiply(m[distPtr].
+//                                divide(u[distPtr], 15, RoundingMode.HALF_DOWN), MathContext.DECIMAL64).negate(), _pNew[distPtr]);
+                        updateVal[distPtr] = (_pNew[distPtr].add(finalAlphaDivBeta1Pow.multiply(m[distPtr].
+                                divide(u[distPtr], 32, RoundingMode.HALF_DOWN)).negate())).abs();
                     } else {
-                        updateVal[distPtr] = BigDecimal.ZERO;
+                        updateVal[distPtr] = _pNew[distPtr];
                     }
-                    updateSum = updateSum.add(updateVal[distPtr], MathContext.DECIMAL64);
+                    updateSum = updateSum.add(updateVal[distPtr].abs());
                     // search for a change in the distribution id so we cover one distribution
                 }
                 // found end of a distribution
                 for (int distPtr = pair.getFirst(); distPtr <= pair.getSecond(); distPtr++) { //normalize all transition probabilities of the particular distribution
+//                    if(distPtr < 6)
+//                        System.out.println("Test Debug Stop");
                     if(updateSum.compareTo(BigDecimal.ZERO) != 0) {
-                        _pNew[distPtr] = updateVal[distPtr].divide(updateSum, 9, RoundingMode.HALF_DOWN);
+                        _pNew[distPtr] = updateVal[distPtr].divide(updateSum, 32, RoundingMode.HALF_DOWN);//calcNormProbOffset(updateVal[distPtr].divide(updateSum, 64, RoundingMode.HALF_DOWN), _pNew[distPtr]);
+                        if (_pNew[distPtr].compareTo(m_minBorder) <= 0) {
+                            _pNew[distPtr] = m_minBorder;
+                        } else if (_pNew[distPtr].compareTo(m_maxBorder) >= 0) {
+                            _pNew[distPtr] = m_maxBorder;
+                        }
                     }
                 }
             });
@@ -137,7 +147,7 @@ public class AdaMax implements IOptimizer {
             if(m_verbosity) {
                 if (_maxItCnt % 1000 == 0) {
                     System.out.println(_maxItCnt);
-                    System.out.println(m_goalVarFuncDefinition.funVariance(m_originProb, _pNew, m_witnessPaths).setScale(64, RoundingMode.HALF_DOWN).stripTrailingZeros().toEngineeringString() + "\n");
+                    System.out.println(m_goalVarFuncDefinition.funVariance(m_originProb, _pNew, m_witnessPaths).stripTrailingZeros().toEngineeringString());
                     System.out.println(String.format("%d ms", watch.getTime(TimeUnit.MILLISECONDS) - stoptime));
                     //System.out.println(newFunValue+ "\n");
                     stoptime = watch.getTime(TimeUnit.MILLISECONDS);
@@ -164,34 +174,41 @@ public class AdaMax implements IOptimizer {
                 return false;
             }
         }
-
+        for (BigDecimal t_prob : _old) {
+            System.out.print(t_prob.stripTrailingZeros().toEngineeringString() + " - ");
+        }
+        System.out.println();
+        for (BigDecimal t_prob : _new) {
+            System.out.print(t_prob.stripTrailingZeros().toEngineeringString() + " - ");
+        }
+        System.out.println();
         return true;
     }
 
     private BigDecimal calcNormProbOffset(BigDecimal _offset, BigDecimal _p) {
         BigDecimal tmpProb = _p.add(_offset);
 
-        // if the probability is less than ZERO, we go to the right with even numbers and to the left with odd numbers
-        if (tmpProb.compareTo(BigDecimal.ZERO) <= 0) {
-            if((tmpProb.intValue() & 1) == 1){ //odd number
-                tmpProb = MathHelper.getDigits(tmpProb);
-                tmpProb = BigDecimal.ONE.subtract(tmpProb);
-            }else{ //even number
-                tmpProb = MathHelper.getDigits(tmpProb);
-//                tmpProb = tmpProb;
-            }
-            // if the probability is greater than ONE, we go to the right with odd numbers and to the left with even numbers
-        } else if (tmpProb.compareTo(BigDecimal.ONE) >= 0) {
-            if((tmpProb.intValue() & 1) == 1){ //odd number
-                tmpProb = MathHelper.getDigits(tmpProb);
-//                tmpProb = tmpProb.frac();
-            }else{ //even number
-                tmpProb = MathHelper.getDigits(tmpProb);
-                tmpProb = BigDecimal.ONE.subtract(tmpProb);
-            }
-        }  else { //if we don't have to manipulate the offset result save the last comparison
-            return tmpProb;
-        }
+//        // if the probability is less than ZERO, we go to the right with even numbers and to the left with odd numbers
+//        if (tmpProb.compareTo(BigDecimal.ZERO) <= 0) {
+//            if((tmpProb.intValue() & 1) == 1){ //odd number
+//                tmpProb = MathHelper.getDigits(tmpProb);
+//                tmpProb = BigDecimal.ONE.subtract(tmpProb);
+//            }else{ //even number
+//                tmpProb = MathHelper.getDigits(tmpProb);
+////                tmpProb = tmpProb;
+//            }
+//            // if the probability is greater than ONE, we go to the right with odd numbers and to the left with even numbers
+//        } else if (tmpProb.compareTo(BigDecimal.ONE) >= 0) {
+//            if((tmpProb.intValue() & 1) == 1){ //odd number
+//                tmpProb = MathHelper.getDigits(tmpProb);
+////                tmpProb = tmpProb.frac();
+//            }else{ //even number
+//                tmpProb = MathHelper.getDigits(tmpProb);
+//                tmpProb = BigDecimal.ONE.subtract(tmpProb);
+//            }
+//        }  else { //if we don't have to manipulate the offset result save the last comparison
+//            return tmpProb;
+//        }
 
         //check whether we are between ONE\ZERO and the borders, i.e., outside the borders
         if (tmpProb.compareTo(m_minBorder) <= 0) {

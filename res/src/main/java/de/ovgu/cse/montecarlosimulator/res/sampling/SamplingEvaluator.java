@@ -64,7 +64,7 @@ public class SamplingEvaluator {
      * @return value of the actual probability of the sampling
      */
     public BigDecimal getProbability(){
-        return m_acc_probRatio.divide(new BigDecimal(m_noResults), MathContext.DECIMAL128);
+        return m_acc_probRatio.divide(new BigDecimal(m_noResults), 64, RoundingMode.HALF_DOWN);
     }
 
     /**
@@ -114,9 +114,9 @@ public class SamplingEvaluator {
                         "available in this evaluation. Please refer to the documentation for information about the supported" +
                         " CI level.");
         }
-        BigDecimal dInterval = sd.divide(new BigDecimal(Math.sqrt((double)this.m_noResults)),MathContext.DECIMAL128)
+        BigDecimal dInterval = sd.divide(new BigDecimal(Math.sqrt((double)this.m_noResults)), 64, RoundingMode.HALF_DOWN)
                                     .multiply(new BigDecimal(nd.inverseCumulativeProbability(ci_level_half)));
-        BigDecimal dInterval01 = sd.divide(new BigDecimal(Math.sqrt((double)this.m_noResults)),MathContext.DECIMAL128)
+        BigDecimal dInterval01 = sd.divide(new BigDecimal(Math.sqrt((double)this.m_noResults)), 64, RoundingMode.HALF_DOWN)
                 .multiply(new BigDecimal(nd.inverseCumulativeProbability(.995)));
         return new SimulationResult(estimate, var, dInterval, dInterval01, _ciLevel, m_noHits, m_noResults, m_samplingProbs);
     }
