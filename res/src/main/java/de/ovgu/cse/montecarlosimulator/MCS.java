@@ -104,7 +104,8 @@ public class MCS {
             throw new SamlValidationException("Wrong specification provided!");
         }
         SamlSystem transformed = SamlFileHelper.prepareSamlSystem(activeSamlSystem);
-
+        
+//jar
 // retrieve information necessary for setting up the optimization heuristic environment as probabilistic assignments,
 // the probabilities and the which probabilities can be changed, and what are the min values for the minimization of
 // optimized probability
