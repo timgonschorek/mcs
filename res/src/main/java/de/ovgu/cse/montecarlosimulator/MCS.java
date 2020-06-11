@@ -9,6 +9,7 @@ import de.ovgu.cse.montecarlosimulator.res.sampling.SamplingResult;
 import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.ISampler;
 import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.translated.FFB;
 import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.translated.ModelTranslatorStub;
+import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.translated.Test;
 import de.ovgu.cse.montecarlosimulator.res.sampling.SamplingEvaluator;
 import de.ovgu.cse.montecarlosimulator.res.sampling.SimulationResult;
 import de.ovgu.cse.montecarlosimulator.utils.SamlFileHelper;
@@ -154,7 +155,7 @@ public class MCS {
         BigDecimal[] pNew = originProbs.clone();
         opti.optimize(pNew, 50000);
         _t.endOpti();
-
+// VECS -> Generate CutSets -> pass the values for the cut sets -> Simulate with MCS -> pass back rel values cut sets -> create the FT
 // start MonteCarlo simulation
         ModelTranslatorStub stub = new ModelTranslatorStub(_filePath);
         List<BigDecimal> pp = new ArrayList<>();
@@ -171,7 +172,8 @@ public class MCS {
             }
             _t.startSim();
             //TODO: @Asma, Vedamsh: change call of simulatePar to simulate
-            List<List<SimulationResult>> result = simulatePar(_noSamplesPerRun, _pathLength, _ciLevel, pp, stub, _noThreads);
+            //List<List<SimulationResult>> result = simulatePar(_noSamplesPerRun, _pathLength, _ciLevel, pp, stub, _noThreads);
+            List<List<SimulationResult>> result = simulate(_noSamplesPerRun, _pathLength, _ciLevel, pp, stub);
             simulationResults.add(result);
             _t.endSim();
         }
@@ -180,15 +182,17 @@ public class MCS {
         return simulationResults;
     }
 
-    public SimulationResult simulate(final int _noSamplesPerRun, final int _lPath, CILevel _ciLvl, List<BigDecimal> _sampled, ModelTranslatorStub _modelContructor) throws IOException, SamlException {
+	public List<List<SimulationResult>> simulate(final List<Integer> _noSamplesPerRun, final int _lPath, CILevel _ciLvl, List<BigDecimal> _sampled, ModelTranslatorStub _modelContructor) throws IOException, SamlException {
     	int countsucess = 0;
     	int countFaliure = 0;
+    	int[] counterArray = new int[3];
     	int counter1 = 0;
     	int counter2=0;
     	int counter3=0;
     	int count =0;
     	int count2 = 0;
     	int count3 = 0;
+    	int SampleSize = _noSamplesPerRun.get(0);
     	
     	SamplingEvaluator samplingEval = new SamplingEvaluator(_sampled);
         System.out.println("sample no: ");
@@ -196,11 +200,14 @@ public class MCS {
         ArrayList tr1_tr2 =  new ArrayList();
         ArrayList tr2_cb1 =  new ArrayList();
         
-        for (int i = 0; i < _noSamplesPerRun; i++) {
+        for (int i = 0; i < SampleSize; i++) {
         	counter1 =0;
         	counter2=0;
         	counter3=0;
             System.out.print(i + "\r");
+            BigDecimal[] sampled_array = new  BigDecimal[_sampled.size()];
+            _sampled.toArray(sampled_array);
+            //ISampler path = new Test(sampled_array);//_modelContructor.getPathSamplerClass(_sampled);
             ISampler path = _modelContructor.getPathSamplerClass(_sampled);
             SamplingResult result = path.run(_lPath); 
        
@@ -263,7 +270,12 @@ public class MCS {
         System.out.println("Size of Tr1 and tr2 ->" + count);
         System.out.println("Size of Tr1 and Cb1 ->" + count2);
         System.out.println("Size of Tr2 and Cb1 ->" + count3);
-        return samplingEval.getSimResult(_ciLvl);
+       // return null;
+       List<List<SimulationResult>> ret = new LinkedList();
+       List<SimulationResult> innerRet = new LinkedList();
+       innerRet.add(samplingEval.getSimResult(_ciLvl));
+       ret.add(innerRet);
+       return ret;
     }
     /**
      * \executes a parallel simulation

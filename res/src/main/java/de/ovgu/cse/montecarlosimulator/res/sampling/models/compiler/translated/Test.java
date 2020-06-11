@@ -413,6 +413,17 @@ public class Test implements ISampler {
 	BigDecimal vL_p_cb1_fail__pt1;
 
 	public Test(BigDecimal[] pt) {
+		statess.put("idx___INITCOMP____state", 0);
+    	statess.put("idx_tr1__Tr1", 1);
+    	statess.put("idx_tr1__Tr2", 2);
+    	statess.put("idx_dbb1__obs", 3);
+    	statess.put("idx_cb1__CB1", 4);
+    	statess.put("idx_cb1__CB2", 5);
+    	statess.put("idx_diesel__st", 6);
+    	statess.put("idx_dba1__obs", 7);
+    	statess.put("idx_tr1_fail__fail__state", 8);
+    	statess.put("idx_tr2_fail__fail__state", 9);
+    	statess.put("idx_cb1_fail__fail__state", 10);
 		this.sampled_p_tr1_fail__pt0 = pt[0];
 		this.L_p_tr1_fail__pt0 = p_tr1_fail__pt0.divide(sampled_p_tr1_fail__pt0, MathContext.DECIMAL128);
 		this.vL_p_tr1_fail__pt0 = p_tr1_fail__pt0.pow(2).divide(sampled_p_tr1_fail__pt0, MathContext.DECIMAL128);
