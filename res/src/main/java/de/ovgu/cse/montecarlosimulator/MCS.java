@@ -40,6 +40,9 @@ public class MCS {
     HashMap<String, BigDecimal> pathsProps = new HashMap<>();
     public MCS() {
     }
+     public int count =0;
+	public int count2 = 0;
+	 public int count3 = 0;
 
     /**
      * \brief Main sampling method coordinating all relevant steps of the monte carlo simulation.
@@ -190,9 +193,7 @@ public class MCS {
     	int counter1 = 0;
     	int counter2=0;
     	int counter3=0;
-    	int count =0;
-    	int count2 = 0;
-    	int count3 = 0;
+    	
     	int SampleSize = _noSamplesPerRun.get(0);
     	
     	SamplingEvaluator samplingEval = new SamplingEvaluator(_sampled);
@@ -220,9 +221,9 @@ public class MCS {
 				
 				if(stateval[path.getStates().get("idx_tr1_fail__fail__state")][k]==1 && stateval[path.getStates().get("idx_tr2_fail__fail__state")][k]==1  ) {
 					counter1 =1;
-				  System.out.print(stateval[path.getStates().get("idx_tr1_fail__fail__state")][k] + " . " + stateval[path.getStates().get("idx_tr2_fail__fail__state")][k] + " . " );
+				 
 				}
-			
+				 System.out.print(stateval[path.getStates().get("idx_tr1_fail__fail__state")][k] + " . " + stateval[path.getStates().get("idx_tr2_fail__fail__state")][k] + " . " );
 			 }
 			 count = count +counter1; 
 			 System.out.print("\n");
@@ -278,6 +279,18 @@ public class MCS {
        ret.add(innerRet);
        return ret;
     }
+	
+	int[] counterResult(){
+		
+		int a[] =new int[3];
+		
+		a[0] = count;
+		a[1] = count2;
+		a[2]=count3;
+		
+		return a;
+		
+	}
     /**
      * \executes a parallel simulation
      *
