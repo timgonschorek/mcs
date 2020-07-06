@@ -1,3 +1,6 @@
 /src/test/resources/paths_57_1000_mathsat.ffb.json filter=lfs diff=lfs merge=lfs -text
 /src/test/resources/paths_8_1000_mathsat.json filter=lfs diff=lfs merge=lfs -text
 /src/test/resources/paths_8_1000_z3.elb.json filter=lfs diff=lfs merge=lfs -text
+/docker.lib/libz3.so filter=lfs diff=lfs merge=lfs -text
+/docker.lib/libz3.so.4.8 filter=lfs diff=lfs merge=lfs -text
+/docker.lib/libz3.so.4.8.11.0 filter=lfs diff=lfs merge=lfs -text

@@ -1,0 +1,20 @@
+component main
+	state: [0..2] init 0;
+    
+	state = 0 -> choice:(0.9:(state' = state) + 0.1:(state' = 1)) 
+    + choice:(state' = 2);
+	state = 1 -> choice:(state' = state) + choice:(state' = 2);
+	state = 2 -> state' = state;
+endcomponent
+
+component other
+	state: [0..2] init 0;
+	
+	state = 0 & main.state = 2 -> state' = 2;
+	state = 0 & main.state = 1 -> state' = 1;
+	state = 0 & main.state = 0 -> state' = state;
+	state = 1 -> choice:(state' = 1) + choice:(state' = 2);
+	state = 2 -> 0.5:(state' = state) + 0.5:(state'=1);
+endcomponent
+
+SPEC F<5 (main.state = 2 & other.state = 1);

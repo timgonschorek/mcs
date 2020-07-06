@@ -5,11 +5,15 @@ import de.ovgu.cse.montecarlosimulator.PathGenOption;
 import de.ovgu.cse.montecarlosimulator.res.heuristics.path.*;
 import de.ovgu.cse.montecarlosimulator.res.sampling.CILevel;
 import de.ovgu.cse.montecarlosimulator.res.sampling.SimulationResult;
+import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.translated.example_ba_simCode;
+import de.ovgu.cse.montecarlosimulator.scheduler.example_ba_scheduler;
+import de.ovgu.cse.montecarlosimulator.utils.SamlFileHelper;
 import de.ovgu.cse.montecarlosimulator.utils.Timer;
 import de.ovgu.cse.vecs.saml.exceptions.SamlException;
 import org.apache.commons.cli.*;
 
 import java.io.BufferedWriter;
+import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -55,7 +59,7 @@ public class MCSCmd {
 
         //default is load paths
         ISamplePathGenerator generator = null;
-
+/*
         switch (mode) {
             case SATDCCA:
                 if (t != null) {
@@ -93,26 +97,46 @@ public class MCSCmd {
                 generator = new SimpleModelCheck();
                 break;
         }
+        */
+        System.out.println("out: " + outFilePath);
+        System.out.println("in: " + filePath);
 
-        MCS mcs = new MCS();
-        StringBuilder out = new StringBuilder();
-        List<List<List<SimulationResult>>> results = new LinkedList<>();
-        Timer timer = new Timer();
         try {
-            results = mcs.mcs(filePath, out, generator, pathLength, sampleSize, CILevel.five, noRuns, minProb, timer,
-                              noThreads, verbosity);
-        } catch (IOException e) {
-            e.printStackTrace();
-        } catch (SamlException e) {
-            e.printStackTrace();
-        } finally {
-            try {
+			StringBuffer simCode = SamlFileHelper.getSimulationJavaCode(filePath);
+			FileWriter simWriter = new FileWriter(new File(outFilePath));
+			simWriter.write(simCode.toString());
+			simWriter.flush();
+			simWriter.close();
+		} catch (IOException e1) {
+			// TODO Auto-generated catch block
+			e1.printStackTrace();
+		} catch (SamlException e1) {
+			// TODO Auto-generated catch block
+			e1.printStackTrace();
+		}
+         
+        
+        
+//        MCS mcs = new MCS();
+//        StringBuilder out = new StringBuilder();
+//        List<List<List<SimulationResult>>> results = new LinkedList<>();
+//        Timer timer = new Timer();
+//        try {
+//            results = mcs.mcs(filePath, out, generator, pathLength, sampleSize, CILevel.five, noRuns, minProb, timer,
+//                              noThreads, verbosity);
+//        } catch (IOException e) {
+//            e.printStackTrace();
+//        } catch (SamlException e) {
+//            e.printStackTrace();
+//        } finally {
+//            try {
+////                writeResults(outFilePath, results, timer, verbosity);
 //                writeResults(outFilePath, results, timer, verbosity);
-                writeResults(outFilePath, results, timer, verbosity);
-            } catch (IOException e) {
-                e.printStackTrace();
-            }
-        }
+//            } catch (IOException e) {
+//                e.printStackTrace();
+//            }
+//        }
+        
     }
 
 

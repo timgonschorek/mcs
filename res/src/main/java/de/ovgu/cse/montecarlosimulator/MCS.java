@@ -9,6 +9,9 @@ import de.ovgu.cse.montecarlosimulator.res.sampling.SamplingResult;
 import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.ISampler;
 import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.translated.FFB;
 import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.translated.ModelTranslatorStub;
+import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.translated.example_ba_simCode;
+import de.ovgu.cse.montecarlosimulator.scheduler.IOracle;
+import de.ovgu.cse.montecarlosimulator.scheduler.example_ba_scheduler;
 import de.ovgu.cse.montecarlosimulator.res.sampling.SamplingEvaluator;
 import de.ovgu.cse.montecarlosimulator.res.sampling.SimulationResult;
 import de.ovgu.cse.montecarlosimulator.utils.SamlFileHelper;
@@ -37,8 +40,7 @@ public class MCS {
     private int cnt;
     HashMap<String, Integer> pathsMap = new HashMap<>();
     HashMap<String, BigDecimal> pathsProps = new HashMap<>();
-    public MCS() {
-    }
+    private IOracle scheduler = new example_ba_scheduler();
 
     /**
      * \brief Main sampling method coordinating all relevant steps of the monte carlo simulation.
@@ -114,7 +116,7 @@ public class MCS {
         _t.endDCCA();
 
 // generate the counter example sampling paths
-        _t.startPath();
+      /*  _t.startPath();
         List<int[]> pt = _generator.getSamplePaths(activeSamlSystem, transformed, r.getProbID(), _debug, false);
 
         BigDecimal[] relPathWeigth = new BigDecimal[pt.size()];
@@ -145,7 +147,7 @@ public class MCS {
 
 //execute the optimization
         _t.startOpti();
-        List<List<List<SimulationResult>>> simulationResults = new LinkedList<>();
+        
 
         AdaMax opti = new AdaMax(new BigDecimal("0.2"), new BigDecimal("0.9"), new BigDecimal("0.999"),
                                  new BigDecimal(Double.toString(_minSamplingProb)), originProbs,
@@ -154,23 +156,24 @@ public class MCS {
         BigDecimal[] pNew = originProbs.clone();
         opti.optimize(pNew, 50000);
         _t.endOpti();
-
+*/
 // start MonteCarlo simulation
-        ModelTranslatorStub stub = new ModelTranslatorStub(_filePath);
+        List<List<List<SimulationResult>>> simulationResults = new LinkedList<>();
+        //ModelTranslatorStub stub = new ModelTranslatorStub(_filePath);
         List<BigDecimal> pp = new ArrayList<>();
 
-        System.out.println("Final Probs: ");
+       /* System.out.println("Final Probs: ");
         for (BigDecimal p : pNew) {
             pp.add(new BigDecimal(String.valueOf(p.doubleValue())));
             System.out.print(p.stripTrailingZeros().toEngineeringString() + " - ");
-        }
+        }*/
         System.out.print("\n");
         for (int c = 1; c <= _noRuns; c++) {
             if (_v) {
                 System.out.println("***Run " + c);
             }
             _t.startSim();
-            List<List<SimulationResult>> result = simulatePar(_noSamplesPerRun, _pathLength, _ciLevel, pp, stub, _noThreads);
+            List<List<SimulationResult>> result = simulatePar(_noSamplesPerRun, _pathLength, _ciLevel, pp, null,/*stub,*/ _noThreads);
             simulationResults.add(result);
             _t.endSim();
         }
@@ -217,7 +220,8 @@ public class MCS {
         for (int i = 0; i < sampleNum; i++) {
             Callable<SamplingResult> c = () -> {
 //                ISampler path = new FFB(tmp);//_modelContructor.getPathSamplerClass(_sampled);
-                ISampler path = _modelContructor.getPathSamplerClass(_sampled);
+                //ISampler path = _modelContructor.getPathSamplerClass(_sampled);
+            	ISampler path = new example_ba_simCode(scheduler);
                 SamplingResult ret = path.run(_lPath);
 //                if(ret.getProb().compareTo(BigDecimal.ZERO) > 0) {
 //                    String ps = ((FFB) path).getPathString();
@@ -254,7 +258,7 @@ public class MCS {
                         }
                     }
                     for(int i=0; i < diffBatchSizes; i++){
-                        samplingEval.get(i).get(ptrSEval[i]).addResult(fr.get());
+                        samplingEval.get(i).get( ptrSEval[i] ).addResult(fr.get());
                     }
                     sno++;
                 } catch (InterruptedException e) {
@@ -327,7 +331,7 @@ public class MCS {
         return returnArray;
     }
 
-    void writToFile(String _filePath, Appendable _out) throws IOException {
+    void writeToFile(String _filePath, Appendable _out) throws IOException {
         Path outPath = Paths.get(_filePath);
         if(Files.notExists(outPath)){
             outPath = Files.createFile(outPath);
