@@ -177,8 +177,9 @@ public class MCS {
             _t.startSim();
             //TODO: @Asma, Vedamsh: change call of simulatePar to simulate
             //List<List<SimulationResult>> result = simulatePar(_noSamplesPerRun, _pathLength, _ciLevel, pp, stub, _noThreads);
-            List<List<SimulationResult>> result = simulate(_noSamplesPerRun, _pathLength, _ciLevel, pp, stub);
-            simulationResults.add(result);
+            List<RelativeCutSetVal> result = simulate(_noSamplesPerRun, _pathLength, _ciLevel, pp, stub);
+            int[] CountResult = counterResult();
+            //simulationResults.add(result);
             _t.endSim();
         }
         _t.endMCS();
@@ -186,8 +187,104 @@ public class MCS {
         return simulationResults;
     }
 
-	public List<List<SimulationResult>> simulate(final List<Integer> _noSamplesPerRun, final int _lPath, CILevel _ciLvl, List<BigDecimal> _sampled, ModelTranslatorStub _modelContructor) throws IOException, SamlException {
-    	int countsucess = 0;
+	public List<RelativeCutSetVal> mcs(SamlSystem _samlSystem, StringBuilder _debug,
+			ISamplePathGenerator _generator, final int _pathLength, final List<Integer> _noSamplesPerRun,
+			final CILevel _ciLevel, final int _noRuns, final double _minSamplingProb, final Timer _t, int _noThreads,
+			boolean _v) throws IOException, SamlException {
+
+		_t.startMCS();
+
+//translate the system
+		activeSamlSystem = _samlSystem.clone();
+		if (!checkForRightSpec(activeSamlSystem)) {
+			throw new SamlValidationException("Wrong specification provided!");
+		}
+		SamlSystem transformed = SamlFileHelper.prepareSamlSystem(activeSamlSystem);
+
+//jar
+//retrieve information necessary for setting up the optimization heuristic environment as probabilistic assignments,
+//the probabilities and the which probabilities can be changed, and what are the min values for the minimization of
+//optimized probability
+		ProbabilisticAssignmentRetriever r = new ProbabilisticAssignmentRetriever(transformed);
+		r.retrieveProbabilisticAssignments();
+
+		_t.startDCCA();
+		_t.endDCCA();
+
+//generate the counter example sampling paths
+		_t.startPath();
+		List<int[]> pt = _generator.getSamplePaths(activeSamlSystem, transformed, r.getProbID(), _debug, false);
+
+		BigDecimal[] relPathWeigth = new BigDecimal[pt.size()];
+		int[] ptrHighestProbPath = new int[1];
+//calc the overall probabilistic weight over all paths
+		BigDecimal pathWeight = PathHelper.calcProbWeight(pt, r.getProbabilities(), relPathWeigth, ptrHighestProbPath);
+
+//Frprmn opti = new Frprmn(pathWeight, relPathWeigth, r.getProbabilities(), pt, r.getCorrelations(), new
+// BigDecimal("0.000000001"), BigDecimal.ONE.subtract(new BigDecimal("0.000000001")));
+		_t.endPath();
+
+		List<BigDecimal> rp = r.getProbabilities();
+		BigDecimal[] originProbs = new BigDecimal[rp.size()];
+		for (int i = 0; i < rp.size(); i++) {
+			originProbs[i] = rp.get(i);
+			System.out.print(rp.get(i).doubleValue() + " ");
+		}
+
+		for (int[] path : pt) {
+			for (int beta : path) {
+				System.out.print(beta + " ");
+			}
+			System.out.println(";");
+		}
+
+		GoalVarFuncDefinition gvfd = new GoalVarFuncDefinition(originProbs, pt, relPathWeigth);
+
+//execute the optimization
+		_t.startOpti();
+		List<List<List<SimulationResult>>> simulationResults = new LinkedList<>();
+
+		AdaMax opti = new AdaMax(new BigDecimal("0.2"), new BigDecimal("0.9"), new BigDecimal("0.999"),
+				new BigDecimal(Double.toString(_minSamplingProb)), originProbs, r.getCorrelations(), pt,
+				new BigDecimal(Double.toString(_minSamplingProb)), gvfd, _v);
+
+		BigDecimal[] pNew = originProbs.clone();
+		opti.optimize(pNew, 50000);
+		_t.endOpti();
+//VECS -> Generate CutSets -> pass the values for the cut sets -> Simulate with MCS -> pass back rel values cut sets -> create the FT
+//start MonteCarlo simulation
+		ModelTranslatorStub stub = new ModelTranslatorStub(_samlSystem);
+		List<BigDecimal> pp = new ArrayList<>();
+
+		System.out.println("Final Probs: ");
+		for (BigDecimal p : pNew) {
+			pp.add(new BigDecimal(String.valueOf(p.doubleValue())));
+			System.out.print(p.stripTrailingZeros().toEngineeringString() + " - ");
+		}
+		List<RelativeCutSetVal> result = new LinkedList<>();
+		System.out.print("\n");
+		for (int c = 1; c <= _noRuns; c++) {
+			if (_v) {
+				System.out.println("***Run " + c);
+			}
+			_t.startSim();
+//TODO: @Asma, Vedamsh: change call of simulatePar to simulate
+//List<List<SimulationResult>> result = simulatePar(_noSamplesPerRun, _pathLength, _ciLevel, pp, stub, _noThreads);
+//			List<List<SimulationResult>> result = simulate(_noSamplesPerRun, _pathLength, _ciLevel, pp, stub);
+			result = (simulate(_noSamplesPerRun, _pathLength, _ciLevel, pp, stub));
+
+			int[] CountResult = counterResult();
+			//simulationResults.add(result);
+			_t.endSim();
+		}
+		_t.endMCS();
+
+		return result;
+	}
+//	public List<List<SimulationResult>> simulate(final List<Integer> _noSamplesPerRun, final int _lPath, CILevel _ciLvl, List<BigDecimal> _sampled, ModelTranslatorStub _modelContructor) throws IOException, SamlException {
+	public List<RelativeCutSetVal> simulate(final List<Integer> _noSamplesPerRun, final int _lPath, CILevel _ciLvl, List<BigDecimal> _sampled, ModelTranslatorStub _modelContructor) throws IOException, SamlException {
+		List<RelativeCutSetVal> resultList = new LinkedList<>();
+		int countsucess = 0;
     	int countFaliure = 0;
     	int[] counterArray = new int[3];
     	int counter1 = 0;
@@ -214,7 +311,8 @@ public class MCS {
             SamplingResult result = path.run(_lPath); 
        
             int[][] stateval = path.getPath();
-            
+            // returns all availabe state variables from the model ==> search for the variables contain __fail__
+            // path.getStates().keySet();
             System.out.print("Tr1_fail and Tr2_fail -> ");  	
 			 for(int k =0 ; k < stateval[path.getStates().get("idx_tr1_fail__fail__state")].length; k++) 
 			 { //for(int j = 0; j < stateval.length ; j++) 
@@ -268,26 +366,36 @@ public class MCS {
             }
         
         System.out.println("Total no of active faliure states "+ countsucess);
-        System.out.println("Total no of inactive faliure states" + countFaliure);
+        System.out.println("Total no of inactive faliure states " + countFaliure);
         System.out.println("Size of Tr1 and tr2 ->" + count);
         System.out.println("Size of Tr1 and Cb1 ->" + count2);
         System.out.println("Size of Tr2 and Cb1 ->" + count3);
+        int sum = count + count2+ count3;
+        
+        boolean list = resultList.add(new RelativeCutSetVal(List.of("Tr1", "Tr2"), (double)count/(double) sum ));
+        
+        System.out.println(list);
+        //int[] countResult = counterResult(); 
+	
        // return null;
        List<List<SimulationResult>> ret = new LinkedList();
        List<SimulationResult> innerRet = new LinkedList();
        innerRet.add(samplingEval.getSimResult(_ciLvl));
        ret.add(innerRet);
-       return ret;
+       return resultList;
+       
     }
 	
-	int[] counterResult(){
+	public int[] counterResult(){
 		
-		int a[] =new int[3];
+		int[] a =new int[3];
 		
 		a[0] = count;
 		a[1] = count2;
-		a[2]=count3;
+		a[2]= count3;
 		
+		System.out.print("the arraylist of results are : ");
+		System.out.println(Arrays.toString(a));
 		return a;
 		
 	}

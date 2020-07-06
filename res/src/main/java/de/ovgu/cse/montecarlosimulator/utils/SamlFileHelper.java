@@ -96,7 +96,14 @@ public class SamlFileHelper {
 
         return activeSamlSystem;
     }
+    public static StringBuffer getSimulationJavaCode(SamlSystem _samlSystem) throws IOException, SamlException {
+        StringBuffer transformedSystem = new StringBuffer();
 
+        ModificationStack2 stack = new ModificationStack2(_samlSystem, Modifier.Names.MCSJAVA);
+        stack.performModifications(transformedSystem);
+
+        return transformedSystem;
+    }
     public static StringBuffer getSimulationJavaCode(String _filePath) throws IOException, SamlException {
         SamlSystem system = getSamlSystemFromFile(_filePath);
         StringBuffer transformedSystem = new StringBuffer();
