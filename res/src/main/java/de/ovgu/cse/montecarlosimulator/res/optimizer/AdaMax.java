@@ -2,9 +2,7 @@ package de.ovgu.cse.montecarlosimulator.res.optimizer;
 
 import org.apache.commons.lang3.time.StopWatch;
 import org.apache.commons.math3.util.Pair;
-import org.apfloat.Apfloat;
-import org.apfloat.ApfloatMath;
-import org.eclipse.xtext.common.types.access.binary.BinaryClass;
+
 
 import java.math.BigDecimal;
 import java.math.MathContext;
@@ -126,7 +124,7 @@ public class AdaMax implements IOptimizer {
 //                    if(distPtr < 6)
 //                        System.out.println("Test Debug Stop");
                     if(updateSum.compareTo(BigDecimal.ZERO) != 0) {
-                        _pNew[distPtr] = updateVal[distPtr].divide(updateSum, 32, RoundingMode.HALF_DOWN);//calcNormProbOffset(updateVal[distPtr].divide(updateSum, 64, RoundingMode.HALF_DOWN), _pNew[distPtr]);
+                        _pNew[distPtr] = updateVal[distPtr].divide(updateSum, 64, RoundingMode.HALF_DOWN);//calcNormProbOffset(updateVal[distPtr].divide(updateSum, 64, RoundingMode.HALF_DOWN), _pNew[distPtr]);
                         if (_pNew[distPtr].compareTo(m_minBorder) <= 0) {
                             _pNew[distPtr] = m_minBorder;
                         } else if (_pNew[distPtr].compareTo(m_maxBorder) >= 0) {

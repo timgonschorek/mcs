@@ -2,8 +2,7 @@ package de.ovgu.cse.montecarlosimulator;
 
 import de.ovgu.cse.montecarlosimulator.res.heuristics.path.ISamplePathGenerator;
 import de.ovgu.cse.montecarlosimulator.res.heuristics.path.util.PathHelper;
-import de.ovgu.cse.montecarlosimulator.res.optimizer.AdaMax;
-import de.ovgu.cse.montecarlosimulator.res.optimizer.GoalVarFuncDefinition;
+import de.ovgu.cse.montecarlosimulator.res.optimizer.*;
 import de.ovgu.cse.montecarlosimulator.res.sampling.CILevel;
 import de.ovgu.cse.montecarlosimulator.res.sampling.SamplingResult;
 import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.ISampler;
@@ -11,6 +10,7 @@ import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.translated.F
 import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.translated.ModelTranslatorStub;
 import de.ovgu.cse.montecarlosimulator.res.sampling.SamplingEvaluator;
 import de.ovgu.cse.montecarlosimulator.res.sampling.SimulationResult;
+import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.translated.NPS;
 import de.ovgu.cse.montecarlosimulator.utils.SamlFileHelper;
 import de.ovgu.cse.montecarlosimulator.utils.Timer;
 import de.ovgu.cse.vecs.saml.SamlSystem;
@@ -121,6 +121,8 @@ public class MCS {
         int[] ptrHighestProbPath = new int[1];
 // calc the overall probabilistic weight over all paths
         BigDecimal pathWeight = PathHelper.calcProbWeight(pt, r.getProbabilities(), relPathWeigth, ptrHighestProbPath);
+        System.out.println("mu=" + pathWeight.toEngineeringString());
+        System.out.println("muSquare=" + pathWeight.pow(2).toEngineeringString());
 
         //Frprmn opti = new Frprmn(pathWeight, relPathWeigth, r.getProbabilities(), pt, r.getCorrelations(), new
         // BigDecimal("0.000000001"), BigDecimal.ONE.subtract(new BigDecimal("0.000000001")));
@@ -147,11 +149,24 @@ public class MCS {
         _t.startOpti();
         List<List<List<SimulationResult>>> simulationResults = new LinkedList<>();
 
-        AdaMax opti = new AdaMax(new BigDecimal("0.2"), new BigDecimal("0.9"), new BigDecimal("0.999"),
-                                 new BigDecimal(Double.toString(_minSamplingProb)), originProbs,
-                                 r.getCorrelations(), pt, new BigDecimal(Double.toString(_minSamplingProb)), gvfd, _v);
+//        AdaMax opti = new AdaMax(new BigDecimal("0.02"), new BigDecimal("0.9"), new BigDecimal("0.999"),
+//                                 new BigDecimal(Double.toString(_minSamplingProb)), originProbs,
+//                                 r.getCorrelations(), pt, new BigDecimal(Double.toString(_minSamplingProb)), gvfd, _v);
+
+        SimulatedAnealing preOpti = new SimulatedAnealing(pathWeight, new BigDecimal(Double.toString(_minSamplingProb)), rp,
+                r.getCorrelations(), pt, relPathWeigth, ptrHighestProbPath[0], gvfd);
 
         BigDecimal[] pNew = originProbs.clone();
+//        preOpti.optimize(pNew, 500);
+//
+//
+//        Adam opti = new Adam(new BigDecimal("0.002"), new BigDecimal("0.9"), new BigDecimal("0.999"),
+//                new BigDecimal(Double.toString(_minSamplingProb)), originProbs,
+//                r.getCorrelations(), pt, new BigDecimal(Double.toString(_minSamplingProb)), gvfd, new BigDecimal("10e-15"), _v);
+
+
+        SimAnnAdamC opti = new SimAnnAdamC("0.002", "0.9", "0.999",
+                "10e-6", r.getCorrelations(), pt, "10e-23", _v);
         opti.optimize(pNew, 50000);
         _t.endOpti();
 
@@ -161,7 +176,7 @@ public class MCS {
 
         System.out.println("Final Probs: ");
         for (BigDecimal p : pNew) {
-            pp.add(new BigDecimal(String.valueOf(p.doubleValue())));
+            pp.add(p);
             System.out.print(p.stripTrailingZeros().toEngineeringString() + " - ");
         }
         System.out.print("\n");
@@ -171,6 +186,10 @@ public class MCS {
             }
             _t.startSim();
             List<List<SimulationResult>> result = simulatePar(_noSamplesPerRun, _pathLength, _ciLevel, pp, stub, _noThreads);
+//           List<List<SimulationResult>> result = simulatePar(_noSamplesPerRun, _pathLength, _ciLevel, Arrays.asList(new BigDecimal("0.622918"),
+//                                                                                                                      new BigDecimal("0.377082"),
+//                    new BigDecimal("0.0947589"), new BigDecimal("0.905241"), new BigDecimal("0.0280329"), new BigDecimal("0.9719671"),
+//                    new BigDecimal("0.0281611"), new BigDecimal("0.971839"), new BigDecimal("0.499999"), new BigDecimal("0.500001")), stub, _noThreads);
             simulationResults.add(result);
             _t.endSim();
         }
@@ -214,10 +233,12 @@ public class MCS {
 //        BigDecimal[] tmp = new BigDecimal[_sampled.size()];
 //        _sampled.toArray(tmp);
         int sampleNum = _noSamplesPerRun.get(diffBatchSizes-1);
+        BigDecimal[] tmp = new BigDecimal[_sampled.size()];
+        _sampled.toArray(tmp);
         for (int i = 0; i < sampleNum; i++) {
             Callable<SamplingResult> c = () -> {
-//                ISampler path = new FFB(tmp);//_modelContructor.getPathSamplerClass(_sampled);
-                ISampler path = _modelContructor.getPathSamplerClass(_sampled);
+                ISampler path = new NPS(tmp);//_modelContructor.getPathSamplerClass(_sampled);
+//                ISampler path = _modelContructor.getPathSamplerClass(_sampled);
                 SamplingResult ret = path.run(_lPath);
 //                if(ret.getProb().compareTo(BigDecimal.ZERO) > 0) {
 //                    String ps = ((FFB) path).getPathString();
