@@ -28,7 +28,11 @@ public class PathHelper {
             ret = ret.add(pathWeights[ptrPathWeights++]);
         }
 
-        //calc the relative portion of one path of the complete path weight
+        //calc the relative pmcsopti.dll
+        //mcsopti.exp
+        //mcsopti.ilk
+        //mcsopti.lib
+        //mcsopti.pdbortion of one path of the complete path weight
         while(--ptrPathWeights >= 0){
            _relPathProb[ptrPathWeights] = pathWeights[ptrPathWeights].divide(ret, MathContext.DECIMAL128);
         }

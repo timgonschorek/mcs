@@ -4,10 +4,11 @@ import de.ovgu.cse.montecarlosimulator.res.heuristics.path.ISamplePathGenerator;
 import de.ovgu.cse.montecarlosimulator.res.heuristics.path.util.PathHelper;
 import de.ovgu.cse.montecarlosimulator.res.optimizer.AdaMax;
 import de.ovgu.cse.montecarlosimulator.res.optimizer.GoalVarFuncDefinition;
+import de.ovgu.cse.montecarlosimulator.res.optimizer.SimAnnAdamC;
 import de.ovgu.cse.montecarlosimulator.res.sampling.CILevel;
 import de.ovgu.cse.montecarlosimulator.res.sampling.SamplingResult;
 import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.ISampler;
-import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.translated.FFB;
+import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.translated.CSamplingAdapter;
 import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.translated.ModelTranslatorStub;
 import de.ovgu.cse.montecarlosimulator.res.sampling.SamplingEvaluator;
 import de.ovgu.cse.montecarlosimulator.res.sampling.SimulationResult;
@@ -17,6 +18,7 @@ import de.ovgu.cse.vecs.saml.SamlSystem;
 import de.ovgu.cse.vecs.saml.exceptions.SamlException;
 import de.ovgu.cse.montecarlosimulator.utils.ProbabilisticAssignmentRetriever;
 import de.ovgu.cse.vecs.saml.exceptions.validation.SamlValidationException;
+import de.ovgu.cse.vecs.saml.helper.modification.Modifier;
 import de.ovgu.cse.vecs.saml.saml.*;
 
 import java.io.BufferedWriter;
@@ -151,12 +153,13 @@ public class MCS {
                                  new BigDecimal(Double.toString(_minSamplingProb)), originProbs,
                                  r.getCorrelations(), pt, new BigDecimal(Double.toString(_minSamplingProb)), gvfd, _v);
 
+//        SimAnnAdamC opti = new SimAnnAdamC(pt);
         BigDecimal[] pNew = originProbs.clone();
         opti.optimize(pNew, 50000);
         _t.endOpti();
 
 // start MonteCarlo simulation
-        ModelTranslatorStub stub = new ModelTranslatorStub(_filePath);
+        ModelTranslatorStub stub = new ModelTranslatorStub(_filePath, Modifier.Names.MCSJAVATC);
         List<BigDecimal> pp = new ArrayList<>();
 
         System.out.println("Final Probs: ");
@@ -170,6 +173,12 @@ public class MCS {
                 System.out.println("***Run " + c);
             }
             _t.startSim();
+//            List<List<SimulationResult>> result = simulatePar(_noSamplesPerRun, _pathLength, _ciLevel, pp, stub, _noThreads);
+//            CSamplingAdapter path = new CSamplingAdapter(pp);//_modelContructor.getPathSamplerClass(_sampled);
+//            List<List<SimulationResult>> result = new LinkedList<>();
+//            List<SimulationResult> result2 = new LinkedList<>();
+//            result2.add(path.run(8, 10000));
+//            result.add(result2);
             List<List<SimulationResult>> result = simulatePar(_noSamplesPerRun, _pathLength, _ciLevel, pp, stub, _noThreads);
             simulationResults.add(result);
             _t.endSim();
@@ -216,8 +225,8 @@ public class MCS {
         int sampleNum = _noSamplesPerRun.get(diffBatchSizes-1);
         for (int i = 0; i < sampleNum; i++) {
             Callable<SamplingResult> c = () -> {
-//                ISampler path = new FFB(tmp);//_modelContructor.getPathSamplerClass(_sampled);
                 ISampler path = _modelContructor.getPathSamplerClass(_sampled);
+                //ISampler path = new CSamplingAdapter(_sampled);//_modelContructor.getPathSamplerClass(_sampled);
                 SamplingResult ret = path.run(_lPath);
 //                if(ret.getProb().compareTo(BigDecimal.ZERO) > 0) {
 //                    String ps = ((FFB) path).getPathString();

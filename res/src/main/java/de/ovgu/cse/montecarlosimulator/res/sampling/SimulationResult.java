@@ -15,7 +15,7 @@ public class SimulationResult {
     BigDecimal m_estimate;
     BigDecimal m_variance;
 
-    CILevel ciLevel;
+    //CILevel ciLevel;
     BigDecimal m_ciWidth;
     BigDecimal m_ciWidth01;
     List<BigDecimal> m_sampleProbs;
@@ -26,7 +26,7 @@ public class SimulationResult {
         this.m_noSamples = _samples;
         this.m_estimate = _estimate;
         this.m_variance = _var;
-        this.ciLevel = _cilevel;
+        //this.ciLevel = _cilevel;
         this.m_ciWidth = _ciWidth;
         this.m_ciWidth01 = _ciWidth01;
         this.m_sampleProbs = _sampleProbs;
@@ -38,7 +38,7 @@ public class SimulationResult {
         this.m_noSamples = _samples;
         this.m_estimate = _estimate;
         this.m_variance = _var;
-        this.ciLevel = _cilevel;
+        //this.ciLevel = _cilevel;
         this.m_ciWidth01 = _ciWidth01;
         this.m_ciWidth = _ciWidth;
         this.m_sampleProbs = _sampleProbs;
@@ -49,13 +49,18 @@ public class SimulationResult {
     public int getHits(){ return m_hits; }
     public BigDecimal getEstimate(){ return m_estimate; }
     public BigDecimal getVariance(){ return m_variance; }
-    public CILevel getCiLevel(){ return ciLevel; }
+    //public CILevel getCiLevel(){ return ciLevel; }
     public BigDecimal getCiWidth(){ return m_ciWidth; }
     public BigDecimal getCiWidth01(){ return m_ciWidth01; }
     public List<BigDecimal> getSampleProbs(){ return m_sampleProbs; }
     public BigDecimal getTrainingPathProb(){ return m_trainingPathProb; }
     public void setTrainingPathProb(BigDecimal _trainingPathProb){
         m_trainingPathProb = _trainingPathProb;
+    }
+
+
+    public void setSampleProbs(List<BigDecimal> _sampleP) {
+        this.m_sampleProbs = _sampleP;
     }
 
     public boolean isWithinCi(BigDecimal _estimator) {

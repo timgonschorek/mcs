@@ -1,6 +1,7 @@
 package de.ovgu.cse.montecarlosimulator.res.optimizer;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 public class SimAnnAdamC implements IOptimizer{
 
@@ -9,8 +10,13 @@ public class SimAnnAdamC implements IOptimizer{
         System.loadLibrary("mcsopti");
     }
 
-    SimAnnAdamC(int[][] _paths){
-        m_paths = _paths.clone();
+    public SimAnnAdamC(List<int[]> _paths){
+        m_paths = new int[_paths.size()][_paths.get(0).length];
+        for(int i=0; i < _paths.size(); i++){
+            for(int j=0; j < _paths.get(0).length; j++){
+                m_paths[i][j] = _paths.get(i)[j];
+            }
+        }
     }
 
     private native String[] get_optimized_probs(int[][] _paths, double[] probs);

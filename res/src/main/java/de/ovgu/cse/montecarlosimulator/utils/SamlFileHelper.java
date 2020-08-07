@@ -97,11 +97,11 @@ public class SamlFileHelper {
         return activeSamlSystem;
     }
 
-    public static StringBuffer getSimulationJavaCode(String _filePath) throws IOException, SamlException {
+    public static StringBuffer getSimulationCode(String _filePath, Modifier.Names _modifier) throws IOException, SamlException {
         SamlSystem system = getSamlSystemFromFile(_filePath);
         StringBuffer transformedSystem = new StringBuffer();
 
-        ModificationStack2 stack = new ModificationStack2(system, Modifier.Names.MCSJAVATC);
+        ModificationStack2 stack = new ModificationStack2(system, _modifier);
         stack.performModifications(transformedSystem);
 
         return transformedSystem;
