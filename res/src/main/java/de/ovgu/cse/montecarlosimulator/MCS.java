@@ -35,7 +35,7 @@ import java.util.concurrent.*;
 public class MCS {
     private SamlSystem activeSamlSystem;
     private int cnt;
-    HashMap<String, Integer> pathsMap = new HashMap<>();
+    ConcurrentHashMap<String, Integer> pathsMap = new ConcurrentHashMap<>();
     HashMap<String, BigDecimal> pathsProps = new HashMap<>();
     public MCS() {
     }
@@ -136,11 +136,19 @@ public class MCS {
         }
 
 
+        System.out.println("Generated Paths:");
         for(int[] path : pt){
+            StringBuilder pathString = new StringBuilder();
+
+            System.out.print("{");
             for (int beta : path){
-                System.out.print(beta + " ");
+                System.out.print(beta + ",");
+                pathString.append(beta + ";");
             }
-            System.out.println(";");
+            System.out.print("},\n");
+//            pathsMap.put(pathString.toString(), 0);
+//            pathsProps.put(pathString.toString(), PathHelper.calcPathWeight(path, rp));
+           // System.out.println(";");
         }
 
         GoalVarFuncDefinition gvfd = new GoalVarFuncDefinition(originProbs, pt, relPathWeigth);
@@ -166,7 +174,7 @@ public class MCS {
 
 
         SimAnnAdamC opti = new SimAnnAdamC("0.002", "0.9", "0.999",
-                "10e-6", r.getCorrelations(), pt, "10e-23", _v);
+                "10e-21", r.getCorrelations(), pt, "10e-20", _v);
         opti.optimize(pNew, 50000);
         _t.endOpti();
 
@@ -192,6 +200,10 @@ public class MCS {
 //                    new BigDecimal("0.0281611"), new BigDecimal("0.971839"), new BigDecimal("0.499999"), new BigDecimal("0.500001")), stub, _noThreads);
             simulationResults.add(result);
             _t.endSim();
+        }
+
+        for (String pa : pathsMap.keySet()){
+            System.out.println(pa + " - " + pathsMap.get(pa) + " : " + pathsProps.get(pa));
         }
         _t.endMCS();
 
@@ -237,9 +249,16 @@ public class MCS {
         _sampled.toArray(tmp);
         for (int i = 0; i < sampleNum; i++) {
             Callable<SamplingResult> c = () -> {
-                ISampler path = new NPS(tmp);//_modelContructor.getPathSamplerClass(_sampled);
-//                ISampler path = _modelContructor.getPathSamplerClass(_sampled);
+//                NPS path = new NPS(tmp);//_modelContructor.getPathSamplerClass(_sampled);
+                ISampler path = _modelContructor.getPathSamplerClass(_sampled);
                 SamplingResult ret = path.run(_lPath);
+//                if(ret.getProb().compareTo(BigDecimal.ZERO) > 0) {
+//                    String ps = path.getTRPath();
+////                    System.out.println(ps);
+//                    if (pathsMap.containsKey(ps)) {
+//                        pathsMap.put(ps, pathsMap.get(ps) + 1);
+//                    }
+//                }
 //                if(ret.getProb().compareTo(BigDecimal.ZERO) > 0) {
 //                    String ps = ((FFB) path).getPathString();
 //                    if (pathsMap.containsKey(ps)) {
@@ -250,8 +269,12 @@ public class MCS {
             };
             tasks.add(c);
         }
-
-        ExecutorService exec = Executors.newFixedThreadPool(_simThreads);
+        try {
+            Thread.sleep(10000);
+        } catch (InterruptedException e) {
+            e.printStackTrace();
+        }
+        ExecutorService exec = Executors.newFixedThreadPool(1/*_simThreads*/);
         int sno = 1;
         int[] ptrSEval = new int[samplingEval.size()]; // zeros as init entries a guaranteed by Java spec
         Integer[] batchSamSize = new Integer[_noSamplesPerRun.size()];
