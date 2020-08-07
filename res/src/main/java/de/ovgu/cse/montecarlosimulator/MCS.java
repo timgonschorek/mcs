@@ -4,11 +4,10 @@ import de.ovgu.cse.montecarlosimulator.res.heuristics.path.ISamplePathGenerator;
 import de.ovgu.cse.montecarlosimulator.res.heuristics.path.util.PathHelper;
 import de.ovgu.cse.montecarlosimulator.res.optimizer.AdaMax;
 import de.ovgu.cse.montecarlosimulator.res.optimizer.GoalVarFuncDefinition;
-import de.ovgu.cse.montecarlosimulator.res.optimizer.SimAnnAdamC;
 import de.ovgu.cse.montecarlosimulator.res.sampling.CILevel;
 import de.ovgu.cse.montecarlosimulator.res.sampling.SamplingResult;
 import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.ISampler;
-import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.translated.CSamplingAdapter;
+import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.translated.FFB;
 import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.translated.ModelTranslatorStub;
 import de.ovgu.cse.montecarlosimulator.res.sampling.SamplingEvaluator;
 import de.ovgu.cse.montecarlosimulator.res.sampling.SimulationResult;
@@ -18,7 +17,6 @@ import de.ovgu.cse.vecs.saml.SamlSystem;
 import de.ovgu.cse.vecs.saml.exceptions.SamlException;
 import de.ovgu.cse.montecarlosimulator.utils.ProbabilisticAssignmentRetriever;
 import de.ovgu.cse.vecs.saml.exceptions.validation.SamlValidationException;
-import de.ovgu.cse.vecs.saml.helper.modification.Modifier;
 import de.ovgu.cse.vecs.saml.saml.*;
 
 import java.io.BufferedWriter;
@@ -37,7 +35,7 @@ import java.util.concurrent.*;
 public class MCS {
     private SamlSystem activeSamlSystem;
     private int cnt;
-    HashMap<String, Integer> pathsMap = new HashMap<>();
+    ConcurrentHashMap<String, Integer> pathsMap = new ConcurrentHashMap<>();
     HashMap<String, BigDecimal> pathsProps = new HashMap<>();
     public MCS() {
     }
@@ -138,9 +136,13 @@ public class MCS {
 
         for(int[] path : pt){
             for (int beta : path){
-                System.out.print(beta + " ");
+                System.out.print(beta + ",");
+                pathString.append(beta + ";");
             }
-            System.out.println(";");
+            System.out.print("},\n");
+//            pathsMap.put(pathString.toString(), 0);
+//            pathsProps.put(pathString.toString(), PathHelper.calcPathWeight(path, rp));
+           // System.out.println(";");
         }
 
         GoalVarFuncDefinition gvfd = new GoalVarFuncDefinition(originProbs, pt, relPathWeigth);
@@ -149,12 +151,24 @@ public class MCS {
         _t.startOpti();
         List<List<List<SimulationResult>>> simulationResults = new LinkedList<>();
 
-        AdaMax opti = new AdaMax(new BigDecimal("0.2"), new BigDecimal("0.9"), new BigDecimal("0.999"),
-                                 new BigDecimal(Double.toString(_minSamplingProb)), originProbs,
-                                 r.getCorrelations(), pt, new BigDecimal(Double.toString(_minSamplingProb)), gvfd, _v);
+//        AdaMax opti = new AdaMax(new BigDecimal("0.02"), new BigDecimal("0.9"), new BigDecimal("0.999"),
+//                                 new BigDecimal(Double.toString(_minSamplingProb)), originProbs,
+//                                 r.getCorrelations(), pt, new BigDecimal(Double.toString(_minSamplingProb)), gvfd, _v);
 
-//        SimAnnAdamC opti = new SimAnnAdamC(pt);
+        SimulatedAnealing preOpti = new SimulatedAnealing(pathWeight, new BigDecimal(Double.toString(_minSamplingProb)), rp,
+                r.getCorrelations(), pt, relPathWeigth, ptrHighestProbPath[0], gvfd);
+
         BigDecimal[] pNew = originProbs.clone();
+//        preOpti.optimize(pNew, 500);
+//
+//
+//        Adam opti = new Adam(new BigDecimal("0.002"), new BigDecimal("0.9"), new BigDecimal("0.999"),
+//                new BigDecimal(Double.toString(_minSamplingProb)), originProbs,
+//                r.getCorrelations(), pt, new BigDecimal(Double.toString(_minSamplingProb)), gvfd, new BigDecimal("10e-15"), _v);
+
+
+        SimAnnAdamC opti = new SimAnnAdamC("0.002", "0.9", "0.999",
+                "10e-21", r.getCorrelations(), pt, "10e-20", _v);
         opti.optimize(pNew, 50000);
         _t.endOpti();
 
@@ -164,7 +178,7 @@ public class MCS {
 
         System.out.println("Final Probs: ");
         for (BigDecimal p : pNew) {
-            pp.add(new BigDecimal(String.valueOf(p.doubleValue())));
+            pp.add(p);
             System.out.print(p.stripTrailingZeros().toEngineeringString() + " - ");
         }
         System.out.print("\n");
@@ -173,15 +187,13 @@ public class MCS {
                 System.out.println("***Run " + c);
             }
             _t.startSim();
-//            List<List<SimulationResult>> result = simulatePar(_noSamplesPerRun, _pathLength, _ciLevel, pp, stub, _noThreads);
-//            CSamplingAdapter path = new CSamplingAdapter(pp);//_modelContructor.getPathSamplerClass(_sampled);
-//            List<List<SimulationResult>> result = new LinkedList<>();
-//            List<SimulationResult> result2 = new LinkedList<>();
-//            result2.add(path.run(8, 10000));
-//            result.add(result2);
             List<List<SimulationResult>> result = simulatePar(_noSamplesPerRun, _pathLength, _ciLevel, pp, stub, _noThreads);
             simulationResults.add(result);
             _t.endSim();
+        }
+
+        for (String pa : pathsMap.keySet()){
+            System.out.println(pa + " - " + pathsMap.get(pa) + " : " + pathsProps.get(pa));
         }
         _t.endMCS();
 
@@ -223,11 +235,20 @@ public class MCS {
 //        BigDecimal[] tmp = new BigDecimal[_sampled.size()];
 //        _sampled.toArray(tmp);
         int sampleNum = _noSamplesPerRun.get(diffBatchSizes-1);
+        BigDecimal[] tmp = new BigDecimal[_sampled.size()];
+        _sampled.toArray(tmp);
         for (int i = 0; i < sampleNum; i++) {
             Callable<SamplingResult> c = () -> {
+//                ISampler path = new FFB(tmp);//_modelContructor.getPathSamplerClass(_sampled);
                 ISampler path = _modelContructor.getPathSamplerClass(_sampled);
-                //ISampler path = new CSamplingAdapter(_sampled);//_modelContructor.getPathSamplerClass(_sampled);
                 SamplingResult ret = path.run(_lPath);
+//                if(ret.getProb().compareTo(BigDecimal.ZERO) > 0) {
+//                    String ps = path.getTRPath();
+////                    System.out.println(ps);
+//                    if (pathsMap.containsKey(ps)) {
+//                        pathsMap.put(ps, pathsMap.get(ps) + 1);
+//                    }
+//                }
 //                if(ret.getProb().compareTo(BigDecimal.ZERO) > 0) {
 //                    String ps = ((FFB) path).getPathString();
 //                    if (pathsMap.containsKey(ps)) {
