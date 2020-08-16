@@ -190,7 +190,7 @@ public class MCS {
 	public List<RelativeCutSetVal> mcs(SamlSystem _samlSystem, StringBuilder _debug,
 			ISamplePathGenerator _generator, final int _pathLength, final List<Integer> _noSamplesPerRun,
 			final CILevel _ciLevel, final int _noRuns, final double _minSamplingProb, final Timer _t, int _noThreads,
-			boolean _v) throws IOException, SamlException {
+			boolean _v, List<String> _cutSet, double _relativOcc) throws IOException, SamlException {
 
 		_t.startMCS();
 
@@ -272,8 +272,13 @@ public class MCS {
 //List<List<SimulationResult>> result = simulatePar(_noSamplesPerRun, _pathLength, _ciLevel, pp, stub, _noThreads);
 //			List<List<SimulationResult>> result = simulate(_noSamplesPerRun, _pathLength, _ciLevel, pp, stub);
 			result = (simulate(_noSamplesPerRun, _pathLength, _ciLevel, pp, stub));
+			System.out.println(result);
 
 			int[] CountResult = counterResult();
+			
+			List<String> cutSetResult= gettercutset(_cutSet , _relativOcc);
+			
+			System.out.println("The Gcutset are" + cutSetResult);
 			//simulationResults.add(result);
 			_t.endSim();
 		}
@@ -372,9 +377,12 @@ public class MCS {
         System.out.println("Size of Tr2 and Cb1 ->" + count3);
         int sum = count + count2+ count3;
         
-        boolean list = resultList.add(new RelativeCutSetVal(List.of("Tr1", "Tr2"), (double)count/(double) sum ));
         
-        System.out.println(list);
+        for(int p=0;p<=3;p++) {
+       resultList.add(new RelativeCutSetVal(List.of("Tr1", "Tr2"), (double)count/(double) sum ));
+        }
+        System.out.println("the result list is "+ resultList);
+        
         //int[] countResult = counterResult(); 
 	
        // return null;
@@ -388,6 +396,7 @@ public class MCS {
 	
 	public int[] counterResult(){
 		
+		
 		int[] a =new int[3];
 		
 		a[0] = count;
@@ -399,6 +408,18 @@ public class MCS {
 		return a;
 		
 	}
+	
+	
+	public List<String> gettercutset(List<String> _cutSet, double _relativOcc){
+		
+		RelativeCutSetVal getter = new RelativeCutSetVal(_cutSet, _relativOcc);
+		List<String> Gcutset = getter.getCutSets();
+		
+		
+	 return Gcutset;
+	}
+	
+	
     /**
      * \executes a parallel simulation
      *
