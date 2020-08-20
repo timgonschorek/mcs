@@ -4,10 +4,11 @@ import de.ovgu.cse.montecarlosimulator.res.heuristics.path.ISamplePathGenerator;
 import de.ovgu.cse.montecarlosimulator.res.heuristics.path.util.PathHelper;
 import de.ovgu.cse.montecarlosimulator.res.optimizer.AdaMax;
 import de.ovgu.cse.montecarlosimulator.res.optimizer.GoalVarFuncDefinition;
+import de.ovgu.cse.montecarlosimulator.res.optimizer.SimAnnAdamC;
+import de.ovgu.cse.montecarlosimulator.res.optimizer.SimulatedAnealing;
 import de.ovgu.cse.montecarlosimulator.res.sampling.CILevel;
 import de.ovgu.cse.montecarlosimulator.res.sampling.SamplingResult;
 import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.ISampler;
-import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.translated.FFB;
 import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.translated.ModelTranslatorStub;
 import de.ovgu.cse.montecarlosimulator.res.sampling.SamplingEvaluator;
 import de.ovgu.cse.montecarlosimulator.res.sampling.SimulationResult;
@@ -17,6 +18,7 @@ import de.ovgu.cse.vecs.saml.SamlSystem;
 import de.ovgu.cse.vecs.saml.exceptions.SamlException;
 import de.ovgu.cse.montecarlosimulator.utils.ProbabilisticAssignmentRetriever;
 import de.ovgu.cse.vecs.saml.exceptions.validation.SamlValidationException;
+import de.ovgu.cse.vecs.saml.helper.modification.Modifier;
 import de.ovgu.cse.vecs.saml.saml.*;
 
 import java.io.BufferedWriter;
@@ -137,7 +139,7 @@ public class MCS {
         for(int[] path : pt){
             for (int beta : path){
                 System.out.print(beta + ",");
-                pathString.append(beta + ";");
+//                pathString.append(beta + ";");
             }
             System.out.print("},\n");
 //            pathsMap.put(pathString.toString(), 0);
@@ -173,7 +175,7 @@ public class MCS {
         _t.endOpti();
 
 // start MonteCarlo simulation
-        ModelTranslatorStub stub = new ModelTranslatorStub(_filePath, Modifier.Names.MCSJAVATC);
+        ModelTranslatorStub stub = new ModelTranslatorStub(_filePath, Modifier.Names.MCSCTC);
         List<BigDecimal> pp = new ArrayList<>();
 
         System.out.println("Final Probs: ");
