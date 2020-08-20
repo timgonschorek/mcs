@@ -30,6 +30,12 @@ import java.nio.file.Paths;
 import java.util.*;
 import java.util.concurrent.*;
 
+import org.apache.commons.math3.util.Pair;
+
+
+
+
+
 /**
  * \brief Main class of the Importance Sampling MonteCarlo Simulator
  */
@@ -296,6 +302,8 @@ public class MCS {
     	int counter2=0;
     	int counter3=0;
     	
+ 
+    	
     	int SampleSize = _noSamplesPerRun.get(0);
     	
     	SamplingEvaluator samplingEval = new SamplingEvaluator(_sampled);
@@ -376,6 +384,16 @@ public class MCS {
         System.out.println("Size of Tr1 and Cb1 ->" + count2);
         System.out.println("Size of Tr2 and Cb1 ->" + count3);
         int sum = count + count2+ count3;
+        
+        
+        // this is to pair the cutset and count values
+        Pair <Integer,String> pair1 = new Pair<>(count,"Tr1 and Tr2");
+        Pair <Integer,String> pair2 = new Pair<>(count2,"Tr1 and Cb1");
+        Pair <Integer,String> pair3 = new Pair<>(count3,"Tr2 and Cb1");
+        
+        System.out.println("This is Pair result" + pair1 );
+ 
+      //  List<Spec> Vcutsets = system.getAst().getSpec();
         
         
         for(int p=0;p<=3;p++) {
@@ -524,6 +542,7 @@ public class MCS {
      */
     boolean checkForRightSpec(SamlSystem _system) {
         List<Spec> specs = _system.getAst().getSpec();
+        System.out.println(specs);
         if (specs.size() > 1) {
             System.err.println("Saml model contains too many specifications!");
             return false;
