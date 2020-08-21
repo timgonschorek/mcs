@@ -1,5 +1,6 @@
 package de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.translated;
 
+import de.ovgu.cse.montecarlosimulator.res.heuristics.path.util.Path;
 import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.ISampler;
 import de.ovgu.cse.montecarlosimulator.utils.SamlFileHelper;
 import de.ovgu.cse.vecs.saml.SamlSystem;
@@ -14,6 +15,7 @@ import java.lang.reflect.InvocationTargetException;
 import java.math.BigDecimal;
 import java.net.URL;
 import java.net.URLClassLoader;
+import java.nio.file.Paths;
 import java.util.Arrays;
 import java.util.List;
 
@@ -74,13 +76,21 @@ public class ModelTranslatorStub {
         JavaCompiler compiler = ToolProvider.getSystemJavaCompiler();
         StandardJavaFileManager fileManager = compiler.getStandardFileManager(null, null, null);
         File parentDirectory = sourceFile.getParentFile();
+        java.nio.file.Path usr_dir = Paths.get(System.getProperty("user.dir"));
+        System.out.println(System.getProperty("user.dir"));
         fileManager.setLocation(StandardLocation.CLASS_OUTPUT, Arrays.asList(parentDirectory));
         Iterable<? extends JavaFileObject> compilationUnits = fileManager.getJavaFileObjectsFromFiles(Arrays.asList(sourceFile));
-        Boolean t = compiler.getTask(null, fileManager, null, null, null, compilationUnits).call();
+        //Arrays.asList("-classpath \".;" + System.getProperty("user.dir")+"\"")
+        Boolean t = compiler.getTask(null, fileManager, null, Arrays.asList("-classpath", "\".;mcs.jar;" + System.getProperty("user.dir")+"\\mcs.jar\"") , null, compilationUnits).call();
         fileManager.close();
         System.out.println(t);
         // load the compiled class
-        URLClassLoader classLoader = URLClassLoader.newInstance(new URL[]{parentDirectory.toURI().toURL()});
+        System.out.println("calss path uri: " + parentDirectory.toURI().toURL());
+        System.out.println("calss path uri: " + usr_dir.getFileName());
+        File jar = new File(System.getProperty("user.dir")+"\\mcs.jar");
+        File jar2 = new File("mcs.jar");
+
+        URLClassLoader classLoader = URLClassLoader.newInstance(new URL[]{parentDirectory.toURI().toURL(), usr_dir.toUri().toURL(), jar2.toURI().toURL(), jar.toURI().toURL()});
         Class<?> helloClass = null;
         try {
             helloClass = classLoader.loadClass("de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.translated." + classname);

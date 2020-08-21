@@ -112,6 +112,7 @@ public class MCS {
         if (!checkForRightSpec(activeSamlSystem)) {
             throw new SamlValidationException("Wrong specification provided!");
         }
+
         SamlSystem transformed = SamlFileHelper.prepareSamlSystem(activeSamlSystem);
         
 //jar
@@ -426,7 +427,20 @@ public class MCS {
 		return a;
 		
 	}
-	
+    public int[] counterResultDummy(){
+
+
+        int[] a =new int[3];
+
+        a[0] = 389;
+        a[1] = 510;
+        a[2]= 18;
+
+        System.out.print("the arraylist of results are : ");
+        System.out.println(Arrays.toString(a));
+        return a;
+
+    }
 	
 	public List<String> gettercutset(List<String> _cutSet, double _relativOcc){
 		

@@ -52,7 +52,7 @@ public class OptiPathGen implements ISamplePathGenerator {
 
         String pathAsJSON = computeSamplePaths(samlModelAsJson, m_cutset, m_solver.name(), m_pathPerCutSet, m_pathLength);
         List<int[]> ret = new LinkedList<>();
-        if(printPath)
+        //if(printPath)
             System.out.println(pathAsJSON);
 
 //        Path outPath = Paths.get("Z:\\tests\\edcc_tests\\ffb_noacc\\paths.json");
