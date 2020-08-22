@@ -194,10 +194,10 @@ public class MCS {
         return simulationResults;
     }
 
-	public List<RelativeCutSetVal> mcs(SamlSystem _samlSystem, StringBuilder _debug,
+	public List<RelativeCutSetVal> mcsFromEclipse(SamlSystem _samlSystem, StringBuilder _debug,
 			ISamplePathGenerator _generator, final int _pathLength, final List<Integer> _noSamplesPerRun,
 			final CILevel _ciLevel, final int _noRuns, final double _minSamplingProb, final Timer _t, int _noThreads,
-			boolean _v, List<String> _cutSet, double _relativOcc) throws IOException, SamlException {
+			boolean _v, List<String> _cutSet, double _relativOcc, String _bundleName) throws IOException, SamlException {
 
 		_t.startMCS();
 
@@ -260,7 +260,7 @@ public class MCS {
 		_t.endOpti();
 //VECS -> Generate CutSets -> pass the values for the cut sets -> Simulate with MCS -> pass back rel values cut sets -> create the FT
 //start MonteCarlo simulation
-		ModelTranslatorStub stub = new ModelTranslatorStub(_samlSystem);
+		ModelTranslatorStub stub = new ModelTranslatorStub(_samlSystem, _bundleName);
 		List<BigDecimal> pp = new ArrayList<>();
 
 		System.out.println("Final Probs: ");
