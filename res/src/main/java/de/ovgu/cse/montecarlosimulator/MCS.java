@@ -432,8 +432,8 @@ public class MCS {
 
         int[] a =new int[3];
 
-        a[0] = 389;
-        a[1] = 510;
+        a[0] = 390;
+        a[1] = 530;
         a[2]= 18;
 
         System.out.print("the arraylist of results are : ");
