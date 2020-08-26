@@ -25,7 +25,6 @@ public class ModelTranslatorStub {
             + "#include <jni.h>\n"
             + "#include <string.h>\n"
             + "#include <stdlib.h>\n"
-            + "#include \"tmp_model.inl\"\n"
             + "#ifndef _Included_de_ovgu_cse_montecarlosimulator_res_sampling_models_compiler_translated_CSamplingAdapter\n"
             + "#define _Included_de_ovgu_cse_montecarlosimulator_res_sampling_models_compiler_translated_CSamplingAdapter\n"
             + "#ifdef __cplusplus\n"
@@ -109,7 +108,7 @@ public class ModelTranslatorStub {
             + "} else\n"
             + "{\n"
             + "   mpfr_sprintf( ret_buf, \"{ \\\"m_hits\\\" : \\\"0\\\" , \\\"m_noSamples\\\" : \\\"%.4096Rg\\\", " +
-            "\\\"m_estimate\\\" : \\\"0\\\", \\\"m_variance\\\" : \\\"0\\\", \\\"m_ciWidth\\\" : \\\"0\\\", \\\"m_ciWidth01\\\" : \\\"0\\\"}"
+            "\\\"m_estimate\\\" : \\\"0\\\", \\\"m_variance\\\" : \\\"0\\\", \\\"m_ciWidth\\\" : \\\"0\\\", \\\"m_ciWidth01\\\" : \\\"0\\\"}\""
             + ", runs_mpfr);\n"
             + "}\n"
             + "return (*_env)->NewStringUTF(_env, ret_buf);\n"
