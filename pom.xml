@@ -76,7 +76,7 @@
             <groupId>de.ovgu.cse.vecs</groupId>
             <artifactId>de.ovgu.cse.vecs.standalone</artifactId>
             <!--version>3.3.4-1a65e320f</version-->
-            <version>3.3.4-c5fe0d12d</version>
+            <version>3.3.4-5f81d7700</version>
         </dependency>
         <dependency>
             <groupId>de.ovgu.cse.vecs</groupId>

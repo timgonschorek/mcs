@@ -109,6 +109,9 @@ public class MCS {
 
 // translate the system
         activeSamlSystem = SamlFileHelper.getSamlSystemFromFile(_filePath);
+        for(FailureComponent f : org.eclipse.xtext.EcoreUtil2.getAllContentsOfType(activeSamlSystem.getAst(), FailureComponent.class)) {
+			System.out.println(f.getName());
+		}
         if (!checkForRightSpec(activeSamlSystem)) {
             throw new SamlValidationException("Wrong specification provided!");
         }
