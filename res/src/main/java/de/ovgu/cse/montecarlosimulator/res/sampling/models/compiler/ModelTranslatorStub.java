@@ -1,6 +1,8 @@
-package de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.translated;
+package de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler;
 
 import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.ISampler;
+import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.helper.MsvcCompilationHelper;
+import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.translated.CSamplingAdapter;
 import de.ovgu.cse.montecarlosimulator.utils.SamlFileHelper;
 import de.ovgu.cse.vecs.saml.exceptions.SamlException;
 import de.ovgu.cse.vecs.saml.helper.modification.Modifier;
@@ -21,7 +23,9 @@ import static java.lang.Thread.sleep;
  * \brief Dynamic class loader for java simulation code derived from the passed saml model
  */
 public class ModelTranslatorStub {
-    private String m_cmdPath = "C:\\Program Files (x86)\\Microsoft   Studio\\2019\\Community\\VC\\Auxiliary\\Build\\vcvars64.bat";
+    private String m_msvcPath = "C:\\Program Files (x86)\\Microsoft Visual Studio\\2019\\Community\\VC\\";
+    private String m_msvcPathVcVars64 = "Auxiliary\\Build\\vcvars64.bat";
+    private String m_msvcPathTools = "Tools\\MSVC\\";
     private String m_clCMDFormatStr = "cl -c %s /I%s /I\"C:\\Program Files\\Java\\jdk-13.0.2\\include\" /I\"C:\\Program Files\\Java\\jdk-13.0.2\\include\\win32\" /Fo:%s";
     private String m_linkFormatStr = "link %s /OUT:%s /DLL %s";
 
@@ -143,11 +147,13 @@ public class ModelTranslatorStub {
             writer.write(finalCode);
             writer.close();
             String parentDir = sourceFile.getParentFile().getAbsolutePath() + File.separator;
+            System.out.println(MsvcCompilationHelper.getMSVCPath());
             //TODO find cmd path
             //TODO find java include dir
             //    private String m_clCMDFormatStr = "cl -c %s /I%s /I\"C:\\Program Files\\Java\\jdk-13.0.2\\include\"
             //    /I\"C:\\Program Files\\Java\\jdk-13.0.2\\include\\win32\" /Fo:%s";
-            ProcessBuilder builder = new ProcessBuilder(m_cmdPath);// , "cl");//, "/c", parentDir + classname + ".c",
+            ProcessBuilder builder = new ProcessBuilder("");// , "cl");//, "/c", parentDir + classname + ".c",
+
 //                    "C:\\Program Files\\Java\\jdk-13.0.2\\include", "/I", "C:\\Program Files\\Java\\jdk-13.0.2\\include\\win32",
 //                                             "/I", System.getProperty("user.dir"), "/Fo", parentDir + classname + ".obj");
 //            System.out.println(String.format(m_clCMDFormatStr,
