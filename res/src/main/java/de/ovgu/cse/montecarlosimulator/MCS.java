@@ -9,6 +9,7 @@ import de.ovgu.cse.montecarlosimulator.res.optimizer.SimulatedAnealing;
 import de.ovgu.cse.montecarlosimulator.res.sampling.CILevel;
 import de.ovgu.cse.montecarlosimulator.res.sampling.SamplingResult;
 import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.ISampler;
+import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.translated.CSamplingAdapter;
 import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.translated.ModelTranslatorStub;
 import de.ovgu.cse.montecarlosimulator.res.sampling.SamplingEvaluator;
 import de.ovgu.cse.montecarlosimulator.res.sampling.SimulationResult;
@@ -136,16 +137,16 @@ public class MCS {
         }
 
 
-        for(int[] path : pt){
-            for (int beta : path){
-                System.out.print(beta + ",");
-//                pathString.append(beta + ";");
-            }
-            System.out.print("},\n");
-//            pathsMap.put(pathString.toString(), 0);
-//            pathsProps.put(pathString.toString(), PathHelper.calcPathWeight(path, rp));
-           // System.out.println(";");
-        }
+//        for(int[] path : pt){
+//            for (int beta : path){
+//                System.out.print(beta + ",");
+//                //pathString.append(beta + ";");
+//            }
+//            System.out.print("},\n");
+////            pathsMap.put(pathString.toString(), 0);
+////            pathsProps.put(pathString.toString(), PathHelper.calcPathWeight(path, rp));
+//           // System.out.println(";");
+//        }
 
         GoalVarFuncDefinition gvfd = new GoalVarFuncDefinition(originProbs, pt, relPathWeigth);
 
@@ -158,7 +159,7 @@ public class MCS {
 //                                 r.getCorrelations(), pt, new BigDecimal(Double.toString(_minSamplingProb)), gvfd, _v);
 
         SimulatedAnealing preOpti = new SimulatedAnealing(pathWeight, new BigDecimal(Double.toString(_minSamplingProb)), rp,
-                r.getCorrelations(), pt, relPathWeigth, ptrHighestProbPath[0], gvfd);
+                                                          r.getCorrelations(), pt, relPathWeigth, ptrHighestProbPath[0], gvfd);
 
         BigDecimal[] pNew = originProbs.clone();
 //        preOpti.optimize(pNew, 500);
@@ -168,14 +169,14 @@ public class MCS {
 //                new BigDecimal(Double.toString(_minSamplingProb)), originProbs,
 //                r.getCorrelations(), pt, new BigDecimal(Double.toString(_minSamplingProb)), gvfd, new BigDecimal("10e-15"), _v);
 
+        ModelTranslatorStub stub = new ModelTranslatorStub(_filePath, Modifier.Names.MCSCTC);
 
         SimAnnAdamC opti = new SimAnnAdamC("0.002", "0.9", "0.999",
-                "10e-21", r.getCorrelations(), pt, "10e-20", _v);
+                                           "10e-21", r.getCorrelations(), pt, "10e-20", _v);
         opti.optimize(pNew, 50000);
         _t.endOpti();
 
 // start MonteCarlo simulation
-        ModelTranslatorStub stub = new ModelTranslatorStub(_filePath, Modifier.Names.MCSCTC);
         List<BigDecimal> pp = new ArrayList<>();
 
         System.out.println("Final Probs: ");
@@ -188,8 +189,13 @@ public class MCS {
             if (_v) {
                 System.out.println("***Run " + c);
             }
+
             _t.startSim();
-            List<List<SimulationResult>> result = simulatePar(_noSamplesPerRun, _pathLength, _ciLevel, pp, stub, _noThreads);
+            List<List<SimulationResult>> result = new LinkedList<>();
+            List<SimulationResult> result2 = new LinkedList<>();
+            CSamplingAdapter path = new CSamplingAdapter(pp);
+            result2.add(path.run(8,10000));
+            //List<List<SimulationResult>> result = simulatePar(_noSamplesPerRun, _pathLength, _ciLevel, pp, stub, _noThreads);
             simulationResults.add(result);
             _t.endSim();
         }
