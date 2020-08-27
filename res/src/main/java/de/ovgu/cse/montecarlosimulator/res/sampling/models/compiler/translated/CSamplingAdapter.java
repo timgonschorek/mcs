@@ -16,9 +16,7 @@ public class CSamplingAdapter implements ISampler {
 
     StringBuilder m_probstring = new StringBuilder();
     List<BigDecimal>  m_sampleProbs;
-    static{
-        System.loadLibrary("csim");
-    }
+
     public CSamplingAdapter(List<BigDecimal> _sampled){
         int i = 0;
         this.m_sampleProbs = _sampled;
