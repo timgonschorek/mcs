@@ -168,7 +168,7 @@ public class MCS {
 //                new BigDecimal(Double.toString(_minSamplingProb)), originProbs,
 //                r.getCorrelations(), pt, new BigDecimal(Double.toString(_minSamplingProb)), gvfd, new BigDecimal("10e-15"), _v);
 
-        ModelTranslatorStub stub = new ModelTranslatorStub(_filePath, Modifier.Names.MCSCTC);
+        ModelTranslatorStub stub = new ModelTranslatorStub(_filePath, Modifier.Names.MCSCTC, true);
 
         SimAnnAdamC opti = new SimAnnAdamC("0.002", "0.9", "0.999",
                                            "10e-21", r.getCorrelations(), pt, "10e-20", _v);
