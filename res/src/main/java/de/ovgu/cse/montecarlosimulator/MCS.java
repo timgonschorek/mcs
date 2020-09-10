@@ -36,6 +36,7 @@ import org.apache.commons.math3.util.Pair;
 
 
 
+
 /**
  * \brief Main class of the Importance Sampling MonteCarlo Simulator
  */
@@ -49,6 +50,9 @@ public class MCS {
      public int count =0;
 	public int count2 = 0;
 	 public int count3 = 0;
+	 int tr1_sum = 0;
+     int tr2_sum = 0;
+     int cb1_sum = 0;
 
     /**
      * \brief Main sampling method coordinating all relevant steps of the monte carlo simulation.
@@ -306,6 +310,8 @@ public class MCS {
     	int counter2=0;
     	int counter3=0;
     	
+    	
+    	
  
     	
     	int SampleSize = _noSamplesPerRun.get(0);
@@ -331,6 +337,12 @@ public class MCS {
             // returns all availabe state variables from the model ==> search for the variables contain __fail__
             // path.getStates().keySet();
             System.out.print("Tr1_fail and Tr2_fail -> ");  	
+            
+            
+            
+           // for(FailureComponent f : org.eclipse.xtext.EcoreUtil2.getAllContentsOfType(activeSamlSystem.getAst(), FailureComponent.class)) {
+           //
+           // }
 			 for(int k =0 ; k < stateval[path.getStates().get("idx_tr1_fail__fail__state")].length; k++) 
 			 { //for(int j = 0; j < stateval.length ; j++) 
 				
@@ -387,8 +399,15 @@ public class MCS {
         System.out.println("Size of Tr1 and tr2 ->" + count);
         System.out.println("Size of Tr1 and Cb1 ->" + count2);
         System.out.println("Size of Tr2 and Cb1 ->" + count3);
-        int sum = count + count2+ count3;
         
+       
+        int sum = count + count2+ count3;
+        tr1_sum = count + count2;
+        tr2_sum = count + count3;
+        cb1_sum = count2 + count3;
+        
+        System.out.println("size of tr1 -> " + tr1_sum );
+       
         
         // this is to pair the cutset and count values
         Pair <Integer,String> pair1 = new Pair<>(count,"Tr1 and Tr2");
@@ -421,9 +440,9 @@ public class MCS {
 		
 		int[] a =new int[3];
 		
-		a[0] = count;
-		a[1] = count2;
-		a[2]= count3;
+		a[0] = tr1_sum;
+		a[1] = tr2_sum;
+		a[2] = cb1_sum;
 		
 		System.out.print("the arraylist of results are : ");
 		System.out.println(Arrays.toString(a));
