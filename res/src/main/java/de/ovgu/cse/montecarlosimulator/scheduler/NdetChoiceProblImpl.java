@@ -4,17 +4,27 @@ import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.LinkedList;
 import java.util.Map.Entry;
+import java.util.Random;
+
+import org.apache.commons.math3.util.Pair;
 
 public class NdetChoiceProblImpl implements INdetChoice{
 
-LinkedHashMap <BigDecimal, ArrayList<Integer>> stateChoices;
-	
-	public NdetChoiceProblImpl(LinkedHashMap<BigDecimal, ArrayList<Integer>> _stateChoices) {
+LinkedList <Pair<BigDecimal, ArrayList<Integer>>> stateChoices;
+
+ private Random num = new Random();
+ 
+	public NdetChoiceProblImpl(LinkedList<Pair<BigDecimal, ArrayList<Integer>>> _stateChoices) {
 		this.stateChoices = _stateChoices;
 	};
 	
-	BigDecimal currentValue = BigDecimal.ZERO;
+	public NdetChoiceProblImpl() {
+		this.stateChoices = null;
+	}
+
+	BigDecimal currentValue = new BigDecimal(-1);
 	
 	
 	//Selection only once
@@ -26,11 +36,16 @@ LinkedHashMap <BigDecimal, ArrayList<Integer>> stateChoices;
 		BigDecimal accumulator = BigDecimal.ZERO;
 		
 		//TODO: selection of choice 
-		for (Entry<BigDecimal, ArrayList<Integer>> entry : stateChoices.entrySet()) {
-			if (currentValue.compareTo(accumulator) > 0 && currentValue.compareTo(accumulator.add(entry.getKey())) <= 0) {
-				return entry.getValue().get(id);
+//		System.out.println("getting choice for id of " + id);
+		
+//		System.out.println("current random value is " + currentValue.toString());
+		for (Pair<BigDecimal, ArrayList<Integer>> entry : stateChoices) {
+//			System.out.println("accumulator is " + accumulator.toString());
+			if (currentValue.compareTo(accumulator) > 0 && currentValue.compareTo(accumulator.add(entry.getFirst())) <= 0) {
+//				System.out.println("hit");
+				return entry.getSecond().get(id);
 			} else {
-				accumulator = accumulator.add(entry.getKey());
+				accumulator = accumulator.add(entry.getFirst());
 			}
 		}
 		
@@ -41,7 +56,15 @@ LinkedHashMap <BigDecimal, ArrayList<Integer>> stateChoices;
 
 	@Override
 	public void makeChoice() {
-		currentValue = new BigDecimal(Math.random());
+		//should choice be only made once or every time the state is reached?
+		if (currentValue.equals(new BigDecimal(-1))) {
+			currentValue = new BigDecimal(num.nextDouble());
+		}
 		
+	}
+	
+	@Override
+	public String toString() {
+		return stateChoices.toString();
 	}
 }

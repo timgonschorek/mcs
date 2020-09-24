@@ -2,8 +2,6 @@ package de.ovgu.cse.montecarlosimulator.res.optimizer;
 
 import org.apache.commons.lang3.time.StopWatch;
 import org.apache.commons.math3.util.Pair;
-import org.apfloat.Apfloat;
-import org.apfloat.ApfloatMath;
 import org.eclipse.xtext.common.types.access.binary.BinaryClass;
 
 import java.math.BigDecimal;

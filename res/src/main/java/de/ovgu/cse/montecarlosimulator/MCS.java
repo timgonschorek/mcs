@@ -9,6 +9,7 @@ import de.ovgu.cse.montecarlosimulator.res.sampling.SamplingResult;
 import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.ISampler;
 import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.translated.FFB;
 import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.translated.ModelTranslatorStub;
+import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.translated.example_ba_gen;
 import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.translated.example_ba_simCode;
 import de.ovgu.cse.montecarlosimulator.scheduler.IOracle;
 import de.ovgu.cse.montecarlosimulator.scheduler.example_ba_scheduler;
@@ -116,7 +117,7 @@ public class MCS {
         _t.endDCCA();
 
 // generate the counter example sampling paths
-      /*  _t.startPath();
+        _t.startPath();
         List<int[]> pt = _generator.getSamplePaths(activeSamlSystem, transformed, r.getProbID(), _debug, false);
 
         BigDecimal[] relPathWeigth = new BigDecimal[pt.size()];
@@ -144,7 +145,7 @@ public class MCS {
         }
 
         GoalVarFuncDefinition gvfd = new GoalVarFuncDefinition(originProbs, pt, relPathWeigth);
-
+/*
 //execute the optimization
         _t.startOpti();
         
@@ -221,7 +222,7 @@ public class MCS {
             Callable<SamplingResult> c = () -> {
 //                ISampler path = new FFB(tmp);//_modelContructor.getPathSamplerClass(_sampled);
                 //ISampler path = _modelContructor.getPathSamplerClass(_sampled);
-            	ISampler path = new example_ba_simCode(scheduler);
+            	ISampler path = new example_ba_gen();
                 SamplingResult ret = path.run(_lPath);
 //                if(ret.getProb().compareTo(BigDecimal.ZERO) > 0) {
 //                    String ps = ((FFB) path).getPathString();

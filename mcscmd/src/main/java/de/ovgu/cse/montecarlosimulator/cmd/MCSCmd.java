@@ -6,9 +6,12 @@ import de.ovgu.cse.montecarlosimulator.res.heuristics.path.*;
 import de.ovgu.cse.montecarlosimulator.res.sampling.CILevel;
 import de.ovgu.cse.montecarlosimulator.res.sampling.SimulationResult;
 import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.translated.example_ba_simCode;
+import de.ovgu.cse.montecarlosimulator.scheduler.NewMonteCarloScheduler;
 import de.ovgu.cse.montecarlosimulator.scheduler.example_ba_scheduler;
+import de.ovgu.cse.montecarlosimulator.utils.ProbabilisticAssignmentRetriever;
 import de.ovgu.cse.montecarlosimulator.utils.SamlFileHelper;
 import de.ovgu.cse.montecarlosimulator.utils.Timer;
+import de.ovgu.cse.vecs.saml.SamlSystem;
 import de.ovgu.cse.vecs.saml.exceptions.SamlException;
 import org.apache.commons.cli.*;
 
@@ -27,7 +30,7 @@ import java.util.stream.Stream;
 
 public class MCSCmd {
 
-    public static void main(String[] args) {
+    public static void main(String[] args) throws IOException, SamlException {
         System.out.println("This is the new MonteCarlo Simulator Version 1.1.0");
 
         CommandLine cmd = parseInput(args);
@@ -58,7 +61,8 @@ public class MCSCmd {
         String toolPath = "nuxmv";
 
         //default is load paths
-        ISamplePathGenerator generator = null;
+        ISamplePathGenerator generator = new LoadPaths(pathsfilePath);
+        
 /*
         switch (mode) {
             case SATDCCA:
@@ -101,41 +105,53 @@ public class MCSCmd {
         System.out.println("out: " + outFilePath);
         System.out.println("in: " + filePath);
 
-        try {
-			StringBuffer simCode = SamlFileHelper.getSimulationJavaCode(filePath);
-			FileWriter simWriter = new FileWriter(new File(outFilePath));
-			simWriter.write(simCode.toString());
-			simWriter.flush();
-			simWriter.close();
-		} catch (IOException e1) {
-			// TODO Auto-generated catch block
-			e1.printStackTrace();
-		} catch (SamlException e1) {
-			// TODO Auto-generated catch block
-			e1.printStackTrace();
-		}
+//        try {
+//			StringBuffer simCode = SamlFileHelper.getSimulationJavaCode(filePath);
+//			FileWriter simWriter = new FileWriter(new File(outFilePath));
+//			simWriter.write(simCode.toString());
+//			simWriter.flush();
+//			simWriter.close();
+//		} catch (IOException e1) {
+//			// TODO Auto-generated catch block
+//			e1.printStackTrace();
+//		} catch (SamlException e1) {
+//			// TODO Auto-generated catch block
+//			e1.printStackTrace();
+//		}
          
         
         
-//        MCS mcs = new MCS();
-//        StringBuilder out = new StringBuilder();
-//        List<List<List<SimulationResult>>> results = new LinkedList<>();
-//        Timer timer = new Timer();
-//        try {
-//            results = mcs.mcs(filePath, out, generator, pathLength, sampleSize, CILevel.five, noRuns, minProb, timer,
-//                              noThreads, verbosity);
-//        } catch (IOException e) {
-//            e.printStackTrace();
-//        } catch (SamlException e) {
-//            e.printStackTrace();
-//        } finally {
-//            try {
-////                writeResults(outFilePath, results, timer, verbosity);
+      /*  MCS mcs = new MCS();
+        StringBuilder out = new StringBuilder();
+        List<List<List<SimulationResult>>> results = new LinkedList<>();
+        Timer timer = new Timer();
+        try {
+            results = mcs.mcs(filePath, out, generator, pathLength, sampleSize, CILevel.five, noRuns, minProb, timer,
+                              noThreads, verbosity);
+        } catch (IOException e) {
+            e.printStackTrace();
+        } catch (SamlException e) {
+            e.printStackTrace();
+        } finally {
+            try {
 //                writeResults(outFilePath, results, timer, verbosity);
-//            } catch (IOException e) {
-//                e.printStackTrace();
-//            }
-//        }
+                writeResults(outFilePath, results, timer, verbosity);
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+        }*/
+        
+        
+//        NewMonteCarloScheduler test = new NewMonteCarloScheduler(new File(filePath));
+        
+        SamlSystem system = SamlFileHelper.getSamlSystemFromFile(filePath);
+        ProbabilisticAssignmentRetriever retriever = new ProbabilisticAssignmentRetriever(system);
+        retriever.retrieveNondeterministicAssignments();
+        System.out.println(retriever.getComponentAssignments());
+        System.out.println(Arrays.toString(retriever.getNDetID()));
+        System.out.println(retriever.getComponentNDetID());
+        System.out.println(retriever.getComponentAssignmentID());
+        System.out.println(retriever.getComponentWiseNDetID());
         
     }
 
@@ -309,7 +325,7 @@ public class MCSCmd {
         /*
          * End of Option section
          */
-        CommandLineParser parser = new DefaultParser();
+        CommandLineParser parser = new GnuParser();
         HelpFormatter formatter = new HelpFormatter();
 
         try {

@@ -14,6 +14,10 @@ import java.io.IOException;
 import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Map.Entry;
+import java.util.TreeMap;
+
+import org.apache.commons.lang.ArrayUtils;
 
 /**
  * \brief Loads a file containing a counter example file related to a saml model
@@ -51,22 +55,48 @@ public class LoadPaths implements ISamplePathGenerator {
 
         Gson gson = new GsonBuilder().create();
         JsonPathGenResult p = gson.fromJson(jsonReader, JsonPathGenResult.class);
-
         SMTInterpolConnector con;
         for(HashMap<String, HashMap<Integer, String>> path : p.getPaths()){
+        	System.out.println(JsonPathToSchedulerString(path));
+        	System.out.println(path.toString());
             int[] retPath = new int[probID.length];
             con = new SMTInterpolConnector(transformed, probID);
             List<Integer> tmpPT = con.retrieveProbAssignments(path);
 
+            String pathString;
             for (int i=0; i < retPath.length; i++){
-                retPath[i] = tmpPT.get(i);
+                retPath[i] = tmpPT.get(i);                
             }
             ret.add(retPath);
+            System.out.println(ArrayUtils.toString(retPath));
         }
         return ret;
     }
 
+    String JsonPathToSchedulerString(HashMap<String, HashMap<Integer, String>> path /*, ModelOrder*/) {
+    	String pathString = "";
+    	int pathLength = 0;
+    	TreeMap<String, TreeMap<Integer, String>> sortedPath = new TreeMap<String, TreeMap<Integer, String>>();
+    	for (Entry<String, HashMap<Integer, String>> entry : path.entrySet()) {
+    		pathLength = entry.getValue().size();
+    		//Todo: Use ModelOrder to get correct order
+    		sortedPath.put(entry.getKey().toString(), new TreeMap<Integer, String>(entry.getValue()));
+    	}
+    	
+    	for (int i = 0; i < pathLength; i++) {
+    		for (TreeMap<Integer, String> value : sortedPath.values()) {
+    			pathString += value.get(i);
+    			pathString += ";";
+    		}
+    		pathString = pathString.substring(0, pathString.length()-1);
+    		pathString += "-";
+    	}
+    	pathString = pathString.substring(0, pathString.length()-1);
+    	return pathString;
+    	
+    }
 
+    
     @Deprecated
     public List<int[]> getSamplePathsSimple(SamlSystem activeSamlSystem, SamlSystem transformed, ProbabilisticAssignment[]
                                             probID, StringBuilder debug, boolean printPath) throws IOException {
