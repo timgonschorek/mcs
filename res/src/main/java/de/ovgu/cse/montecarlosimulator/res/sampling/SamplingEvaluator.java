@@ -96,7 +96,7 @@ public class SamplingEvaluator {
         BigDecimal var = getVariance();
 
         NormalDistribution nd = new NormalDistribution();
-        BigDecimal sd = BigDecimalUtil.bigSqrt(var.abs());
+        BigDecimal sd = (var.abs()).sqrt(MathContext.DECIMAL128);
 
         double ci_level_half;
         switch (_ciLevel){

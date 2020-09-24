@@ -20,6 +20,7 @@ import java.net.URLClassLoader;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 
 import static java.lang.Thread.sleep;
 
@@ -55,7 +56,6 @@ public class ModelTranslatorStub {
             + "}\n"
             + "res = realloc(res, sizeof(char *) * (n_spaces + 1));\n"
             + "res[n_spaces] = 0;\n"
-            + "(*_env)->ReleaseStringUTFChars(_env, _props_string, str);\n"
             + "int hits = 0;\n"
             + "mpfr_t avg;\n"
             + "mpfr_init2(avg, MCS_PRECISION_BITS * 4);\n"
@@ -118,6 +118,8 @@ public class ModelTranslatorStub {
             "\\\"m_estimate\\\" : \\\"0\\\", \\\"m_variance\\\" : \\\"0\\\", \\\"m_ciWidth\\\" : \\\"0\\\", \\\"m_ciWidth01\\\" : \\\"0\\\"}\""
             + ", runs_mpfr);\n"
             + "}\n"
+            + "(*_env)->ReleaseStringUTFChars(_env, _props_string, str);\n"
+            + "free(p);\n"
             + "return (*_env)->NewStringUTF(_env, ret_buf);\n"
             + "};\n"
             + "#ifdef __cplusplus\n"
@@ -131,7 +133,8 @@ public class ModelTranslatorStub {
         LINUX
     }
 
-    public ModelTranslatorStub(String _pathToModel, Modifier.Names _modifier, boolean _debug) throws IOException, SamlException {
+
+    public ModelTranslatorStub(String _pathToModel, Modifier.Names _modifier, String _sourceFile, boolean _debug) throws IOException, SamlException {
         Class<?> helloClass = null;
         OS currentOs = System.getProperty("os.name").contains("Win") ? OS.WIN : OS.LINUX;
 
@@ -139,20 +142,23 @@ public class ModelTranslatorStub {
         //System.out.println(code);
         // create an empty source file
         String suffix = _modifier.equals(Modifier.Names.MCSCTC) ? ".c" : ".java";
-        File sourceFile = File.createTempFile("PathSampler", suffix);
+        File sourceFile = _sourceFile.isEmpty() ? File.createTempFile("PathSampler", suffix) : new File(_sourceFile);
 
         // generate the source code, using the source filename as the class name
         String classname = sourceFile.getName().split("\\.")[0];
         // write the source code into the source file
-        FileWriter writer = new FileWriter(sourceFile);
+        FileWriter writer = new FileWriter(sourceFile, true);
 
         if(_modifier.equals(Modifier.Names.MCSCTC)){
-            // build the c program
-            String finalCode = m_cMainCode_header + code.toString() + m_cMainCode_body;
-            if(_debug){ System.out.println(finalCode); }
-            writer.write(finalCode);
-            writer.close();
-
+            if(_sourceFile.isEmpty()) {
+                // build the c program
+                String finalCode = m_cMainCode_header + code.toString() + m_cMainCode_body;
+                if (_debug) {
+                    System.out.println(finalCode);
+                }
+                writer.write(finalCode);
+                writer.close();
+            }
             if(currentOs.equals(OS.WIN)) {
                 String msvcPathPrefix = MsvcCompilationHelper.getMSVCPath() + "\\VC\\";
                 String msvcPathTools = msvcPathPrefix + "Tools\\MSVC";
@@ -185,7 +191,7 @@ public class ModelTranslatorStub {
                                                             "\"" + parentDir + classname + ".c" + "\"",
                                                             "\"" + System.getProperty("user.dir") + "\"",
                                                             "\"" + msvcFolderPath + "\\include\"",
-                                                            "\""+ winSdkLibPath + "\\ucrt\"",
+                                                            "\""+ winSdkIncPath + "\\ucrt\"",
                                                             "\"" + javaHome + "\\include\"",
                                                             "\"" + javaHome + "\\include\\win32\"",
                                                             "\"" + parentDir + classname + ".obj" + "\""
@@ -287,11 +293,82 @@ public class ModelTranslatorStub {
                 helloClass = CSamplingAdapter.class;
             }else{
 
-            }
+                String javaHome = "/usr/lib/jvm/java-13-openjdk-amd64";
+                //String javaHome = System.getenv("JAVA_HOME");
+                String parentDir = sourceFile.getParentFile().getAbsolutePath();
+//                String gcc_tmpl = " gcc -I /usr/lib/jvm/java-13-openjdk-amd64/include/ -I /usr/lib/jvm/java-13-openjdk-amd64/include/linux/ -I /usr/include/ -fpic PathSampler14335113341975107355.c -lmpfr -shared ";
+                String gcc_tmpl = "gcc -I %s -I %s -fpic -shared -pthread %s -Wl,-lmpfr,-o,%s";
+//                ProcessBuilder linkProcess = new ProcessBuilder(
+//                        "bash" ,
+//                        String.format(gcc_tmpl,
+//                                javaHome + "/include",
+//                                javaHome + "/include/linux",
+//                                parentDir + "/" + classname + ".so",
+//                                sourceFile.getAbsolutePath()
+//                                ));
+                ProcessBuilder linkProcess = new ProcessBuilder(
+                        "gcc" ,
+                                "-I",
+                                javaHome + "/include",
+                                "-I",
+                                javaHome + "/include/linux",
+                                "-fpic",
+                                "-shared",
+                                sourceFile.getAbsolutePath(),
+                                "-Wl,-lmpfr,-o," + parentDir + "/" + "lib" +  classname + ".so"
+                        );
+//                System.out.println(String.format(gcc_tmpl,
+//                        javaHome + "/include",
+//                        javaHome + "/include/linux",
+//                        parentDir + "/" + classname + ".so",
+//                        sourceFile.getAbsolutePath()
+//                ));
+                linkProcess.redirectErrorStream(true);
+                Process linkp = linkProcess.start();
+                BufferedReader r = new BufferedReader(new InputStreamReader(linkp.getInputStream()));
+                String line = "";
+                while (linkp.isAlive()) {
+                    if(true) {
+                        line = r.readLine();
+                        if (line == null) {
+                            break;
+                        }
+                        System.out.println(line);
+                    }
+                    try {
+                        Thread.sleep(10);
+                    } catch (InterruptedException e) {
+                        e.printStackTrace();
+                    }
+                }
+                System.out.println(line);
 
+                try {
+                    String pathToAdd = parentDir;
+                    MethodHandles.Lookup cl = MethodHandles.privateLookupIn(ClassLoader.class, MethodHandles.lookup());
+                    VarHandle sys_paths = cl.findStaticVarHandle(ClassLoader.class, "usr_paths", String[].class);
+                    //get array of paths
+                    final String[] paths = (String[]) sys_paths.get();
+
+                    //add the new path
+                    final String[] newPaths = Arrays.copyOf(paths, paths.length + 1);
+                    newPaths[newPaths.length-1] = pathToAdd;
+                    sys_paths.set(newPaths);
+                } catch (NoSuchFieldException e) {
+                    e.printStackTrace();
+                } catch (IllegalAccessException e) {
+                    e.printStackTrace();
+                }
+                //load system library
+                System.loadLibrary(classname);
+                //load class
+                helloClass = CSamplingAdapter.class;
+            }
         }else {
-            writer.write(String.format(code.toString(), classname, classname));
-            writer.close();
+            if(_sourceFile.isEmpty()) {
+                writer.write(String.format(code.toString(), classname, classname));
+                writer.close();
+            }
             // compile the source file
             JavaCompiler compiler = ToolProvider.getSystemJavaCompiler();
             StandardJavaFileManager fileManager = compiler.getStandardFileManager(null, null, null);

@@ -40,12 +40,14 @@ public class SimAnnAdamC implements IOptimizer{
     @Override
     public BigDecimal optimize(BigDecimal[] _pNew, int _maxItCnt) {
         String newProbs = _pNew[0].toPlainString();
-        ;
+
         for(int i=1; i < _pNew.length; i++){
             newProbs += "," + _pNew[i].toPlainString();
         }
+        System.out.println("Test1-1");
+        System.out.println();
         String[] retVal = get_optimized_probs(m_paths, newProbs, alpha, beta1, beta2, epsilon, minBorder, m_dist, _maxItCnt);
-
+        System.out.println("Test1-2");
         int idx = 0;
         for(String val : retVal){
             System.out.println(retVal[idx]);

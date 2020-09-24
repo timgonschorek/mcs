@@ -168,10 +168,11 @@ public class MCS {
 //                new BigDecimal(Double.toString(_minSamplingProb)), originProbs,
 //                r.getCorrelations(), pt, new BigDecimal(Double.toString(_minSamplingProb)), gvfd, new BigDecimal("10e-15"), _v);
 
-        ModelTranslatorStub stub = new ModelTranslatorStub(_filePath, Modifier.Names.MCSCTC, true);
+//        ModelTranslatorStub stub = new ModelTranslatorStub(_filePath, Modifier.Names.MCSCTC,"/tmp/PathSampler4271224049379999558.c", true);
+        ModelTranslatorStub stub = new ModelTranslatorStub(_filePath, Modifier.Names.MCSCTC,"/tmp/PathSampler5434739117969959434.c", true);
 
-        SimAnnAdamC opti = new SimAnnAdamC("0.002", "0.9", "0.999",
-                                           "10e-21", r.getCorrelations(), pt, "10e-20", _v);
+        SimAnnAdamC opti = new SimAnnAdamC("0.02", "0.9", "0.999",
+                Double.toString(_minSamplingProb), r.getCorrelations(), pt, "10e-32", _v);
         opti.optimize(pNew, 50000);
         _t.endOpti();
 
@@ -188,12 +189,13 @@ public class MCS {
             if (_v) {
                 System.out.println("***Run " + c);
             }
-
             _t.startSim();
             List<List<SimulationResult>> result = new LinkedList<>();
             List<SimulationResult> result2 = new LinkedList<>();
+
             CSamplingAdapter path = new CSamplingAdapter(pp);
-            result2.add(path.run(8,10000));
+            result2.add(path.run(_pathLength, _noSamplesPerRun.get(0)));
+            result.add(result2);
             //List<List<SimulationResult>> result = simulatePar(_noSamplesPerRun, _pathLength, _ciLevel, pp, stub, _noThreads);
             simulationResults.add(result);
             _t.endSim();

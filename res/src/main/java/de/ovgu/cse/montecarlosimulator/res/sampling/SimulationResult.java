@@ -69,27 +69,27 @@ public class SimulationResult {
 
     public String toCsvLine(){
         StringBuilder out = new StringBuilder();
-        out.append(getEstimate() + ";");
+        out.append(getEstimate().setScale(32, RoundingMode.HALF_DOWN) + ";");
         out.append(getHits() + ";");
         out.append(getNoSamples() + ";");
-        out.append(getVariance() + ";");
+        out.append(getVariance().setScale(32, RoundingMode.HALF_DOWN) + ";");
         if (getEstimate().compareTo(BigDecimal.ZERO) < 1 ) {
             out.append("-1").append(";");
         } else {
-            out.append(BigDecimalUtil.bigSqrt(getVariance()).divide(getEstimate(),  64, RoundingMode.HALF_DOWN)).append(";");
+            out.append((getVariance().abs().sqrt(MathContext.DECIMAL128)).divide(getEstimate(),  32, RoundingMode.HALF_DOWN)).append(";");
         }
-        out.append(getCiWidth()).append(";");
-        out.append(getEstimate().subtract(getCiWidth()).toEngineeringString() + ";"
-                + getEstimate().add(getCiWidth()).toEngineeringString() + ";");
+        out.append(getCiWidth().setScale(32, RoundingMode.HALF_DOWN)).append(";");
+        out.append(getEstimate().subtract(getCiWidth()).setScale(32, RoundingMode.HALF_DOWN).toEngineeringString() + ";"
+                + getEstimate().add(getCiWidth()).setScale(32, RoundingMode.HALF_DOWN).toEngineeringString() + ";");
 
-        out.append(getCiWidth01()).append(";");
-        out.append(getEstimate().subtract(getCiWidth01()).toEngineeringString() + ";"
-                           + getEstimate().add(getCiWidth01()).toEngineeringString() + ";");
+        out.append(getCiWidth01().setScale(32, RoundingMode.HALF_DOWN)).append(";");
+        out.append(getEstimate().subtract(getCiWidth01()).setScale(32, RoundingMode.HALF_DOWN).toEngineeringString() + ";"
+                           + getEstimate().add(getCiWidth01()).setScale(32, RoundingMode.HALF_DOWN).toEngineeringString() + ";");
 
-        out.append(getTrainingPathProb().toEngineeringString() + ";");
+        out.append(getTrainingPathProb().setScale(32, RoundingMode.HALF_DOWN).toEngineeringString() + ";");
 
         for (BigDecimal sampledP : getSampleProbs()){
-            out.append(sampledP.toEngineeringString());
+            out.append(sampledP.toEngineeringString()).append(";");
         }
 
         return out.toString();
