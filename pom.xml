@@ -19,12 +19,12 @@
         <repository>
             <id>cse-1</id>
             <name>CSE Nexus Server</name>
-            <url>http://sit.ovgu.de/repository/vecsrelated/</url>
+            <url>http://sit.ovgu.de:8081/repository/vecsrelated/</url>
         </repository>
         <repository>
             <id>cse-2</id>
             <name>CSE Nexus Server</name>
-            <url>http://sit.ovgu.de/repository/mcs/</url>
+            <url>http://sit.ovgu.de:8081/repository/mcs/</url>
         </repository>
     </repositories>
     <build>
