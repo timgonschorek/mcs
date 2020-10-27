@@ -373,7 +373,9 @@ public class MCS {
 			int[][] failChecker = new int[5][5];
 
 			String var = "";
+			
 			int index = 0;
+			
 			while (iterator.hasNext()) {
 				var = iterator.next();
 				if (var.contains("fail__fail__state")) {
