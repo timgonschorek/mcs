@@ -20,11 +20,14 @@ import de.ovgu.cse.montecarlosimulator.utils.ProbabilisticAssignmentRetriever;
 import de.ovgu.cse.vecs.saml.exceptions.validation.SamlValidationException;
 import de.ovgu.cse.vecs.saml.helper.modification.Modifier;
 import de.ovgu.cse.vecs.saml.saml.*;
+import org.eclipse.jdt.internal.launching.StandardVMRunner;
 
 import java.io.BufferedWriter;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.math.BigDecimal;
+import java.math.MathContext;
+import java.math.RoundingMode;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -127,25 +130,38 @@ public class MCS {
         //Frprmn opti = new Frprmn(pathWeight, relPathWeigth, r.getProbabilities(), pt, r.getCorrelations(), new
         // BigDecimal("0.000000001"), BigDecimal.ONE.subtract(new BigDecimal("0.000000001")));
         _t.endPath();
-
+        StringBuilder mathString1 = new StringBuilder();
+        StringBuilder mathString2 = new StringBuilder();
         List<BigDecimal> rp = r.getProbabilities();
         BigDecimal[] originProbs = new BigDecimal[rp.size()];
         for (int i=0; i < rp.size(); i++){
             originProbs[i] =rp.get(i);
             System.out.print(rp.get(i).doubleValue() + " ");
+
         }
 
+        System.out.println();
+        for(int[] path : pt){
+            int idx = 0;
+            mathString1.append("2*("+ path[idx] + "*(ln(" + originProbs[idx] + "))");
+            mathString2.append("("+ path[idx] + "*(ln(x" + idx + "))");
+            idx++;
+            for (; idx < path.length; idx++){
+                mathString1.append("+"+ path[idx] + "*(ln(" + originProbs[idx] + "))");
+                mathString2.append("+"+path[idx] + "*(ln(x" + idx + "))");
 
-//        for(int[] path : pt){
-//            for (int beta : path){
-//                System.out.print(beta + ",");
-//                //pathString.append(beta + ";");
-//            }
-//            System.out.print("},\n");
-////            pathsMap.put(pathString.toString(), 0);
+            }
+            mathString1.append(")");
+            mathString2.append(")");
+//            pathWeight
+//            mathString1.replace(mathString1.length() - 2, mathString1.length()-1, )
+            System.out.print("e^(" + mathString1.toString() + " - " + mathString2.toString() + ") = " + pathWeight.divide(BigDecimal.TEN, MathContext.DECIMAL128).setScale(32, RoundingMode.HALF_DOWN) + System.lineSeparator());
+            mathString1.delete(0, mathString1.length());
+            mathString2.delete(0, mathString2.length());
+            ////            pathsMap.put(pathString.toString(), 0);
 ////            pathsProps.put(pathString.toString(), PathHelper.calcPathWeight(path, rp));
 //           // System.out.println(";");
-//        }
+        }
 
         GoalVarFuncDefinition gvfd = new GoalVarFuncDefinition(originProbs, pt, relPathWeigth);
 
@@ -180,6 +196,7 @@ public class MCS {
         List<BigDecimal> pp = new ArrayList<>();
 
         System.out.println("Final Probs: ");
+
         for (BigDecimal p : pNew) {
             pp.add(p);
             System.out.print(p.stripTrailingZeros().toEngineeringString() + " - ");
@@ -187,7 +204,7 @@ public class MCS {
         System.out.print("\n");
         for (int c = 1; c <= _noRuns; c++) {
             if (_v) {
-                System.out.println("***Run " + c);
+                System.out.println("***Run " + c) ;
             }
             _t.startSim();
             List<List<SimulationResult>> result = new LinkedList<>();
