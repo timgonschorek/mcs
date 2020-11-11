@@ -2,13 +2,13 @@ package de.ovgu.cse.montecarlosimulator;
 
 import de.ovgu.cse.montecarlosimulator.res.heuristics.path.ISamplePathGenerator;
 import de.ovgu.cse.montecarlosimulator.res.heuristics.path.util.PathHelper;
+import de.ovgu.cse.montecarlosimulator.res.optimizer.AdaMax;
 import de.ovgu.cse.montecarlosimulator.res.optimizer.GoalVarFuncDefinition;
 import de.ovgu.cse.montecarlosimulator.res.optimizer.SimAnnAdamC;
 import de.ovgu.cse.montecarlosimulator.res.optimizer.SimulatedAnealing;
 import de.ovgu.cse.montecarlosimulator.res.sampling.CILevel;
 import de.ovgu.cse.montecarlosimulator.res.sampling.SamplingResult;
 import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.ISampler;
-import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.translated.CSamplingAdapter;
 import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.ModelTranslatorStub;
 import de.ovgu.cse.montecarlosimulator.res.sampling.SamplingEvaluator;
 import de.ovgu.cse.montecarlosimulator.res.sampling.SimulationResult;
@@ -20,14 +20,11 @@ import de.ovgu.cse.montecarlosimulator.utils.ProbabilisticAssignmentRetriever;
 import de.ovgu.cse.vecs.saml.exceptions.validation.SamlValidationException;
 import de.ovgu.cse.vecs.saml.helper.modification.Modifier;
 import de.ovgu.cse.vecs.saml.saml.*;
-import org.eclipse.jdt.internal.launching.StandardVMRunner;
 
 import java.io.BufferedWriter;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.math.BigDecimal;
-import java.math.MathContext;
-import java.math.RoundingMode;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -68,8 +65,8 @@ public class MCS {
      * @param _t               time used to stop the time for each particular set of the simulation
      */
     public List<List<List<SimulationResult>>> mcs(String _filePath, StringBuilder debug, ISamplePathGenerator generator,
-                                      final int _pathLength, final List<Integer> _noSamplesPerRun, final CILevel _ciLevel,
-                                      final int _noRuns, final double _minSamplingProb, final Timer _t) throws IOException,
+                                                  final int _pathLength, final List<Integer> _noSamplesPerRun, final CILevel _ciLevel,
+                                                  final int _noRuns, final double _minSamplingProb, final Timer _t) throws IOException,
             SamlException {
         return mcs(_filePath, debug, generator, _pathLength, _noSamplesPerRun, _ciLevel, _noRuns, _minSamplingProb, _t, 1, false);
     }
@@ -96,8 +93,8 @@ public class MCS {
      * @param _noThreads       number of thread uesed for the simulation
      */
     public List<List<List<SimulationResult>>> mcs(String _filePath, StringBuilder _debug, ISamplePathGenerator _generator,
-                                      final int _pathLength, final List<Integer> _noSamplesPerRun, final CILevel _ciLevel,
-                                      final int _noRuns, final double _minSamplingProb, final Timer _t, int _noThreads, boolean _v)
+                                                  final int _pathLength, final List<Integer> _noSamplesPerRun, final CILevel _ciLevel,
+                                                  final int _noRuns, final double _minSamplingProb, final Timer _t, int _noThreads, boolean _v)
             throws IOException, SamlException {
 
         _t.startMCS();
@@ -130,37 +127,24 @@ public class MCS {
         //Frprmn opti = new Frprmn(pathWeight, relPathWeigth, r.getProbabilities(), pt, r.getCorrelations(), new
         // BigDecimal("0.000000001"), BigDecimal.ONE.subtract(new BigDecimal("0.000000001")));
         _t.endPath();
-        StringBuilder mathString1 = new StringBuilder();
-        StringBuilder mathString2 = new StringBuilder();
+
         List<BigDecimal> rp = r.getProbabilities();
         BigDecimal[] originProbs = new BigDecimal[rp.size()];
         for (int i=0; i < rp.size(); i++){
             originProbs[i] =rp.get(i);
             System.out.print(rp.get(i).doubleValue() + " ");
-
         }
 
-        System.out.println();
-        for(int[] path : pt){
-            int idx = 0;
-            mathString1.append("2*("+ path[idx] + "*(ln(" + originProbs[idx] + "))");
-            mathString2.append("("+ path[idx] + "*(ln(x" + idx + "))");
-            idx++;
-            for (; idx < path.length; idx++){
-                mathString1.append("+"+ path[idx] + "*(ln(" + originProbs[idx] + "))");
-                mathString2.append("+"+path[idx] + "*(ln(x" + idx + "))");
 
+        for(int[] path : pt){
+            for (int beta : path){
+                System.out.print(beta + ",");
+//                pathString.append(beta + ";");
             }
-            mathString1.append(")");
-            mathString2.append(")");
-//            pathWeight
-//            mathString1.replace(mathString1.length() - 2, mathString1.length()-1, )
-            System.out.print("e^(" + mathString1.toString() + " - " + mathString2.toString() + ") = " + pathWeight.divide(BigDecimal.TEN, MathContext.DECIMAL128).setScale(32, RoundingMode.HALF_DOWN) + System.lineSeparator());
-            mathString1.delete(0, mathString1.length());
-            mathString2.delete(0, mathString2.length());
-            ////            pathsMap.put(pathString.toString(), 0);
-////            pathsProps.put(pathString.toString(), PathHelper.calcPathWeight(path, rp));
-//           // System.out.println(";");
+            System.out.print("},\n");
+//            pathsMap.put(pathString.toString(), 0);
+//            pathsProps.put(pathString.toString(), PathHelper.calcPathWeight(path, rp));
+            // System.out.println(";");
         }
 
         GoalVarFuncDefinition gvfd = new GoalVarFuncDefinition(originProbs, pt, relPathWeigth);
@@ -174,7 +158,7 @@ public class MCS {
 //                                 r.getCorrelations(), pt, new BigDecimal(Double.toString(_minSamplingProb)), gvfd, _v);
 
         SimulatedAnealing preOpti = new SimulatedAnealing(pathWeight, new BigDecimal(Double.toString(_minSamplingProb)), rp,
-                                                          r.getCorrelations(), pt, relPathWeigth, ptrHighestProbPath[0], gvfd);
+                r.getCorrelations(), pt, relPathWeigth, ptrHighestProbPath[0], gvfd);
 
         BigDecimal[] pNew = originProbs.clone();
 //        preOpti.optimize(pNew, 500);
@@ -184,19 +168,17 @@ public class MCS {
 //                new BigDecimal(Double.toString(_minSamplingProb)), originProbs,
 //                r.getCorrelations(), pt, new BigDecimal(Double.toString(_minSamplingProb)), gvfd, new BigDecimal("10e-15"), _v);
 
-//        ModelTranslatorStub stub = new ModelTranslatorStub(_filePath, Modifier.Names.MCSCTC,"/tmp/PathSampler4271224049379999558.c", true);
-        ModelTranslatorStub stub = new ModelTranslatorStub(_filePath, Modifier.Names.MCSCTC,"/tmp/PathSampler5434739117969959434.c", true);
 
-        SimAnnAdamC opti = new SimAnnAdamC("0.02", "0.9", "0.999",
-                Double.toString(_minSamplingProb), r.getCorrelations(), pt, "10e-32", _v);
+        SimAnnAdamC opti = new SimAnnAdamC("0.002", "0.9", "0.999",
+                "10e-21", r.getCorrelations(), pt, "10e-20", _v);
         opti.optimize(pNew, 50000);
         _t.endOpti();
 
 // start MonteCarlo simulation
+        ModelTranslatorStub stub = new ModelTranslatorStub(_filePath, Modifier.Names.MCSCTC, "", false);
         List<BigDecimal> pp = new ArrayList<>();
 
         System.out.println("Final Probs: ");
-
         for (BigDecimal p : pNew) {
             pp.add(p);
             System.out.print(p.stripTrailingZeros().toEngineeringString() + " - ");
@@ -204,16 +186,10 @@ public class MCS {
         System.out.print("\n");
         for (int c = 1; c <= _noRuns; c++) {
             if (_v) {
-                System.out.println("***Run " + c) ;
+                System.out.println("***Run " + c);
             }
             _t.startSim();
-            List<List<SimulationResult>> result = new LinkedList<>();
-            List<SimulationResult> result2 = new LinkedList<>();
-
-            CSamplingAdapter path = new CSamplingAdapter(pp);
-            result2.add(path.run(_pathLength, _noSamplesPerRun.get(0)));
-            result.add(result2);
-            //List<List<SimulationResult>> result = simulatePar(_noSamplesPerRun, _pathLength, _ciLevel, pp, stub, _noThreads);
+            List<List<SimulationResult>> result = simulatePar(_noSamplesPerRun, _pathLength, _ciLevel, pp, stub, _noThreads);
             simulationResults.add(result);
             _t.endSim();
         }
@@ -243,8 +219,8 @@ public class MCS {
      * @return
      */
     public synchronized List<List<SimulationResult>> simulatePar(final List<Integer> _noSamplesPerRun, final int _lPath, CILevel _ciLvl,
-                                        List<BigDecimal> _sampled, ModelTranslatorStub _modelContructor,
-                                        int _simThreads) {
+                                                                 List<BigDecimal> _sampled, ModelTranslatorStub _modelContructor,
+                                                                 int _simThreads) {
 
         List<List<SamplingEvaluator>> samplingEval = new LinkedList<>();
         int diffBatchSizes = _noSamplesPerRun.size();
@@ -401,4 +377,3 @@ public class MCS {
         }
     }
 }
-
