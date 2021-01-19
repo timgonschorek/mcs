@@ -2,17 +2,21 @@ package de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.translated;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import de.ovgu.cse.montecarlosimulator.res.sampling.CILevel;
 import de.ovgu.cse.montecarlosimulator.res.sampling.SamplingResult;
 import de.ovgu.cse.montecarlosimulator.res.sampling.SimulationResult;
 import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.ISampler;
+import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.ISamplingadapter;
+import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.ModelTranslatorStub;
 import org.eclipse.xtext.xbase.lib.BigDecimalExtensions;
 
 import java.lang.reflect.Field;
 import java.math.BigDecimal;
 import java.util.Arrays;
+import java.util.LinkedList;
 import java.util.List;
 
-public class CSamplingAdapter implements ISampler {
+public class CSamplingAdapter implements ISamplingadapter {
 
     StringBuilder m_probstring = new StringBuilder();
     List<BigDecimal>  m_sampleProbs;
@@ -27,26 +31,17 @@ public class CSamplingAdapter implements ISampler {
         }
     }
 
-    @Override
-    public SamplingResult run(int _pathLength) {
-        //System.out.println(m_probstring);
-        String ret = computeSamplePaths(m_probstring.toString(),_pathLength, 1);
-
-        return new Gson().fromJson(ret, SamplingResult.class);
-    }
-
-    public SimulationResult run(int _pathLength, int _runs) {
-        //System.out.println(m_probstring);
-        String retstr = computeSamplePaths(m_probstring.toString(),_pathLength, _runs);
+    public List<List<SimulationResult>> run(final List<Integer> _noSamplesPerRun, final int _lPath, CILevel _ciLvl,
+                                List<BigDecimal> _sampled, ModelTranslatorStub _modelContructor,
+                                int _simThreads) {
+        List<List<SimulationResult>> retList = new LinkedList<>();
+        retList.add(new LinkedList<SimulationResult>());
+        String retstr = computeSamplePaths(m_probstring.toString(), _lPath, _noSamplesPerRun.get(0));
         SimulationResult ret = new Gson().fromJson(retstr, SimulationResult.class);
         ret.setSampleProbs(m_sampleProbs);
         ret.setTrainingPathProb(BigDecimal.ZERO);
-        return ret;
-    }
-
-    @Override
-    public int[][] getPath() {
-        return new int[0][];
+        retList.get(0).add(ret);
+        return retList;
     }
 
     private native String computeSamplePaths(String _probs, int _pathLength, int _run);

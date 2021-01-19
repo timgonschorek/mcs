@@ -287,20 +287,15 @@ public class ModelTranslatorStub {
                 } catch (IllegalAccessException e) {
                     e.printStackTrace();
                 }
-
-                System.out.println(System.getProperty("user.dir"));
-                System.out.println(System.getProperty("java.library.path"));
-                System.setProperty("java.library.path", System.getProperty("java.library.path") + ";" + parentDir);
-                System.out.println(System.getProperty("java.library.path"));
-                try {
-                    sleep(1000);
-                } catch (InterruptedException e) {
-                    e.printStackTrace();
-                }
                 //load system library
                 System.loadLibrary(classname);
                 //load class
                 helloClass = CSamplingAdapter.class;
+                try {
+                    m_cons = helloClass.getConstructor(List.class);
+                } catch (NoSuchMethodException e) {
+                    e.printStackTrace();
+                }
             }else{
 
                 String javaHome = "/usr/lib/jvm/java-13-openjdk-amd64";
@@ -373,6 +368,11 @@ public class ModelTranslatorStub {
                 System.loadLibrary(classname);
                 //load class
                 helloClass = CSamplingAdapter.class;
+                try {
+                    m_cons = helloClass.getConstructor(List.class);
+                } catch (NoSuchMethodException e) {
+                    e.printStackTrace();
+                }
             }
         }else {
             if(_sourceFile.isEmpty()) {
@@ -395,14 +395,15 @@ public class ModelTranslatorStub {
             } catch (ClassNotFoundException e) {
                 e.printStackTrace();
             }
+            try {
+                m_cons = helloClass.getConstructor(new Class[]{BigDecimal[].class});
+            } catch (NoSuchMethodException e) {
+                e.printStackTrace();
+            }
         }
-        try {
-            m_cons = helloClass.getConstructor(BigDecimal[].class);
-        } catch (NoSuchMethodException e) {
-            e.printStackTrace();
-        }
+
     }
-     public ISampler getPathSamplerClass(List<BigDecimal> _sampled) throws IOException, SamlException {
+     public ISampler getPathSamplerClass(List<BigDecimal> _sampled){
 
         BigDecimal[] tmp = new BigDecimal[_sampled.size()];
         try {
