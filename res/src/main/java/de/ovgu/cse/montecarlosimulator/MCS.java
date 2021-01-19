@@ -175,7 +175,7 @@ public class MCS {
         _t.endOpti();
 
 // start MonteCarlo simulation
-        ModelTranslatorStub stub = new ModelTranslatorStub(_filePath, Modifier.Names.MCSCTC, "", false);
+        ModelTranslatorStub stub = new ModelTranslatorStub(_filePath, Modifier.Names.MCSCTC, "", true);
         List<BigDecimal> pp = new ArrayList<>();
 
         System.out.println("Final Probs: ");

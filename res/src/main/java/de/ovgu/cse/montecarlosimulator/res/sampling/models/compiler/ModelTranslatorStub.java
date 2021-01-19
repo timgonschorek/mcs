@@ -287,6 +287,16 @@ public class ModelTranslatorStub {
                 } catch (IllegalAccessException e) {
                     e.printStackTrace();
                 }
+
+                System.out.println(System.getProperty("user.dir"));
+                System.out.println(System.getProperty("java.library.path"));
+                System.setProperty("java.library.path", System.getProperty("java.library.path") + ";" + parentDir);
+                System.out.println(System.getProperty("java.library.path"));
+                try {
+                    sleep(1000);
+                } catch (InterruptedException e) {
+                    e.printStackTrace();
+                }
                 //load system library
                 System.loadLibrary(classname);
                 //load class
@@ -385,6 +395,11 @@ public class ModelTranslatorStub {
             } catch (ClassNotFoundException e) {
                 e.printStackTrace();
             }
+        }
+        try {
+            m_cons = helloClass.getConstructor(BigDecimal[].class);
+        } catch (NoSuchMethodException e) {
+            e.printStackTrace();
         }
     }
      public ISampler getPathSamplerClass(List<BigDecimal> _sampled) throws IOException, SamlException {

@@ -23,9 +23,9 @@
         <java-version>1.8</java-version>
     </properties>
     <build>
-        <testSourceDirectory>${testsrc.dir}</testSourceDirectory>
+        <!--testSourceDirectory>${testsrc.dir}</testSourceDirectory>
         <sourceDirectory>${src.dir}</sourceDirectory>
-        <!--testResources>${testresrc.dir}</testResources-->
+        <testResources>${testresrc.dir}</testResources-->
         <plugins>
             <plugin>
                 <groupId>org.codehaus.mojo</groupId>
