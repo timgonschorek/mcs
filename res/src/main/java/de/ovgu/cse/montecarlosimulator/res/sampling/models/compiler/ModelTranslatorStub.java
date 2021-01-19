@@ -291,6 +291,11 @@ public class ModelTranslatorStub {
                 System.loadLibrary(classname);
                 //load class
                 helloClass = CSamplingAdapter.class;
+                try {
+                    m_cons = helloClass.getConstructor(List.class);
+                } catch (NoSuchMethodException e) {
+                    e.printStackTrace();
+                }
             }else{
 
                 String javaHome = "/usr/lib/jvm/java-13-openjdk-amd64";
@@ -363,6 +368,11 @@ public class ModelTranslatorStub {
                 System.loadLibrary(classname);
                 //load class
                 helloClass = CSamplingAdapter.class;
+                try {
+                    m_cons = helloClass.getConstructor(List.class);
+                } catch (NoSuchMethodException e) {
+                    e.printStackTrace();
+                }
             }
         }else {
             if(_sourceFile.isEmpty()) {
@@ -379,15 +389,21 @@ public class ModelTranslatorStub {
             fileManager.close();
             System.out.println(t);
             // load the compiled class
-            URLClassLoader classLoader = URLClassLoader.newInstance(new URL[]{parentDirectory.toURI().toURL()});
+            URLClassLoader classLoader = URLClassLoader.newInstance(new URL[]{parentDirectory.toURI().toURL() });
             try {
                 helloClass = classLoader.loadClass("de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.translated." + classname);
             } catch (ClassNotFoundException e) {
                 e.printStackTrace();
             }
+            try {
+                m_cons = helloClass.getConstructor(new Class[]{BigDecimal[].class});
+            } catch (NoSuchMethodException e) {
+                e.printStackTrace();
+            }
         }
+
     }
-     public ISampler getPathSamplerClass(List<BigDecimal> _sampled) throws IOException, SamlException {
+     public ISampler getPathSamplerClass(List<BigDecimal> _sampled){
 
         BigDecimal[] tmp = new BigDecimal[_sampled.size()];
         try {

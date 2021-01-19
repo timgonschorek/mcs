@@ -17,7 +17,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Arrays;
-import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.List;
 
@@ -80,20 +79,20 @@ public class OptiPathGen implements ISamplePathGenerator {
         if(printPath)
             System.out.println(pathAsJSON);
 
-//        Path outPath = Paths.get("Z:\\tests\\edcc_tests\\ffb_noacc\\paths.json");
-//        if(Files.notExists(outPath)){
-//            outPath = Files.createFile(outPath);
-//        }
-//        BufferedWriter writer = new BufferedWriter(new FileWriter(outPath.toFile()));
-//
-//        try {
-//            writer.write(pathAsJSON);
-//
-//        } catch (IOException e) {
-//            e.printStackTrace();
-//        } finally {
-//            writer.close();
-//        }
+        Path outPath = Paths.get("S:\\Meine Bibliotheken\\Meine Bibliothek\\studies\\WTP_PZVA\\paths.json");
+        if(Files.notExists(outPath)){
+            outPath = Files.createFile(outPath);
+        }
+        BufferedWriter writer = new BufferedWriter(new FileWriter(outPath.toFile()));
+
+        try {
+            writer.write(pathAsJSON);
+
+        } catch (IOException e) {
+            e.printStackTrace();
+        } finally {
+            writer.close();
+        }
 
         Gson gson = new GsonBuilder().create();
         JsonPathGenResult p = gson.fromJson(pathAsJSON, JsonPathGenResult.class);
