@@ -148,7 +148,6 @@ public class MCS {
 
 //execute the optimization
         _t.startOpti();
-        List<List<List<SimulationResult>>> simulationResults = new LinkedList<>();
 
 //        AdaMax opti = new AdaMax(new BigDecimal("0.02"), new BigDecimal("0.9"), new BigDecimal("0.999"),
 //                                 new BigDecimal(Double.toString(_minSamplingProb)), originProbs,
@@ -165,8 +164,8 @@ public class MCS {
 //                new BigDecimal(Double.toString(_minSamplingProb)), originProbs,
 //                r.getCorrelations(), pt, new BigDecimal(Double.toString(_minSamplingProb)), gvfd, new BigDecimal("10e-15"), _v);
 
-        ModelTranslatorStub stub = new ModelTranslatorStub(_filePath, Modifier.Names.MCSCTC,"/tmp/PathSampler4271224049379999558.c", true);
-        //ModelTranslatorStub stub = new ModelTranslatorStub(_filePath, Modifier.Names.MCSCTC,"", true);
+        //ModelTranslatorStub stub = new ModelTranslatorStub(_filePath, Modifier.Names.MCSCTC,"/tmp/PathSampler4271224049379999558.c", true);
+        //ModelTranslatorStub stub = new ModelTranslatorStub(_filePath, Modifier.Names.MCSJAVATC,"", true);
 
         SimAnnAdamC opti = new SimAnnAdamC("0.002", "0.9", "0.999",
                 "10e-21", r.getCorrelations(), pt, "10e-20", _v);
@@ -182,7 +181,7 @@ public class MCS {
             System.out.print(p.stripTrailingZeros().toEngineeringString() + " - ");
         }
         System.out.print("\n");
-        MCSimulator mcSimulator = new MCSimulator(_filePath, MCSimulator.SIM_OPT.java, true, true);
+        MCSimulator mcSimulator = new MCSimulator(_filePath, MCSimulator.SIM_OPT.cpp, true, true);
 
         List<List<List<SimulationResult>>> simulationResults = mcSimulator.run(pp, _noRuns, _noThreads, _noSamplesPerRun, _pathLength, _ciLevel, _t, _v);
 
