@@ -288,7 +288,9 @@ public class ModelTranslatorStub {
                     e.printStackTrace();
                 }
                 //load system library
+
                 System.loadLibrary(classname);
+//                System.load(HelloWorld.class.getResource("/dlls/HelloWorld.dll").getPath());
                 //load class
                 helloClass = CSamplingAdapter.class;
                 try {
@@ -365,7 +367,8 @@ public class ModelTranslatorStub {
                     e.printStackTrace();
                 }
                 //load system library
-                System.loadLibrary(classname);
+                System.loadLibrary( classname);
+
                 //load class
                 helloClass = CSamplingAdapter.class;
                 try {

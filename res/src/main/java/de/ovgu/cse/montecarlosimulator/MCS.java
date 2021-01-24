@@ -112,7 +112,7 @@ public class MCS {
         _t.startDCCA();
         _t.endDCCA();
 
-// generate the counter example sampling paths
+// generate the   example sampling paths
         _t.startPath();
         List<int[]> pt = _generator.getSamplePaths(activeSamlSystem, transformed, r.getProbID(), _debug, false);
 
@@ -181,7 +181,7 @@ public class MCS {
             System.out.print(p.stripTrailingZeros().toEngineeringString() + " - ");
         }
         System.out.print("\n");
-        MCSimulator mcSimulator = new MCSimulator(_filePath, MCSimulator.SIM_OPT.cpp, true, true);
+        MCSimulator mcSimulator = new MCSimulator(_filePath, MCSimulator.SIM_OPT.java, true, true);
 
         List<List<List<SimulationResult>>> simulationResults = mcSimulator.run(pp, _noRuns, _noThreads, _noSamplesPerRun, _pathLength, _ciLevel, _t, _v);
 
