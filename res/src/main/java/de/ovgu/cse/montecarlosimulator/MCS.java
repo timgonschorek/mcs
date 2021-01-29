@@ -181,7 +181,7 @@ public class MCS {
             System.out.print(p.stripTrailingZeros().toEngineeringString() + " - ");
         }
         System.out.print("\n");
-        MCSimulator mcSimulator = new MCSimulator(_filePath, MCSimulator.SIM_OPT.cpp, true, true);
+        MCSimulator mcSimulator = new MCSimulator(_filePath, MCSimulator.SIM_OPT.java, true, true);
 
         List<List<List<SimulationResult>>> simulationResults = mcSimulator.run(pp, _noRuns, _noThreads, _noSamplesPerRun, _pathLength, _ciLevel, _t, _v);
 

@@ -1,0 +1,54 @@
+FROM ubuntu:20.04
+
+RUN apt-get update \
+  && DEBIAN_FRONTEND=noninteractive apt-get install -y ssh \
+    build-essential \
+    gcc \
+    g++ \
+    gdb \
+    clang \
+    cmake \
+    rsync \
+    tar \
+    git \
+    python \
+    python3-pip \
+    openjdk-11-jdk \
+    libgmp-dev \
+    libmpfr-dev \
+    libjsoncpp-dev \
+    libgtest-dev \
+    software-properties-common \
+    bash-completion \
+  && apt-get clean
+
+RUN update-alternatives --install /usr/bin/python python /usr/bin/python3.8 1 # works as long as python 3.8 is installed
+                                                                              # within the container
+RUN python -m pip install -U pip
+RUN python -m pip install jupyter
+
+
+ADD docker.lib/optimathsat-1.7.2-linux-64-bit.tar.gz /optimathsat
+RUN cp /optimathsat/optimathsat-1.7.2-linux-64-bit/lib/libmathsat.a /usr/lib
+RUN cp /optimathsat/optimathsat-1.7.2-linux-64-bit/include/* /usr/include/
+
+ADD docker.lib/yices-2.6.2-x86_64-pc-linux-gnu-static-gmp.tar.gz /yices
+RUN cp /yices/yices-2.6.2/lib/libyices.a /usr/lib
+RUN cp /yices/yices-2.6.2/include/* /usr/include/
+
+COPY docker.lib/ /tmp
+
+RUN useradd -m user && yes password | passwd user
+
+RUN echo "JAVA_HOME=/usr/lib/jvm/java-11-openjdk-amd64" >> /etc/environment
+
+RUN rm -f /etc/service/sshd/down
+
+RUN systemctl enable ssh
+
+ENTRYPOINT service ssh restart && bash && jupyter notebook --allow-root
+
+COPY ./mcscmd/target/mcs.jar /tmp
+
+WORKDIR /tmp
+#ENTRYPOINT ["java","mcs"]
