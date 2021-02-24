@@ -18,13 +18,13 @@ import com.google.gson.Gson;
 import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonToken;
 
-public class NewMonteCarloScheduler implements IOracle {
+public class SeedScheduler implements IOracle {
 	
 	private HashMap<String, INdetChoice> stateChoiceMap = new HashMap<String, INdetChoice>(); 
 	private String ModelName = "";
 		
 	
-	public NewMonteCarloScheduler (File seed) throws IOException {
+	public SeedScheduler (File seed) throws IOException {
 		//TODO: creation from seed
 		//seed: artifact that gets created during transformation from saml to simulator
 		// contains order of states and mapping of ndets to ids
@@ -33,11 +33,11 @@ public class NewMonteCarloScheduler implements IOracle {
 		
 		FileReader fileReader = new FileReader(seed);
 		
-		Map<?,?> JsonContent = gson.fromJson(fileReader, Map.class);
+		HashMap<?,?> JsonContent = gson.fromJson(fileReader, HashMap.class);
 		
 		this.ModelName = (String) JsonContent.get("Modelname");
 		
-		Map<?,?> stateList = (Map<?, ?>) JsonContent.get("StateList");
+		HashMap<?,?> stateList = (HashMap<?, ?>) JsonContent.get("StateList");
 		
 		for (Entry<?,?> entry : stateList.entrySet()) {
 			LinkedList<Pair<BigDecimal, ArrayList<Integer>>> stateChoices = new LinkedList<>();

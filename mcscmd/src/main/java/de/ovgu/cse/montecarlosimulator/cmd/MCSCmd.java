@@ -6,7 +6,7 @@ import de.ovgu.cse.montecarlosimulator.res.heuristics.path.*;
 import de.ovgu.cse.montecarlosimulator.res.sampling.CILevel;
 import de.ovgu.cse.montecarlosimulator.res.sampling.SimulationResult;
 import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.translated.example_ba_simCode;
-import de.ovgu.cse.montecarlosimulator.scheduler.NewMonteCarloScheduler;
+import de.ovgu.cse.montecarlosimulator.scheduler.SeedScheduler;
 import de.ovgu.cse.montecarlosimulator.scheduler.example_ba_scheduler;
 import de.ovgu.cse.montecarlosimulator.utils.ProbabilisticAssignmentRetriever;
 import de.ovgu.cse.montecarlosimulator.utils.SamlFileHelper;

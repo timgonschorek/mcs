@@ -73,7 +73,7 @@ public class example_ba_scheduler implements IOracle {
   }
 }
 */
-	
+
 	//String mit Semicolon für Zustände
 	
 	private HashMap<String, INdetChoice> stateChoiceMap = new HashMap<String, INdetChoice>(5);
