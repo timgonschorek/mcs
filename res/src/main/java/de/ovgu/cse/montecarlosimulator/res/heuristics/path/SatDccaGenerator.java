@@ -10,18 +10,10 @@ import de.ovgu.cse.vecs.saml.exceptions.validation.SamlValidationException;
 import de.ovgu.cse.vecs.saml.external.modelchecking.smv.nusmv.structure.NuSMVCounterExample;
 import de.ovgu.cse.vecs.saml.saml.*;
 
-import de.ovgu.cse.vecs.saml.saml.impl.NotImpl;
-import de.ovgu.cse.vecs.saml.services.SamlGrammarAccess;
-import org.eclipse.emf.common.notify.Adapter;
-import org.eclipse.emf.common.notify.Notification;
-import org.eclipse.emf.common.util.EList;
-import org.eclipse.emf.common.util.TreeIterator;
-import org.eclipse.emf.ecore.*;
-import org.eclipse.emf.ecore.resource.Resource;
+
 import org.eclipse.xtext.EcoreUtil2;
 
 import java.io.IOException;
-import java.lang.reflect.InvocationTargetException;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.ArrayList;

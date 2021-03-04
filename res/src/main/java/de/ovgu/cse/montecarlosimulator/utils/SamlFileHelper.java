@@ -54,7 +54,6 @@ public class SamlFileHelper {
             } catch (SamlException e) {
                 e.printStackTrace();
             }
-//            System.out.println(transformedSystem);
             return stack.getLastSamlSystem();
         }
         return system;

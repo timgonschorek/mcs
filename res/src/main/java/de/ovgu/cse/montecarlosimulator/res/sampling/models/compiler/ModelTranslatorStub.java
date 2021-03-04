@@ -42,6 +42,8 @@ public class ModelTranslatorStub {
     private String m_cMainCode_body = " JNIEXPORT jstring JNICALL Java_de_ovgu_cse_montecarlosimulator_res_sampling_models_compiler_translated_CSamplingAdapter_computeSamplePaths\n"
             + "(JNIEnv * _env, jobject _object, jstring _props_string, jint _length, jint _runs)\n"
             + "{\n"
+            + "dsfmt_t dsfmt;\n"
+            + "dsfmt_init_gen_rand(&dsfmt, time(NULL));\n"
             + "char **res = NULL;\n"
             + "int n_spaces = 0, i;\n"
             + "const char *str = (*_env)->GetStringUTFChars(_env, _props_string, NULL);\n"
@@ -60,58 +62,65 @@ public class ModelTranslatorStub {
             + "mpfr_t avg;\n"
             + "mpfr_init2(avg, MCS_PRECISION_BITS * 4);\n"
             + "mpfr_set_ui(avg, 0, MPFR_RNDN);\n"
+            + "mpfr_t avg_var;\n"
+            + "mpfr_init2(avg_var, MCS_PRECISION_BITS);\n"
+            + "mpfr_set_ui(avg_var, 0, MPFR_RNDN);"
             + "char ret_buf[30000];\n"
             + "for (unsigned int i = 0; i < _runs; ++i)\n"
             + "{\n"
-            + "init(res);\n"
+            + "init(res, &dsfmt);\n"
             + "run(_length);\n"
             + "mpfr_add(avg, avg, pathProbRatio, MPFR_RNDN);\n"
+            + "mpfr_add(avg_var, avg_var, pathVarprobRatio, MPFR_RNDN);\n"
             + "if (is_haz)\n"
             + "{\n"
             + "++hits;\n"
             + "}\n"
             + "}\n"
             + "mpfr_t zero;\n"
-            + "mpfr_init2(zero, MCS_PRECISION_BITS * 4);\n"
+            + "mpfr_init2(zero, MCS_PRECISION_BITS);\n"
             + "mpfr_set_ui(zero, 0, MPFR_RNDN);\n"
-            + "mpfr_t hits_mpfr;\n"
+            + " mpfr_t hits_mpfr;\n"
             + "mpfr_init_set_ui(hits_mpfr, hits, MPFR_RNDN);\n"
             + "mpfr_t runs_mpfr;\n"
             + "mpfr_init_set_ui(runs_mpfr, _runs, MPFR_RNDN);\n"
-            + "if (mpfr_greater_p(avg, zero) > 0)\n"
+            + " if (mpfr_greater_p(avg, zero) > 0)\n"
             + "{\n"
-            + "   mpfr_t estimate;\n"
-            + "    mpfr_init2(estimate, MCS_PRECISION_BITS * 4);\n"
-            + "    mpfr_div_ui(estimate, avg, _runs, MPFR_RNDN);\n"
-            + "    mpfr_t variance;\n"
-            + "    mpfr_init2(variance, MCS_PRECISION_BITS * 4);\n"
-            + "    mpfr_t variance_sq;\n"
-            + "    mpfr_init2(variance_sq, MCS_PRECISION_BITS * 4);\n"
-            + "    mpfr_pow_ui(variance_sq, avg, 2, MPFR_RNDN);\n"
-            + "    mpfr_sub(variance, avg, variance_sq, MPFR_RNDN);\n"
-            + "    mpfr_t sd;\n"
-            + "   mpfr_init2(sd, MCS_PRECISION_BITS * 4);\n"
-            + "    mpfr_sqr(sd, variance, MPFR_RNDN);\n"
-            + "    mpfr_t z[2];\n"
-            + "   mpfr_init_set_str(z[0], \"1.96\", 10, MPFR_RNDN);\n"
-            + "   mpfr_init_set_str(z[1], \"2.58\", 10, MPFR_RNDN);\n"
-            + "   int z_idx_05 = 0;\n"
-            + "   int z_idx_01 = 1;\n"
-            + "   mpfr_t sd_div_runs;\n"
-            + "   mpfr_init2(sd_div_runs, MCS_PRECISION_BITS * 4);\n"
-            + "   mpfr_sqrt_ui(sd_div_runs, _runs, MPFR_RNDN);\n"
-            + "   mpfr_div(sd_div_runs, sd, sd_div_runs, MPFR_RNDN);\n"
-            + "   mpfr_t ciwidth_05;\n"
-            + "   mpfr_init2(ciwidth_05, MCS_PRECISION_BITS * 4);\n"
-            + "   mpfr_mul(ciwidth_05, z[z_idx_05], sd_div_runs, MPFR_RNDN);\n"
-            + "   mpfr_t ciwidth_01;\n"
-            + "   mpfr_init2(ciwidth_01, MCS_PRECISION_BITS * 4);\n"
-            + "   mpfr_mul(ciwidth_01, z[z_idx_01], sd_div_runs, MPFR_RNDN);\n"
-            + "   mpfr_sprintf("
-            + "           ret_buf,"
-            + "           \"{ \\\"m_hits\\\" : \\\"%.4096Rg\\\" , \\\"m_noSamples\\\" : \\\"%.4096Rg\\\", \\\"m_estimate\\\" : \\\"%.4096Rg\\\", \\\"m_variance\\\" : \\\"%.4096Rg\\\", "
-            + "           \\\"m_ciWidth\\\" : \\\"%.4096Rg\\\", \\\"m_ciWidth01\\\" : \\\"%.4096Rg\\\"}\",\n"
-            + "            hits_mpfr, runs_mpfr, estimate, variance, ciwidth_05, ciwidth_01);\n"
+            + "//compute mean value\n"
+            + "mpfr_t estimate;\n"
+            + "mpfr_init2(estimate, MCS_PRECISION_BITS);\n"
+            + "mpfr_div_ui(estimate, avg, _runs, MPFR_RNDN);\n"
+            + "//compute variance\n"
+            + "mpfr_t variance;\n"
+            + "mpfr_init2(variance, MCS_PRECISION_BITS);\n"
+            + "mpfr_t variance_sq;\n"
+            + "mpfr_init2(variance_sq, MCS_PRECISION_BITS);\n"
+            + "mpfr_pow_ui(variance_sq, estimate, 2, MPFR_RNDN);\n"
+            + "mpfr_div_ui(avg_var, avg_var, _runs, MPFR_RNDN);\n"
+            + "mpfr_sub(variance, avg_var, variance_sq, MPFR_RNDN);\n"
+            + "//compute confidence interval\n"
+            + "mpfr_t sd;\n"
+            + "mpfr_init2(sd, MCS_PRECISION_BITS);\n"
+            + "mpfr_sqrt(sd, variance, MPFR_RNDN);\n"
+            + "mpfr_t z[2];\n"
+            + "mpfr_init_set_str(z[0], \"1.96\", 10, MPFR_RNDN);\n"
+            + "mpfr_init_set_str(z[1], \"2.58\", 10, MPFR_RNDN);\n"
+            + "int z_idx_05 = 0;\n"
+            + "int z_idx_01 = 1;\n"
+            + "mpfr_t sd_div_runs;\n"
+            + "mpfr_init2(sd_div_runs, MCS_PRECISION_BITS);\n"
+            + "mpfr_sqrt_ui(sd_div_runs, _runs, MPFR_RNDN);\n"
+            + " mpfr_div(sd_div_runs, sd, sd_div_runs, MPFR_RNDN);\n"
+            + "mpfr_t ciwidth_05;\n"
+            + "mpfr_init2(ciwidth_05, MCS_PRECISION_BITS);\n"
+            + "mpfr_mul(ciwidth_05, z[z_idx_05], sd_div_runs, MPFR_RNDN);\n"
+            + "mpfr_t ciwidth_01;\n"
+            + "mpfr_init2(ciwidth_01, MCS_PRECISION_BITS);\n"
+            + "mpfr_mul(ciwidth_01, z[z_idx_01], sd_div_runs, MPFR_RNDN);\n"
+            + "mpfr_sprintf( ret_buf, \n"
+            + "\"{ \\\"m_hits\\\" : \\\"%.128Rg\\\" , \\\"m_noSamples\\\" : \\\"%.128Rg\\\", \\\"m_estimate\\\" : \\\"%.128Rg\\\", \\\"m_variance\\\" : \\\"%.128Rg\\\", "
+            + "\\\"m_ciWidth\\\" : \\\"%.128Rg\\\", \\\"m_ciWidth01\\\" : \\\"%.128Rg\\\"}\","
+            + "hits_mpfr, runs_mpfr, estimate, variance, ciwidth_05, ciwidth_01);\n"
             + "} else\n"
             + "{\n"
             + "   mpfr_sprintf( ret_buf, \"{ \\\"m_hits\\\" : \\\"0\\\" , \\\"m_noSamples\\\" : \\\"%.4096Rg\\\", " +
@@ -137,9 +146,6 @@ public class ModelTranslatorStub {
     public ModelTranslatorStub(String _pathToModel, Modifier.Names _modifier, String _sourceFile, boolean _debug) throws IOException, SamlException {
         Class<?> helloClass = null;
         OS currentOs = System.getProperty("os.name").contains("Win") ? OS.WIN : OS.LINUX;
-
-        StringBuffer code = SamlFileHelper.getSimulationCode(_pathToModel, _modifier);
-        //System.out.println(code);
         // create an empty source file
         String suffix = _modifier.equals(Modifier.Names.MCSCTC) ? ".c" : ".java";
         File sourceFile = _sourceFile.isEmpty() ? File.createTempFile("PathSampler", suffix) : new File(_sourceFile);
@@ -152,6 +158,8 @@ public class ModelTranslatorStub {
         if(_modifier.equals(Modifier.Names.MCSCTC)){
             if(_sourceFile.isEmpty()) {
                 // build the c program
+
+                StringBuffer code = SamlFileHelper.getSimulationCode(_pathToModel, _modifier);
                 String finalCode = m_cMainCode_header + code.toString() + m_cMainCode_body;
                 if (_debug) {
                     System.out.println(finalCode);
@@ -220,7 +228,8 @@ public class ModelTranslatorStub {
                     if (line == null) {
                         break;
                     }
-                    System.out.println(line);}
+                        if(_debug) { System.out.println(line); }
+                    }
                     try {
                         Thread.sleep(10);
                     } catch (InterruptedException e) {
@@ -262,7 +271,7 @@ public class ModelTranslatorStub {
                         if (line == null) {
                             break;
                         }
-                        System.out.println(line);
+                        if(_debug){System.out.println(line);}
                     }
                     try {
                         Thread.sleep(10);
@@ -298,11 +307,14 @@ public class ModelTranslatorStub {
                 }
             }else{
 
-                String javaHome = "/usr/lib/jvm/java-13-openjdk-amd64";
-                //String javaHome = System.getenv("JAVA_HOME");
+                //String javaHome = "$JAVA_HOME";
+                String javaHome = System.getenv("JAVA_HOME");
+                if(javaHome.isEmpty()){
+                    System.err.println("No JAVA_HOME set. Please set the JAVA_HOME environment variable!!!");
+                }
                 String parentDir = sourceFile.getParentFile().getAbsolutePath();
 //                String gcc_tmpl = " gcc -I /usr/lib/jvm/java-13-openjdk-amd64/include/ -I /usr/lib/jvm/java-13-openjdk-amd64/include/linux/ -I /usr/include/ -fpic PathSampler14335113341975107355.c -lmpfr -shared ";
-                String gcc_tmpl = "gcc -I %s -I %s -fpic -shared -pthread %s -Wl,-lmpfr,-o,%s";
+                String gcc_tmpl = "gcc -I %s -I %s -fpic -shared -pthread %s -Wl,-lmpfr,-ldSFMT,-o,%s";
 //                ProcessBuilder linkProcess = new ProcessBuilder(
 //                        "bash" ,
 //                        String.format(gcc_tmpl,
@@ -320,14 +332,14 @@ public class ModelTranslatorStub {
                                 "-fpic",
                                 "-shared",
                                 sourceFile.getAbsolutePath(),
-                                "-Wl,-lmpfr,-o," + parentDir + "/" + "lib" +  classname + ".so"
+                                "-Wl,-lmpfr,-ldSFMT,-o," + parentDir + "/" + "lib" +  classname + ".so"
                         );
-//                System.out.println(String.format(gcc_tmpl,
-//                        javaHome + "/include",
-//                        javaHome + "/include/linux",
-//                        parentDir + "/" + classname + ".so",
-//                        sourceFile.getAbsolutePath()
-//                ));
+                System.out.println(String.format(gcc_tmpl,
+                        javaHome + "/include",
+                        javaHome + "/include/linux",
+                        sourceFile.getAbsolutePath(),
+                        parentDir + "/" + classname + ".so"
+                ));
                 linkProcess.redirectErrorStream(true);
                 Process linkp = linkProcess.start();
                 BufferedReader r = new BufferedReader(new InputStreamReader(linkp.getInputStream()));
@@ -376,6 +388,8 @@ public class ModelTranslatorStub {
             }
         }else {
             if(_sourceFile.isEmpty()) {
+                StringBuffer code = SamlFileHelper.getSimulationCode(_pathToModel, _modifier);
+                System.out.println(code);
                 writer.write(String.format(code.toString(), classname, classname));
                 writer.close();
             }
@@ -387,7 +401,7 @@ public class ModelTranslatorStub {
             Iterable<? extends JavaFileObject> compilationUnits = fileManager.getJavaFileObjectsFromFiles(Arrays.asList(sourceFile));
             Boolean t = compiler.getTask(null, fileManager, null, null, null, compilationUnits).call();
             fileManager.close();
-            System.out.println(t);
+            if(_debug){System.out.println(t);}
             // load the compiled class
             URLClassLoader classLoader = URLClassLoader.newInstance(new URL[]{parentDirectory.toURI().toURL()});
             try {

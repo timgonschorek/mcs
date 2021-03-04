@@ -16,6 +16,7 @@ RUN apt-get update \
     openjdk-11-jdk \
     libgmp-dev \
     libmpfr-dev \
+    libdsfmt-dev \
     libjsoncpp-dev \
     libgtest-dev \
     software-properties-common \
@@ -46,7 +47,7 @@ RUN rm -f /etc/service/sshd/down
 
 RUN systemctl enable ssh
 
-ENTRYPOINT service ssh restart && bash && jupyter notebook --allow-root
+ENTRYPOINT service ssh restart && bash && jupyter notebook --allow-root --no-browser --ip=0.0.0.0
 
 COPY ./mcscmd/target/mcs.jar /tmp
 

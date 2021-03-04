@@ -34,6 +34,7 @@ public class GoalVarFuncDefinition {
             for (int i = 0; i < _p.length; i++) {
                 numerator = numerator.multiply(_p[i].pow((_witnessPaths.get(k))[i]));
             }
+            System.out.println("pathProb= " + numerator);
             m_precalced_numerators[k] = numerator.pow(2);
             pSqSum = pSqSum.add(m_precalced_numerators[k]);
         }

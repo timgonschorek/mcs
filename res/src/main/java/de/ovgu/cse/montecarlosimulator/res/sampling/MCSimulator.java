@@ -34,7 +34,7 @@ public class MCSimulator {
         {
             sourceFile = _simFilePath;
         }
-        m_stub = new ModelTranslatorStub(filePath, _simOpt==SIM_OPT.cpp ? Modifier.Names.MCSCTC : Modifier.Names.MCSJAVATC, sourceFile, true);
+        m_stub =  new ModelTranslatorStub(filePath, _simOpt==SIM_OPT.cpp ? Modifier.Names.MCSCTC : Modifier.Names.MCSJAVATC, sourceFile, debug);
 
         m_simOpt = _simOpt;
     }
@@ -58,7 +58,6 @@ public class MCSimulator {
                 List<List<SimulationResult>> result = new LinkedList<>();
                 simulationResults.add(_i, _samplingadapter.run(_noSamplesPerRun, _pathLength, _ciLvl, _probs, m_stub, _simThreads));
 
-                _t.endSim();
                 return result;
             };
             tasks.add(c);

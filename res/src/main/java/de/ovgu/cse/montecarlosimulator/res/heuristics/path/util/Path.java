@@ -7,6 +7,10 @@ public class Path {
 
     private List<Step> steps;
 
+    /***
+     *
+     * @return Hashmap of the form Variable: [Step : Value]+
+     */
     public HashMap<String, HashMap<Integer, String>> getSteps() {
         HashMap<String, HashMap<Integer, String>> ret = new HashMap<>();
         for(Step s : steps){

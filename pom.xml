@@ -11,11 +11,21 @@
 
     <modules>
         <module>res</module>
-        <module>evaluator</module>
+        <!--module>evaluator</module-->
         <module>mcscmd</module>
     </modules>
 
     <repositories>
+        <repository>
+            <id>mvn1</id>
+            <name>Maven 1</name>
+            <url>https://search.maven.org/</url>
+        </repository>
+        <repository>
+            <id>mvn2</id>
+            <name>maven2</name>
+            <url>https://repo1.maven.org/maven2/</url>
+        </repository>
         <repository>
             <id>cse-1</id>
             <name>CSE Nexus Server</name>
@@ -73,10 +83,19 @@
             <version>3.8.1</version>
         </dependency>
         <dependency>
+            <groupId>de.ovgu.cse.vecs.saml</groupId>
+            <artifactId>de.ovgu.cse.vecs.standalone</artifactId>
+            <version>3.3.5-SNAPSHOT</version>
+            <!--scope>system</scope>
+            <systemPath>C:\Users\timgo\repos\vecs\de.ovgu.cse.vecs.saml.parent\de.ovgu.cse.vecs.standalone\target\vecs-standalone-fix.jar</systemPath-->
+        </dependency>
+<!--
+        <dependency>
             <groupId>de.ovgu.cse.vecs</groupId>
             <artifactId>de.ovgu.cse.vecs.standalone</artifactId>
             <version>3.3.4-0fa929631</version>
         </dependency>
+-->
         <dependency>
             <groupId>de.ovgu.cse.vecs</groupId>
             <artifactId>de.ovgu.cse.vecs.satdcca</artifactId>

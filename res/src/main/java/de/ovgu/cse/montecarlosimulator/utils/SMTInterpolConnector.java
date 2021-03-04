@@ -11,6 +11,7 @@ import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistoryState;
 import de.uni_freiburg.informatik.ultimate.logic.*;
 import de.uni_freiburg.informatik.ultimate.smtinterpol.smtlib2.SMTInterpol;
 import org.eclipse.xtext.EcoreUtil2;
+import org.eclipse.xtext.nodemodel.util.NodeModelUtils;
 
 import java.math.BigDecimal;
 import java.math.BigInteger;
@@ -23,6 +24,7 @@ public class SMTInterpolConnector {
     private LinkedList<String> m_alreadyDeclaredDash;
     private Map<ProbabilisticAssignment, Integer> m_probID;
     private int m_trID = 0;
+    private int m_ndID = 0;
     private int m_dummyProbID = 0;
     private boolean m_alreadyInit = false;
     private StringBuilder m_smtProg = new StringBuilder();
@@ -59,12 +61,55 @@ public class SMTInterpolConnector {
         return ret;
     }
 
+    public HashMap<HashMap<String, Integer>, List<Integer>> retrieveNondets(HashMap<String, HashMap<Integer, String>> _ce) {
+        HashMap<HashMap<String, Integer>, List<Integer>> actionMap = new HashMap<>();
+        int[] probs = new int[m_probID.size()];
+        int k = 0;
+        int pathLength = _ce.values().iterator().next().size();
+        HashMap<String, Integer> lastState = new HashMap<>(), curState = new HashMap<>();
+        lastState = getState(_ce, k++);
+
+
+        while (k < pathLength) {
+            this.m_script.push(1);
+
+            addState(lastState, false, this.m_script);
+
+            actionMap.put(lastState, new ArrayList<Integer>());
+
+            curState = getState(_ce, k++);
+            addState(curState, true, this.m_script);
+
+            this.m_script.checkSat();
+
+            List<String> trueAssignments = new LinkedList<>();
+            this.m_script.getAssignment().getTrueAssignments().forEach(a -> trueAssignments.add(a));
+            for (String a : this.m_script.getAssignment().getTrueAssignments()) {
+                if (a.contains("nd_")){//is a nondet assignment
+                    if(trueAssignments.contains(a.substring(0,a.indexOf("nd_")))){
+                        actionMap.get(lastState).add(Integer.parseInt(a.substring(a.indexOf("nd_")+3)));
+                    }
+                }
+            }
+            lastState = curState;
+
+            this.m_script.pop(1);
+            this.m_alreadyDeclaredDash.clear();
+        }
+        LinkedList<Integer> ret = new LinkedList<>();
+        for (int i = 0; i < probs.length; i++){
+            ret.add(new Integer(probs[i]));
+        }
+        return actionMap;
+    }
+
     public List<Integer> retrieveProbAssignments(HashMap<String, HashMap<Integer, String>> _ce) {
         int[] probs = new int[m_probID.size()];
         int k = 0;
         int pathLength = _ce.values().iterator().next().size();
         HashMap<String, Integer> lastState = new HashMap<>(), curState = new HashMap<>();
         lastState = getState(_ce, k++);
+
 
         while (k < pathLength) {
             this.m_script.push(1);
@@ -237,17 +282,24 @@ public class SMTInterpolConnector {
         return null;
     }
 
-
+    boolean multiNondet = false;
     private Term addToScript(NondeterministicAssignments src, Script s) {
         List<Term> disj = new LinkedList<>();
-
+        if(src.getNondeterministicAssignment().size() > 1){
+            multiNondet = true;
+        }
         for(NondeterministicAssignment nondetAss : src.getNondeterministicAssignment()) {
             disj.add(addToScript(nondetAss, s));
         }
+
+        multiNondet = false;
+
         if (disj.size() > 1)
             return s.term("or", disj.toArray(new Term[disj.size()]));
         else
-            return disj.get(0);    }
+            return disj.get(0);
+
+    }
 
 
     private Term addToScript(IgnorableNode src, Script s){
@@ -278,9 +330,21 @@ public class SMTInterpolConnector {
             while(tmp.isIgnored()) {
                 tmp = (IgnorableNode) tmp.getRelayTarget();
             }
-            return addToScript(tmp, s);
+            if(multiNondet) {
+                Annotation a = new Annotation(":named", "c_" + this.m_trID + "nd_" + m_ndID++);
+                return m_script.annotate(addToScript(tmp, s), a);
+            }
+            else{
+                return addToScript(tmp, s);
+            }
         }
-        return addToScript(src.getProbabilisticAssignments(), s);
+        if(multiNondet) {
+            Annotation a = new Annotation(":named", "c_" + this.m_trID + "nd_" + m_ndID++);
+            return m_script.annotate(addToScript(src.getProbabilisticAssignments(), s), a);
+        }
+        else{
+            return addToScript(src.getProbabilisticAssignments(), s);
+        }
     }
 
 

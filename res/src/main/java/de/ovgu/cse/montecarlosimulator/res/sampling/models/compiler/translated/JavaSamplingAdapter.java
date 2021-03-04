@@ -40,7 +40,9 @@ public class JavaSamplingAdapter implements ISamplingadapter {
         _sampled.toArray(tmp);
         for (int i = 0; i < sampleNum; i++) {
             Callable<SamplingResult> c = () -> {
-                ISampler path = _modelContructor.getPathSamplerClass(_sampled);
+//                ISampler path =  new NPS3SingleRand(tmp);//_modelContructor.getPathSamplerClass(_sampled);
+                ISampler path =  _modelContructor.getPathSamplerClass(_sampled);
+//                SamplingResult ret = path.run(51);//_lPath);                ISampler path =  new NPS3SingleRand(tmp);//_modelContructor.getPathSamplerClass(_sampled);
                 SamplingResult ret = path.run(_lPath);
 //                path.getPath();
                 return ret;
@@ -71,8 +73,10 @@ public class JavaSamplingAdapter implements ISamplingadapter {
                             }
                         }
                     }
+
+                    SamplingResult tmpFrResult = fr.get();
                     for(int i=0; i < diffBatchSizes; i++){
-                        samplingEval.get(i).get(ptrSEval[i]).addResult(fr.get());
+                        samplingEval.get(i).get(ptrSEval[i]).addResult(tmpFrResult);
                     }
                     sno++;
                 } catch (InterruptedException e) {
