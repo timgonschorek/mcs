@@ -4,6 +4,7 @@ import java.io.FileNotFoundException;
 import java.io.FileReader;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.Map.Entry;
 
 import org.eclipse.xtext.util.Pair;
 
@@ -41,7 +42,7 @@ import de.ovgu.cse.montecarlosimulator.res.heuristics.path.util.JsonPathGenResul
 
 public class Seed {
 	public ArrayList<String> variableNames;
-	private HashMap<String, Pair<Integer, Integer>> variableChoiceCounts;
+	private HashMap<String, HashMap<Integer, Integer>> variableChoiceCounts;
 	private int numberOfComponents;
 	private HashMap<Integer, Integer> componentNumbersOfChoices;
 	
@@ -61,39 +62,23 @@ public class Seed {
 	}
 
 	public int getNumOfChoicesForVariableValue(HashMap<String, Integer> state) {
-		// TODO replace placeholder with actual code
 		int choices = 0;
-		switch (state.get("main.state")) {
-		case 0:
-			choices += 2;
-			break;
-		case 1:
-			choices += 2;
-			break;
-		default:
-			break;
-		}
-		switch (state.get("other.state")) {
-		case 1:
-			choices += 2;
-			break;
-		default:
-			break;
+		
+		for (Entry<String, Integer> stateVar : state.entrySet()) {
+			if (variableChoiceCounts.get(stateVar.getKey()).containsKey(stateVar.getValue())) {
+				choices += variableChoiceCounts.get(stateVar.getKey()).get(stateVar.getValue());
+			}
 		}
 		
 		return choices;
 	}
 	
 	public int getComponentNumForChoice(int choice) {
-		if (choice <= 3) 
-			return 0;
-		else
-			return 1;
+		return componentNumbersOfChoices.get(choice);
 	}
 
 	public int getNumOfComponents() {
-		// TODO Auto-generated method stub
-		return 2;
+		return numberOfComponents;
 	}
 
 	@Override

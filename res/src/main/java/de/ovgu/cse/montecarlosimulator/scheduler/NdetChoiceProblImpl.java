@@ -38,49 +38,39 @@ LinkedList <Pair<BigDecimal, ArrayList<Integer>>> stateChoices;
 		
 		this.stateChoices = new LinkedList<Pair<BigDecimal, ArrayList<Integer>>>();
 		
+		ArrayList<ArrayList<Integer>> choiceSets = new ArrayList<>();
 		
-//		if (entry.getKey().get("other.state") == 2 && entry.getKey().get("main.state") == 1) {
-//			this.stateChoices.add(new Pair<BigDecimal, ArrayList<Integer>>(new BigDecimal(0.5), new ArrayList<Integer>()));
-//			this.stateChoices.get(0).getSecond().add(2);
-//			this.stateChoices.add(new Pair<BigDecimal, ArrayList<Integer>>(new BigDecimal(0.5), new ArrayList<Integer>()));
-//			this.stateChoices.get(1).getSecond().add(3);
-//		} else {
-			ArrayList<ArrayList<Integer>> choiceSets = new ArrayList<>();
-			
-			ArrayList<ArrayList<Integer>> choicesByComponent = new ArrayList<>();
-			
-			for (int i = 0; i < seed.getNumOfComponents(); i++) {
-				choicesByComponent.add(new ArrayList<Integer>());
-			}
-			
-			for (int choice: entry.getValue().keySet()) {
-				choicesByComponent.get(seed.getComponentNumForChoice(choice)).add(choice);
-			}
-			// alle mögliche Kombinationen bauen
-			try {
-				choiceSets.addAll(makeCombinationsOfChoices(choicesByComponent, seed));
-			} catch (IllegalArgumentException e) {
-				choicesByComponent.removeIf(((Predicate<? super ArrayList<Integer>>)(ArrayList<Integer> list) -> {return list.isEmpty();}));
-				if (!choicesByComponent.isEmpty()) {
-					for (Integer choice: choicesByComponent.get(0)) {
-						ArrayList<Integer> choiceList = new ArrayList<Integer>(seed.getNumOfComponents());
-						for (int i = 0; i < seed.getNumOfComponents(); i++){
-							choiceList.add(-1);
-						}
-						choiceList.set(seed.getComponentNumForChoice(choice), choice);
-						
-						choiceSets.add(choiceList);
+		ArrayList<ArrayList<Integer>> choicesByComponent = new ArrayList<>();
+		
+		for (int i = 0; i < seed.getNumOfComponents(); i++) {
+			choicesByComponent.add(new ArrayList<Integer>());
+		}
+		
+		for (int choice: entry.getValue().keySet()) {
+			choicesByComponent.get(seed.getComponentNumForChoice(choice)).add(choice);
+		}
+		try {
+			choiceSets.addAll(makeCombinationsOfChoices(choicesByComponent, seed));
+		} catch (IllegalArgumentException e) {
+			choicesByComponent.removeIf(((Predicate<? super ArrayList<Integer>>)(ArrayList<Integer> list) -> {return list.isEmpty();}));
+			if (!choicesByComponent.isEmpty()) {
+				for (Integer choice: choicesByComponent.get(0)) {
+					ArrayList<Integer> choiceList = new ArrayList<Integer>(seed.getNumOfComponents());
+					for (int i = 0; i < seed.getNumOfComponents(); i++){
+						choiceList.add(-1);
 					}
+					choiceList.set(seed.getComponentNumForChoice(choice), choice);
+					
+					choiceSets.add(choiceList);
 				}
 			}
-			
-			BigDecimal prob = BigDecimal.ONE.divide(new BigDecimal(choiceSets.size()));
-			
-			for (ArrayList<Integer> choice: choiceSets) {
-				this.stateChoices.add(new Pair<BigDecimal, ArrayList<Integer>>(prob, choice));
-			}
-			
-		//}
+		}
+		
+		BigDecimal prob = BigDecimal.ONE.divide(new BigDecimal(choiceSets.size()));
+		
+		for (ArrayList<Integer> choice: choiceSets) {
+			this.stateChoices.add(new Pair<BigDecimal, ArrayList<Integer>>(prob, choice));
+		}
 	}
 
 	private ArrayList<ArrayList<Integer>> makeCombinationsOfChoices(ArrayList<ArrayList<Integer>> choicesByComponent, Seed seed) {

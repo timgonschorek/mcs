@@ -29,7 +29,6 @@ import de.ovgu.cse.vecs.saml.SamlSystem;
 public class SeedScheduler implements IOracle {
 	
 	private HashMap<String, INdetChoice> stateChoiceMap = new HashMap<String, INdetChoice>(); 
-	private String ModelName = "";
 		
 	
 	private SeedScheduler() {
@@ -47,7 +46,6 @@ public class SeedScheduler implements IOracle {
 		
 		HashMap<?,?> JsonContent = gson.fromJson(fileReader, HashMap.class);
 		
-		this.ModelName = (String) JsonContent.get("Modelname");
 		
 		HashMap<?,?> stateList = (HashMap<?, ?>) JsonContent.get("StateList");
 		
