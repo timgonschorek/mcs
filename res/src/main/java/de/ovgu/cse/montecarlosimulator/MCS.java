@@ -105,6 +105,7 @@ public class MCS {
         r.retrieveProbabilisticAssignments();
         System.out.println("Finished Model Setup");
 
+
         _t.startDCCA();
         _t.endDCCA();
 
@@ -204,9 +205,8 @@ public class MCS {
         System.out.println("Start Simulation");
         _t.startSim();
         System.out.print("\n");
-        MCSimulator mcSimulator =  new MCSimulator(_filePath, MCSimulator.SIM_OPT.java, true, false);
-//        MCSimulator mcSimulator =  new MCSimulator("/tmp/PathSampler3744691450512123804.c", MCSimulator.SIM_OPT.cpp, false, true);
 
+        MCSimulator mcSimulator =  new MCSimulator(_filePath, MCSimulator.SIM_OPT.java, true, false);
         List<List<List<SimulationResult>>> simulationResults = mcSimulator.run(pp, _noRuns, _noThreads, _noSamplesPerRun, _pathLength, _ciLevel, _t, _v);
 
 //        for (String pa : pathsMap.keySet()){
