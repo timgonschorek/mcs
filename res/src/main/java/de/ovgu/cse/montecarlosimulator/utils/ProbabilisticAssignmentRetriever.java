@@ -43,6 +43,7 @@ public class ProbabilisticAssignmentRetriever {
     private Map<String, List<NondeterministicAssignment>> componentNDetAssignments;
     private Map<String, List<Integer>> componentNDetID;
     private String[] componentID;
+    private Map<String, ArrayList<ArrayList<Integer>>> componentWiseNDetID;
     private int componentCount;
     /**
      * 
@@ -60,6 +61,7 @@ public class ProbabilisticAssignmentRetriever {
         
         this.componentNDetAssignments = new HashMap<String, List<NondeterministicAssignment>>();
         this.componentNDetID = new HashMap<String, List<Integer>>();
+        this.componentWiseNDetID = new HashMap<String, ArrayList<ArrayList<Integer>>>();
         componentCount = transformed.getAst().getContent().getComponent().size();
     }
 
@@ -103,10 +105,17 @@ public class ProbabilisticAssignmentRetriever {
     public void retrieveNondeterministicAssignments() {
     int k = 0;
     int j = 0;
+    int w = 0;
+    boolean w_first = true;
     componentID = new String[componentCount];
     for (NondeterministicAssignments tmpNDetA : tmpNDetAsS) {
+    	
+		
     	if (!tmpNDetA.isIgnored()) {
+    		w=0;
+    		w_first = true;
     		for (NondeterministicAssignment tmpNDet : tmpNDetA.getNondeterministicAssignment()) {
+    			
     			if (tmpNDet.isIgnored()) {
     				IgnorableNode tmp = (IgnorableNode)tmpNDet.getRelayTarget();
     				while (tmp.isIgnored()) {
@@ -117,20 +126,32 @@ public class ProbabilisticAssignmentRetriever {
     			if (!tmpNDet.isIgnored()) {
     				realNDets.add(tmpNDet);
 
+    				
     				String component = SamlAstHelper.getFQN(tmpNDet);
     				
+    				//TODO: componentNDetAssignments und componentWiseNDetID aufspalten
     				if (this.componentNDetAssignments.containsKey(component)) {
     					componentNDetAssignments.get(component).add(tmpNDet);
     					componentNDetID.get(component).add(k);
+    					componentWiseNDetID.get(component).get(componentWiseNDetID.get(component).size()-1).add(w);
     				} else {
+    					
     					componentNDetAssignments.put(component, new ArrayList<NondeterministicAssignment>());
     					componentNDetAssignments.get(component).add(tmpNDet);
     					componentNDetID.put(component, new ArrayList<Integer>());
     					componentNDetID.get(component).add(k);
+    					if (w_first) {
+    						componentWiseNDetID.put(component, new ArrayList<ArrayList<Integer>>());
+    						w_first = false;
+    					}
+    					componentWiseNDetID.get(component).add(new ArrayList<Integer>());
+    					componentWiseNDetID.get(component).get(componentWiseNDetID.get(component).size()-1).add(w);
     					componentID[j] = component;
     					j++;
+    					
     				}
     				k++;
+    				w++;
     			}
     		}
     	}     	
@@ -186,5 +207,9 @@ public class ProbabilisticAssignmentRetriever {
 
 	public Map<String, List<Integer>> getComponentNDetID() {
 		return componentNDetID;
+	}
+	
+	public Map<String, ArrayList<ArrayList<Integer>>> getComponentWiseNDetID(){
+		return componentWiseNDetID;
 	}
 }

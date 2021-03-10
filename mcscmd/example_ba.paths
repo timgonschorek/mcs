@@ -1,0 +1,698 @@
+{
+    "paths": [
+        {
+            "steps": [
+                {
+                    "step": 0,
+                    "valuations": [
+                        {
+                            "id": "other.state",
+                            "val": "0"
+                        },
+                        {
+                            "id": "main.state",
+                            "val": "0"
+                        }
+                    ]
+                },
+                {
+                    "step": 1,
+                    "valuations": [
+                        {
+                            "id": "other.state",
+                            "val": "0"
+                        },
+                        {
+                            "id": "main.state",
+                            "val": "2"
+                        }
+                    ]
+                },
+                {
+                    "step": 2,
+                    "valuations": [
+                        {
+                            "id": "other.state",
+                            "val": "2"
+                        },
+                        {
+                            "id": "main.state",
+                            "val": "2"
+                        }
+                    ]
+                },
+                {
+                    "step": 3,
+                    "valuations": [
+                        {
+                            "id": "other.state",
+                            "val": "1"
+                        },
+                        {
+                            "id": "main.state",
+                            "val": "2"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "steps": [
+                {
+                    "step": 0,
+                    "valuations": [
+                        {
+                            "id": "other.state",
+                            "val": "0"
+                        },
+                        {
+                            "id": "main.state",
+                            "val": "0"
+                        }
+                    ]
+                },
+                {
+                    "step": 1,
+                    "valuations": [
+                        {
+                            "id": "other.state",
+                            "val": "0"
+                        },
+                        {
+                            "id": "main.state",
+                            "val": "0"
+                        }
+                    ]
+                },
+                {
+                    "step": 2,
+                    "valuations": [
+                        {
+                            "id": "other.state",
+                            "val": "0"
+                        },
+                        {
+                            "id": "main.state",
+                            "val": "2"
+                        }
+                    ]
+                },
+                {
+                    "step": 3,
+                    "valuations": [
+                        {
+                            "id": "other.state",
+                            "val": "2"
+                        },
+                        {
+                            "id": "main.state",
+                            "val": "2"
+                        }
+                    ]
+                },
+                {
+                    "step": 4,
+                    "valuations": [
+                        {
+                            "id": "other.state",
+                            "val": "1"
+                        },
+                        {
+                            "id": "main.state",
+                            "val": "2"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "steps": [
+                {
+                    "step": 0,
+                    "valuations": [
+                        {
+                            "id": "other.state",
+                            "val": "0"
+                        },
+                        {
+                            "id": "main.state",
+                            "val": "0"
+                        }
+                    ]
+                },
+                {
+                    "step": 1,
+                    "valuations": [
+                        {
+                            "id": "other.state",
+                            "val": "0"
+                        },
+                        {
+                            "id": "main.state",
+                            "val": "2"
+                        }
+                    ]
+                },
+                {
+                    "step": 2,
+                    "valuations": [
+                        {
+                            "id": "other.state",
+                            "val": "2"
+                        },
+                        {
+                            "id": "main.state",
+                            "val": "2"
+                        }
+                    ]
+                },
+                {
+                    "step": 3,
+                    "valuations": [
+                        {
+                            "id": "other.state",
+                            "val": "2"
+                        },
+                        {
+                            "id": "main.state",
+                            "val": "2"
+                        }
+                    ]
+                },
+                {
+                    "step": 4,
+                    "valuations": [
+                        {
+                            "id": "other.state",
+                            "val": "1"
+                        },
+                        {
+                            "id": "main.state",
+                            "val": "2"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "steps": [
+                {
+                    "step": 0,
+                    "valuations": [
+                        {
+                            "id": "other.state",
+                            "val": "0"
+                        },
+                        {
+                            "id": "main.state",
+                            "val": "0"
+                        }
+                    ]
+                },
+                {
+                    "step": 1,
+                    "valuations": [
+                        {
+                            "id": "other.state",
+                            "val": "0"
+                        },
+                        {
+                            "id": "main.state",
+                            "val": "1"
+                        }
+                    ]
+                },
+                {
+                    "step": 2,
+                    "valuations": [
+                        {
+                            "id": "other.state",
+                            "val": "1"
+                        },
+                        {
+                            "id": "main.state",
+                            "val": "2"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "steps": [
+                {
+                    "step": 0,
+                    "valuations": [
+                        {
+                            "id": "other.state",
+                            "val": "0"
+                        },
+                        {
+                            "id": "main.state",
+                            "val": "0"
+                        }
+                    ]
+                },
+                {
+                    "step": 1,
+                    "valuations": [
+                        {
+                            "id": "other.state",
+                            "val": "0"
+                        },
+                        {
+                            "id": "main.state",
+                            "val": "1"
+                        }
+                    ]
+                },
+                {
+                    "step": 2,
+                    "valuations": [
+                        {
+                            "id": "other.state",
+                            "val": "1"
+                        },
+                        {
+                            "id": "main.state",
+                            "val": "1"
+                        }
+                    ]
+                },
+                {
+                    "step": 3,
+                    "valuations": [
+                        {
+                            "id": "other.state",
+                            "val": "1"
+                        },
+                        {
+                            "id": "main.state",
+                            "val": "2"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "steps": [
+                {
+                    "step": 0,
+                    "valuations": [
+                        {
+                            "id": "other.state",
+                            "val": "0"
+                        },
+                        {
+                            "id": "main.state",
+                            "val": "0"
+                        }
+                    ]
+                },
+                {
+                    "step": 1,
+                    "valuations": [
+                        {
+                            "id": "other.state",
+                            "val": "0"
+                        },
+                        {
+                            "id": "main.state",
+                            "val": "1"
+                        }
+                    ]
+                },
+                {
+                    "step": 2,
+                    "valuations": [
+                        {
+                            "id": "other.state",
+                            "val": "1"
+                        },
+                        {
+                            "id": "main.state",
+                            "val": "1"
+                        }
+                    ]
+                },
+                {
+                    "step": 3,
+                    "valuations": [
+                        {
+                            "id": "other.state",
+                            "val": "1"
+                        },
+                        {
+                            "id": "main.state",
+                            "val": "1"
+                        }
+                    ]
+                },
+                {
+                    "step": 4,
+                    "valuations": [
+                        {
+                            "id": "other.state",
+                            "val": "1"
+                        },
+                        {
+                            "id": "main.state",
+                            "val": "2"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "steps": [
+                {
+                    "step": 0,
+                    "valuations": [
+                        {
+                            "id": "other.state",
+                            "val": "0"
+                        },
+                        {
+                            "id": "main.state",
+                            "val": "0"
+                        }
+                    ]
+                },
+                {
+                    "step": 1,
+                    "valuations": [
+                        {
+                            "id": "other.state",
+                            "val": "0"
+                        },
+                        {
+                            "id": "main.state",
+                            "val": "1"
+                        }
+                    ]
+                },
+                {
+                    "step": 2,
+                    "valuations": [
+                        {
+                            "id": "other.state",
+                            "val": "1"
+                        },
+                        {
+                            "id": "main.state",
+                            "val": "1"
+                        }
+                    ]
+                },
+                {
+                    "step": 3,
+                    "valuations": [
+                        {
+                            "id": "other.state",
+                            "val": "2"
+                        },
+                        {
+                            "id": "main.state",
+                            "val": "1"
+                        }
+                    ]
+                },
+                {
+                    "step": 4,
+                    "valuations": [
+                        {
+                            "id": "other.state",
+                            "val": "1"
+                        },
+                        {
+                            "id": "main.state",
+                            "val": "2"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "steps": [
+                {
+                    "step": 0,
+                    "valuations": [
+                        {
+                            "id": "other.state",
+                            "val": "0"
+                        },
+                        {
+                            "id": "main.state",
+                            "val": "0"
+                        }
+                    ]
+                },
+                {
+                    "step": 1,
+                    "valuations": [
+                        {
+                            "id": "other.state",
+                            "val": "0"
+                        },
+                        {
+                            "id": "main.state",
+                            "val": "0"
+                        }
+                    ]
+                },
+                {
+                    "step": 2,
+                    "valuations": [
+                        {
+                            "id": "other.state",
+                            "val": "0"
+                        },
+                        {
+                            "id": "main.state",
+                            "val": "1"
+                        }
+                    ]
+                },
+                {
+                    "step": 3,
+                    "valuations": [
+                        {
+                            "id": "other.state",
+                            "val": "1"
+                        },
+                        {
+                            "id": "main.state",
+                            "val": "2"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "steps": [
+                {
+                    "step": 0,
+                    "valuations": [
+                        {
+                            "id": "other.state",
+                            "val": "0"
+                        },
+                        {
+                            "id": "main.state",
+                            "val": "0"
+                        }
+                    ]
+                },
+                {
+                    "step": 1,
+                    "valuations": [
+                        {
+                            "id": "other.state",
+                            "val": "0"
+                        },
+                        {
+                            "id": "main.state",
+                            "val": "0"
+                        }
+                    ]
+                },
+                {
+                    "step": 2,
+                    "valuations": [
+                        {
+                            "id": "other.state",
+                            "val": "0"
+                        },
+                        {
+                            "id": "main.state",
+                            "val": "0"
+                        }
+                    ]
+                },
+                {
+                    "step": 3,
+                    "valuations": [
+                        {
+                            "id": "other.state",
+                            "val": "0"
+                        },
+                        {
+                            "id": "main.state",
+                            "val": "1"
+                        }
+                    ]
+                },
+                {
+                    "step": 4,
+                    "valuations": [
+                        {
+                            "id": "other.state",
+                            "val": "1"
+                        },
+                        {
+                            "id": "main.state",
+                            "val": "2"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "steps": [
+                {
+                    "step": 0,
+                    "valuations": [
+                        {
+                            "id": "other.state",
+                            "val": "0"
+                        },
+                        {
+                            "id": "main.state",
+                            "val": "0"
+                        }
+                    ]
+                },
+                {
+                    "step": 1,
+                    "valuations": [
+                        {
+                            "id": "other.state",
+                            "val": "0"
+                        },
+                        {
+                            "id": "main.state",
+                            "val": "1"
+                        }
+                    ]
+                },
+                {
+                    "step": 2,
+                    "valuations": [
+                        {
+                            "id": "other.state",
+                            "val": "1"
+                        },
+                        {
+                            "id": "main.state",
+                            "val": "1"
+                        }
+                    ]
+                },
+                {
+                    "step": 3,
+                    "valuations": [
+                        {
+                            "id": "other.state",
+                            "val": "2"
+                        },
+                        {
+                            "id": "main.state",
+                            "val": "2"
+                        }
+                    ]
+                },
+                {
+                    "step": 4,
+                    "valuations": [
+                        {
+                            "id": "other.state",
+                            "val": "1"
+                        },
+                        {
+                            "id": "main.state",
+                            "val": "2"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "steps": [
+                {
+                    "step": 0,
+                    "valuations": [
+                        {
+                            "id": "other.state",
+                            "val": "0"
+                        },
+                        {
+                            "id": "main.state",
+                            "val": "0"
+                        }
+                    ]
+                },
+                {
+                    "step": 1,
+                    "valuations": [
+                        {
+                            "id": "other.state",
+                            "val": "0"
+                        },
+                        {
+                            "id": "main.state",
+                            "val": "0"
+                        }
+                    ]
+                },
+                {
+                    "step": 2,
+                    "valuations": [
+                        {
+                            "id": "other.state",
+                            "val": "0"
+                        },
+                        {
+                            "id": "main.state",
+                            "val": "1"
+                        }
+                    ]
+                },
+                {
+                    "step": 3,
+                    "valuations": [
+                        {
+                            "id": "other.state",
+                            "val": "1"
+                        },
+                        {
+                            "id": "main.state",
+                            "val": "1"
+                        }
+                    ]
+                },
+                {
+                    "step": 4,
+                    "valuations": [
+                        {
+                            "id": "other.state",
+                            "val": "1"
+                        },
+                        {
+                            "id": "main.state",
+                            "val": "2"
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

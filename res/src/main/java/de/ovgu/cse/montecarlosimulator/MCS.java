@@ -28,7 +28,7 @@ import java.util.concurrent.*;
 public class MCS {
     private SamlSystem activeSamlSystem;
     private int cnt;
-    ConcurrentHashMap<String, Integer> pathsMap = new ConcurrentHashMap<>();
+    HashMap<String, Integer> pathsMap = new HashMap<>();
     HashMap<String, BigDecimal> pathsProps = new HashMap<>();
     public MCS() {
     }
@@ -274,7 +274,7 @@ public class MCS {
         return returnArray;
     }
 
-    void writToFile(String _filePath, Appendable _out) throws IOException {
+    void writeToFile(String _filePath, Appendable _out) throws IOException {
         Path outPath = Paths.get(_filePath);
         if(Files.notExists(outPath)){
             outPath = Files.createFile(outPath);

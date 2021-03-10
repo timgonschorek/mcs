@@ -7,6 +7,7 @@ import de.ovgu.cse.montecarlosimulator.utils.ProbabilisticAssignmentRetriever;
 import de.ovgu.cse.montecarlosimulator.utils.SamlFileHelper;
 import de.ovgu.cse.vecs.saml.SamlSystem;
 import de.ovgu.cse.vecs.saml.exceptions.SamlException;
+
 import org.apache.commons.cli.*;
 
 import java.io.BufferedWriter;
@@ -56,6 +57,7 @@ public class Evaluator {
             e.printStackTrace();
         }
         transformed = SamlFileHelper.prepareSamlSystem(activeSamlSystem);
+        
 
         ProbabilisticAssignmentRetriever r = new ProbabilisticAssignmentRetriever(transformed);
         r.retrieveProbabilisticAssignments();
