@@ -9,20 +9,32 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedList;
+import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 
+import org.apache.commons.collections.ListUtils;
 import org.apache.commons.math3.util.Pair;
 
 import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
 import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonToken;
+
+import de.ovgu.cse.montecarlosimulator.res.heuristics.path.util.JsonPathGenResult;
+import de.ovgu.cse.montecarlosimulator.utils.ProbabilisticAssignmentRetriever;
+import de.ovgu.cse.montecarlosimulator.utils.SMTInterpolConnector;
+import de.ovgu.cse.vecs.saml.SamlSystem;
 
 public class SeedScheduler implements IOracle {
 	
 	private HashMap<String, INdetChoice> stateChoiceMap = new HashMap<String, INdetChoice>(); 
 	private String ModelName = "";
 		
+	
+	private SeedScheduler() {
+
+	}
 	
 	public SeedScheduler (File seed) throws IOException {
 		//TODO: creation from seed
@@ -65,9 +77,72 @@ public class SeedScheduler implements IOracle {
 		return this.stateChoiceMap.get(state);
 	}
 	
+	public static String stateToString(Seed seed, HashMap<String, Integer> state) {
+		//PlaceHolder
+		String stateHash = "";
+		
+		for (String varName : seed.variableNames) {
+			stateHash += state.get(varName);
+			stateHash += ";";
+		}
+		
+		return stateHash.substring(0, stateHash.length()-1);
+	}
 	
+	public static SeedScheduler createNewSeedScheduler(SamlSystem system, String pathsfilePath, String seedPath) throws FileNotFoundException {
+		//get all states with nondets from paths
+		//calc prob values from paths
+		//combine both
+//		Seed example_ba_seed = new Seed();
+//		example_ba_seed.variableNames.add("main.state");
+//		example_ba_seed.variableNames.add("other.state");
+		Seed seed = Seed.createSeedFromFile(seedPath);
+		
+		ProbabilisticAssignmentRetriever retriever = new ProbabilisticAssignmentRetriever(system);
+		retriever.retrieveProbabilisticAssignments();
+		retriever.retrieveNondeterministicAssignments();
+		SMTInterpolConnector con = new SMTInterpolConnector(system, retriever.getProbID());
+        Gson gson = new GsonBuilder().create();
+        JsonReader json = new JsonReader(new FileReader(pathsfilePath));
+        JsonPathGenResult paths = gson.fromJson(json, JsonPathGenResult.class);
+        HashMap<HashMap<String, Integer>, HashMap<Integer, Integer>> actionMap = new HashMap<HashMap<String,Integer>, HashMap<Integer, Integer>>();
+
+        //collection of states and actions from paths
+        for (HashMap<String, HashMap<Integer, String>> path : paths.getPaths()) {
+        	HashMap<HashMap<String,Integer>, List<Integer>> pathMap = con.retrieveNondets(path);
+        	for (HashMap<String, Integer> key : pathMap.keySet()) {
+        		if (!pathMap.get(key).isEmpty()) {
+        			if (actionMap.containsKey(key)) {
+        				for (Integer id : pathMap.get(key)) {
+        					if (actionMap.get(key).containsKey(id)) {
+        						actionMap.get(key).put(id, actionMap.get(key).get(id) + 1);
+        					} else {
+        						actionMap.get(key).put(id, 1);
+        					}
+        				}
+        			} else {
+        				HashMap<Integer, Integer> ndetCount = new HashMap<>();
+        				for (Integer id : pathMap.get(key)) {
+        					ndetCount.put(id, 1);
+        				}
+        				actionMap.put(key, ndetCount);
+        			}
+        		}
+        	}
+        }
+        
+        SeedScheduler ret = new SeedScheduler();
+        
+        for (Entry<HashMap<String, Integer>, HashMap<Integer, Integer>> entry : actionMap.entrySet()) {
+        	ret.stateChoiceMap.put(stateToString(seed, entry.getKey()), new NdetChoiceProblImpl(entry, seed));
+        }
+        return ret;
+	}
 	
-	
+	@Override
+	public String toString() {
+		return this.stateChoiceMap.toString();
+	}
 	//TODO: State Choice Map
 	//TODO: update Calculations
 	//TODO: collection of results

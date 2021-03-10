@@ -3,10 +3,15 @@ package de.ovgu.cse.montecarlosimulator.scheduler;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedList;
 import java.util.Map.Entry;
 import java.util.Random;
+import java.util.Set;
+import java.util.function.Predicate;
 
 import org.apache.commons.math3.util.Pair;
 
@@ -24,6 +29,107 @@ LinkedList <Pair<BigDecimal, ArrayList<Integer>>> stateChoices;
 		this.stateChoices = null;
 	}
 
+	public NdetChoiceProblImpl(Entry<HashMap<String, Integer>, HashMap<Integer, Integer>> entry, Seed seed) {
+//		int numOfChoices = seed.getNumOfChoicesForVariableValue(entry.getKey());
+//		
+//		if (numOfChoices != entry.getValue().size()) {
+//			
+//		}
+		
+		this.stateChoices = new LinkedList<Pair<BigDecimal, ArrayList<Integer>>>();
+		
+		
+//		if (entry.getKey().get("other.state") == 2 && entry.getKey().get("main.state") == 1) {
+//			this.stateChoices.add(new Pair<BigDecimal, ArrayList<Integer>>(new BigDecimal(0.5), new ArrayList<Integer>()));
+//			this.stateChoices.get(0).getSecond().add(2);
+//			this.stateChoices.add(new Pair<BigDecimal, ArrayList<Integer>>(new BigDecimal(0.5), new ArrayList<Integer>()));
+//			this.stateChoices.get(1).getSecond().add(3);
+//		} else {
+			ArrayList<ArrayList<Integer>> choiceSets = new ArrayList<>();
+			
+			ArrayList<ArrayList<Integer>> choicesByComponent = new ArrayList<>();
+			
+			for (int i = 0; i < seed.getNumOfComponents(); i++) {
+				choicesByComponent.add(new ArrayList<Integer>());
+			}
+			
+			for (int choice: entry.getValue().keySet()) {
+				choicesByComponent.get(seed.getComponentNumForChoice(choice)).add(choice);
+			}
+			// alle mögliche Kombinationen bauen
+			try {
+				choiceSets.addAll(makeCombinationsOfChoices(choicesByComponent, seed));
+			} catch (IllegalArgumentException e) {
+				choicesByComponent.removeIf(((Predicate<? super ArrayList<Integer>>)(ArrayList<Integer> list) -> {return list.isEmpty();}));
+				if (!choicesByComponent.isEmpty()) {
+					for (Integer choice: choicesByComponent.get(0)) {
+						ArrayList<Integer> choiceList = new ArrayList<Integer>(seed.getNumOfComponents());
+						for (int i = 0; i < seed.getNumOfComponents(); i++){
+							choiceList.add(-1);
+						}
+						choiceList.set(seed.getComponentNumForChoice(choice), choice);
+						
+						choiceSets.add(choiceList);
+					}
+				}
+			}
+			
+			BigDecimal prob = BigDecimal.ONE.divide(new BigDecimal(choiceSets.size()));
+			
+			for (ArrayList<Integer> choice: choiceSets) {
+				this.stateChoices.add(new Pair<BigDecimal, ArrayList<Integer>>(prob, choice));
+			}
+			
+		//}
+	}
+
+	private ArrayList<ArrayList<Integer>> makeCombinationsOfChoices(ArrayList<ArrayList<Integer>> choicesByComponent, Seed seed) {
+		ArrayList<ArrayList<Integer>> cart = cartesianProduct(choicesByComponent);
+		ArrayList<ArrayList<Integer>> ret = new ArrayList<>();
+		for (ArrayList<Integer> choice : cart) {
+			ArrayList<Integer> choiceList = new ArrayList<Integer>(seed.getNumOfComponents());
+			for (int i = 0; i < seed.getNumOfComponents(); i++){
+				choiceList.add(-1);
+			}
+			for (Integer num : choice) {
+				choiceList.set(seed.getComponentNumForChoice(num), num);
+			}
+			ret.add(choiceList);
+		}
+		return ret;
+	}
+	
+	public static ArrayList<ArrayList<Integer>> cartesianProduct(ArrayList<ArrayList<Integer>> sets) {
+		int numOfEmpty = 0;
+		for (ArrayList<Integer> list : sets) {
+			if (list.isEmpty()) {
+				numOfEmpty += 1;
+			}
+			
+		}
+	    if (sets.size() < 2 || sets.size() - numOfEmpty < 2)
+	        throw new IllegalArgumentException(
+	                "Can't have a product of fewer than two sets (got " +
+	                sets.size() + ")");
+
+	    return _cartesianProduct(0, sets);
+	}
+
+	private static ArrayList<ArrayList<Integer>> _cartesianProduct(int index, ArrayList<ArrayList<Integer>> sets) {
+	    ArrayList<ArrayList<Integer>> ret = new ArrayList<ArrayList<Integer>>();
+	    if (index == sets.size()) {
+	        ret.add(new ArrayList<Integer>());
+	    } else {
+	        for (Integer obj : sets.get(index)) {
+	            for (ArrayList<Integer> set : _cartesianProduct(index+1, sets)) {
+	                set.add(obj);
+	                ret.add(set);
+	            }
+	        }
+	    }
+	    return ret;
+	}
+
 	BigDecimal currentValue = new BigDecimal(-1);
 	
 	
@@ -39,6 +145,8 @@ LinkedList <Pair<BigDecimal, ArrayList<Integer>>> stateChoices;
 //		System.out.println("getting choice for id of " + id);
 		
 //		System.out.println("current random value is " + currentValue.toString());
+		
+		//TODO change so that id of selected value gets saved when makeChoice is called and is referenced here
 		for (Pair<BigDecimal, ArrayList<Integer>> entry : stateChoices) {
 //			System.out.println("accumulator is " + accumulator.toString());
 			if (currentValue.compareTo(accumulator) > 0 && currentValue.compareTo(accumulator.add(entry.getFirst())) <= 0) {

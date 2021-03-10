@@ -3,20 +3,28 @@ package de.ovgu.cse.montecarlosimulator.cmd;
 import de.ovgu.cse.montecarlosimulator.MCS;
 import de.ovgu.cse.montecarlosimulator.PathGenOption;
 import de.ovgu.cse.montecarlosimulator.res.heuristics.path.*;
+import de.ovgu.cse.montecarlosimulator.res.heuristics.path.util.JsonPathGenResult;
 import de.ovgu.cse.montecarlosimulator.res.sampling.CILevel;
 import de.ovgu.cse.montecarlosimulator.res.sampling.SimulationResult;
 import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.translated.example_ba_simCode;
 import de.ovgu.cse.montecarlosimulator.scheduler.SeedScheduler;
 import de.ovgu.cse.montecarlosimulator.scheduler.example_ba_scheduler;
 import de.ovgu.cse.montecarlosimulator.utils.ProbabilisticAssignmentRetriever;
+import de.ovgu.cse.montecarlosimulator.utils.SMTInterpolConnector;
 import de.ovgu.cse.montecarlosimulator.utils.SamlFileHelper;
 import de.ovgu.cse.montecarlosimulator.utils.Timer;
 import de.ovgu.cse.vecs.saml.SamlSystem;
 import de.ovgu.cse.vecs.saml.exceptions.SamlException;
 import org.apache.commons.cli.*;
+import org.apache.commons.collections.ListUtils;
+
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.stream.JsonReader;
 
 import java.io.BufferedWriter;
 import java.io.File;
+import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -24,6 +32,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.stream.Stream;
@@ -40,6 +49,7 @@ public class MCSCmd {
         String filePath = cmd.getOptionValue("f");
         String pathsfilePath = cmd.getOptionValue("paths");
         String outFilePath = cmd.getOptionValue("o");
+        String seedPath = cmd.getOptionValue("seed");
 
         int pathLength = Integer.parseInt(cmd.getOptionValue("l"));
         int pathgenPathLength = cmd.hasOption("pl") ? Integer.parseInt(cmd.getOptionValue("pl")) : pathLength;
@@ -59,9 +69,12 @@ public class MCSCmd {
         SatDccaGenerator.ToolOption option = SatDccaGenerator.ToolOption.NUXMV;
 
         String toolPath = "nuxmv";
+        StringBuilder debug = new StringBuilder();
 
         //default is load paths
         ISamplePathGenerator generator = new LoadPaths(pathsfilePath);
+        
+        
         
 /*
         switch (mode) {
@@ -146,12 +159,20 @@ public class MCSCmd {
         
         SamlSystem system = SamlFileHelper.getSamlSystemFromFile(filePath);
         ProbabilisticAssignmentRetriever retriever = new ProbabilisticAssignmentRetriever(system);
+        retriever.retrieveProbabilisticAssignments();
         retriever.retrieveNondeterministicAssignments();
         System.out.println(retriever.getComponentAssignments());
         System.out.println(Arrays.toString(retriever.getNDetID()));
         System.out.println(retriever.getComponentNDetID());
         System.out.println(retriever.getComponentAssignmentID());
         System.out.println(retriever.getComponentWiseNDetID());
+        
+        //String pathAsJson = 
+        //JsonPathGenResult paths = gson.fromJson()
+        
+        
+        SeedScheduler sched = SeedScheduler.createNewSeedScheduler(system, pathsfilePath, seedPath);
+        System.out.println(sched);
         
     }
 
@@ -321,6 +342,10 @@ public class MCSCmd {
         Option verbosity = new Option("v", "verbosity", true, "verbosity level");
         verbosity.setRequired(false);
         options.addOption(verbosity);
+        
+        Option seed = new Option("se", "seed", true, "path so seed file");
+        seed.setRequired(true);
+        options.addOption(seed);
 
         /*
          * End of Option section
