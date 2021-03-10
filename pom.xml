@@ -8,7 +8,6 @@
     <artifactId>montecarlosimulator</artifactId>
     <packaging>pom</packaging>
     <version>1.0-SNAPSHOT</version>
-
     <modules>
         <module>res</module>
         <!--module>evaluator</module-->
@@ -86,8 +85,9 @@
             <groupId>de.ovgu.cse.vecs.saml</groupId>
             <artifactId>de.ovgu.cse.vecs.standalone</artifactId>
             <version>3.3.5-SNAPSHOT</version>
-            <!--scope>system</scope>
-            <systemPath>C:\Users\timgo\repos\vecs\de.ovgu.cse.vecs.saml.parent\de.ovgu.cse.vecs.standalone\target\vecs-standalone-fix.jar</systemPath-->
+<!--            <scope>system</scope>-->
+<!--            <systemPath>C:\Users\timgo\repos\vecs\de.ovgu.cse.vecs.saml.parent\de.ovgu.cse.vecs.standalone\target\vecs-standalone-fix.jar</systemPath>-->
+<!--            <systemPath>tmp/vecs-standalone-fix.jar</systemPath>-->
         </dependency>
 <!--
         <dependency>
