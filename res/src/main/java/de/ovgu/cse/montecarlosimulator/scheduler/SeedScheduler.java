@@ -10,7 +10,6 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedList;
 import java.util.List;
-import java.util.Map;
 import java.util.Map.Entry;
 
 import org.apache.commons.collections.ListUtils;
@@ -22,6 +21,8 @@ import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonToken;
 
 import de.ovgu.cse.montecarlosimulator.res.heuristics.path.util.JsonPathGenResult;
+import de.ovgu.cse.montecarlosimulator.res.heuristics.path.util.NonDetPathInfo;
+import de.ovgu.cse.montecarlosimulator.res.heuristics.path.util.Path;
 import de.ovgu.cse.montecarlosimulator.utils.ProbabilisticAssignmentRetriever;
 import de.ovgu.cse.montecarlosimulator.utils.SMTInterpolConnector;
 import de.ovgu.cse.vecs.saml.SamlSystem;
@@ -29,39 +30,12 @@ import de.ovgu.cse.vecs.saml.SamlSystem;
 public class SeedScheduler implements IOracle {
 	
 	private HashMap<String, INdetChoice> stateChoiceMap = new HashMap<String, INdetChoice>(); 
+	private Seed seed;
+	private double history, greed;
 		
 	
 	private SeedScheduler() {
 
-	}
-	
-	public SeedScheduler (File seed) throws IOException {
-		//TODO: creation from seed
-		//seed: artifact that gets created during transformation from saml to simulator
-		// contains order of states and mapping of ndets to ids
-		
-		Gson gson = new Gson();
-		
-		FileReader fileReader = new FileReader(seed);
-		
-		HashMap<?,?> JsonContent = gson.fromJson(fileReader, HashMap.class);
-		
-		
-		HashMap<?,?> stateList = (HashMap<?, ?>) JsonContent.get("StateList");
-		
-		for (Entry<?,?> entry : stateList.entrySet()) {
-			LinkedList<Pair<BigDecimal, ArrayList<Integer>>> stateChoices = new LinkedList<>();
-			ArrayList<ArrayList<Integer>> choices = (ArrayList<ArrayList<Integer>>) entry.getValue(); 
-			BigDecimal key = BigDecimal.ONE.divide(new BigDecimal(choices.size()));
-			for (ArrayList<Integer> assignments : choices) {
-				stateChoices.add(new Pair<>(key, assignments));
-			}
-			
-			NdetChoiceProblImpl choice = new NdetChoiceProblImpl(stateChoices);
-			this.stateChoiceMap.put((String) entry.getKey(), choice);
-		}
-		
-		
 	}
 
 	@Override
@@ -76,7 +50,6 @@ public class SeedScheduler implements IOracle {
 	}
 	
 	public static String stateToString(Seed seed, HashMap<String, Integer> state) {
-		//PlaceHolder
 		String stateHash = "";
 		
 		for (String varName : seed.variableNames) {
@@ -88,6 +61,10 @@ public class SeedScheduler implements IOracle {
 	}
 	
 	public static SeedScheduler createNewSeedScheduler(SamlSystem system, String pathsfilePath, String seedPath) throws FileNotFoundException {
+		return SeedScheduler.createNewSeedScheduler(system, pathsfilePath, seedPath, 0.5, 0.5);
+	}
+	
+	public static SeedScheduler createNewSeedScheduler(SamlSystem system, String pathsfilePath, String seedPath, double history, double greed) throws FileNotFoundException {
 		//get all states with nondets from paths
 		//calc prob values from paths
 		//combine both
@@ -134,14 +111,132 @@ public class SeedScheduler implements IOracle {
         for (Entry<HashMap<String, Integer>, HashMap<Integer, Integer>> entry : actionMap.entrySet()) {
         	ret.stateChoiceMap.put(stateToString(seed, entry.getKey()), new NdetChoiceProblImpl(entry, seed));
         }
+        ret.seed = seed;
+        ret.greed = greed;
+        ret.history = history;
         return ret;
 	}
 	
 	@Override
 	public String toString() {
-		return this.stateChoiceMap.toString();
+		String ret = "";
+		
+		for (Entry<String, INdetChoice> stateChoice : stateChoiceMap.entrySet()) {
+			ret += stateChoice.toString() + "\n";
+		}
+		return ret;
 	}
-	//TODO: State Choice Map
+	
+	private SeedScheduler _UpdateScheduler(List<String> paths) {
+		ArrayList<NonDetPathInfo> _paths = new ArrayList<>();
+		for (String path : paths) {
+			_paths.add(new NonDetPathInfo(path));
+		}
+		return this._UpdateScheduler( _paths);
+	}
+	
+	private SeedScheduler _UpdateScheduler(ArrayList<NonDetPathInfo> paths) {
+		
+		//Quality Calculation
+		
+		HashMap<String, HashMap<ArrayList<Integer>, Pair<BigDecimal, BigDecimal>>> weightedRewards = new HashMap<String, HashMap<ArrayList<Integer>,Pair<BigDecimal,BigDecimal>>>();
+		
+		for (String key : this.stateChoiceMap.keySet()) {
+			weightedRewards.put(key, new HashMap<ArrayList<Integer>, Pair<BigDecimal, BigDecimal>>());
+			for (Pair<BigDecimal, ArrayList<Integer>> choice : this.stateChoiceMap.get(key).getWholeChoice()) {
+				weightedRewards.get(key).put(choice.getSecond(), new Pair<BigDecimal, BigDecimal>(BigDecimal.ZERO, BigDecimal.ZERO));
+			}
+		}
+		
+		for (NonDetPathInfo path : paths) {
+			for (Entry<String, ArrayList<ArrayList<Integer>>> entry : path.getTakenChoices().entrySet()) {
+				for (ArrayList<Integer> choices : entry.getValue()) {
+					Pair<BigDecimal, BigDecimal> currentReward = weightedRewards.get(entry.getKey()).get(choices);
+					if (path.getSuccess()) {
+						weightedRewards.get(entry.getKey()).replace(choices, new Pair<BigDecimal, BigDecimal>(currentReward.getFirst().add(path.getProbability()), currentReward.getSecond()));
+					} else {
+						weightedRewards.get(entry.getKey()).replace(choices, new Pair<BigDecimal, BigDecimal>(currentReward.getFirst(),currentReward.getSecond().add(path.getProbability())));
+					}
+				}
+			}
+		}
+
+		
+		HashMap<String, HashMap<ArrayList<Integer>, BigDecimal>> weightedQuality = new HashMap<>();
+		
+		for (Entry<String,HashMap<ArrayList<Integer>, Pair<BigDecimal, BigDecimal>>> entry : weightedRewards.entrySet()) {
+			weightedQuality.put(entry.getKey(), new HashMap<>());
+			for (Entry<ArrayList<Integer>, Pair<BigDecimal, BigDecimal>> innerEntry : entry.getValue().entrySet()) {
+				if (innerEntry.getValue().getFirst().add(innerEntry.getValue().getSecond()).compareTo(BigDecimal.ZERO) > 0) {
+					weightedQuality.get(entry.getKey()).put(innerEntry.getKey(), innerEntry.getValue().getFirst().divide(innerEntry.getValue().getFirst().add(innerEntry.getValue().getSecond())));
+				} else {
+					weightedQuality.get(entry.getKey()).put(innerEntry.getKey(), BigDecimal.ONE);
+				}
+			}
+		}
+		
+		//Sigma Calculation
+		
+		for (Entry<String, INdetChoice> entry : this.stateChoiceMap.entrySet()) {
+			HashMap<ArrayList<Integer>, BigDecimal> quality= weightedQuality.get(entry.getKey());
+			LinkedList<Pair<BigDecimal, ArrayList<Integer>>> currentChoice = entry.getValue().getWholeChoice();
+			LinkedList<Pair<BigDecimal, ArrayList<Integer>>> newChoice = new LinkedList<>();
+			
+			ArrayList<Integer> highestQuality;
+			BigDecimal highestQualityValue = BigDecimal.ZERO;
+			BigDecimal qualitySum = BigDecimal.ZERO;
+			for (Entry<ArrayList<Integer>, BigDecimal> qualityPart : quality.entrySet()) {
+				if (qualityPart.getValue().compareTo(highestQualityValue) >= 0) {
+					highestQuality = qualityPart.getKey();
+					highestQualityValue = qualityPart.getValue();
+				}
+				qualitySum = qualitySum.add(qualityPart.getValue());
+			}
+			
+			for (Pair<BigDecimal, ArrayList<Integer>> choicePart : currentChoice) {
+				BigDecimal newSigma = choicePart.getSecond().equals(choicePart.getSecond()) ? new BigDecimal(1d-greed) : BigDecimal.ZERO; //I(a=a*)(1-e) 
+				newSigma = newSigma.add((quality.get(choicePart.getSecond()).divide(qualitySum)).multiply(new BigDecimal(greed))); //e(q_a/sum(q))
+				newSigma = newSigma.multiply(new BigDecimal(1d - history)).add(choicePart.getFirst().multiply(new BigDecimal(history))); // sigma_old*h + (1-h)*sigma_new
+				newChoice.add(new Pair<BigDecimal, ArrayList<Integer>>(newSigma, choicePart.getSecond()));
+			}
+			this.stateChoiceMap.replace(entry.getKey(), new NdetChoiceProblImpl(newChoice));
+		}
+		
+		
+		
+		return this;
+	}
+	
+	private String getStateStringForStep(int indexOf, Path left) {
+		// TODO Auto-generated method stub
+		return null;
+	}
+
+	static public SeedScheduler DeterminiseSeedScheduler(SeedScheduler base) {
+		
+		SeedScheduler detVal = new SeedScheduler();
+		
+		for (Entry<String,INdetChoice> entry : base.stateChoiceMap.entrySet()) {
+			detVal.stateChoiceMap.put(entry.getKey(), entry.getValue().determinise());
+		}
+		
+		return detVal;
+	}
+	
+	public SeedScheduler makeCopy() {
+		SeedScheduler retVal = new SeedScheduler();
+		retVal.greed = this.greed;
+		retVal.history = this.history;
+		retVal.seed = this.seed;
+		retVal.stateChoiceMap = (HashMap<String, INdetChoice>) this.stateChoiceMap.clone();
+		return retVal;
+	}
+
+	@Override
+	public IOracle updateOracle(List<String> paths) {
+		return this.makeCopy()._UpdateScheduler(paths);
+	}
+	
 	//TODO: update Calculations
 	//TODO: collection of results
 }

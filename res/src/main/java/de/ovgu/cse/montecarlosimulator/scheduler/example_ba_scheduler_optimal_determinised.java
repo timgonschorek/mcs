@@ -5,8 +5,11 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedList;
+import java.util.List;
+import java.util.Map.Entry;
 
 import org.apache.commons.math3.util.Pair;
+import org.eclipse.xtext.util.Triple;
 
 public class example_ba_scheduler_optimal_determinised implements IOracle {
 	
@@ -18,23 +21,19 @@ public class example_ba_scheduler_optimal_determinised implements IOracle {
 		ArrayList<Integer> zerozeroList = new ArrayList<Integer>();
 		//00 -> 10
 		zerozeroList.add(0);
-		zerozeroList.add(-1);
 		zerozero.add(new Pair<>(BigDecimal.ZERO, zerozeroList));
 		zerozeroList = new ArrayList<Integer>();
 		//00 -> 20
 		zerozeroList.add(1);
-		zerozeroList.add(-1);
 		zerozero.add(new Pair<>(BigDecimal.ONE, zerozeroList));
 		LinkedList<Pair<BigDecimal, ArrayList<Integer>>> onezero = new LinkedList<>();
 		ArrayList<Integer> onezeroList = new ArrayList<Integer>();
 		//10 -> 11
 		onezeroList.add(2);
-		onezeroList.add(-1);
 		onezero.add(new Pair<>(BigDecimal.ZERO, onezeroList));
 		onezeroList = new ArrayList<Integer>();
 		//10 -> 21
-		onezeroList.add(3);
-		onezeroList.add(-1);
+		onezeroList.add(3);;
 		onezero.add(new Pair<>(BigDecimal.ONE, onezeroList));
 		LinkedList<Pair<BigDecimal, ArrayList<Integer>>> oneone = new LinkedList<>();
 		ArrayList<Integer> oneoneList = new ArrayList<Integer>();
@@ -61,12 +60,10 @@ public class example_ba_scheduler_optimal_determinised implements IOracle {
 		ArrayList<Integer> onetwoList = new ArrayList<>();
 		//12 -> 11/12
 		onetwoList.add(2);
-		onetwoList.add(-1);
 		onetwo.add(new Pair<>(BigDecimal.ZERO, onetwoList));
 		//12 -> 21/22
 		onetwoList = new ArrayList<>();
 		onetwoList.add(3);
-		onetwoList.add(-1);
 		onetwo.add(new Pair<>(BigDecimal.ONE, onetwoList));
 		
 		//LinkedHashMap<BigDecimal, ArrayList<Integer>>  twoone;
@@ -92,5 +89,23 @@ public class example_ba_scheduler_optimal_determinised implements IOracle {
 			return choice;
 		}
 	}
+	
+	@Override
+	public String toString() {
+		String ret = "";
+		
+		for (Entry<String, INdetChoice> stateChoice : stateChoiceMap.entrySet()) {
+			ret += stateChoice.toString() + "\n";
+		}
+		return ret;
+	}
+
+	@Override
+	public IOracle updateOracle(
+			List<String> paths) {
+		// TODO Auto-generated method stub
+		return null;
+	}
+
 
 }

@@ -5,8 +5,11 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedList;
+import java.util.List;
+import java.util.Map.Entry;
 
 import org.apache.commons.math3.util.Pair;
+import org.eclipse.xtext.util.Triple;
 
 public class example_ba_scheduler implements IOracle {
 	
@@ -82,52 +85,46 @@ public class example_ba_scheduler implements IOracle {
 		LinkedList<Pair<BigDecimal, ArrayList<Integer>>> zerozero = new LinkedList<>();
 		ArrayList zerozeroList = new ArrayList();
 		zerozeroList.add(0);
-		zerozeroList.add(-1);
 		zerozero.add(new Pair<>(new BigDecimal(0.334), zerozeroList));
 		zerozeroList = new ArrayList();
 		zerozeroList.add(1);
-		zerozeroList.add(-1);
 		zerozero.add(new Pair<>(new BigDecimal(0.666), zerozeroList));
 		LinkedList<Pair<BigDecimal, ArrayList<Integer>>> onezero = new LinkedList<>();
 		ArrayList onezeroList = new ArrayList();
-		onezeroList.add(0);
-		onezeroList.add(-1);
+		onezeroList.add(2);
 		onezero.add(new Pair<>(new BigDecimal(0.25), onezeroList));
 		onezeroList = new ArrayList();
-		onezeroList.add(1);
-		onezeroList.add(-1);
+		onezeroList.add(3);
 		onezero.add(new Pair<>(new BigDecimal(0.75), onezeroList));
 		LinkedList<Pair<BigDecimal, ArrayList<Integer>>> oneone = new LinkedList<>();
 		ArrayList<Integer> oneoneList = new ArrayList<Integer>();
 		//11 -> 11
-		oneoneList.add(0);
-		oneoneList.add(0);
+		oneoneList.add(2);
+		oneoneList.add(4);
 		oneone.add(new Pair<>(new BigDecimal(0.25), oneoneList));
 		//11 -> 12
 		oneoneList = new ArrayList<Integer>();
-		oneoneList.add(0);
-		oneoneList.add(1);
+		oneoneList.add(2);
+		oneoneList.add(5);
 		oneone.add(new Pair<>(new BigDecimal(0.25), oneoneList));
 		//11 -> 22
 		oneoneList = new ArrayList<Integer>();
-		oneoneList.add(1);
-		oneoneList.add(1);
+		oneoneList.add(3);
+		oneoneList.add(5);
 		oneone.add(new Pair<>(new BigDecimal(0.25), oneoneList));
 		//11 -> 21
 		oneoneList = new ArrayList<>();
-		oneoneList.add(1);
-		oneoneList.add(0);
+		oneoneList.add(3);
+		oneoneList.add(4);
 		oneone.add(new Pair<>(new BigDecimal(0.25), oneoneList));
 		LinkedList<Pair<BigDecimal, ArrayList<Integer>>> onetwo = new LinkedList<>();
 		ArrayList<Integer> onetwoList = new ArrayList<>();
 		//12 -> 11/12
-		onetwoList.add(0);
-		onetwoList.add(-1);
+		onetwoList.add(2);
 		onetwo.add(new Pair<>(new BigDecimal(0.5), onetwoList));
 		//12 -> 21/22
 		onetwoList = new ArrayList<>();
-		onetwoList.add(1);
-		onetwoList.add(-1);
+		onetwoList.add(3);
 		onetwo.add(new Pair<>(new BigDecimal(0.5), onetwoList));
 		
 		//LinkedHashMap<BigDecimal, ArrayList<Integer>>  twoone;
@@ -153,5 +150,24 @@ public class example_ba_scheduler implements IOracle {
 			return choice;
 		}
 	}
+	
+	@Override
+	public String toString() {
+		String ret = "";
+		
+		for (Entry<String, INdetChoice> stateChoice : stateChoiceMap.entrySet()) {
+			ret += stateChoice.toString() + "\n";
+		}
+		return ret;
+	}
+
+	@Override
+	public IOracle updateOracle(
+			List<String> paths) {
+		// TODO Auto-generated method stub
+		return null;
+	}
+
+
 
 }

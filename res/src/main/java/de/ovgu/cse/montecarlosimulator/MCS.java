@@ -9,8 +9,8 @@ import de.ovgu.cse.montecarlosimulator.res.sampling.SamplingResult;
 import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.ISampler;
 import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.translated.FFB;
 import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.translated.ModelTranslatorStub;
-import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.translated.example_ba_gen;
-import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.translated.example_ba_simCode;
+//import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.translated.example_ba_gen;
+//import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.translated.example_ba_simCode;
 import de.ovgu.cse.montecarlosimulator.scheduler.IOracle;
 import de.ovgu.cse.montecarlosimulator.scheduler.example_ba_scheduler;
 import de.ovgu.cse.montecarlosimulator.res.sampling.SamplingEvaluator;
@@ -69,7 +69,8 @@ public class MCS {
                                       final int _pathLength, final List<Integer> _noSamplesPerRun, final CILevel _ciLevel,
                                       final int _noRuns, final double _minSamplingProb, final Timer _t) throws IOException,
             SamlException {
-        return mcs(_filePath, debug, generator, _pathLength, _noSamplesPerRun, _ciLevel, _noRuns, _minSamplingProb, _t, 1, false);
+//        return mcs(_filePath, debug, generator, _pathLength, _noSamplesPerRun, _ciLevel, _noRuns, _minSamplingProb, _t, 1, false);
+    	return null;
     }
 
     /**
@@ -93,95 +94,95 @@ public class MCS {
      * @param _t               time used to stop the time for each particular set of the simulation
      * @param _noThreads       number of thread uesed for the simulation
      */
-    public List<List<List<SimulationResult>>> mcs(String _filePath, StringBuilder _debug, ISamplePathGenerator _generator,
-                                      final int _pathLength, final List<Integer> _noSamplesPerRun, final CILevel _ciLevel,
-                                      final int _noRuns, final double _minSamplingProb, final Timer _t, int _noThreads, boolean _v)
-            throws IOException, SamlException {
-
-        _t.startMCS();
-
-// translate the system
-        activeSamlSystem = SamlFileHelper.getSamlSystemFromFile(_filePath);
-        if (!checkForRightSpec(activeSamlSystem)) {
-            throw new SamlValidationException("Wrong specification provided!");
-        }
-        SamlSystem transformed = SamlFileHelper.prepareSamlSystem(activeSamlSystem);
-
-// retrieve information necessary for setting up the optimization heuristic environment as probabilistic assignments,
-// the probabilities and the which probabilities can be changed, and what are the min values for the minimization of
-// optimized probability
-        ProbabilisticAssignmentRetriever r = new ProbabilisticAssignmentRetriever(transformed);
-        r.retrieveProbabilisticAssignments();
-
-        _t.startDCCA();
-        _t.endDCCA();
-
-// generate the counter example sampling paths
-        _t.startPath();
-        List<int[]> pt = _generator.getSamplePaths(activeSamlSystem, transformed, r.getProbID(), _debug, false);
-
-        BigDecimal[] relPathWeigth = new BigDecimal[pt.size()];
-        int[] ptrHighestProbPath = new int[1];
-// calc the overall probabilistic weight over all paths
-        BigDecimal pathWeight = PathHelper.calcProbWeight(pt, r.getProbabilities(), relPathWeigth, ptrHighestProbPath);
-
-        //Frprmn opti = new Frprmn(pathWeight, relPathWeigth, r.getProbabilities(), pt, r.getCorrelations(), new
-        // BigDecimal("0.000000001"), BigDecimal.ONE.subtract(new BigDecimal("0.000000001")));
-        _t.endPath();
-
-        List<BigDecimal> rp = r.getProbabilities();
-        BigDecimal[] originProbs = new BigDecimal[rp.size()];
-        for (int i=0; i < rp.size(); i++){
-            originProbs[i] =rp.get(i);
-            System.out.print(rp.get(i).doubleValue() + " ");
-        }
-
-
-        for(int[] path : pt){
-            for (int beta : path){
-                System.out.print(beta + " ");
-            }
-            System.out.println(";");
-        }
-
-        GoalVarFuncDefinition gvfd = new GoalVarFuncDefinition(originProbs, pt, relPathWeigth);
-/*
-//execute the optimization
-        _t.startOpti();
-        
-
-        AdaMax opti = new AdaMax(new BigDecimal("0.2"), new BigDecimal("0.9"), new BigDecimal("0.999"),
-                                 new BigDecimal(Double.toString(_minSamplingProb)), originProbs,
-                                 r.getCorrelations(), pt, new BigDecimal(Double.toString(_minSamplingProb)), gvfd, _v);
-
-        BigDecimal[] pNew = originProbs.clone();
-        opti.optimize(pNew, 50000);
-        _t.endOpti();
-*/
-// start MonteCarlo simulation
-        List<List<List<SimulationResult>>> simulationResults = new LinkedList<>();
-        //ModelTranslatorStub stub = new ModelTranslatorStub(_filePath);
-        List<BigDecimal> pp = new ArrayList<>();
-
-       /* System.out.println("Final Probs: ");
-        for (BigDecimal p : pNew) {
-            pp.add(new BigDecimal(String.valueOf(p.doubleValue())));
-            System.out.print(p.stripTrailingZeros().toEngineeringString() + " - ");
-        }*/
-        System.out.print("\n");
-        for (int c = 1; c <= _noRuns; c++) {
-            if (_v) {
-                System.out.println("***Run " + c);
-            }
-            _t.startSim();
-            List<List<SimulationResult>> result = simulatePar(_noSamplesPerRun, _pathLength, _ciLevel, pp, null,/*stub,*/ _noThreads);
-            simulationResults.add(result);
-            _t.endSim();
-        }
-        _t.endMCS();
-
-        return simulationResults;
-    }
+//    public List<List<List<SimulationResult>>> mcs(String _filePath, StringBuilder _debug, ISamplePathGenerator _generator,
+//                                      final int _pathLength, final List<Integer> _noSamplesPerRun, final CILevel _ciLevel,
+//                                      final int _noRuns, final double _minSamplingProb, final Timer _t, int _noThreads, boolean _v)
+//            throws IOException, SamlException {
+//
+//        _t.startMCS();
+//
+//// translate the system
+//        activeSamlSystem = SamlFileHelper.getSamlSystemFromFile(_filePath);
+//        if (!checkForRightSpec(activeSamlSystem)) {
+//            throw new SamlValidationException("Wrong specification provided!");
+//        }
+//        SamlSystem transformed = SamlFileHelper.prepareSamlSystem(activeSamlSystem);
+//
+//// retrieve information necessary for setting up the optimization heuristic environment as probabilistic assignments,
+//// the probabilities and the which probabilities can be changed, and what are the min values for the minimization of
+//// optimized probability
+//        ProbabilisticAssignmentRetriever r = new ProbabilisticAssignmentRetriever(transformed);
+//        r.retrieveProbabilisticAssignments();
+//
+//        _t.startDCCA();
+//        _t.endDCCA();
+//
+//// generate the counter example sampling paths
+//        _t.startPath();
+//        List<int[]> pt = _generator.getSamplePaths(activeSamlSystem, transformed, r.getProbID(), _debug, false);
+//
+//        BigDecimal[] relPathWeigth = new BigDecimal[pt.size()];
+//        int[] ptrHighestProbPath = new int[1];
+//// calc the overall probabilistic weight over all paths
+//        BigDecimal pathWeight = PathHelper.calcProbWeight(pt, r.getProbabilities(), relPathWeigth, ptrHighestProbPath);
+//
+//        //Frprmn opti = new Frprmn(pathWeight, relPathWeigth, r.getProbabilities(), pt, r.getCorrelations(), new
+//        // BigDecimal("0.000000001"), BigDecimal.ONE.subtract(new BigDecimal("0.000000001")));
+//        _t.endPath();
+//
+//        List<BigDecimal> rp = r.getProbabilities();
+//        BigDecimal[] originProbs = new BigDecimal[rp.size()];
+//        for (int i=0; i < rp.size(); i++){
+//            originProbs[i] =rp.get(i);
+//            System.out.print(rp.get(i).doubleValue() + " ");
+//        }
+//
+//
+//        for(int[] path : pt){
+//            for (int beta : path){
+//                System.out.print(beta + " ");
+//            }
+//            System.out.println(";");
+//        }
+//
+//        GoalVarFuncDefinition gvfd = new GoalVarFuncDefinition(originProbs, pt, relPathWeigth);
+///*
+////execute the optimization
+//        _t.startOpti();
+//        
+//
+//        AdaMax opti = new AdaMax(new BigDecimal("0.2"), new BigDecimal("0.9"), new BigDecimal("0.999"),
+//                                 new BigDecimal(Double.toString(_minSamplingProb)), originProbs,
+//                                 r.getCorrelations(), pt, new BigDecimal(Double.toString(_minSamplingProb)), gvfd, _v);
+//
+//        BigDecimal[] pNew = originProbs.clone();
+//        opti.optimize(pNew, 50000);
+//        _t.endOpti();
+//*/
+//// start MonteCarlo simulation
+//        List<List<List<SimulationResult>>> simulationResults = new LinkedList<>();
+//        //ModelTranslatorStub stub = new ModelTranslatorStub(_filePath);
+//        List<BigDecimal> pp = new ArrayList<>();
+//
+//       /* System.out.println("Final Probs: ");
+//        for (BigDecimal p : pNew) {
+//            pp.add(new BigDecimal(String.valueOf(p.doubleValue())));
+//            System.out.print(p.stripTrailingZeros().toEngineeringString() + " - ");
+//        }*/
+//        System.out.print("\n");
+//        for (int c = 1; c <= _noRuns; c++) {
+//            if (_v) {
+//                System.out.println("***Run " + c);
+//            }
+//            _t.startSim();
+//            List<List<SimulationResult>> result = simulatePar(_noSamplesPerRun, _pathLength, _ciLevel, pp, null,/*stub,*/ _noThreads);
+//            simulationResults.add(result);
+//            _t.endSim();
+//        }
+//        _t.endMCS();
+//
+//        return simulationResults;
+//    }
 
 
     /**
@@ -199,84 +200,84 @@ public class MCS {
      * @param _simThreads
      * @return
      */
-    public synchronized List<List<SimulationResult>> simulatePar(final List<Integer> _noSamplesPerRun, final int _lPath, CILevel _ciLvl,
-                                        List<BigDecimal> _sampled, ModelTranslatorStub _modelContructor,
-                                        int _simThreads) {
-
-        List<List<SamplingEvaluator>> samplingEval = new LinkedList<>();
-        int diffBatchSizes = _noSamplesPerRun.size();
-        List<List<SimulationResult>> simResults = new LinkedList<>();
-
-        // init all the lists of lists
-        for (int i=0; i < diffBatchSizes; i++){
-            samplingEval.add(new LinkedList<SamplingEvaluator>());
-            samplingEval.get(i).add(new SamplingEvaluator(_sampled));
-            simResults.add(new LinkedList<>());
-        }
-
-        List<Callable<SamplingResult>> tasks = new ArrayList<Callable<SamplingResult>>();
-//        BigDecimal[] tmp = new BigDecimal[_sampled.size()];
-//        _sampled.toArray(tmp);
-        int sampleNum = _noSamplesPerRun.get(diffBatchSizes-1);
-        for (int i = 0; i < sampleNum; i++) {
-            Callable<SamplingResult> c = () -> {
-//                ISampler path = new FFB(tmp);//_modelContructor.getPathSamplerClass(_sampled);
-                //ISampler path = _modelContructor.getPathSamplerClass(_sampled);
-            	ISampler path = new example_ba_gen();
-                SamplingResult ret = path.run(_lPath);
-//                if(ret.getProb().compareTo(BigDecimal.ZERO) > 0) {
-//                    String ps = ((FFB) path).getPathString();
-//                    if (pathsMap.containsKey(ps)) {
-//                        pathsMap.put(ps, pathsMap.get(ps) + 1);
+//    public synchronized List<List<SimulationResult>> simulatePar(final List<Integer> _noSamplesPerRun, final int _lPath, CILevel _ciLvl,
+//                                        List<BigDecimal> _sampled, ModelTranslatorStub _modelContructor,
+//                                        int _simThreads) {
+//
+//        List<List<SamplingEvaluator>> samplingEval = new LinkedList<>();
+//        int diffBatchSizes = _noSamplesPerRun.size();
+//        List<List<SimulationResult>> simResults = new LinkedList<>();
+//
+//        // init all the lists of lists
+//        for (int i=0; i < diffBatchSizes; i++){
+//            samplingEval.add(new LinkedList<SamplingEvaluator>());
+//            samplingEval.get(i).add(new SamplingEvaluator(_sampled));
+//            simResults.add(new LinkedList<>());
+//        }
+//
+//        List<Callable<SamplingResult>> tasks = new ArrayList<Callable<SamplingResult>>();
+////        BigDecimal[] tmp = new BigDecimal[_sampled.size()];
+////        _sampled.toArray(tmp);
+//        int sampleNum = _noSamplesPerRun.get(diffBatchSizes-1);
+//        for (int i = 0; i < sampleNum; i++) {
+//            Callable<SamplingResult> c = () -> {
+////                ISampler path = new FFB(tmp);//_modelContructor.getPathSamplerClass(_sampled);
+//                //ISampler path = _modelContructor.getPathSamplerClass(_sampled);
+//            	ISampler path = new example_ba_gen();
+//                SamplingResult ret = path.run(_lPath);
+////                if(ret.getProb().compareTo(BigDecimal.ZERO) > 0) {
+////                    String ps = ((FFB) path).getPathString();
+////                    if (pathsMap.containsKey(ps)) {
+////                        pathsMap.put(ps, pathsMap.get(ps) + 1);
+////                    }
+////                }
+//                return ret;
+//            };
+//            tasks.add(c);
+//        }
+//
+//        ExecutorService exec = Executors.newFixedThreadPool(_simThreads);
+//        int sno = 1;
+//        int[] ptrSEval = new int[samplingEval.size()]; // zeros as init entries a guaranteed by Java spec
+//        Integer[] batchSamSize = new Integer[_noSamplesPerRun.size()];
+//        _noSamplesPerRun.toArray(batchSamSize);
+//        try {
+//            List<Future<SamplingResult>> results = exec.invokeAll(tasks);
+//            for (Future<SamplingResult> fr : results) {
+//                try {
+//                    //check if the number of elements for the smallest batch is reached. Therefore, it is important that
+//                    //that the smallest batch size is a factor of the others
+//                    if(sno % batchSamSize[0] == 0){
+//                        samplingEval.get(0).add(new SamplingEvaluator(_sampled));
+//                        simResults.get(0).add(samplingEval.get(0).get(ptrSEval[0]).getSimResult(_ciLvl));
+//                        ptrSEval[0]++;
+//                        for (int i = 1; i < diffBatchSizes-1; i++){
+//                            if(sno % batchSamSize[i] == 0){
+//                                simResults.get(i).add(samplingEval.get(i).get(ptrSEval[i]).getSimResult(_ciLvl));
+//                                samplingEval.get(i).add(new SamplingEvaluator(_sampled));
+//                                ptrSEval[i]++;
+//                            }
+//                        }
 //                    }
+//                    for(int i=0; i < diffBatchSizes; i++){
+//                        samplingEval.get(i).get( ptrSEval[i] ).addResult(fr.get());
+//                    }
+//                    sno++;
+//                } catch (InterruptedException e) {
+//                    e.printStackTrace();
+//                } catch (ExecutionException e) {
+//                    e.printStackTrace();
 //                }
-                return ret;
-            };
-            tasks.add(c);
-        }
-
-        ExecutorService exec = Executors.newFixedThreadPool(_simThreads);
-        int sno = 1;
-        int[] ptrSEval = new int[samplingEval.size()]; // zeros as init entries a guaranteed by Java spec
-        Integer[] batchSamSize = new Integer[_noSamplesPerRun.size()];
-        _noSamplesPerRun.toArray(batchSamSize);
-        try {
-            List<Future<SamplingResult>> results = exec.invokeAll(tasks);
-            for (Future<SamplingResult> fr : results) {
-                try {
-                    //check if the number of elements for the smallest batch is reached. Therefore, it is important that
-                    //that the smallest batch size is a factor of the others
-                    if(sno % batchSamSize[0] == 0){
-                        samplingEval.get(0).add(new SamplingEvaluator(_sampled));
-                        simResults.get(0).add(samplingEval.get(0).get(ptrSEval[0]).getSimResult(_ciLvl));
-                        ptrSEval[0]++;
-                        for (int i = 1; i < diffBatchSizes-1; i++){
-                            if(sno % batchSamSize[i] == 0){
-                                simResults.get(i).add(samplingEval.get(i).get(ptrSEval[i]).getSimResult(_ciLvl));
-                                samplingEval.get(i).add(new SamplingEvaluator(_sampled));
-                                ptrSEval[i]++;
-                            }
-                        }
-                    }
-                    for(int i=0; i < diffBatchSizes; i++){
-                        samplingEval.get(i).get( ptrSEval[i] ).addResult(fr.get());
-                    }
-                    sno++;
-                } catch (InterruptedException e) {
-                    e.printStackTrace();
-                } catch (ExecutionException e) {
-                    e.printStackTrace();
-                }
-            }
-            simResults.get(diffBatchSizes-1).add(samplingEval.get(diffBatchSizes-1).get(ptrSEval[diffBatchSizes-1]).getSimResult(_ciLvl));
-        } catch (InterruptedException e) {
-            e.printStackTrace();
-        } finally {
-            exec.shutdown();
-        }
-
-        return simResults;
-    }
+//            }
+//            simResults.get(diffBatchSizes-1).add(samplingEval.get(diffBatchSizes-1).get(ptrSEval[diffBatchSizes-1]).getSimResult(_ciLvl));
+//        } catch (InterruptedException e) {
+//            e.printStackTrace();
+//        } finally {
+//            exec.shutdown();
+//        }
+//
+//        return simResults;
+//    }
 
 
     /**

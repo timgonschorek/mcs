@@ -8,12 +8,14 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedList;
+import java.util.List;
 import java.util.Map.Entry;
 import java.util.Random;
 import java.util.Set;
 import java.util.function.Predicate;
 
 import org.apache.commons.math3.util.Pair;
+
 
 public class NdetChoiceProblImpl implements INdetChoice{
 
@@ -78,11 +80,8 @@ LinkedList <Pair<BigDecimal, ArrayList<Integer>>> stateChoices;
 		ArrayList<ArrayList<Integer>> ret = new ArrayList<>();
 		for (ArrayList<Integer> choice : cart) {
 			ArrayList<Integer> choiceList = new ArrayList<Integer>(seed.getNumOfComponents());
-			for (int i = 0; i < seed.getNumOfComponents(); i++){
-				choiceList.add(-1);
-			}
 			for (Integer num : choice) {
-				choiceList.set(seed.getComponentNumForChoice(num), num);
+				choiceList.add(num);
 			}
 			ret.add(choiceList);
 		}
@@ -126,7 +125,7 @@ LinkedList <Pair<BigDecimal, ArrayList<Integer>>> stateChoices;
 	//Selection only once
 	//ID IS FOR COMPONENT
 	@Override
-	public int getForId(int id) {
+	public List<Integer> getChosen() {
 		//LinkedHashMap<BigDecimal, Integer> choice = stateChoices.get(id);
 		
 		BigDecimal accumulator = BigDecimal.ZERO;
@@ -141,13 +140,13 @@ LinkedList <Pair<BigDecimal, ArrayList<Integer>>> stateChoices;
 //			System.out.println("accumulator is " + accumulator.toString());
 			if (currentValue.compareTo(accumulator) > 0 && currentValue.compareTo(accumulator.add(entry.getFirst())) <= 0) {
 //				System.out.println("hit");
-				return entry.getSecond().get(id);
+				return entry.getSecond();
 			} else {
 				accumulator = accumulator.add(entry.getFirst());
 			}
 		}
 		
-		return 0;
+		return null;
 	}
 
 
@@ -162,7 +161,52 @@ LinkedList <Pair<BigDecimal, ArrayList<Integer>>> stateChoices;
 	}
 	
 	@Override
+	public INdetChoice determinise() {
+		return this.makeCopy()._determinise();
+	}
+	
+	private NdetChoiceProblImpl _determinise() {
+		int highestIndex = 0;
+		int currentIndex = 0;
+		BigDecimal highestProb = BigDecimal.ZERO;
+		for (Pair<BigDecimal, ArrayList<Integer>> choice : stateChoices) {
+			if (choice.getFirst().compareTo(highestProb) > 0) {
+				highestIndex = currentIndex;
+				highestProb = choice.getFirst();
+			}
+			currentIndex +=1;
+		}
+		
+		for (int i = 0; i < currentIndex; i++) {
+			BigDecimal prob = i == highestIndex ? BigDecimal.ONE : BigDecimal.ZERO;
+			stateChoices.set(i, new Pair<>(i==highestIndex ? BigDecimal.ONE : BigDecimal.ZERO, stateChoices.get(i).getSecond()));
+		}
+		return this;
+	}
+	
+	@Override
 	public String toString() {
-		return stateChoices.toString();
+		String ret = "";
+		for (Pair<BigDecimal,ArrayList<Integer>> choice : stateChoices) {
+			ret += choice.getFirst().toString() + ":";
+			String nums = "";
+			for (Integer ndetNum : choice.getSecond()) {
+				nums += ndetNum + ",";
+			}
+			nums = nums.substring(0, nums.length()-1);
+			nums += ";";
+			ret += nums;
+		}
+		ret = ret.substring(0, ret.length()-1);
+		return ret;
+	}
+	
+	public NdetChoiceProblImpl makeCopy() {
+		return new NdetChoiceProblImpl((LinkedList<Pair<BigDecimal, ArrayList<Integer>>>) this.stateChoices.clone());
+	}
+
+	@Override
+	public LinkedList<Pair<BigDecimal, ArrayList<Integer>>> getWholeChoice() {
+		return this.stateChoices;
 	}
 }
