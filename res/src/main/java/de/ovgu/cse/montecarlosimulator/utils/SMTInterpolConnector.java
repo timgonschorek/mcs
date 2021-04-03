@@ -324,7 +324,6 @@ public class SMTInterpolConnector {
         return null;
     }
 
-    //have state and ndet here and add to scheduler?n                           
     private Term addToScript(NondeterministicAssignment src, Script s) {
         if(src.isIgnored()) {
             IgnorableNode tmp = src;

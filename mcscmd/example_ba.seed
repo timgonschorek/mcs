@@ -1,0 +1,24 @@
+{
+  "variableChoiceCounts": {
+    "main.state": {
+      "0": 2,
+      "1": 2
+    },
+    "other.state": {
+      "1":2
+    }
+  },
+  "numberOfComponents":2,
+  "componentNumbersOfChoices":{
+    "0": 0,
+    "1": 0,
+    "2": 0,
+    "3": 0,
+    "4": 1,
+    "5": 1
+  },
+  "variableNames":[
+    "main.state",
+    "other.state"
+  ]
+}
