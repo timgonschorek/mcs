@@ -32,6 +32,23 @@ public class CSamplingAdapter implements ISamplingadapter {
         }
     }
 
+
+    public String getTrainingPaths(final List<Integer> _noSamplesPerRun, final int _lPath, List<BigDecimal> _sampled, ModelTranslatorStub _modelContructor,
+                                            String _sigma, int _simThreads) {
+
+        int[] samples = new int[_noSamplesPerRun.size()];
+
+        for (int i = 0; i < _noSamplesPerRun.size(); i++) {
+            samples[i] = _noSamplesPerRun.get(i);
+        }
+
+        System.out.println("SCHEDULER STRING");
+        System.out.println(_sigma);
+        String[] retstr = computeSamplePaths(_sigma, m_probstring.toString(), _lPath, samples, 1, true);
+
+        return retstr[0];
+    }
+
     public List<List<SimulationResult>> run(final List<Integer> _noSamplesPerRun, final int _lPath, CILevel _ciLvl,
                                 List<BigDecimal> _sampled, ModelTranslatorStub _modelContructor,
                                 int _simThreads) {

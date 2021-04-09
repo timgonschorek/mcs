@@ -48,7 +48,7 @@ public class MCSCmd {
         String filePath = cmd.getOptionValue("f");
         String pathsfilePath = cmd.getOptionValue("paths");
         String outFilePath = cmd.getOptionValue("o");
-        String seedPath = cmd.getOptionValue("seed");
+        //String seedPath = cmd.getOptionValue("seed");
 
         int pathLength = Integer.parseInt(cmd.getOptionValue("l"));
         int pathgenPathLength = cmd.hasOption("pl") ? Integer.parseInt(cmd.getOptionValue("pl")) : pathLength;
@@ -133,7 +133,8 @@ public class MCSCmd {
          
         
         
-      /*  MCS mcs = new MCS();
+
+        MCS mcs = new MCS();
         StringBuilder out = new StringBuilder();
         List<List<List<SimulationResult>>> results = new LinkedList<>();
         Timer timer = new Timer();
@@ -151,28 +152,24 @@ public class MCSCmd {
             } catch (IOException e) {
                 e.printStackTrace();
             }
-        }*/
+        }
         
         
 //        NewMonteCarloScheduler test = new NewMonteCarloScheduler(new File(filePath));
         
-        SamlSystem system = SamlFileHelper.getSamlSystemFromFile(filePath);
-        ProbabilisticAssignmentRetriever retriever = new ProbabilisticAssignmentRetriever(system);
-        retriever.retrieveProbabilisticAssignments();
-        retriever.retrieveNondeterministicAssignments();
-        System.out.println(retriever.getComponentAssignments());
-        System.out.println(Arrays.toString(retriever.getNDetID()));
-        System.out.println(retriever.getComponentNDetID());
-        System.out.println(retriever.getComponentAssignmentID());
-        System.out.println(retriever.getComponentWiseNDetID());
-        
+//        SamlSystem system = SamlFileHelper.getSamlSystemFromFile(filePath);
+//        ProbabilisticAssignmentRetriever retriever = new ProbabilisticAssignmentRetriever(system);
+//        retriever.retrieveProbabilisticAssignments();
+//        retriever.retrieveNondeterministicAssignments();
+//        System.out.println(retriever.getComponentAssignments());
+//        System.out.println(Arrays.toString(retriever.getNDetID()));
+//        System.out.println(retriever.getComponentNDetID());
+//        System.out.println(retriever.getComponentAssignmentID());
+//        System.out.println(retriever.getComponentWiseNDetID());
+//
         //String pathAsJson = 
         //JsonPathGenResult paths = gson.fromJson()
-        
-        
-        SeedScheduler sched = SeedScheduler.createNewSeedScheduler(system, pathsfilePath, seedPath);
-        System.out.println(sched);
-        
+
     }
 
 
@@ -342,9 +339,9 @@ public class MCSCmd {
         verbosity.setRequired(false);
         options.addOption(verbosity);
         
-        Option seed = new Option("se", "seed", true, "path so seed file");
-        seed.setRequired(true);
-        options.addOption(seed);
+//        Option seed = new Option("se", "seed", true, "path so seed file");
+//        seed.setRequired(true);
+//        options.addOption(seed);
 
         /*
          * End of Option section

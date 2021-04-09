@@ -5,6 +5,7 @@ import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.ISamplingada
 import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.ModelTranslatorStub;
 import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.translated.CSamplingAdapter;
 import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.translated.JavaSamplingAdapter;
+import de.ovgu.cse.montecarlosimulator.scheduler.SeedScheduler;
 import de.ovgu.cse.montecarlosimulator.utils.Timer;
 import de.ovgu.cse.vecs.saml.exceptions.SamlException;
 import de.ovgu.cse.vecs.saml.helper.modification.Modifier;
@@ -25,7 +26,7 @@ public class MCSimulator {
     private ModelTranslatorStub m_stub;
     private SIM_OPT m_simOpt;
 
-    public MCSimulator(String _simFilePath, SIM_OPT _simOpt, boolean _samlInput, boolean debug) throws IOException, SamlException {
+    public MCSimulator(String _simFilePath,  SIM_OPT _simOpt, boolean _samlInput, boolean debug) throws IOException, SamlException {
         String filePath = "";
         String sourceFile = "";
         if(_samlInput){
@@ -37,6 +38,20 @@ public class MCSimulator {
         m_stub =  new ModelTranslatorStub(filePath, _simOpt==SIM_OPT.cpp ? Modifier.Names.MCSCTC : Modifier.Names.MCSJAVATC, sourceFile, debug);
 
         m_simOpt = _simOpt;
+    }
+
+    public boolean trainScheduler(List<BigDecimal> _probs, SeedScheduler _schd,  int _noRuns, int _simThreads, List<Integer> _noSamplesPerRun, int _pathLength, CILevel _ciLvl, Timer _t, boolean _v){
+
+        ISamplingadapter sampler = null;
+        if(m_simOpt == SIM_OPT.java){
+            sampler = new JavaSamplingAdapter(_probs);
+        }else if(m_simOpt == SIM_OPT.cpp){
+            sampler = new CSamplingAdapter(_probs);
+        }
+
+        System.out.println(((CSamplingAdapter)sampler).getTrainingPaths( _noSamplesPerRun, _pathLength, _probs, m_stub,_schd.toString(), _simThreads));
+
+        return true;
     }
 
     public synchronized List<List<List<SimulationResult>>> run(List<BigDecimal> _probs, int _noRuns, int _simThreads, List<Integer> _noSamplesPerRun, int _pathLength, CILevel _ciLvl, Timer _t, boolean _v){
