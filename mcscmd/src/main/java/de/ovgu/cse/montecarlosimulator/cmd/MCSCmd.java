@@ -208,9 +208,9 @@ public class MCSCmd {
                 for (SimulationResult res : bacthRes) {
                     outLine = res.toCsvLine();
                     if (_toCmdOut) {
-                        System.out.println(outLine + t);
+                        System.out.println(outLine + ";" + t);
                     }
-                    out.append(outLine + t).append(System.lineSeparator());
+                    out.append(outLine + ";" + t).append(System.lineSeparator());
                 }
                 System.out.println();
             }

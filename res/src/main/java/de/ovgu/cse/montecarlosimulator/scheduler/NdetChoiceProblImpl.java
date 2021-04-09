@@ -13,24 +13,37 @@ import java.util.Map.Entry;
 import java.util.Random;
 import java.util.Set;
 import java.util.function.Predicate;
+import java.util.stream.Collectors;
 
 import org.apache.commons.math3.util.Pair;
 
 
 public class NdetChoiceProblImpl implements INdetChoice{
 
-LinkedList <Pair<BigDecimal, ArrayList<Integer>>> stateChoices;
+ArrayList <Pair<BigDecimal, ArrayList<Integer>>> stateChoices;
 
  private Random num = new Random();
  
-	public NdetChoiceProblImpl(LinkedList<Pair<BigDecimal, ArrayList<Integer>>> _stateChoices) {
-		this.stateChoices = _stateChoices;
+	public NdetChoiceProblImpl(List<Pair<BigDecimal, ArrayList<Integer>>> _stateChoices) {
+		this.stateChoices = (ArrayList<Pair<BigDecimal, ArrayList<Integer>>>) _stateChoices;
 	};
 	
 	public NdetChoiceProblImpl() {
 		this.stateChoices = null;
 	}
 
+	public NdetChoiceProblImpl(ArrayList<ArrayList<Integer>> choice) {
+		this.stateChoices = new ArrayList<Pair<BigDecimal, ArrayList<Integer>>>();
+		ArrayList<ArrayList<Integer>> choiceWithoutDuplicate = (ArrayList<ArrayList<Integer>>) choice.stream()
+			     .distinct()
+			     .collect(Collectors.toList());
+		BigDecimal prob = BigDecimal.ONE.divide(new BigDecimal(choiceWithoutDuplicate.size()));
+		for (ArrayList<Integer> list : choiceWithoutDuplicate) {
+			this.stateChoices.add(new Pair<BigDecimal, ArrayList<Integer>>(prob, list));
+		}
+		System.out.println("taken nondets to choice: " + choice + " -> " + this);
+		
+	}
 	public NdetChoiceProblImpl(Entry<HashMap<String, Integer>, HashMap<Integer, Integer>> entry, Seed seed) {
 //		int numOfChoices = seed.getNumOfChoicesForVariableValue(entry.getKey());
 //		
@@ -38,7 +51,7 @@ LinkedList <Pair<BigDecimal, ArrayList<Integer>>> stateChoices;
 //			
 //		}
 		
-		this.stateChoices = new LinkedList<Pair<BigDecimal, ArrayList<Integer>>>();
+		this.stateChoices = new ArrayList<Pair<BigDecimal, ArrayList<Integer>>>();
 		
 		ArrayList<ArrayList<Integer>> choiceSets = new ArrayList<>();
 		
@@ -54,17 +67,19 @@ LinkedList <Pair<BigDecimal, ArrayList<Integer>>> stateChoices;
 		try {
 			choiceSets.addAll(makeCombinationsOfChoices(choicesByComponent, seed));
 		} catch (IllegalArgumentException e) {
+			System.out.println(e.getLocalizedMessage());
 			choicesByComponent.removeIf(((Predicate<? super ArrayList<Integer>>)(ArrayList<Integer> list) -> {return list.isEmpty();}));
 			if (!choicesByComponent.isEmpty()) {
-				for (Integer choice: choicesByComponent.get(0)) {
-					ArrayList<Integer> choiceList = new ArrayList<Integer>(seed.getNumOfComponents());
-					for (int i = 0; i < seed.getNumOfComponents(); i++){
-						choiceList.add(-1);
-					}
-					choiceList.set(seed.getComponentNumForChoice(choice), choice);
-					
-					choiceSets.add(choiceList);
-				}
+//				for (Integer choice: choicesByComponent.get(0)) {
+//					ArrayList<Integer> choiceList = new ArrayList<Integer>(seed.getNumOfComponents());
+//					for (int i = 0; i < seed.getNumOfComponents(); i++){
+//					//	choiceList.add(-1);
+//					}
+//					choiceList.set(seed.getComponentNumForChoice(choice), choice);
+//					
+//					choiceSets.add(choiceList);
+//				}
+				System.out.println(choicesByComponent);
 			}
 		}
 		
@@ -96,10 +111,11 @@ LinkedList <Pair<BigDecimal, ArrayList<Integer>>> stateChoices;
 			}
 			
 		}
-	    if (sets.size() < 2 || sets.size() - numOfEmpty < 2)
+		sets.removeIf((ArrayList<Integer> list) -> {return list.isEmpty();});
+	    if (sets.size() < 1)
 	        throw new IllegalArgumentException(
-	                "Can't have a product of fewer than two sets (got " +
-	                sets.size() + ")");
+	                "Can't have a product of fewer than one sets (got " +
+	                sets.size() + ")" + sets);
 
 	    return _cartesianProduct(0, sets);
 	}
@@ -202,11 +218,11 @@ LinkedList <Pair<BigDecimal, ArrayList<Integer>>> stateChoices;
 	}
 	
 	public NdetChoiceProblImpl makeCopy() {
-		return new NdetChoiceProblImpl((LinkedList<Pair<BigDecimal, ArrayList<Integer>>>) this.stateChoices.clone());
+		return new NdetChoiceProblImpl((ArrayList<Pair<BigDecimal, ArrayList<Integer>>>) this.stateChoices.clone());
 	}
 
 	@Override
-	public LinkedList<Pair<BigDecimal, ArrayList<Integer>>> getWholeChoice() {
+	public ArrayList<Pair<BigDecimal, ArrayList<Integer>>> getWholeChoice() {
 		return this.stateChoices;
 	}
 }

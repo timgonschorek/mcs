@@ -7,5 +7,5 @@ public interface IOracle {
 	public void addCurrentState(String state);
 	public INdetChoice getChoiceForState(String state);
 	public String toString();
-	public IOracle updateOracle(List<String> paths);
+	public IOracle updateOracle(List<String> paths, boolean allHazard);
 }
