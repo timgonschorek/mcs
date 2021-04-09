@@ -163,18 +163,18 @@ public class MCSCmd {
         ProbabilisticAssignmentRetriever retriever = new ProbabilisticAssignmentRetriever(system);
         retriever.retrieveProbabilisticAssignments();
         retriever.retrieveNondeterministicAssignments();
-        System.out.println(retriever.getComponentAssignments());
-        System.out.println(Arrays.toString(retriever.getNDetID()));
-        System.out.println(retriever.getComponentNDetID());
-        System.out.println(retriever.getComponentAssignmentID());
-        System.out.println(retriever.getComponentWiseNDetID());
+//        System.out.println(retriever.getComponentAssignments());
+//        System.out.println(Arrays.toString(retriever.getNDetID()));
+//        System.out.println(retriever.getComponentNDetID());
+//        System.out.println(retriever.getComponentAssignmentID());
+//        System.out.println(retriever.getComponentWiseNDetID());
         
         //String pathAsJson = 
         //JsonPathGenResult paths = gson.fromJson()
         
-        SeedScheduler sched = SeedScheduler.createNewSeedScheduler(system, pathsfilePath, seedPath);
-        System.out.println(sched);
-        System.out.println(SeedScheduler.DeterminiseSeedScheduler(sched));
+//        SeedScheduler sched = SeedScheduler.createNewSeedScheduler(system, pathsfilePath, seedPath);
+//        System.out.println(sched);
+//        System.out.println(SeedScheduler.DeterminiseSeedScheduler(sched));
         
         //System.out.println(NonDetPathInfo.createPathInfo("0.1:1;2=1,2|2;2=3", false));
         
@@ -193,12 +193,15 @@ public class MCSCmd {
         		"      }\n" + 
         		"    }", true);
         //System.out.println(singlePath);
-        SeedScheduler updateSched = sched.updateScheduler(jsonPaths, true);
+//        SeedScheduler updateSched = sched.updateScheduler(jsonPaths, true);
+//        
+//        
+//        System.out.println(updateSched);
+//        SeedScheduler detSched = SeedScheduler.DeterminiseSeedScheduler(updateSched);
+//        System.out.println(detSched);
         
-        
-        System.out.println(updateSched);
-        SeedScheduler detSched = SeedScheduler.DeterminiseSeedScheduler(updateSched);
-        System.out.println(detSched);
+        SeedScheduler pathSched = SeedScheduler.createSchedulerFromPaths(jsonPaths, 0.5, 0.5);
+        System.out.println(pathSched);
 //        example_ba_scheduler ba_sched = new example_ba_scheduler();
 //        System.out.println(ba_sched.toString());
 //        

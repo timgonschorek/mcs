@@ -13,6 +13,7 @@ import java.util.Map.Entry;
 import java.util.Random;
 import java.util.Set;
 import java.util.function.Predicate;
+import java.util.stream.Collectors;
 
 import org.apache.commons.math3.util.Pair;
 
@@ -23,14 +24,26 @@ ArrayList <Pair<BigDecimal, ArrayList<Integer>>> stateChoices;
 
  private Random num = new Random();
  
-	public NdetChoiceProblImpl(ArrayList<Pair<BigDecimal, ArrayList<Integer>>> _stateChoices) {
-		this.stateChoices = _stateChoices;
+	public NdetChoiceProblImpl(List<Pair<BigDecimal, ArrayList<Integer>>> _stateChoices) {
+		this.stateChoices = (ArrayList<Pair<BigDecimal, ArrayList<Integer>>>) _stateChoices;
 	};
 	
 	public NdetChoiceProblImpl() {
 		this.stateChoices = null;
 	}
 
+	public NdetChoiceProblImpl(ArrayList<ArrayList<Integer>> choice) {
+		this.stateChoices = new ArrayList<Pair<BigDecimal, ArrayList<Integer>>>();
+		ArrayList<ArrayList<Integer>> choiceWithoutDuplicate = (ArrayList<ArrayList<Integer>>) choice.stream()
+			     .distinct()
+			     .collect(Collectors.toList());
+		BigDecimal prob = BigDecimal.ONE.divide(new BigDecimal(choiceWithoutDuplicate.size()));
+		for (ArrayList<Integer> list : choiceWithoutDuplicate) {
+			this.stateChoices.add(new Pair<BigDecimal, ArrayList<Integer>>(prob, list));
+		}
+		System.out.println("taken nondets to choice: " + choice + " -> " + this);
+		
+	}
 	public NdetChoiceProblImpl(Entry<HashMap<String, Integer>, HashMap<Integer, Integer>> entry, Seed seed) {
 //		int numOfChoices = seed.getNumOfChoicesForVariableValue(entry.getKey());
 //		

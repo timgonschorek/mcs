@@ -34,7 +34,7 @@ public class SeedScheduler implements IOracle {
 	
 	private HashMap<String, INdetChoice> stateChoiceMap = new HashMap<String, INdetChoice>(); 
 	private Seed seed;
-	private double history, greed;
+	private double history =0.5, greed = 0.5;
 		
 	
 	private SeedScheduler() {
@@ -65,6 +65,16 @@ public class SeedScheduler implements IOracle {
 	
 	public static SeedScheduler createNewSeedScheduler(SamlSystem system, String pathsfilePath, String seedPath) throws FileNotFoundException {
 		return SeedScheduler.createNewSeedScheduler(system, pathsfilePath, seedPath, 0.5, 0.5);
+	}
+	
+	public static SeedScheduler createSchedulerFromPaths(String paths, double history, double greed) {
+		SeedScheduler sched = new SeedScheduler();
+		ArrayList<NonDetPathInfo> _paths = NonDetPathInfo.createPathsFromJson(paths);
+		sched.addStatesFromPaths(_paths);
+		sched._UpdateScheduler(_paths, true);
+		sched.greed = greed;
+		sched.history = history;
+		return sched;
 	}
 	
 	public static SeedScheduler createNewSeedScheduler(SamlSystem system, String pathsfilePath, String seedPath, double history, double greed) throws FileNotFoundException {
@@ -138,6 +148,21 @@ public class SeedScheduler implements IOracle {
 		return this._UpdateScheduler( _paths, allHazard);
 	}
 	
+	private void addStatesFromPaths(ArrayList<NonDetPathInfo> paths) {
+		HashMap<String, ArrayList<ArrayList<Integer>>> pathChoices = new HashMap<>();
+		for (NonDetPathInfo path : paths) {
+			for (Entry<String,ArrayList<ArrayList<Integer>>> entry : path.getTakenChoices().entrySet()) {
+				if (pathChoices.containsKey(entry.getKey())) {
+					pathChoices.get(entry.getKey()).addAll(entry.getValue());
+				} else {
+					pathChoices.put(entry.getKey(), entry.getValue());
+				}
+			}
+		}
+		for (Entry<String, ArrayList<ArrayList<Integer>>> entry : pathChoices.entrySet()) {
+			this.stateChoiceMap.put(entry.getKey(), new NdetChoiceProblImpl(entry.getValue()));
+		}
+	}
 	
 	private SeedScheduler _UpdateScheduler(ArrayList<NonDetPathInfo> paths, boolean allHazard) {
 		
@@ -168,7 +193,7 @@ public class SeedScheduler implements IOracle {
 							if (weightedRewards.get(entry.getKey()).get(choices).getFirst().compareTo(BigDecimal.ZERO) <= 0) {
 								BigDecimal normedReward = BigDecimal.ZERO;
 								try {
-									normedReward = path.getProbability().multiply(BigDecimal.ONE.divide(probSum));
+									normedReward = path.getProbability().multiply(BigDecimal.ONE.divide(probSum,MathContext.UNLIMITED));
 								} catch (ArithmeticException e) {
 									normedReward = path.getProbability().multiply(BigDecimal.ONE.divide(probSum,MathContext.DECIMAL128));
 								}
@@ -182,16 +207,16 @@ public class SeedScheduler implements IOracle {
 						}
 					} else {
 						if (path.getProbability().compareTo(BigDecimal.ZERO) >= 1) {
-							weightedRewards.get(entry.getKey()).replace(choices, new Pair<BigDecimal, BigDecimal>(currentReward.getFirst().add(path.getProbability()), currentReward.getSecond()));
+							weightedRewards.get(entry.getKey()).replace(choices, new Pair<BigDecimal, BigDecimal>(currentReward.getFirst().add(BigDecimal.ONE), currentReward.getSecond()));
 						} else {
-							weightedRewards.get(entry.getKey()).replace(choices, new Pair<BigDecimal, BigDecimal>(currentReward.getFirst(),currentReward.getSecond().add(path.getProbability())));
+							weightedRewards.get(entry.getKey()).replace(choices, new Pair<BigDecimal, BigDecimal>(currentReward.getFirst(),currentReward.getSecond().add(BigDecimal.ONE)));
 						}
 					}
 				}
 			}
 		}
 		
-		System.out.println(weightedRewards);
+		System.out.println("weighted Rewards " +  weightedRewards);
 
 		
 		HashMap<String, HashMap<ArrayList<Integer>, BigDecimal>> weightedQuality = new HashMap<>();
@@ -206,21 +231,18 @@ public class SeedScheduler implements IOracle {
 			}
 			System.out.println(positiveRewardSum);
 			for (Entry<ArrayList<Integer>, Pair<BigDecimal, BigDecimal>> innerEntry : entry.getValue().entrySet()) {
-				System.out.println(innerEntry);
 				if (innerEntry.getValue().getFirst().add(innerEntry.getValue().getSecond()).compareTo(BigDecimal.ZERO) > 0) {
 					if (allHazard) {
-						BigDecimal quality = innerEntry.getValue().getFirst().divide(positiveRewardSum, RoundingMode.HALF_UP);
-						System.out.println(quality);
-						System.out.println(weightedQuality.get(entry.getKey()));
+						BigDecimal quality = BigDecimal.ZERO;
+						try {
+							quality = innerEntry.getValue().getFirst().divide(positiveRewardSum, MathContext.UNLIMITED);
+						} catch (ArithmeticException e) {
+							quality = innerEntry.getValue().getFirst().divide(positiveRewardSum, MathContext.DECIMAL128);
+						}
 						weightedQuality.get(entry.getKey()).put(innerEntry.getKey(), quality);
-						System.out.println(weightedQuality.get(entry.getKey()));
 					} else {
-					System.out.println("sum of rewards bigger than zero");
-					System.out.println(weightedQuality.get(entry.getKey()));
 					BigDecimal quality = innerEntry.getValue().getFirst().divide(innerEntry.getValue().getFirst().add(innerEntry.getValue().getSecond()));
-					System.out.println(quality);
 					weightedQuality.get(entry.getKey()).put(innerEntry.getKey(), quality);
-					System.out.println(weightedQuality.get(entry.getKey()));
 					}
 				} else {
 					weightedQuality.get(entry.getKey()).put(innerEntry.getKey(), BigDecimal.ONE);
