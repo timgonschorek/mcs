@@ -19,11 +19,11 @@ import org.apache.commons.math3.util.Pair;
 
 public class NdetChoiceProblImpl implements INdetChoice{
 
-LinkedList <Pair<BigDecimal, ArrayList<Integer>>> stateChoices;
+ArrayList <Pair<BigDecimal, ArrayList<Integer>>> stateChoices;
 
  private Random num = new Random();
  
-	public NdetChoiceProblImpl(LinkedList<Pair<BigDecimal, ArrayList<Integer>>> _stateChoices) {
+	public NdetChoiceProblImpl(ArrayList<Pair<BigDecimal, ArrayList<Integer>>> _stateChoices) {
 		this.stateChoices = _stateChoices;
 	};
 	
@@ -38,7 +38,7 @@ LinkedList <Pair<BigDecimal, ArrayList<Integer>>> stateChoices;
 //			
 //		}
 		
-		this.stateChoices = new LinkedList<Pair<BigDecimal, ArrayList<Integer>>>();
+		this.stateChoices = new ArrayList<Pair<BigDecimal, ArrayList<Integer>>>();
 		
 		ArrayList<ArrayList<Integer>> choiceSets = new ArrayList<>();
 		
@@ -54,17 +54,19 @@ LinkedList <Pair<BigDecimal, ArrayList<Integer>>> stateChoices;
 		try {
 			choiceSets.addAll(makeCombinationsOfChoices(choicesByComponent, seed));
 		} catch (IllegalArgumentException e) {
+			System.out.println(e.getLocalizedMessage());
 			choicesByComponent.removeIf(((Predicate<? super ArrayList<Integer>>)(ArrayList<Integer> list) -> {return list.isEmpty();}));
 			if (!choicesByComponent.isEmpty()) {
-				for (Integer choice: choicesByComponent.get(0)) {
-					ArrayList<Integer> choiceList = new ArrayList<Integer>(seed.getNumOfComponents());
-					for (int i = 0; i < seed.getNumOfComponents(); i++){
-						choiceList.add(-1);
-					}
-					choiceList.set(seed.getComponentNumForChoice(choice), choice);
-					
-					choiceSets.add(choiceList);
-				}
+//				for (Integer choice: choicesByComponent.get(0)) {
+//					ArrayList<Integer> choiceList = new ArrayList<Integer>(seed.getNumOfComponents());
+//					for (int i = 0; i < seed.getNumOfComponents(); i++){
+//					//	choiceList.add(-1);
+//					}
+//					choiceList.set(seed.getComponentNumForChoice(choice), choice);
+//					
+//					choiceSets.add(choiceList);
+//				}
+				System.out.println(choicesByComponent);
 			}
 		}
 		
@@ -96,10 +98,11 @@ LinkedList <Pair<BigDecimal, ArrayList<Integer>>> stateChoices;
 			}
 			
 		}
-	    if (sets.size() < 2 || sets.size() - numOfEmpty < 2)
+		sets.removeIf((ArrayList<Integer> list) -> {return list.isEmpty();});
+	    if (sets.size() < 1)
 	        throw new IllegalArgumentException(
-	                "Can't have a product of fewer than two sets (got " +
-	                sets.size() + ")");
+	                "Can't have a product of fewer than one sets (got " +
+	                sets.size() + ")" + sets);
 
 	    return _cartesianProduct(0, sets);
 	}
@@ -202,11 +205,11 @@ LinkedList <Pair<BigDecimal, ArrayList<Integer>>> stateChoices;
 	}
 	
 	public NdetChoiceProblImpl makeCopy() {
-		return new NdetChoiceProblImpl((LinkedList<Pair<BigDecimal, ArrayList<Integer>>>) this.stateChoices.clone());
+		return new NdetChoiceProblImpl((ArrayList<Pair<BigDecimal, ArrayList<Integer>>>) this.stateChoices.clone());
 	}
 
 	@Override
-	public LinkedList<Pair<BigDecimal, ArrayList<Integer>>> getWholeChoice() {
+	public ArrayList<Pair<BigDecimal, ArrayList<Integer>>> getWholeChoice() {
 		return this.stateChoices;
 	}
 }

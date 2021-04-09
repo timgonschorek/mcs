@@ -4,7 +4,7 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
-import java.util.LinkedList;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map.Entry;
 
@@ -17,7 +17,7 @@ public class example_ba_scheduler_optimal_determinised implements IOracle {
 	private HashMap<String, INdetChoice> stateChoiceMap = new HashMap<String, INdetChoice>(5);
 	
 	public example_ba_scheduler_optimal_determinised() {
-		LinkedList<Pair<BigDecimal, ArrayList<Integer>>> zerozero = new LinkedList<>();
+		ArrayList<Pair<BigDecimal, ArrayList<Integer>>> zerozero = new ArrayList<>();
 		ArrayList<Integer> zerozeroList = new ArrayList<Integer>();
 		//00 -> 10
 		zerozeroList.add(0);
@@ -26,7 +26,7 @@ public class example_ba_scheduler_optimal_determinised implements IOracle {
 		//00 -> 20
 		zerozeroList.add(1);
 		zerozero.add(new Pair<>(BigDecimal.ONE, zerozeroList));
-		LinkedList<Pair<BigDecimal, ArrayList<Integer>>> onezero = new LinkedList<>();
+		ArrayList<Pair<BigDecimal, ArrayList<Integer>>> onezero = new ArrayList<>();
 		ArrayList<Integer> onezeroList = new ArrayList<Integer>();
 		//10 -> 11
 		onezeroList.add(2);
@@ -35,7 +35,7 @@ public class example_ba_scheduler_optimal_determinised implements IOracle {
 		//10 -> 21
 		onezeroList.add(3);;
 		onezero.add(new Pair<>(BigDecimal.ONE, onezeroList));
-		LinkedList<Pair<BigDecimal, ArrayList<Integer>>> oneone = new LinkedList<>();
+		ArrayList<Pair<BigDecimal, ArrayList<Integer>>> oneone = new ArrayList<>();
 		ArrayList<Integer> oneoneList = new ArrayList<Integer>();
 		//11 -> 11
 		oneoneList.add(2);
@@ -56,7 +56,7 @@ public class example_ba_scheduler_optimal_determinised implements IOracle {
 		oneoneList.add(3);
 		oneoneList.add(4);
 		oneone.add(new Pair<>(BigDecimal.ONE, oneoneList));
-		LinkedList<Pair<BigDecimal, ArrayList<Integer>>> onetwo = new LinkedList<>();
+		ArrayList<Pair<BigDecimal, ArrayList<Integer>>> onetwo = new ArrayList<>();
 		ArrayList<Integer> onetwoList = new ArrayList<>();
 		//12 -> 11/12
 		onetwoList.add(2);
@@ -102,7 +102,7 @@ public class example_ba_scheduler_optimal_determinised implements IOracle {
 
 	@Override
 	public IOracle updateOracle(
-			List<String> paths) {
+			List<String> paths, boolean allHazard) {
 		// TODO Auto-generated method stub
 		return null;
 	}

@@ -15,5 +15,5 @@ public interface INdetChoice extends Cloneable{
 	public List<Integer> getChosen();
 	public String toString();
 	public INdetChoice determinise();
-	public LinkedList<Pair<BigDecimal, ArrayList<Integer>>> getWholeChoice();
+	public ArrayList<Pair<BigDecimal, ArrayList<Integer>>> getWholeChoice();
 }
