@@ -8,6 +8,7 @@ import de.ovgu.cse.montecarlosimulator.res.sampling.SimulationResult;
 import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.ISampler;
 import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.ISamplingadapter;
 import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.ModelTranslatorStub;
+import org.apache.commons.lang.ArrayUtils;
 import org.eclipse.xtext.xbase.lib.BigDecimalExtensions;
 
 import java.lang.reflect.Field;
@@ -36,14 +37,21 @@ public class CSamplingAdapter implements ISamplingadapter {
                                 int _simThreads) {
         List<List<SimulationResult>> retList = new LinkedList<>();
         retList.add(new LinkedList<SimulationResult>());
-        String retstr = computeSamplePaths(m_probstring.toString(), _lPath, _noSamplesPerRun.get(0));
-        SimulationResult ret = new Gson().fromJson(retstr, SimulationResult.class);
-        ret.setSampleProbs(m_sampleProbs);
-        ret.setTrainingPathProb(BigDecimal.ZERO);
-        retList.get(0).add(ret);
+        int[] samples = new int[_noSamplesPerRun.size()];
+
+        for (int i = 0; i < _noSamplesPerRun.size(); i++) {
+            samples[i] = _noSamplesPerRun.get(i);
+        }
+
+        String[] retstr = computeSamplePaths("", m_probstring.toString(), _lPath, samples, 1, true);
+
+//        SimulationResult ret = new Gson().fromJson(retstr, SimulationResult.class);
+//        ret.setSampleProbs(m_sampleProbs);
+//        ret.setTrainingPathProb(BigDecimal.ZERO);
+//        retList.get(0).add(ret);
         return retList;
     }
 
-    private native String computeSamplePaths(String _probs, int _pathLength, int _run);
+    private native String[] computeSamplePaths(String _sigma, String _probs, int _pathLength, int[] _noSamples, int _runs, boolean _train);
 
 }

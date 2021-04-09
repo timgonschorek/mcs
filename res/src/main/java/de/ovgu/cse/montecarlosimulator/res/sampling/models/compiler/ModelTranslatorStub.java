@@ -151,7 +151,9 @@ public class ModelTranslatorStub {
         File sourceFile = _sourceFile.isEmpty() ? File.createTempFile("PathSampler", suffix) : new File(_sourceFile);
 
         // generate the source code, using the source filename as the class name
-        String classname = sourceFile.getName().split("\\.")[0];
+//        String classname = sourceFile.getName().split("\\.")[0];
+        String classname = "csim";
+
         // write the source code into the source file
         FileWriter writer = new FileWriter(sourceFile, true);
 
