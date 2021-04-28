@@ -210,7 +210,7 @@ public class MCS {
 
         SeedScheduler pathSched = SeedScheduler.createSchedulerFromPaths("{\"NonDetPathInfos\":[{\"probability\":0.5,\"takenChoices\":{\"0;0\":[[1]]}},{\"probability\":0.45,\"takenChoices\":{\"0;0\":[[0],[1]]}},{\"probability\":0.25,\"takenChoices\":{\"0;0\":[[1]]}},{\"probability\":0.1,\"takenChoices\":{\"0;0\":[[0]],\"1;0\":[[3]]}},{\"probability\":0.1,\"takenChoices\":{\"0;0\":[[0]],\"1;0\":[[2]],\"1;1\":[[3,4]]}},{\"probability\":0.1,\"takenChoices\":{\"0;0\":[[0]],\"1;0\":[[2]],\"1;1\":[[2,4],[3,4]]}},{\"probability\":0.09,\"takenChoices\":{\"0;0\":[[0],[0]],\"1;0\":[[3]]}},{\"probability\":0.09,\"takenChoices\":{\"0;0\":[[0],[0]],\"1;0\":[[2]],\"1;1\":[[3,4]]}},{\"probability\":0.081,\"takenChoices\":{\"0;0\":[[0],[0],[0]],\"1;0\":[[3]]}},{\"probability\":0.05,\"takenChoices\":{\"0;0\":[[0]],\"1;0\":[[2]],\"1;1\":[[2,5]],\"1;2\":[[3]]}},{\"probability\":0.05,\"takenChoices\":{\"0;0\":[[0]],\"1;0\":[[2]],\"1;1\":[[3,5]]}}]}", 0.5, 0.5);
 
-        MCSimulator mcSimulator =  new MCSimulator(_filePath, MCSimulator.SIM_OPT.cpp, true, false);
+        MCSimulator mcSimulator =  new MCSimulator(_filePath, MCSimulator.SIM_OPT.cpp, true, true);
 
         mcSimulator.trainScheduler(pp, pathSched, _noRuns, _noThreads, _noSamplesPerRun, _pathLength, _ciLevel, _t, _v);
         List<List<List<SimulationResult>>> simulationResults = mcSimulator.run(pp, _noRuns, _noThreads, _noSamplesPerRun, _pathLength, _ciLevel, _t, _v);

@@ -7,6 +7,7 @@ import de.ovgu.cse.montecarlosimulator.utils.SamlFileHelper;
 import de.ovgu.cse.vecs.saml.exceptions.SamlException;
 import de.ovgu.cse.vecs.saml.helper.modification.Modifier;
 
+
 import javax.tools.*;
 import java.io.*;
 import java.lang.invoke.MethodHandles;
@@ -39,98 +40,228 @@ public class ModelTranslatorStub {
             + "extern \"C\" {\n"
             + "#endif\n";
 
-    private String m_cMainCode_body = " JNIEXPORT jstring JNICALL Java_de_ovgu_cse_montecarlosimulator_res_sampling_models_compiler_translated_CSamplingAdapter_computeSamplePaths\n"
-            + "(JNIEnv * _env, jobject _object, jstring _props_string, jint _length, jint _runs)\n"
-            + "{\n"
-            + "dsfmt_t dsfmt;\n"
-            + "dsfmt_init_gen_rand(&dsfmt, time(NULL));\n"
-            + "char **res = NULL;\n"
-            + "int n_spaces = 0, i;\n"
-            + "const char *str = (*_env)->GetStringUTFChars(_env, _props_string, NULL);\n"
-            + "char *p = strtok(str, \";\");\n"
-            + "while (p)\n"
-            + "{\n"
-            + "    res = realloc(res, sizeof(char *) * ++n_spaces);\n"
-            + "    if (res == NULL)\n"
-            + "    { exit(-1); /* memory allocation failed */ }\n"
-            + "    res[n_spaces - 1] = p;\n"
-            + "    p = strtok(NULL, \";\");\n"
-            + "}\n"
-            + "res = realloc(res, sizeof(char *) * (n_spaces + 1));\n"
-            + "res[n_spaces] = 0;\n"
-            + "int hits = 0;\n"
-            + "mpfr_t avg;\n"
-            + "mpfr_init2(avg, MCS_PRECISION_BITS * 4);\n"
-            + "mpfr_set_ui(avg, 0, MPFR_RNDN);\n"
-            + "mpfr_t avg_var;\n"
-            + "mpfr_init2(avg_var, MCS_PRECISION_BITS);\n"
-            + "mpfr_set_ui(avg_var, 0, MPFR_RNDN);"
-            + "char ret_buf[30000];\n"
-            + "for (unsigned int i = 0; i < _runs; ++i)\n"
-            + "{\n"
-            + "init(res, &dsfmt);\n"
-            + "run(_length);\n"
-            + "mpfr_add(avg, avg, pathProbRatio, MPFR_RNDN);\n"
-            + "mpfr_add(avg_var, avg_var, pathVarprobRatio, MPFR_RNDN);\n"
-            + "if (is_haz)\n"
-            + "{\n"
-            + "++hits;\n"
-            + "}\n"
-            + "}\n"
-            + "mpfr_t zero;\n"
-            + "mpfr_init2(zero, MCS_PRECISION_BITS);\n"
-            + "mpfr_set_ui(zero, 0, MPFR_RNDN);\n"
-            + " mpfr_t hits_mpfr;\n"
-            + "mpfr_init_set_ui(hits_mpfr, hits, MPFR_RNDN);\n"
-            + "mpfr_t runs_mpfr;\n"
-            + "mpfr_init_set_ui(runs_mpfr, _runs, MPFR_RNDN);\n"
-            + " if (mpfr_greater_p(avg, zero) > 0)\n"
-            + "{\n"
-            + "//compute mean value\n"
-            + "mpfr_t estimate;\n"
-            + "mpfr_init2(estimate, MCS_PRECISION_BITS);\n"
-            + "mpfr_div_ui(estimate, avg, _runs, MPFR_RNDN);\n"
-            + "//compute variance\n"
-            + "mpfr_t variance;\n"
-            + "mpfr_init2(variance, MCS_PRECISION_BITS);\n"
-            + "mpfr_t variance_sq;\n"
-            + "mpfr_init2(variance_sq, MCS_PRECISION_BITS);\n"
-            + "mpfr_pow_ui(variance_sq, estimate, 2, MPFR_RNDN);\n"
-            + "mpfr_div_ui(avg_var, avg_var, _runs, MPFR_RNDN);\n"
-            + "mpfr_sub(variance, avg_var, variance_sq, MPFR_RNDN);\n"
-            + "//compute confidence interval\n"
-            + "mpfr_t sd;\n"
-            + "mpfr_init2(sd, MCS_PRECISION_BITS);\n"
-            + "mpfr_sqrt(sd, variance, MPFR_RNDN);\n"
-            + "mpfr_t z[2];\n"
-            + "mpfr_init_set_str(z[0], \"1.96\", 10, MPFR_RNDN);\n"
-            + "mpfr_init_set_str(z[1], \"2.58\", 10, MPFR_RNDN);\n"
-            + "int z_idx_05 = 0;\n"
-            + "int z_idx_01 = 1;\n"
-            + "mpfr_t sd_div_runs;\n"
-            + "mpfr_init2(sd_div_runs, MCS_PRECISION_BITS);\n"
-            + "mpfr_sqrt_ui(sd_div_runs, _runs, MPFR_RNDN);\n"
-            + " mpfr_div(sd_div_runs, sd, sd_div_runs, MPFR_RNDN);\n"
-            + "mpfr_t ciwidth_05;\n"
-            + "mpfr_init2(ciwidth_05, MCS_PRECISION_BITS);\n"
-            + "mpfr_mul(ciwidth_05, z[z_idx_05], sd_div_runs, MPFR_RNDN);\n"
-            + "mpfr_t ciwidth_01;\n"
-            + "mpfr_init2(ciwidth_01, MCS_PRECISION_BITS);\n"
-            + "mpfr_mul(ciwidth_01, z[z_idx_01], sd_div_runs, MPFR_RNDN);\n"
-            + "mpfr_sprintf( ret_buf, \n"
-            + "\"{ \\\"m_hits\\\" : \\\"%.128Rg\\\" , \\\"m_noSamples\\\" : \\\"%.128Rg\\\", \\\"m_estimate\\\" : \\\"%.128Rg\\\", \\\"m_variance\\\" : \\\"%.128Rg\\\", "
-            + "\\\"m_ciWidth\\\" : \\\"%.128Rg\\\", \\\"m_ciWidth01\\\" : \\\"%.128Rg\\\"}\","
-            + "hits_mpfr, runs_mpfr, estimate, variance, ciwidth_05, ciwidth_01);\n"
-            + "} else\n"
-            + "{\n"
-            + "   mpfr_sprintf( ret_buf, \"{ \\\"m_hits\\\" : \\\"0\\\" , \\\"m_noSamples\\\" : \\\"%.4096Rg\\\", " +
-            "\\\"m_estimate\\\" : \\\"0\\\", \\\"m_variance\\\" : \\\"0\\\", \\\"m_ciWidth\\\" : \\\"0\\\", \\\"m_ciWidth01\\\" : \\\"0\\\"}\""
-            + ", runs_mpfr);\n"
-            + "}\n"
-            + "(*_env)->ReleaseStringUTFChars(_env, _props_string, str);\n"
-            + "free(p);\n"
-            + "return (*_env)->NewStringUTF(_env, ret_buf);\n"
-            + "};\n"
+    private String m_cMainCode_body = "struct sim_results{\n" +
+            "    mpfr_t avg;\n" +
+            "    mpfr_t avg_var;\n" +
+            "    int hit;\n" +
+            "};\n" +
+            "struct sample_results{\n" +
+            "    int cnt_samples;\n" +
+            "    int samples_left;\n" +
+            "    int cnt_sample_res;\n" +
+            "    struct sim_results* sample_results;\n" +
+            "};\n" +
+            "JNIEXPORT jobjectArray JNICALL Java_de_ovgu_cse_montecarlosimulator_res_sampling_models_compiler_translated_CSamplingAdapter_computeSamplePaths\r\n" +
+            "\t\t\t         (JNIEnv * _env, jobject _object, jstring _sigma,jstring _props_string, jint _length, jintArray _no_samples, jint _runs, jboolean _train)\n" +
+            "\t\t\t {\n" +
+            "\t\t\t    //parse number of samples\n" +
+            "\t\t\t    bool is_copy;\n" +
+            "\t\t\t    int no_sample_sets = (*_env)->GetArrayLength(_env, _no_samples);\n" +
+            "\t\t\t\n" +
+            "\t\t\t    struct sample_results* sample_res = (struct sample_results*) malloc(no_sample_sets * sizeof(struct sample_results));\n" +
+            "\t\t\t\n" +
+            "\t\t\t    jint *array_ptr = (*_env)->GetIntArrayElements(_env, _no_samples, &is_copy);\n" +
+            "\t\t\t    for (int i = 0; i < no_sample_sets; ++i) {\n" +
+            "\t\t\t        sample_res[i].cnt_samples = array_ptr[i];\n" +
+            "\t\t\t        sample_res[i].samples_left = array_ptr[i];\n" +
+            "\t\t\t        sample_res[i].cnt_sample_res = 1;\n" +
+            "\t\t\t        sample_res[i].sample_results = (struct sim_results*) malloc(sizeof(struct sim_results));\n" +
+            "\t\t\t        mpfr_init2(sample_res[i].sample_results[0].avg, MCS_PRECISION_BITS);\n" +
+            "\t\t\t        mpfr_set_ui(sample_res[i].sample_results[0].avg, 0, MPFR_RNDN);\n" +
+            "\t\t\t        mpfr_init2(sample_res[i].sample_results[0].avg_var, MCS_PRECISION_BITS);\n" +
+            "\t\t\t        mpfr_set_ui(sample_res[i].sample_results[0].avg_var, 0, MPFR_RNDN);\n" +
+            "\t\t\t    }\n" +
+            "\t\t\t \n" +
+            "\t\t\t   for (int i = 0; i < no_sample_sets; ++i) {\n" +
+            "\t\t\t        sample_res[i].samples_left = sample_res[i].cnt_samples;\n" +
+            "\t\t\t        sample_res[i].cnt_sample_res = 1;\n" +
+            "\t\t\t        sample_res[i].sample_results = (struct sim_results*) malloc(sizeof(struct sim_results));\n" +
+            "\t\t\t        sample_res[i].sample_results[0].hit = 0;\n" +
+            "\t\t\t        mpfr_init2(sample_res[i].sample_results[0].avg, MCS_PRECISION_BITS);\n" +
+            "\t\t\t        mpfr_set_ui(sample_res[i].sample_results[0].avg, 0, MPFR_RNDN);\n" +
+            "\t\t\t        mpfr_init2(sample_res[i].sample_results[0].avg_var, MCS_PRECISION_BITS);\n" +
+            "\t\t\t        mpfr_set_ui(sample_res[i].sample_results[0].avg_var, 0, MPFR_RNDN);\n" +
+            "\t\t\t    }\n" +
+            "\t\t\t\n" +
+            "\t\t\t    int cycle = _runs;\n" +
+            "\t\t\t    long ret_buf_size = 300000;\n" +
+            "\t\t\t\n" +
+            "\t\t\t    char **res = NULL;\n" +
+            "\t\t\t    int n_spaces = 0, i;\n" +
+            "\t\t\t    char *str = (*_env)->GetStringUTFChars(_env, _props_string, NULL);\n" +
+            "\t\t\t \n" +
+            "\t\t\t    char *p = strtok(str, \";\");\n" +
+            "\t\t\t \n" +
+            "\t\t\t    while (p)\n" +
+            "\t\t\t    {\n" +
+            "\t\t\t        res = (char **) realloc(res, sizeof(char *) * ++n_spaces);\n" +
+            "\t\t\t        if (res == NULL)\n" +
+            "\t\t\t        { exit(-1); /* memory allocation failed */ }\n" +
+            "\t\t\t        res[n_spaces - 1] = p;\n" +
+            "\t\t\t        p = strtok(NULL, \";\");\n" +
+            "\t\t\t    }\n" +
+            "\t\t\t    res = (char **) realloc(res, sizeof(char *) * (n_spaces + 1));\n" +
+            "\t\t\t    res[n_spaces] = 0;\n" +
+            "\t\t\t    char *scheduler_str = (*_env)->GetStringUTFChars(_env, _sigma, NULL);\n" +
+            "\t\t\t    char *ret_buf;\n" +
+            "\t\t\t    char *res_buf;\n" +
+            "\t\t\t \n" +
+            "\t\t\t    while(cycle > 0) {\n" +
+            "\t\t\t        dsfmt_t dsfmt;\n" +
+            "\t\t\t        dsfmt_init_gen_rand(&dsfmt, time(NULL));\n" +
+            "\t\t\t        int hits = 0;\n" +
+            "\t\t\t\n" +
+            "\t\t\t        ret_buf = (char *) malloc(ret_buf_size * sizeof(char));\n" +
+            "\t\t\t \n" +
+            "\t\t\t        if (_train) {\n" +
+            "\t\t\t            strcat(ret_buf, \"{\\\"NonDetPathInfos\\\":[\");\n" +
+            "\t\t\t   }\n" +
+            "\t\t\t \n" +
+            "\t\t\t        for (unsigned int j = 0; j < _runs; ++j) {\n" +
+            "\t\t\t            init(res, &dsfmt, scheduler_str);\n" +
+            "\t\t\t \n" +
+            "\t\t\t            run(_length, false);\n" +
+            "\t\t\t\n" +
+            "\t\t\t            //store values of the simulation run\n" +
+            "\t\t\t            for (int i = 0; i < no_sample_sets; ++i) {\n" +
+            "\t\t\t                if (sample_res[i].samples_left > 0) {\n" +
+            "\t\t\t                    --sample_res[i].samples_left;\n" +
+            "\t\t\t                    if (is_haz)\n" +
+            "\t\t\t                    {\n" +
+            "\t\t\t                        ++sample_res[i].sample_results[sample_res[i].cnt_sample_res - 1].hit;\n" +
+            "\t\t\t                    }\n" +
+            "\t\t\t                    mpfr_add(sample_res[i].sample_results[sample_res[i].cnt_sample_res - 1].avg,\n" +
+            "\t\t\t                             sample_res[i].sample_results[sample_res[i].cnt_sample_res - 1].avg, pathProbRatio,\n" +
+            "\t\t\t                             MPFR_RNDN);\n" +
+            "\t\t\t                    mpfr_add(sample_res[i].sample_results[sample_res[i].cnt_sample_res - 1].avg_var,\n" +
+            "\t\t\t                             sample_res[i].sample_results[sample_res[i].cnt_sample_res - 1].avg_var, pathVarprobRatio,\n" +
+            "\t\t\t                             MPFR_RNDN);\n" +
+            "\t\t\t                } else {\n" +
+            "\t\t\t                    sample_res[i].samples_left = sample_res[i].cnt_samples;\n" +
+            "\t\t\t                    ++sample_res[i].cnt_sample_res;\n" +
+            "\t\t\t\n" +
+            "\t\t\t                    sample_res[i].sample_results = (struct sim_results *) realloc(sample_res[i].sample_results,\n" +
+            "\t\t\t                                                                                  sample_res[i].cnt_sample_res *\n" +
+            "\t\t\t                                                                                  sizeof(struct sim_results));\n" +
+            "\t\t\t                    sample_res[i].sample_results[sample_res[i].cnt_sample_res - 1].hit = 0;\n" +
+            "\t\t\t                    mpfr_init2(sample_res[i].sample_results[sample_res[i].cnt_sample_res - 1].avg, MCS_PRECISION_BITS);\n" +
+            "\t\t\t                    mpfr_set_ui(sample_res[i].sample_results[sample_res[i].cnt_sample_res - 1].avg, 0, MPFR_RNDN);\n" +
+            "\t\t\t                    mpfr_init2(sample_res[i].sample_results[sample_res[i].cnt_sample_res - 1].avg_var, MCS_PRECISION_BITS);\n" +
+            "\t\t\t                    mpfr_set_ui(sample_res[i].sample_results[sample_res[i].cnt_sample_res - 1].avg_var, 0, MPFR_RNDN);\n" +
+            "\t\t\t                }\n" +
+            "\t\t\t            }\n" +
+            "\t\t\t\n" +
+            "\t\t\t\n" +
+            "\t\t\t            if (is_haz) {\n" +
+            "\t\t\t                ++hits;\n" +
+            "\t\t\t            }\n" +
+            "\t\t\t            if (_train) {\n" +
+            "\t\t\t                get_choice_path_str(ret_buf);\n" +
+            "\t\t\t                strcat(ret_buf, \",\");\n" +
+            "\t\t\t                if (strlen(ret_buf) < (ret_buf_size - 2500)) {\n" +
+            "\t\t\t                    ret_buf_size = ret_buf_size + 10000;\n" +
+            "\t\t\t                    ret_buf = (char *) realloc(ret_buf, ret_buf_size * sizeof(char));\n" +
+            "\t\t\t                }\n" +
+            "\t\t\t            }\n" +
+            "\t\t\t            cleanup();\n" +
+            "\t\t\t        }\n" +
+            "\t\t\t        if (_train) {\n" +
+            "\t\t\t            strcat(ret_buf, \"]}\");\n" +
+            "\t\t\t        }\n" +
+            "\t\t\t\n" +
+            "\t\t\t        ret_buf_size = 300000;\n" +
+            "\t\t\t\n" +
+            "\t\t\t        res_buf = (char *) malloc(ret_buf_size * sizeof(char));\n" +
+            "\t\t\t        strcat(ret_buf, \"[\");\n" +
+            "\t\t\t\n" +
+            "\t\t\t\n" +
+            "\t\t\t        for (int i = 0; i < no_sample_sets; ++i)\n" +
+            "\t\t\t        {\n" +
+            "\t\t\t            strcat(ret_buf, \"[\");\n" +
+            "\t\t\t            for (int j = 0; j < sample_res[i].cnt_sample_res; ++j) {\n" +
+            "\t\t\t                mpfr_t zero;\n" +
+            "\t\t\t                mpfr_init2(zero, MCS_PRECISION_BITS);\n" +
+            "\t\t\t                mpfr_set_ui(zero, 0, MPFR_RNDN);\n" +
+            "\t\t\t                mpfr_t hits_mpfr;\n" +
+            "\t\t\t                mpfr_init_set_ui(hits_mpfr, sample_res[i].sample_results[j].hit, MPFR_RNDN);\n" +
+            "\t\t\t                mpfr_t runs_mpfr;\n" +
+            "\t\t\t                mpfr_init_set_ui(runs_mpfr, sample_res[i].cnt_samples, MPFR_RNDN);\n" +
+            "\t\t\t                char tmp_buf[10000];\n" +
+            "\t\t\t\n" +
+            "\t\t\t\n" +
+            "\t\t\t                if (mpfr_greater_p(sample_res[i].sample_results[j].avg, zero) > 0) {\n" +
+            "\t\t\t                    //compute mean value\n" +
+            "\t\t\t                    mpfr_t estimate;\n" +
+            "\t\t\t                    mpfr_init2(estimate, MCS_PRECISION_BITS);\n" +
+            "\t\t\t                    mpfr_div_ui(estimate, sample_res[i].sample_results[j].avg, sample_res[i].cnt_samples, MPFR_RNDN);\n" +
+            "\t\t\t                    //compute variance\n" +
+            "\t\t\t                    mpfr_t variance;\n" +
+            "\t\t\t                    mpfr_init2(variance, MCS_PRECISION_BITS);\n" +
+            "\t\t\t                    mpfr_t variance_sq;\n" +
+            "\t\t\t                    mpfr_init2(variance_sq, MCS_PRECISION_BITS);\n" +
+            "\t\t\t                    mpfr_pow_ui(variance_sq, estimate, 2, MPFR_RNDN);\n" +
+            "\t\t\t                    mpfr_div_ui(sample_res[i].sample_results[j].avg_var, sample_res[i].sample_results[j].avg_var, sample_res[i].cnt_samples, MPFR_RNDN);\n" +
+            "\t\t\t                    mpfr_sub(variance, sample_res[i].sample_results[j].avg_var, variance_sq, MPFR_RNDN);\n" +
+            "\t\t\t\n" +
+            "\t\t\t                    //compute confidence interval\n" +
+            "\t\t\t                    mpfr_t sd;\n" +
+            "\t\t\t                    mpfr_init2(sd, MCS_PRECISION_BITS);\n" +
+            "\t\t\t                    mpfr_sqrt(sd, variance, MPFR_RNDN);\n" +
+            "\t\t\t                    mpfr_t z[2];\n" +
+            "\t\t\t                    mpfr_init_set_str(z[0], \"1.96\", 10, MPFR_RNDN);\n" +
+            "\t\t\t                    mpfr_init_set_str(z[1], \"2.58\", 10, MPFR_RNDN);\n" +
+            "\t\t\t                    int z_idx_05 = 0;\n" +
+            "\t\t\t                    int z_idx_01 = 1;\n" +
+            "\t\t\t\n" +
+            "\t\t\t                    mpfr_t sd_div_runs;\n" +
+            "\t\t\t                    mpfr_init2(sd_div_runs, MCS_PRECISION_BITS);\n" +
+            "\t\t\t                    mpfr_sqrt_ui(sd_div_runs, sample_res[i].cnt_samples, MPFR_RNDN);\n" +
+            "\t\t\t                    mpfr_div(sd_div_runs, sd, sd_div_runs, MPFR_RNDN);\n" +
+            "\t\t\t                    mpfr_t ciwidth_05;\n" +
+            "\t\t\t                    mpfr_init2(ciwidth_05, MCS_PRECISION_BITS);\n" +
+            "\t\t\t                    mpfr_mul(ciwidth_05, z[z_idx_05], sd_div_runs, MPFR_RNDN);\n" +
+            "\t\t\t                    mpfr_t ciwidth_01;\n" +
+            "\t\t\t                    mpfr_init2(ciwidth_01, MCS_PRECISION_BITS);\n" +
+            "\t\t\t                    mpfr_mul(ciwidth_01, z[z_idx_01], sd_div_runs, MPFR_RNDN);\n" +
+            "\t\t\t\n" +
+            "\t\t\t                    mpfr_t ciwidth_05_low;\n" +
+            "\t\t\t                    mpfr_init2(ciwidth_05_low, MCS_PRECISION_BITS);\n" +
+            "\t\t\t                    mpfr_t ciwidth_05_upper;\n" +
+            "\t\t\t                    mpfr_init2(ciwidth_05_upper, MCS_PRECISION_BITS);\n" +
+            "\t\t\t                    mpfr_add(ciwidth_05_upper, estimate, ciwidth_05, MPFR_RNDN);\n" +
+            "\t\t\t                    mpfr_sub(ciwidth_05_low, estimate, ciwidth_05, MPFR_RNDN);\n" +
+            "\t\t\t\n" +
+            "\t\t\t                    mpfr_sprintf(\n" +
+            "\t\t\t                            tmp_buf,\n" +
+            "\t\t\t                            \"{ \\\"m_hits\\\" : \\\"%.32Rg\\\", \\\"m_noSamples\\\" : \\\"%.32Rg\\\",  \\\"m_estimate\\\" : \\\"%.32Rg\\\", \\\"m_variance\\\" : \\\"%.32Rg\\\", \\\"m_ciWidth\\\" : \\\"%.32Rg\\\", \\\"m_ciWidth01\\\" : \\\"%.32Rg\\\"},\",\n" +
+            "\t\t\t                            hits_mpfr, runs_mpfr, estimate, variance, ciwidth_05, ciwidth_01);\n" +
+            "\t\t\t                } else {\n" +
+            "\t\t\t                    mpfr_sprintf(\n" +
+            "\t\t\t                            tmp_buf,\n" +
+            "\t\t\t                            tmp_buf,\n" +
+            "\t\t\t                            \"{ \\\"m_hits\\\" : \\\"0\\\" , \\\"m_noSamples\\\" : \\\"%.32Rg\\\", \\\"m_estimate\\\" : \\\"0\\\", \\\"m_variance\\\" : \\\"0\\\", \\\"m_ciWidth\\\" : \\\"0\\\", \\\"m_ciWidth01\\\" : \\\"0\\\"}\", runs_mpfr);\n" +
+            "\t\t\t\n" +
+            "\t\t\t                }\n" +
+            "\t\t\t                strcat(res_buf, tmp_buf);\n" +
+            "\t\t\t                strcat(res_buf, \"],\");\n" +
+            "\t\t\t                if (strlen(res_buf) < (ret_buf_size - 2500)) {\n" +
+            "\t\t\t                    ret_buf_size = ret_buf_size + 10000;\n" +
+            "\t\t\t                    res_buf = (char *) realloc(res_buf, ret_buf_size * sizeof(char));\n" +
+            "\t\t\t                }\n" +
+            "\t\t\t            }\n" +
+            "\t\t\t            strcat(res_buf, \"]\");\n" +
+            "\t\t\t        }\n" +
+            "\t\t\t        cycle--;\n" +
+            "\t\t\t    }\n" +
+            "\t\t\t\n" +
+            "\t\t\t    jstring r = (*_env)->NewStringUTF(_env, \"0.00001\");\n" +
+            "\t\t\t    jobjectArray ret = (*_env)->NewObjectArray(_env, 2, (*_env)->GetObjectClass(_env, r), NULL);\n" +
+            "\t\t\t\n" +
+            "\t\t\t    (*_env)->SetObjectArrayElement(_env, ret, 0, (*_env)->NewStringUTF(_env, ret_buf));\n" +
+            "\t\t\t    (*_env)->SetObjectArrayElement(_env, ret, 1, (*_env)->NewStringUTF(_env, res_buf));\n" +
+            "\t\t\t\n" +
+            "\t\t\t    return ret;\n" +
+            "\t\t\t};\n"
             + "#ifdef __cplusplus\n"
             + "}\n"
             + "#endif\n"
@@ -151,8 +282,7 @@ public class ModelTranslatorStub {
         File sourceFile = _sourceFile.isEmpty() ? File.createTempFile("PathSampler", suffix) : new File(_sourceFile);
 
         // generate the source code, using the source filename as the class name
-//        String classname = sourceFile.getName().split("\\.")[0];
-        String classname = "csim";
+        String classname = sourceFile.getName().split("\\.")[0];
 
         // write the source code into the source file
         FileWriter writer = new FileWriter(sourceFile, true);
@@ -336,12 +466,13 @@ public class ModelTranslatorStub {
                                 sourceFile.getAbsolutePath(),
                                 "-Wl,-lmpfr,-ldSFMT,-o," + parentDir + "/" + "lib" +  classname + ".so"
                         );
-                System.out.println(String.format(gcc_tmpl,
-                        javaHome + "/include",
-                        javaHome + "/include/linux",
-                        sourceFile.getAbsolutePath(),
-                        parentDir + "/" + classname + ".so"
-                ));
+//                System.out.println(String.format(gcc_tmpl,
+//                        javaHome + "/include",
+//                        javaHome + "/include/linux",
+//                        sourceFile.getAbsolutePath(),
+//                        parentDir + "/" + classname + ".so"
+//                ));
+
                 linkProcess.redirectErrorStream(true);
                 Process linkp = linkProcess.start();
                 BufferedReader r = new BufferedReader(new InputStreamReader(linkp.getInputStream()));

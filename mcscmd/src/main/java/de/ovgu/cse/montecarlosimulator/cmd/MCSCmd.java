@@ -3,27 +3,14 @@ package de.ovgu.cse.montecarlosimulator.cmd;
 import de.ovgu.cse.montecarlosimulator.MCS;
 import de.ovgu.cse.montecarlosimulator.PathGenOption;
 import de.ovgu.cse.montecarlosimulator.res.heuristics.path.*;
-import de.ovgu.cse.montecarlosimulator.res.heuristics.path.util.JsonPathGenResult;
 import de.ovgu.cse.montecarlosimulator.res.sampling.CILevel;
 import de.ovgu.cse.montecarlosimulator.res.sampling.SimulationResult;
-import de.ovgu.cse.montecarlosimulator.scheduler.SeedScheduler;
-import de.ovgu.cse.montecarlosimulator.scheduler.example_ba_scheduler;
-import de.ovgu.cse.montecarlosimulator.utils.ProbabilisticAssignmentRetriever;
-import de.ovgu.cse.montecarlosimulator.utils.SMTInterpolConnector;
-import de.ovgu.cse.montecarlosimulator.utils.SamlFileHelper;
 import de.ovgu.cse.montecarlosimulator.utils.Timer;
-import de.ovgu.cse.vecs.saml.SamlSystem;
 import de.ovgu.cse.vecs.saml.exceptions.SamlException;
 import org.apache.commons.cli.*;
-import org.apache.commons.collections.ListUtils;
 
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
-import com.google.gson.stream.JsonReader;
 
 import java.io.BufferedWriter;
-import java.io.File;
-import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -31,16 +18,14 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.List;
-import java.util.stream.Stream;
 
 public class MCSCmd {
 
     public static void main(String[] args) throws IOException, SamlException {
         System.out.println("This is the new MonteCarlo Simulator Version 1.1.0");
-
+        System.out.println("Working Directory = " + System.getProperty("user.dir"));
         CommandLine cmd = parseInput(args);
         PathGenOption mode = searchEnum(PathGenOption.class, cmd.getOptionValue("mode"));
         String t = cmd.getOptionValue("tool");
@@ -71,11 +56,11 @@ public class MCSCmd {
         StringBuilder debug = new StringBuilder();
 
         //default is load paths
-        ISamplePathGenerator generator = new LoadPaths(pathsfilePath);
+        ISamplePathGenerator generator = null;// = new LoadPaths(pathsfilePath);
         
         
         
-/*
+
         switch (mode) {
             case SATDCCA:
                 if (t != null) {
@@ -113,26 +98,10 @@ public class MCSCmd {
                 generator = new SimpleModelCheck();
                 break;
         }
-        */
+
         System.out.println("out: " + outFilePath);
         System.out.println("in: " + filePath);
 
-//        try {
-//			StringBuffer simCode = SamlFileHelper.getSimulationJavaCode(filePath);
-//			FileWriter simWriter = new FileWriter(new File(outFilePath));
-//			simWriter.write(simCode.toString());
-//			simWriter.flush();
-//			simWriter.close();
-//		} catch (IOException e1) {
-//			// TODO Auto-generated catch block
-//			e1.printStackTrace();
-//		} catch (SamlException e1) {
-//			// TODO Auto-generated catch block
-//			e1.printStackTrace();
-//		}
-         
-        
-        
 
         MCS mcs = new MCS();
         StringBuilder out = new StringBuilder();

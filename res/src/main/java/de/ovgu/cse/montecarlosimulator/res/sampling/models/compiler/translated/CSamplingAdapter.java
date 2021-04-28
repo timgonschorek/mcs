@@ -62,7 +62,7 @@ public class CSamplingAdapter implements ISamplingadapter {
 
         String[] retstr = computeSamplePaths("", m_probstring.toString(), _lPath, samples, 1, true);
 
-//        SimulationResult ret = new Gson().fromJson(retstr, SimulationResult.class);
+        //retList = new Gson().fromJson(retstr[1], List<List<SimulationResult>>.class);
 //        ret.setSampleProbs(m_sampleProbs);
 //        ret.setTrainingPathProb(BigDecimal.ZERO);
 //        retList.get(0).add(ret);

@@ -21,6 +21,8 @@ RUN apt-get update \
     libgtest-dev \
     software-properties-common \
     bash-completion \
+    uthash-dev \
+    maven \
   && apt-get clean
 
 RUN update-alternatives --install /usr/bin/python python /usr/bin/python3.8 1 # works as long as python 3.8 is installed
@@ -37,7 +39,7 @@ ADD docker.lib/yices-2.6.2-x86_64-pc-linux-gnu-static-gmp.tar.gz /yices
 RUN cp /yices/yices-2.6.2/lib/libyices.a /usr/lib
 RUN cp /yices/yices-2.6.2/include/* /usr/include/
 
-COPY docker.lib/ /tmp
+COPY docker.lib/ /app
 
 RUN useradd -m user && yes password | passwd user
 
@@ -47,9 +49,9 @@ RUN rm -f /etc/service/sshd/down
 
 RUN systemctl enable ssh
 
-ENTRYPOINT service ssh restart && bash && jupyter notebook --allow-root --no-browser --ip=0.0.0.0
+#ENTRYPOINT service ssh restart && bash && jupyter notebook --allow-root --no-browser --ip=0.0.0.0
 
-COPY ./mcscmd/target/mcs.jar /tmp
+#COPY ./mcscmd/target/mcs.jar /tmp
 
-WORKDIR /tmp
+WORKDIR /app
 #ENTRYPOINT ["java","mcs"]
