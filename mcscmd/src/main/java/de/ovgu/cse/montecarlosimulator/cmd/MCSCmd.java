@@ -20,12 +20,16 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 public class MCSCmd {
 
     public static void main(String[] args) throws IOException, SamlException {
         System.out.println("This is the new MonteCarlo Simulator Version 1.1.0");
         System.out.println("Working Directory = " + System.getProperty("user.dir"));
+
+
         CommandLine cmd = parseInput(args);
         PathGenOption mode = searchEnum(PathGenOption.class, cmd.getOptionValue("mode"));
         String t = cmd.getOptionValue("tool");
@@ -162,7 +166,8 @@ public class MCSCmd {
             throws IOException {
         StringBuilder out = new StringBuilder();
 
-        String outLine = "Estimate;Hits;BatchSize;Variance;RE;Ci05Width;Ci05-;Ci05+;Ci01Width;Ci01-;Ci01+;pathProb;sampleProbs;" +
+        String outLine = "Estimate;Hits;BatchSize;Variance;RE;Ci05Width;Ci05-;Ci05+;Ci01Width;Ci01-;Ci01+;" +
+                //"pathProb;sampleProbs;" +
                 "timeMCS;timedcca;timePath;timeOpti;timeSim";
         out.append(outLine).append(System.lineSeparator());
         if(_toCmdOut) {

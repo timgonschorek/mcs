@@ -18,10 +18,14 @@ import java.lang.reflect.InvocationTargetException;
 import java.math.BigDecimal;
 import java.net.URL;
 import java.net.URLClassLoader;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import static java.lang.Thread.sleep;
 
@@ -84,6 +88,7 @@ public class ModelTranslatorStub {
             "\t\t\t    }\n" +
             "\t\t\t\n" +
             "\t\t\t    int cycle = _runs;\n" +
+            "\t\t\t    int runspc = array_ptr[no_sample_sets-1];\n" +
             "\t\t\t    long ret_buf_size = 300000;\n" +
             "\t\t\t\n" +
             "\t\t\t    char **res = NULL;\n" +
@@ -117,7 +122,7 @@ public class ModelTranslatorStub {
             "\t\t\t            strcat(ret_buf, \"{\\\"NonDetPathInfos\\\":[\");\n" +
             "\t\t\t   }\n" +
             "\t\t\t \n" +
-            "\t\t\t        for (unsigned int j = 0; j < _runs; ++j) {\n" +
+            "\t\t\t        for (unsigned int j = 0; j < runspc; ++j) {\n" +
             "\t\t\t            init(res, &dsfmt, scheduler_str);\n" +
             "\t\t\t \n" +
             "\t\t\t            run(_length, false);\n" +
@@ -172,12 +177,13 @@ public class ModelTranslatorStub {
             "\t\t\t        ret_buf_size = 300000;\n" +
             "\t\t\t\n" +
             "\t\t\t        res_buf = (char *) malloc(ret_buf_size * sizeof(char));\n" +
-            "\t\t\t        strcat(ret_buf, \"[\");\n" +
+            //"\t\t\t        res_buf[0] = \"\\0\"; \n"+
+            "\t\t\t        strcat(res_buf, \"[\");\n" +
             "\t\t\t\n" +
             "\t\t\t\n" +
             "\t\t\t        for (int i = 0; i < no_sample_sets; ++i)\n" +
             "\t\t\t        {\n" +
-            "\t\t\t            strcat(ret_buf, \"[\");\n" +
+            "\t\t\t            strcat(res_buf, \"[\");\n" +
             "\t\t\t            for (int j = 0; j < sample_res[i].cnt_sample_res; ++j) {\n" +
             "\t\t\t                mpfr_t zero;\n" +
             "\t\t\t                mpfr_init2(zero, MCS_PRECISION_BITS);\n" +
@@ -233,26 +239,32 @@ public class ModelTranslatorStub {
             "\t\t\t\n" +
             "\t\t\t                    mpfr_sprintf(\n" +
             "\t\t\t                            tmp_buf,\n" +
-            "\t\t\t                            \"{ \\\"m_hits\\\" : \\\"%.32Rg\\\", \\\"m_noSamples\\\" : \\\"%.32Rg\\\",  \\\"m_estimate\\\" : \\\"%.32Rg\\\", \\\"m_variance\\\" : \\\"%.32Rg\\\", \\\"m_ciWidth\\\" : \\\"%.32Rg\\\", \\\"m_ciWidth01\\\" : \\\"%.32Rg\\\"},\",\n" +
+            "\t\t\t                            \"{ \\\"m_hits\\\" : \\\"%.32Rg\\\", \\\"m_noSamples\\\" : \\\"%.32Rg\\\",  \\\"m_estimate\\\" : \\\"%.32Rg\\\", \\\"m_variance\\\" : \\\"%.32Rg\\\", \\\"m_ciWidth\\\" : \\\"%.32Rg\\\", \\\"m_ciWidth01\\\" : \\\"%.32Rg\\\"}\",\n" +
             "\t\t\t                            hits_mpfr, runs_mpfr, estimate, variance, ciwidth_05, ciwidth_01);\n" +
             "\t\t\t                } else {\n" +
             "\t\t\t                    mpfr_sprintf(\n" +
-            "\t\t\t                            tmp_buf,\n" +
             "\t\t\t                            tmp_buf,\n" +
             "\t\t\t                            \"{ \\\"m_hits\\\" : \\\"0\\\" , \\\"m_noSamples\\\" : \\\"%.32Rg\\\", \\\"m_estimate\\\" : \\\"0\\\", \\\"m_variance\\\" : \\\"0\\\", \\\"m_ciWidth\\\" : \\\"0\\\", \\\"m_ciWidth01\\\" : \\\"0\\\"}\", runs_mpfr);\n" +
             "\t\t\t\n" +
             "\t\t\t                }\n" +
             "\t\t\t                strcat(res_buf, tmp_buf);\n" +
-            "\t\t\t                strcat(res_buf, \"],\");\n" +
+            "\t\t\t                if((j+1) < sample_res[i].cnt_sample_res) {strcat(res_buf, \",\");\n}\n" +
             "\t\t\t                if (strlen(res_buf) < (ret_buf_size - 2500)) {\n" +
             "\t\t\t                    ret_buf_size = ret_buf_size + 10000;\n" +
             "\t\t\t                    res_buf = (char *) realloc(res_buf, ret_buf_size * sizeof(char));\n" +
             "\t\t\t                }\n" +
             "\t\t\t            }\n" +
             "\t\t\t            strcat(res_buf, \"]\");\n" +
+            "\t\t\t        if((i+1) < no_sample_sets) {strcat(res_buf, \",\");\n}\n" +
             "\t\t\t        }\n" +
+            "\t\t\t        strcat(res_buf, \"]\");\n" +
+            "\t\t\t        if(cycle > 1) {strcat(res_buf, \",\");\n}\n" +
             "\t\t\t        cycle--;\n" +
-            "\t\t\t    }\n" +
+            "\t\t\t    }\n    " +
+            "printf(ret_buf);\n" +
+            "    printf(\"\\n\");\n" +
+            "    printf(res_buf);\n" +
+            "    printf(\"\\n\");" +
             "\t\t\t\n" +
             "\t\t\t    jstring r = (*_env)->NewStringUTF(_env, \"0.00001\");\n" +
             "\t\t\t    jobjectArray ret = (*_env)->NewObjectArray(_env, 2, (*_env)->GetObjectClass(_env, r), NULL);\n" +
@@ -272,7 +284,6 @@ public class ModelTranslatorStub {
         WIN,
         LINUX
     }
-
 
     public ModelTranslatorStub(String _pathToModel, Modifier.Names _modifier, String _sourceFile, boolean _debug) throws IOException, SamlException {
         Class<?> helloClass = null;
@@ -441,9 +452,11 @@ public class ModelTranslatorStub {
 
                 //String javaHome = "$JAVA_HOME";
                 String javaHome = System.getenv("JAVA_HOME");
+
                 if(javaHome.isEmpty()){
                     System.err.println("No JAVA_HOME set. Please set the JAVA_HOME environment variable!!!");
                 }
+
                 String parentDir = sourceFile.getParentFile().getAbsolutePath();
 //                String gcc_tmpl = " gcc -I /usr/lib/jvm/java-13-openjdk-amd64/include/ -I /usr/lib/jvm/java-13-openjdk-amd64/include/linux/ -I /usr/include/ -fpic PathSampler14335113341975107355.c -lmpfr -shared ";
                 String gcc_tmpl = "gcc -I %s -I %s -fpic -shared -pthread %s -Wl,-lmpfr,-ldSFMT,-o,%s";
@@ -486,7 +499,7 @@ public class ModelTranslatorStub {
                         System.out.println(line);
                     }
                     try {
-                        Thread.sleep(10);
+                        Thread.sleep(100);
                     } catch (InterruptedException e) {
                         e.printStackTrace();
                     }
@@ -509,6 +522,7 @@ public class ModelTranslatorStub {
                 } catch (IllegalAccessException e) {
                     e.printStackTrace();
                 }
+
                 //load system library
                 System.loadLibrary(classname);
                 //load class

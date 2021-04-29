@@ -40,6 +40,12 @@ RUN cp /yices/yices-2.6.2/lib/libyices.a /usr/lib
 RUN cp /yices/yices-2.6.2/include/* /usr/include/
 
 COPY docker.lib/ /app
+RUN cp /app/libz3.so.4.8 /usr/lib
+RUN cp /app/libz3.so.4.8.11.0 /usr/lib
+#RUN cp /app/libjsoncpp.so /usr/lib
+RUN cp /app/libjsoncpp.so.24 /usr/lib
+
+RUN ldconfig
 
 RUN useradd -m user && yes password | passwd user
 
@@ -53,5 +59,5 @@ RUN systemctl enable ssh
 
 #COPY ./mcscmd/target/mcs.jar /tmp
 
-WORKDIR /app
+#WORKDIR /app
 #ENTRYPOINT ["java","mcs"]

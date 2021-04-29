@@ -86,11 +86,11 @@ public class SimulationResult {
         out.append(getEstimate().subtract(getCiWidth01()).setScale(32, RoundingMode.HALF_DOWN).toEngineeringString() + ";"
                            + getEstimate().add(getCiWidth01()).setScale(32, RoundingMode.HALF_DOWN).toEngineeringString() + ";");
 
-        out.append(getTrainingPathProb().setScale(32, RoundingMode.HALF_DOWN).toEngineeringString() + ";");
+//        out.append(getTrainingPathProb().setScale(32, RoundingMode.HALF_DOWN).toEngineeringString() + ";");
 
-        for (BigDecimal sampledP : getSampleProbs()){
-            out.append(sampledP.toEngineeringString()).append(";");
-        }
+//        for (BigDecimal sampledP : getSampleProbs()){
+//            out.append(sampledP.toEngineeringString()).append(";");
+//        }
 
         return out.toString();
     }

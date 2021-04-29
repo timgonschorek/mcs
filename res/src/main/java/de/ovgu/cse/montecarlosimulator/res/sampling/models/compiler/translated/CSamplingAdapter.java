@@ -2,6 +2,7 @@ package de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.translated;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.reflect.TypeToken;
 import de.ovgu.cse.montecarlosimulator.res.sampling.CILevel;
 import de.ovgu.cse.montecarlosimulator.res.sampling.SamplingResult;
 import de.ovgu.cse.montecarlosimulator.res.sampling.SimulationResult;
@@ -12,6 +13,7 @@ import org.apache.commons.lang.ArrayUtils;
 import org.eclipse.xtext.xbase.lib.BigDecimalExtensions;
 
 import java.lang.reflect.Field;
+import java.lang.reflect.Type;
 import java.math.BigDecimal;
 import java.util.Arrays;
 import java.util.LinkedList;
@@ -60,12 +62,20 @@ public class CSamplingAdapter implements ISamplingadapter {
             samples[i] = _noSamplesPerRun.get(i);
         }
 
-        String[] retstr = computeSamplePaths("", m_probstring.toString(), _lPath, samples, 1, true);
+        String[] retstr = computeSamplePaths("", m_probstring.toString(), _lPath, samples, 1, false);
+        try {
+            retList = new Gson().fromJson(retstr[1], new TypeToken<List<List<SimulationResult>>>() {}.getType());
 
-        //retList = new Gson().fromJson(retstr[1], List<List<SimulationResult>>.class);
+        }catch (Exception e){
+            e.printStackTrace();
+        }
+
 //        ret.setSampleProbs(m_sampleProbs);
 //        ret.setTrainingPathProb(BigDecimal.ZERO);
 //        retList.get(0).add(ret);
+        System.out.println(retstr[0]);
+
+        System.out.println(retstr[1]);
         return retList;
     }
 
