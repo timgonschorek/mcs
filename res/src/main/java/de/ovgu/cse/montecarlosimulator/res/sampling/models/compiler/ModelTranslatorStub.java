@@ -417,5 +417,4 @@ public class ModelTranslatorStub {
         }
         return null;
     }
-
 }
