@@ -7,6 +7,7 @@ import de.ovgu.cse.montecarlosimulator.res.sampling.SimulationResult;
 import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.ISampler;
 import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.ISamplingadapter;
 import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.ModelTranslatorStub;
+import de.ovgu.cse.montecarlosimulator.scheduler.IOracle;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -18,9 +19,9 @@ public class JavaSamplingAdapter implements ISamplingadapter {
     public JavaSamplingAdapter(List<BigDecimal> _p){
 
     }
-    public List<List<SimulationResult>> run(final List<Integer> _noSamplesPerRun, final int _lPath, CILevel _ciLvl,
-                                List<BigDecimal> _sampled, ModelTranslatorStub _modelContructor,
-                                int _simThreads) {
+    public List<List<SimulationResult>> run(final List<Integer> _noSamplesPerRun, IOracle _sigma, final int _lPath, CILevel _ciLvl,
+                                            List<BigDecimal> _sampled, ModelTranslatorStub _modelContructor,
+                                            int _simThreads) {
 
         List<List<SamplingEvaluator>> samplingEval = new LinkedList<>();
         int diffBatchSizes = _noSamplesPerRun.size();

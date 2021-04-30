@@ -14,6 +14,7 @@ import de.ovgu.cse.vecs.saml.exceptions.validation.SamlValidationException;
 import de.ovgu.cse.vecs.saml.saml.*;
 
 import java.io.BufferedWriter;
+import java.io.FileNotFoundException;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.math.BigDecimal;
@@ -167,9 +168,6 @@ public class MCS {
 //                new BigDecimal(Double.toString(_minSamplingProb)), originProbs,
 //                r.getCorrelations(), pt, new BigDecimal(Double.toString(_minSamplingProb)), gvfd, new BigDecimal("10e-15"), _v);
 
-        //ModelTranslatorStub stub = new ModelTranslatorStub(_filePath, Modifier.Names.MCSCTC,"/tmp/PathSampler4271224049379999558.c", true);
-        //ModelTranslatorStub stub = new ModelTranslatorStub(_filePath, Modifier.Names.MCSJAVATC,"", true);
-
         System.out.println("Get Correlations\n");
         for (int c : r.getCorrelations()){
             System.out.print(c + ", ");
@@ -206,14 +204,18 @@ public class MCS {
         System.out.println("Start Simulation");
         _t.startSim();
         System.out.print("\n");
-        //SeedScheduler sched = SeedScheduler.createNewSeedScheduler(system, pathsfilePath, seedPath);
 
-        //SeedScheduler pathSched = SeedScheduler.createSchedulerFromPaths("{\"NonDetPathInfos\":[{\"probability\":0.5,\"takenChoices\":{\"0;0\":[[1]]}},{\"probability\":0.45,\"takenChoices\":{\"0;0\":[[0],[1]]}},{\"probability\":0.25,\"takenChoices\":{\"0;0\":[[1]]}},{\"probability\":0.1,\"takenChoices\":{\"0;0\":[[0]],\"1;0\":[[3]]}},{\"probability\":0.1,\"takenChoices\":{\"0;0\":[[0]],\"1;0\":[[2]],\"1;1\":[[3,4]]}},{\"probability\":0.1,\"takenChoices\":{\"0;0\":[[0]],\"1;0\":[[2]],\"1;1\":[[2,4],[3,4]]}},{\"probability\":0.09,\"takenChoices\":{\"0;0\":[[0],[0]],\"1;0\":[[3]]}},{\"probability\":0.09,\"takenChoices\":{\"0;0\":[[0],[0]],\"1;0\":[[2]],\"1;1\":[[3,4]]}},{\"probability\":0.081,\"takenChoices\":{\"0;0\":[[0],[0],[0]],\"1;0\":[[3]]}},{\"probability\":0.05,\"takenChoices\":{\"0;0\":[[0]],\"1;0\":[[2]],\"1;1\":[[2,5]],\"1;2\":[[3]]}},{\"probability\":0.05,\"takenChoices\":{\"0;0\":[[0]],\"1;0\":[[2]],\"1;1\":[[3,5]]}}]}", 0.5, 0.5);
+        SeedScheduler sched = null;
+        try {
+            sched = new SeedScheduler(transformed, _generator.getSamplePathsAsJson());
+        }catch (FileNotFoundException e){
+            e.printStackTrace();
+        }
 
         MCSimulator mcSimulator =  new MCSimulator(_filePath, MCSimulator.SIM_OPT.cpp, true, true);
 
-        //mcSimulator.trainScheduler(pp, pathSched, _noRuns, _noThreads, _noSamplesPerRun, _pathLength, _ciLevel, _t, _v);
-        List<List<List<SimulationResult>>> simulationResults = mcSimulator.run(pp, _noRuns, _noThreads, _noSamplesPerRun, _pathLength, _ciLevel, _t, _v);
+        //mcSimulator.trainScheduler(pp, sched, _noRuns, _noThreads, _noSamplesPerRun, _pathLength, _ciLevel, _t, _v);
+        List<List<List<SimulationResult>>> simulationResults = mcSimulator.run(pp, sched, _noRuns, _noThreads, _noSamplesPerRun, _pathLength, _ciLevel, _t, _v);
 
 //        for (String pa : pathsMap.keySet()){
 //            System.out.println(pa + " - " + pathsMap.get(pa) + " : " + pathsProps.get(pa));

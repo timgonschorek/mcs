@@ -26,6 +26,7 @@ public class LoadPaths implements ISamplePathGenerator {
     /** path to file containing the paths*/
     private String m_inFile;
     private List<String[]> m_input;
+    private String m_jsonInput;
 
     /**
      * \brief basic constructor
@@ -52,7 +53,6 @@ public class LoadPaths implements ISamplePathGenerator {
         List<int[]> ret = new LinkedList<>();
 
         JsonReader jsonReader = new JsonReader(new FileReader(m_inFile));
-
         Gson gson = new GsonBuilder().create();
         JsonPathGenResult p = gson.fromJson(jsonReader, JsonPathGenResult.class);
         SMTInterpolConnector con;
@@ -71,6 +71,11 @@ public class LoadPaths implements ISamplePathGenerator {
             System.out.println(ArrayUtils.toString(retPath));
         }
         return ret;
+    }
+
+    @Override
+    public String getSamplePathsAsJson() {
+        return this.m_inFile;
     }
 
     String JsonPathToSchedulerString(HashMap<String, HashMap<Integer, String>> path /*, ModelOrder*/) {

@@ -5,6 +5,7 @@ import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.ISamplingada
 import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.ModelTranslatorStub;
 import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.translated.CSamplingAdapter;
 import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.translated.JavaSamplingAdapter;
+import de.ovgu.cse.montecarlosimulator.scheduler.IOracle;
 import de.ovgu.cse.montecarlosimulator.scheduler.SeedScheduler;
 import de.ovgu.cse.montecarlosimulator.utils.Timer;
 import de.ovgu.cse.vecs.saml.exceptions.SamlException;
@@ -49,12 +50,15 @@ public class MCSimulator {
             sampler = new CSamplingAdapter(_probs);
         }
 
-        System.out.println(((CSamplingAdapter)sampler).getTrainingPaths( _noSamplesPerRun, _pathLength, _probs, m_stub,_schd.toString(), _simThreads));
+        String retString = ((CSamplingAdapter)sampler).getTrainingPaths( _noSamplesPerRun, _pathLength, _probs, m_stub,_schd.toString(), _simThreads);
+        System.out.println(retString);
+
+        _schd.updateScheduler(retString, true);
 
         return true;
     }
 
-    public synchronized List<List<List<SimulationResult>>> run(List<BigDecimal> _probs, int _noRuns, int _simThreads, List<Integer> _noSamplesPerRun, int _pathLength, CILevel _ciLvl, Timer _t, boolean _v){
+    public synchronized List<List<List<SimulationResult>>> run(List<BigDecimal> _probs, IOracle _sigma, int _noRuns, int _simThreads, List<Integer> _noSamplesPerRun, int _pathLength, CILevel _ciLvl, Timer _t, boolean _v){
         ArrayList<List<List<SimulationResult>>> simulationResults = new ArrayList<>();
 
         List<Callable<List<List<SimulationResult>>>> tasks = new ArrayList<>();
@@ -71,7 +75,7 @@ public class MCSimulator {
             Callable<List<List<SimulationResult>>> c = () -> {
                 _t.startSim();
                 List<List<SimulationResult>> result = new LinkedList<>();
-                simulationResults.add(_i, _samplingadapter.run(_noSamplesPerRun, _pathLength, _ciLvl, _probs, m_stub, _simThreads));
+                simulationResults.add(_i, _samplingadapter.run(_noSamplesPerRun, _sigma, _pathLength, _ciLvl, _probs, m_stub, _simThreads));
 
                 return result;
             };

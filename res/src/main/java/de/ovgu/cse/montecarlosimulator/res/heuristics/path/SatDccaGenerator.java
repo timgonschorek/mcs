@@ -11,6 +11,7 @@ import de.ovgu.cse.vecs.saml.external.modelchecking.smv.nusmv.structure.NuSMVCou
 import de.ovgu.cse.vecs.saml.saml.*;
 
 
+import org.apache.commons.lang.NotImplementedException;
 import org.eclipse.xtext.EcoreUtil2;
 
 import java.io.IOException;
@@ -104,6 +105,11 @@ public class SatDccaGenerator implements ISamplePathGenerator {
         }
 
         return hazardPathProbs;
+    }
+
+    @Override
+    public String getSamplePathsAsJson() {
+        throw new NotImplementedException();
     }
 
     /**

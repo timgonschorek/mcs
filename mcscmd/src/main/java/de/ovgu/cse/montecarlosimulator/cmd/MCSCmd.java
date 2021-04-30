@@ -24,7 +24,9 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 public class MCSCmd {
-
+// TODO a) sample model ohne seed
+// TODO b) notwendige Modelleigenschaften identifizieren
+// TODO c) saubere Einbindung der Scheduler Aufrufe
     public static void main(String[] args) throws IOException, SamlException {
         System.out.println("This is the new MonteCarlo Simulator Version 1.1.0");
         System.out.println("Working Directory = " + System.getProperty("user.dir"));

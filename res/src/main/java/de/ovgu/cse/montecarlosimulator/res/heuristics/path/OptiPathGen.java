@@ -7,6 +7,7 @@ import de.ovgu.cse.montecarlosimulator.utils.SMTInterpolConnector;
 import de.ovgu.cse.montecarlosimulator.utils.SamlFileHelper;
 import de.ovgu.cse.vecs.saml.SamlSystem;
 import de.ovgu.cse.vecs.saml.saml.ProbabilisticAssignment;
+import org.apache.commons.lang.NotImplementedException;
 
 import java.io.BufferedWriter;
 import java.io.FileWriter;
@@ -124,6 +125,11 @@ public class OptiPathGen implements ISamplePathGenerator {
 //        }
 
         return ret;
+    }
+
+    @Override
+    public String getSamplePathsAsJson() {
+        throw new NotImplementedException();
     }
 
     private native String computeSamplePaths(String _json_model, String _json_cutsets, String _solver, int _nPaths, int _pathLength);

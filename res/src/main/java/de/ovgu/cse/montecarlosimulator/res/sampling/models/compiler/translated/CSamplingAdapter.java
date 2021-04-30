@@ -1,21 +1,14 @@
 package de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.translated;
 
 import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
 import com.google.gson.reflect.TypeToken;
 import de.ovgu.cse.montecarlosimulator.res.sampling.CILevel;
-import de.ovgu.cse.montecarlosimulator.res.sampling.SamplingResult;
 import de.ovgu.cse.montecarlosimulator.res.sampling.SimulationResult;
-import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.ISampler;
 import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.ISamplingadapter;
 import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.ModelTranslatorStub;
-import org.apache.commons.lang.ArrayUtils;
-import org.eclipse.xtext.xbase.lib.BigDecimalExtensions;
+import de.ovgu.cse.montecarlosimulator.scheduler.IOracle;
 
-import java.lang.reflect.Field;
-import java.lang.reflect.Type;
 import java.math.BigDecimal;
-import java.util.Arrays;
 import java.util.LinkedList;
 import java.util.List;
 
@@ -51,9 +44,9 @@ public class CSamplingAdapter implements ISamplingadapter {
         return retstr[0];
     }
 
-    public List<List<SimulationResult>> run(final List<Integer> _noSamplesPerRun, final int _lPath, CILevel _ciLvl,
-                                List<BigDecimal> _sampled, ModelTranslatorStub _modelContructor,
-                                int _simThreads) {
+    public List<List<SimulationResult>> run(final List<Integer> _noSamplesPerRun, IOracle _sigma, final int _lPath, CILevel _ciLvl,
+                                            List<BigDecimal> _sampled, ModelTranslatorStub _modelContructor,
+                                            int _simThreads) {
         List<List<SimulationResult>> retList = new LinkedList<>();
         retList.add(new LinkedList<SimulationResult>());
         int[] samples = new int[_noSamplesPerRun.size()];
@@ -62,7 +55,7 @@ public class CSamplingAdapter implements ISamplingadapter {
             samples[i] = _noSamplesPerRun.get(i);
         }
 
-        String[] retstr = computeSamplePaths("", m_probstring.toString(), _lPath, samples, 1, false);
+        String[] retstr = computeSamplePaths(_sigma.toString(), m_probstring.toString(), _lPath, samples, 1, false);
         try {
             retList = new Gson().fromJson(retstr[1], new TypeToken<List<List<SimulationResult>>>() {}.getType());
 
