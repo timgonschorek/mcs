@@ -14,9 +14,12 @@ import java.util.LinkedHashMap;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map.Entry;
+import java.util.function.Predicate;
 
 import org.apache.commons.collections.ListUtils;
 import org.apache.commons.math3.util.Pair;
+import org.eclipse.xtext.EcoreUtil2;
+import org.eclipse.xtext.generator.parser.antlr.splitting.services.SimpleExpressionsGrammarAccess.FQNElements;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -29,11 +32,15 @@ import de.ovgu.cse.montecarlosimulator.res.heuristics.path.util.Path;
 import de.ovgu.cse.montecarlosimulator.utils.ProbabilisticAssignmentRetriever;
 import de.ovgu.cse.montecarlosimulator.utils.SMTInterpolConnector;
 import de.ovgu.cse.vecs.saml.SamlSystem;
+import de.ovgu.cse.vecs.saml.helper.SamlAstHelper;
+import de.ovgu.cse.vecs.saml.saml.Component;
+import de.ovgu.cse.vecs.saml.saml.impl.ComponentImpl;
+import de.ovgu.cse.vecs.saml.saml.impl.NondeterministicAssignmentImpl;
+import de.ovgu.cse.vecs.saml.saml.impl.VariableImpl;
 
 public class SeedScheduler implements IOracle {
 	
 	private HashMap<String, INdetChoice> stateChoiceMap = new HashMap<String, INdetChoice>(); 
-	private Seed seed;
 	private double history =0.5, greed = 0.5;
 		
 	
@@ -52,11 +59,12 @@ public class SeedScheduler implements IOracle {
 		return this.stateChoiceMap.get(state);
 	}
 	
-	public static String stateToString(Seed seed, HashMap<String, Integer> state) {
+	public static String stateToString(HashMap<String, Integer> state, List<VariableImpl> variables, List<ComponentImpl> components) {
 		String stateHash = "";
 		
-		for (String varName : seed.variableNames) {
-			stateHash += state.get(varName);
+		for (VariableImpl var : variables ) {
+			String fqn = SamlAstHelper.getFQN(var);
+			stateHash += state.get(fqn);
 			stateHash += ";";
 		}
 		
@@ -64,7 +72,7 @@ public class SeedScheduler implements IOracle {
 	}
 	
 	public static SeedScheduler createNewSeedScheduler(SamlSystem system, String pathsfilePath, String seedPath) throws FileNotFoundException {
-		return SeedScheduler.createNewSeedScheduler(system, pathsfilePath, seedPath, 0.5, 0.5);
+		return SeedScheduler.createNewSeedScheduler(system, pathsfilePath, 0.5, 0.5);
 	}
 	
 	public static SeedScheduler createSchedulerFromPaths(String paths, double history, double greed) {
@@ -77,14 +85,13 @@ public class SeedScheduler implements IOracle {
 		return sched;
 	}
 	
-	public static SeedScheduler createNewSeedScheduler(SamlSystem system, String pathsfilePath, String seedPath, double history, double greed) throws FileNotFoundException {
+	public static SeedScheduler createNewSeedScheduler(SamlSystem system, String pathsfilePath, double history, double greed) throws FileNotFoundException {
 		//get all states with nondets from paths
 		//calc prob values from paths
 		//combine both
 //		Seed example_ba_seed = new Seed();
 //		example_ba_seed.variableNames.add("main.state");
 //		example_ba_seed.variableNames.add("other.state");
-		Seed seed = Seed.createSeedFromFile(seedPath);
 		
 		ProbabilisticAssignmentRetriever retriever = new ProbabilisticAssignmentRetriever(system);
 		retriever.retrieveProbabilisticAssignments();
@@ -121,10 +128,27 @@ public class SeedScheduler implements IOracle {
         
         SeedScheduler ret = new SeedScheduler();
         
-        for (Entry<HashMap<String, Integer>, HashMap<Integer, Integer>> entry : actionMap.entrySet()) {
-        	ret.stateChoiceMap.put(stateToString(seed, entry.getKey()), new NdetChoiceProblImpl(entry, seed));
+        ArrayList<Integer> componentChoiceNums = new ArrayList<>();
+        List<ComponentImpl> listOfComponents = EcoreUtil2.getAllContentsOfType(system.getAst(), ComponentImpl.class);
+        listOfComponents.removeIf(p -> p.eIsProxy());
+        List<NondeterministicAssignmentImpl> listOfChoices = EcoreUtil2.getAllContentsOfType(system.getAst(), NondeterministicAssignmentImpl.class);
+        listOfChoices.removeIf(p -> p.eIsProxy());
+        listOfChoices.removeIf(p -> p.isIgnored());
+        for (NondeterministicAssignmentImpl choice : listOfChoices) {
+        	for (ComponentImpl component : listOfComponents) {
+    			if (EcoreUtil2.isAncestor(component, choice)) {
+    				componentChoiceNums.add(listOfComponents.indexOf(component));
+    				break;
+    			}
+        	}
         }
-        ret.seed = seed;
+        List<VariableImpl> listOfVariables = EcoreUtil2.getAllContentsOfType(system.getAst(), VariableImpl.class);
+        listOfVariables.removeIf(p -> p.eIsProxy());
+        
+        System.out.println(componentChoiceNums);
+        for (Entry<HashMap<String, Integer>, HashMap<Integer, Integer>> entry : actionMap.entrySet()) {
+        	ret.stateChoiceMap.put(stateToString(entry.getKey(), listOfVariables, listOfComponents), new NdetChoiceProblImpl(entry, componentChoiceNums, listOfComponents.size()));
+        }
         ret.greed = greed;
         ret.history = history;
         return ret;
@@ -135,10 +159,13 @@ public class SeedScheduler implements IOracle {
 		String ret = "";
 		
 		for (Entry<String, INdetChoice> stateChoice : stateChoiceMap.entrySet()) {
-			ret += stateChoice.toString() + "\n";
+			ret += stateChoice.toString() + "|";
 		}
+		ret = ret.substring(0, ret.length()-1);
 		return ret;
 	}
+	
+	
 	
 	private SeedScheduler _UpdateScheduler(List<String> paths, boolean json, boolean allHazard) {
 		ArrayList<NonDetPathInfo> _paths = new ArrayList<>();
@@ -308,7 +335,6 @@ public class SeedScheduler implements IOracle {
 		SeedScheduler retVal = new SeedScheduler();
 		retVal.greed = this.greed;
 		retVal.history = this.history;
-		retVal.seed = this.seed;
 		retVal.stateChoiceMap = (HashMap<String, INdetChoice>) this.stateChoiceMap.clone();
 		return retVal;
 	}

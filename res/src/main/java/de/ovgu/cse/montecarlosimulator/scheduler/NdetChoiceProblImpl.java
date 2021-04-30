@@ -44,7 +44,7 @@ ArrayList <Pair<BigDecimal, ArrayList<Integer>>> stateChoices;
 		System.out.println("taken nondets to choice: " + choice + " -> " + this);
 		
 	}
-	public NdetChoiceProblImpl(Entry<HashMap<String, Integer>, HashMap<Integer, Integer>> entry, Seed seed) {
+	public NdetChoiceProblImpl(Entry<HashMap<String, Integer>, HashMap<Integer, Integer>> entry, List<Integer> componentChoiceNums, int numOfComponents) {
 //		int numOfChoices = seed.getNumOfChoicesForVariableValue(entry.getKey());
 //		
 //		if (numOfChoices != entry.getValue().size()) {
@@ -57,15 +57,15 @@ ArrayList <Pair<BigDecimal, ArrayList<Integer>>> stateChoices;
 		
 		ArrayList<ArrayList<Integer>> choicesByComponent = new ArrayList<>();
 		
-		for (int i = 0; i < seed.getNumOfComponents(); i++) {
+		for (int i = 0; i < numOfComponents; i++) {
 			choicesByComponent.add(new ArrayList<Integer>());
 		}
 		
 		for (int choice: entry.getValue().keySet()) {
-			choicesByComponent.get(seed.getComponentNumForChoice(choice)).add(choice);
+			choicesByComponent.get(componentChoiceNums.get(choice)).add(choice);
 		}
 		try {
-			choiceSets.addAll(makeCombinationsOfChoices(choicesByComponent, seed));
+			choiceSets.addAll(makeCombinationsOfChoices(choicesByComponent, numOfComponents));
 		} catch (IllegalArgumentException e) {
 			System.out.println(e.getLocalizedMessage());
 			choicesByComponent.removeIf(((Predicate<? super ArrayList<Integer>>)(ArrayList<Integer> list) -> {return list.isEmpty();}));
@@ -90,11 +90,11 @@ ArrayList <Pair<BigDecimal, ArrayList<Integer>>> stateChoices;
 		}
 	}
 
-	private ArrayList<ArrayList<Integer>> makeCombinationsOfChoices(ArrayList<ArrayList<Integer>> choicesByComponent, Seed seed) {
+	private ArrayList<ArrayList<Integer>> makeCombinationsOfChoices(ArrayList<ArrayList<Integer>> choicesByComponent, int numOfComponents) {
 		ArrayList<ArrayList<Integer>> cart = cartesianProduct(choicesByComponent);
 		ArrayList<ArrayList<Integer>> ret = new ArrayList<>();
 		for (ArrayList<Integer> choice : cart) {
-			ArrayList<Integer> choiceList = new ArrayList<Integer>(seed.getNumOfComponents());
+			ArrayList<Integer> choiceList = new ArrayList<Integer>(numOfComponents);
 			for (Integer num : choice) {
 				choiceList.add(num);
 			}
