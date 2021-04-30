@@ -2,10 +2,7 @@ package de.ovgu.cse.montecarlosimulator;
 
 import de.ovgu.cse.montecarlosimulator.res.heuristics.path.ISamplePathGenerator;
 import de.ovgu.cse.montecarlosimulator.res.heuristics.path.util.PathHelper;
-import de.ovgu.cse.montecarlosimulator.res.optimizer.AdaMax;
-import de.ovgu.cse.montecarlosimulator.res.optimizer.GoalVarFuncDefinition;
-import de.ovgu.cse.montecarlosimulator.res.optimizer.SimAnnAdamC;
-import de.ovgu.cse.montecarlosimulator.res.optimizer.SimulatedAnealing;
+import de.ovgu.cse.montecarlosimulator.res.optimizer.*;
 import de.ovgu.cse.montecarlosimulator.res.sampling.*;
 import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.ISampler;
 import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.ModelTranslatorStub;
@@ -22,6 +19,7 @@ import java.io.BufferedWriter;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -33,6 +31,7 @@ import java.util.concurrent.*;
  */
 public class MCS {
     private SamlSystem activeSamlSystem;
+    public BigDecimal[] originProbs ;
     private int cnt;
     ConcurrentHashMap<String, Integer> pathsMap = new ConcurrentHashMap<>();
     HashMap<String, BigDecimal> pathsProps = new HashMap<>();
@@ -103,6 +102,8 @@ public class MCS {
         }
         SamlSystem transformed = SamlFileHelper.prepareSamlSystem(activeSamlSystem);
 
+
+
 // retrieve information necessary for setting up the optimization heuristic environment as probabilistic assignments,
 // the probabilities and the which probabilities can be changed, and what are the min values for the minimization of
 // optimized probability
@@ -126,7 +127,7 @@ public class MCS {
         _t.endPath();
 
         List<BigDecimal> rp = r.getProbabilities();
-        BigDecimal[] originProbs = new BigDecimal[rp.size()];
+        originProbs = new BigDecimal[rp.size()];
         for (int i=0; i < rp.size(); i++){
             originProbs[i] =rp.get(i);
             System.out.print(rp.get(i).doubleValue() + " ");
@@ -157,7 +158,7 @@ public class MCS {
                                                           r.getCorrelations(), pt, relPathWeigth, ptrHighestProbPath[0], gvfd);
 
         BigDecimal[] pNew = originProbs.clone();
-//        preOpti.optimize(pNew, 500);
+ //        preOpti.optimize(pNew, 500);
 //
 //
 //        Adam opti = new Adam(new BigDecimal("0.002"), new BigDecimal("0.9"), new BigDecimal("0.999"),
@@ -167,19 +168,32 @@ public class MCS {
         //ModelTranslatorStub stub = new ModelTranslatorStub(_filePath, Modifier.Names.MCSCTC,"/tmp/PathSampler4271224049379999558.c", true);
         //ModelTranslatorStub stub = new ModelTranslatorStub(_filePath, Modifier.Names.MCSJAVATC,"", true);
 
-        SimAnnAdamC opti = new SimAnnAdamC("0.002", "0.9", "0.999",
-                "10e-21", r.getCorrelations(), pt, "10e-20", _v);
-        opti.optimize(pNew, 50000);
+//        CrossEntropy opti = new CrossEntropy(pt,originProbs);
+//        opti.optimize(pNew,0);
+
+        CrossEntropyNew opti1 = new CrossEntropyNew(pt,originProbs);
+        opti1.optimize(pNew,50000);
+//
+//        SimAnnAdamC opti = new SimAnnAdamC("0.002", "0.9", "0.999",
+//                "10e-21", r.getCorrelations(),pt, "10e-20", _v);
+//        opti.optimize(pNew, 50000);
         _t.endOpti();
 
 // start MonteCarlo simulation
         List<BigDecimal> pp = new ArrayList<>();
 
         System.out.println("Final Probs: ");
+        for(int id : r.getCorrelations()){
+            System.out.print(id +  " - ");
+        }
+        System.out.println();
         for (BigDecimal p : pNew) {
             pp.add(p);
             System.out.print(p.stripTrailingZeros().toEngineeringString() + " - ");
         }
+        System.out.println(pp.get(0).divide(pp.get(0).add(pp.get(1)), RoundingMode.HALF_DOWN));
+        System.out.println(pp.get(1).divide(pp.get(0).add(pp.get(1)), RoundingMode.HALF_DOWN));
+
         System.out.print("\n");
         MCSimulator mcSimulator = new MCSimulator(_filePath, MCSimulator.SIM_OPT.java, true, true);
 
@@ -192,7 +206,6 @@ public class MCS {
 
         return simulationResults;
     }
-
 
     /**
      * \brief Checks whether the specification is a bounded finally
