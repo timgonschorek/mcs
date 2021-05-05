@@ -3,30 +3,14 @@ package de.ovgu.cse.montecarlosimulator.cmd;
 import de.ovgu.cse.montecarlosimulator.MCS;
 import de.ovgu.cse.montecarlosimulator.PathGenOption;
 import de.ovgu.cse.montecarlosimulator.res.heuristics.path.*;
-import de.ovgu.cse.montecarlosimulator.res.heuristics.path.util.JsonPathGenResult;
-import de.ovgu.cse.montecarlosimulator.res.heuristics.path.util.NonDetPathInfo;
 import de.ovgu.cse.montecarlosimulator.res.sampling.CILevel;
 import de.ovgu.cse.montecarlosimulator.res.sampling.SimulationResult;
-//import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.translated.example_ba_simCode;
-import de.ovgu.cse.montecarlosimulator.scheduler.SeedScheduler;
-import de.ovgu.cse.montecarlosimulator.scheduler.example_ba_scheduler;
-import de.ovgu.cse.montecarlosimulator.scheduler.example_ba_scheduler_optimal_determinised;
-import de.ovgu.cse.montecarlosimulator.utils.ProbabilisticAssignmentRetriever;
-import de.ovgu.cse.montecarlosimulator.utils.SMTInterpolConnector;
-import de.ovgu.cse.montecarlosimulator.utils.SamlFileHelper;
 import de.ovgu.cse.montecarlosimulator.utils.Timer;
-import de.ovgu.cse.vecs.saml.SamlSystem;
 import de.ovgu.cse.vecs.saml.exceptions.SamlException;
 import org.apache.commons.cli.*;
-import org.apache.commons.collections.ListUtils;
 
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
-import com.google.gson.stream.JsonReader;
 
 import java.io.BufferedWriter;
-import java.io.File;
-import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -34,15 +18,19 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 public class MCSCmd {
-
+// TODO a) sample model ohne seed
+// TODO b) notwendige Modelleigenschaften identifizieren
+// TODO c) saubere Einbindung der Scheduler Aufrufe
     public static void main(String[] args) throws IOException, SamlException {
         System.out.println("This is the new MonteCarlo Simulator Version 1.1.0");
+        System.out.println("Working Directory = " + System.getProperty("user.dir"));
+
 
         CommandLine cmd = parseInput(args);
         PathGenOption mode = searchEnum(PathGenOption.class, cmd.getOptionValue("mode"));
@@ -51,7 +39,7 @@ public class MCSCmd {
         String filePath = cmd.getOptionValue("f");
         String pathsfilePath = cmd.getOptionValue("paths");
         String outFilePath = cmd.getOptionValue("o");
-        String seedPath = cmd.getOptionValue("seed");
+        //String seedPath = cmd.getOptionValue("seed");
 
         int pathLength = Integer.parseInt(cmd.getOptionValue("l"));
         int pathgenPathLength = cmd.hasOption("pl") ? Integer.parseInt(cmd.getOptionValue("pl")) : pathLength;
@@ -74,11 +62,11 @@ public class MCSCmd {
         StringBuilder debug = new StringBuilder();
 
         //default is load paths
-        ISamplePathGenerator generator = new LoadPaths(pathsfilePath);
+        ISamplePathGenerator generator = null;// = new LoadPaths(pathsfilePath);
         
         
         
-/*
+
         switch (mode) {
             case SATDCCA:
                 if (t != null) {
@@ -116,27 +104,12 @@ public class MCSCmd {
                 generator = new SimpleModelCheck();
                 break;
         }
-        */
+
         System.out.println("out: " + outFilePath);
         System.out.println("in: " + filePath);
 
-//        try {
-//			StringBuffer simCode = SamlFileHelper.getSimulationJavaCode(filePath);
-//			FileWriter simWriter = new FileWriter(new File(outFilePath));
-//			simWriter.write(simCode.toString());
-//			simWriter.flush();
-//			simWriter.close();
-//		} catch (IOException e1) {
-//			// TODO Auto-generated catch block
-//			e1.printStackTrace();
-//		} catch (SamlException e1) {
-//			// TODO Auto-generated catch block
-//			e1.printStackTrace();
-//		}
-         
-        
-        
-      /*  MCS mcs = new MCS();
+
+        MCS mcs = new MCS();
         StringBuilder out = new StringBuilder();
         List<List<List<SimulationResult>>> results = new LinkedList<>();
         Timer timer = new Timer();
@@ -154,21 +127,21 @@ public class MCSCmd {
             } catch (IOException e) {
                 e.printStackTrace();
             }
-        }*/
+        }
         
         
 //        NewMonteCarloScheduler test = new NewMonteCarloScheduler(new File(filePath));
         
-        SamlSystem system = SamlFileHelper.getSamlSystemFromFile(filePath);
-        ProbabilisticAssignmentRetriever retriever = new ProbabilisticAssignmentRetriever(system);
-        retriever.retrieveProbabilisticAssignments();
-        retriever.retrieveNondeterministicAssignments();
+//        SamlSystem system = SamlFileHelper.getSamlSystemFromFile(filePath);
+//        ProbabilisticAssignmentRetriever retriever = new ProbabilisticAssignmentRetriever(system);
+//        retriever.retrieveProbabilisticAssignments();
+//        retriever.retrieveNondeterministicAssignments();
 //        System.out.println(retriever.getComponentAssignments());
 //        System.out.println(Arrays.toString(retriever.getNDetID()));
 //        System.out.println(retriever.getComponentNDetID());
 //        System.out.println(retriever.getComponentAssignmentID());
 //        System.out.println(retriever.getComponentWiseNDetID());
-        
+//
         //String pathAsJson = 
         //JsonPathGenResult paths = gson.fromJson()
         
@@ -178,20 +151,20 @@ public class MCSCmd {
         
         //System.out.println(NonDetPathInfo.createPathInfo("0.1:1;2=1,2|2;2=3", false));
         
-        String jsonPaths = "{\"NonDetPathInfos\":[{\"probability\":0.5,\"takenChoices\":{\"0;0\":[[1]]}},{\"probability\":0.45,\"takenChoices\":{\"0;0\":[[0],[1]]}},{\"probability\":0.25,\"takenChoices\":{\"0;0\":[[1]]}},{\"probability\":0.1,\"takenChoices\":{\"0;0\":[[0]],\"1;0\":[[3]]}},{\"probability\":0.1,\"takenChoices\":{\"0;0\":[[0]],\"1;0\":[[2]],\"1;1\":[[3,4]]}},{\"probability\":0.1,\"takenChoices\":{\"0;0\":[[0]],\"1;0\":[[2]],\"1;1\":[[2,4],[3,4]]}},{\"probability\":0.09,\"takenChoices\":{\"0;0\":[[0],[0]],\"1;0\":[[3]]}},{\"probability\":0.09,\"takenChoices\":{\"0;0\":[[0],[0]],\"1;0\":[[2]],\"1;1\":[[3,4]]}},{\"probability\":0.081,\"takenChoices\":{\"0;0\":[[0],[0],[0]],\"1;0\":[[3]]}},{\"probability\":0.05,\"takenChoices\":{\"0;0\":[[0]],\"1;0\":[[2]],\"1;1\":[[2,5]],\"1;2\":[[3]]}},{\"probability\":0.05,\"takenChoices\":{\"0;0\":[[0]],\"1;0\":[[2]],\"1;1\":[[3,5]]}}]}";
-        NonDetPathInfo singlePath = NonDetPathInfo.createPathInfo("{\n" + 
-        		"      \"probability\": 0.45,\n" + 
-        		"      \"takenChoices\": {\n" + 
-        		"        \"0:0\": [\n" + 
-        		"          [\n" + 
-        		"            0\n" + 
-        		"          ],\n" + 
-        		"          [\n" + 
-        		"            1\n" + 
-        		"          ]\n" + 
-        		"        ]\n" + 
-        		"      }\n" + 
-        		"    }", true);
+//        String jsonPaths = "{\"NonDetPathInfos\":[{\"probability\":0.5,\"takenChoices\":{\"0;0\":[[1]]}},{\"probability\":0.45,\"takenChoices\":{\"0;0\":[[0],[1]]}},{\"probability\":0.25,\"takenChoices\":{\"0;0\":[[1]]}},{\"probability\":0.1,\"takenChoices\":{\"0;0\":[[0]],\"1;0\":[[3]]}},{\"probability\":0.1,\"takenChoices\":{\"0;0\":[[0]],\"1;0\":[[2]],\"1;1\":[[3,4]]}},{\"probability\":0.1,\"takenChoices\":{\"0;0\":[[0]],\"1;0\":[[2]],\"1;1\":[[2,4],[3,4]]}},{\"probability\":0.09,\"takenChoices\":{\"0;0\":[[0],[0]],\"1;0\":[[3]]}},{\"probability\":0.09,\"takenChoices\":{\"0;0\":[[0],[0]],\"1;0\":[[2]],\"1;1\":[[3,4]]}},{\"probability\":0.081,\"takenChoices\":{\"0;0\":[[0],[0],[0]],\"1;0\":[[3]]}},{\"probability\":0.05,\"takenChoices\":{\"0;0\":[[0]],\"1;0\":[[2]],\"1;1\":[[2,5]],\"1;2\":[[3]]}},{\"probability\":0.05,\"takenChoices\":{\"0;0\":[[0]],\"1;0\":[[2]],\"1;1\":[[3,5]]}}]}";
+//        NonDetPathInfo singlePath = NonDetPathInfo.createPathInfo("{\n" +
+//        		"      \"probability\": 0.45,\n" +
+//        		"      \"takenChoices\": {\n" +
+//        		"        \"0:0\": [\n" +
+//        		"          [\n" +
+//        		"            0\n" +
+//        		"          ],\n" +
+//        		"          [\n" +
+//        		"            1\n" +
+//        		"          ]\n" +
+//        		"        ]\n" +
+//        		"      }\n" +
+//        		"    }", true);
         //System.out.println(singlePath);
 //        SeedScheduler updateSched = sched.updateScheduler(jsonPaths, true);
 //        
@@ -200,8 +173,8 @@ public class MCSCmd {
 //        SeedScheduler detSched = SeedScheduler.DeterminiseSeedScheduler(updateSched);
 //        System.out.println(detSched);
         
-        SeedScheduler sched = SeedScheduler.createNewSeedScheduler(system, pathsfilePath, 0.5, 0.5);
-        System.out.println(sched);
+//        SeedScheduler sched = SeedScheduler.createNewSeedScheduler(system, pathsfilePath, 0.5, 0.5);
+//        System.out.println(sched);
 //        SeedScheduler pathSched = SeedScheduler.createSchedulerFromPaths(jsonPaths, 0.5, 0.5);
 //        System.out.println(pathSched);
 //        example_ba_scheduler ba_sched = new example_ba_scheduler();
@@ -209,7 +182,7 @@ public class MCSCmd {
 //        
 //        example_ba_scheduler_optimal_determinised ba_Sched_opti = new example_ba_scheduler_optimal_determinised();
 //        System.out.println(ba_Sched_opti.toString());
-        
+
     }
 
 
@@ -233,7 +206,8 @@ public class MCSCmd {
             throws IOException {
         StringBuilder out = new StringBuilder();
 
-        String outLine = "Estimate;Hits;BatchSize;Variance;RE;Ci05Width;Ci05-;Ci05+;Ci01Width;Ci01-;Ci01+;pathProb;sampleProbs;" +
+        String outLine = "Estimate;Hits;BatchSize;Variance;RE;Ci05Width;Ci05-;Ci05+;Ci01Width;Ci01-;Ci01+;" +
+                //"pathProb;sampleProbs;" +
                 "timeMCS;timedcca;timePath;timeOpti;timeSim";
         out.append(outLine).append(System.lineSeparator());
         if(_toCmdOut) {
@@ -379,9 +353,9 @@ public class MCSCmd {
         verbosity.setRequired(false);
         options.addOption(verbosity);
         
-        Option seed = new Option("se", "seed", true, "path so seed file");
-        seed.setRequired(true);
-        options.addOption(seed);
+//        Option seed = new Option("se", "seed", true, "path so seed file");
+//        seed.setRequired(true);
+//        options.addOption(seed);
 
         /*
          * End of Option section

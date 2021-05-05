@@ -15,7 +15,7 @@ public class SimulationResult {
     BigDecimal m_estimate;
     BigDecimal m_variance;
 
-    CILevel ciLevel;
+    //CILevel ciLevel;
     BigDecimal m_ciWidth;
     BigDecimal m_ciWidth01;
     List<BigDecimal> m_sampleProbs;
@@ -26,7 +26,7 @@ public class SimulationResult {
         this.m_noSamples = _samples;
         this.m_estimate = _estimate;
         this.m_variance = _var;
-        this.ciLevel = _cilevel;
+        //this.ciLevel = _cilevel;
         this.m_ciWidth = _ciWidth;
         this.m_ciWidth01 = _ciWidth01;
         this.m_sampleProbs = _sampleProbs;
@@ -38,7 +38,7 @@ public class SimulationResult {
         this.m_noSamples = _samples;
         this.m_estimate = _estimate;
         this.m_variance = _var;
-        this.ciLevel = _cilevel;
+        //this.ciLevel = _cilevel;
         this.m_ciWidth01 = _ciWidth01;
         this.m_ciWidth = _ciWidth;
         this.m_sampleProbs = _sampleProbs;
@@ -49,7 +49,7 @@ public class SimulationResult {
     public int getHits(){ return m_hits; }
     public BigDecimal getEstimate(){ return m_estimate; }
     public BigDecimal getVariance(){ return m_variance; }
-    public CILevel getCiLevel(){ return ciLevel; }
+    //public CILevel getCiLevel(){ return ciLevel; }
     public BigDecimal getCiWidth(){ return m_ciWidth; }
     public BigDecimal getCiWidth01(){ return m_ciWidth01; }
     public List<BigDecimal> getSampleProbs(){ return m_sampleProbs; }
@@ -58,34 +58,39 @@ public class SimulationResult {
         m_trainingPathProb = _trainingPathProb;
     }
 
+
+    public void setSampleProbs(List<BigDecimal> _sampleP) {
+        this.m_sampleProbs = _sampleP;
+    }
+
     public boolean isWithinCi(BigDecimal _estimator) {
         return _estimator.compareTo(getEstimate().subtract(getCiWidth())) > -1 || _estimator.compareTo(getEstimate().add(getCiWidth())) < 1;
     }
 
     public String toCsvLine(){
         StringBuilder out = new StringBuilder();
-        out.append(getEstimate() + ";");
+        out.append(getEstimate().setScale(32, RoundingMode.HALF_DOWN) + ";");
         out.append(getHits() + ";");
         out.append(getNoSamples() + ";");
-        out.append(getVariance() + ";");
+        out.append(getVariance().setScale(32, RoundingMode.HALF_DOWN) + ";");
         if (getEstimate().compareTo(BigDecimal.ZERO) < 1 ) {
             out.append("-1").append(";");
         } else {
-            out.append(BigDecimalUtil.bigSqrt(getVariance()).divide(getEstimate(),  64, RoundingMode.HALF_DOWN)).append(";");
+            out.append((getVariance().abs().sqrt(MathContext.DECIMAL128)).divide(getEstimate(),  32, RoundingMode.HALF_DOWN)).append(";");
         }
-        out.append(getCiWidth()).append(";");
-        out.append(getEstimate().subtract(getCiWidth()).toEngineeringString() + ";"
-                + getEstimate().add(getCiWidth()).toEngineeringString() + ";");
+        out.append(getCiWidth().setScale(32, RoundingMode.HALF_DOWN)).append(";");
+        out.append(getEstimate().subtract(getCiWidth()).setScale(32, RoundingMode.HALF_DOWN).toEngineeringString() + ";"
+                + getEstimate().add(getCiWidth()).setScale(32, RoundingMode.HALF_DOWN).toEngineeringString() + ";");
 
-        out.append(getCiWidth01()).append(";");
-        out.append(getEstimate().subtract(getCiWidth01()).toEngineeringString() + ";"
-                           + getEstimate().add(getCiWidth01()).toEngineeringString() + ";");
+        out.append(getCiWidth01().setScale(32, RoundingMode.HALF_DOWN)).append(";");
+        out.append(getEstimate().subtract(getCiWidth01()).setScale(32, RoundingMode.HALF_DOWN).toEngineeringString() + ";"
+                           + getEstimate().add(getCiWidth01()).setScale(32, RoundingMode.HALF_DOWN).toEngineeringString() + ";");
 
-        out.append(getTrainingPathProb().toEngineeringString() + ";");
+//        out.append(getTrainingPathProb().setScale(32, RoundingMode.HALF_DOWN).toEngineeringString() + ";");
 
-        for (BigDecimal sampledP : getSampleProbs()){
-            out.append(sampledP.toEngineeringString());
-        }
+//        for (BigDecimal sampledP : getSampleProbs()){
+//            out.append(sampledP.toEngineeringString()).append(";");
+//        }
 
         return out.toString();
     }

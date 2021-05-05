@@ -7,13 +7,17 @@ import de.ovgu.cse.montecarlosimulator.utils.SMTInterpolConnector;
 import de.ovgu.cse.montecarlosimulator.utils.SamlFileHelper;
 import de.ovgu.cse.vecs.saml.SamlSystem;
 import de.ovgu.cse.vecs.saml.saml.ProbabilisticAssignment;
+import org.apache.commons.lang.NotImplementedException;
 
 import java.io.BufferedWriter;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.VarHandle;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.List;
@@ -25,6 +29,28 @@ public class OptiPathGen implements ISamplePathGenerator {
     }
 
     static {
+        try {
+            String pathToAdd = System.getProperty("user.dir");
+            MethodHandles.Lookup cl = MethodHandles.privateLookupIn(ClassLoader.class, MethodHandles.lookup());
+            VarHandle sys_paths = cl.findStaticVarHandle(ClassLoader.class, "usr_paths", String[].class);
+            //get array of paths
+            final String[] paths = (String[]) sys_paths.get();
+//            System.out.println(paths[0]);
+            //add the new path
+            final String[] newPaths = Arrays.copyOf(paths, paths.length + 1);
+            newPaths[newPaths.length-1] = pathToAdd;
+            sys_paths.set(newPaths);
+//            System.out.println(System.getProperty("user.dir"));
+//            System.out.println(System.getProperty("java.library.path"));
+            System.setProperty("java.library.path", System.getProperty("java.library.path") + ";" + ".");
+//            System.out.println(System.getProperty("java.library.path"));
+
+        } catch (NoSuchFieldException e) {
+            e.printStackTrace();
+        } catch (IllegalAccessException e) {
+            e.printStackTrace();
+        }
+
         System.loadLibrary("bwmclib");
     }
 
@@ -55,20 +81,20 @@ public class OptiPathGen implements ISamplePathGenerator {
         if(printPath)
             System.out.println(pathAsJSON);
 
-//        Path outPath = Paths.get("Z:\\tests\\edcc_tests\\ffb_noacc\\paths.json");
-//        if(Files.notExists(outPath)){
-//            outPath = Files.createFile(outPath);
-//        }
-//        BufferedWriter writer = new BufferedWriter(new FileWriter(outPath.toFile()));
-//
-//        try {
-//            writer.write(pathAsJSON);
-//
-//        } catch (IOException e) {
-//            e.printStackTrace();
-//        } finally {
-//            writer.close();
-//        }
+        Path outPath = Paths.get("/tmp/paths.json");
+        if(Files.notExists(outPath)){
+            outPath = Files.createFile(outPath);
+        }
+        BufferedWriter writer = new BufferedWriter(new FileWriter(outPath.toFile()));
+
+        try {
+            writer.write(pathAsJSON);
+
+        } catch (IOException e) {
+            e.printStackTrace();
+        } finally {
+            writer.close();
+        }
 
         Gson gson = new GsonBuilder().create();
         JsonPathGenResult p = gson.fromJson(pathAsJSON, JsonPathGenResult.class);
@@ -99,6 +125,11 @@ public class OptiPathGen implements ISamplePathGenerator {
 //        }
 
         return ret;
+    }
+
+    @Override
+    public String getSamplePathsAsJson() {
+        throw new NotImplementedException();
     }
 
     private native String computeSamplePaths(String _json_model, String _json_cutsets, String _solver, int _nPaths, int _pathLength);

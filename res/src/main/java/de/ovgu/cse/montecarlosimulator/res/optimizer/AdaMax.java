@@ -2,16 +2,11 @@ package de.ovgu.cse.montecarlosimulator.res.optimizer;
 
 import org.apache.commons.lang3.time.StopWatch;
 import org.apache.commons.math3.util.Pair;
-import org.eclipse.xtext.common.types.access.binary.BinaryClass;
 
 import java.math.BigDecimal;
-import java.math.MathContext;
 import java.math.RoundingMode;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicReference;
-
-import static org.apache.commons.math3.util.FastMath.abs;
 
 public class AdaMax implements IOptimizer {
     /*** AdaMax params */
@@ -92,7 +87,7 @@ public class AdaMax implements IOptimizer {
 
             BigDecimal[] finalG = g;
             BigDecimal finalAlphaDivBeta1Pow = alphaDivBeta1Pow;
-
+            
             distrib_cnt.parallelStream().forEach(pair -> {
                 BigDecimal updateSum = BigDecimal.ZERO;
                 BigDecimal mLst;

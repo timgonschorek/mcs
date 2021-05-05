@@ -8,4 +8,5 @@ import java.util.List;
 
 public interface ISamplePathGenerator{
     List<int[]> getSamplePaths(SamlSystem activeSamlSystem, SamlSystem transformed, ProbabilisticAssignment[] probID, StringBuilder debug, boolean printPath) throws IOException;
+    String getSamplePathsAsJson();
 }

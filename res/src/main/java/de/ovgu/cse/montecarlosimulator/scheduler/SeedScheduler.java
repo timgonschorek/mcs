@@ -48,6 +48,18 @@ public class SeedScheduler implements IOracle {
 
 	}
 
+	public SeedScheduler(SamlSystem system, String pathsfilePath) throws FileNotFoundException {
+		createNewSeedScheduler(system, pathsfilePath, 0.5, 0.5);
+	}
+
+	public SeedScheduler(String paths, double history, double greed) {
+		ArrayList<NonDetPathInfo> _paths = NonDetPathInfo.createPathsFromJson(paths);
+		this.addStatesFromPaths(_paths);
+		this._UpdateScheduler(_paths, true);
+		this.greed = greed;
+		this.history = history;
+	}
+
 	@Override
 	public void addCurrentState(String state) {
 		// TODO Add state to State Choice Map, if not already in Map
@@ -61,20 +73,37 @@ public class SeedScheduler implements IOracle {
 	
 	public static String stateToString(HashMap<String, Integer> state, List<VariableImpl> variables, List<ComponentImpl> components) {
 		String stateHash = "";
-		
-		for (VariableImpl var : variables ) {
+
+		for (VariableImpl var : variables) {
 			String fqn = SamlAstHelper.getFQN(var);
 			stateHash += state.get(fqn);
 			stateHash += ";";
 		}
-		
-		return stateHash.substring(0, stateHash.length()-1);
+
+		return stateHash.substring(0, stateHash.length() - 1);
 	}
-	
-	public static SeedScheduler createNewSeedScheduler(SamlSystem system, String pathsfilePath) throws FileNotFoundException {
-		return SeedScheduler.createNewSeedScheduler(system, pathsfilePath, 0.5, 0.5);
-	}
-	
+
+
+	/**
+	 *
+	 * @param system	current SamlSystem to perform the analysis on
+	 * @param pathsfilePath
+	 * @return
+	 * @throws FileNotFoundException
+	 */
+//	@Deprecated
+//	public static SeedScheduler createNewSeedScheduler(SamlSystem system, String pathsfilePath) throws FileNotFoundException {
+//		return SeedScheduler.createNewSeedScheduler(system, pathsfilePath, 0.5, 0.5);
+//	}
+
+
+	/**
+	 *
+	 * @param paths Json string containing the training paths depicting the nondet paths
+	 * @param history weight of history against new training values
+	 * @param greed weight of best new values against rest for training
+	 * @return
+	 */
 	public static SeedScheduler createSchedulerFromPaths(String paths, double history, double greed) {
 		SeedScheduler sched = new SeedScheduler();
 		ArrayList<NonDetPathInfo> _paths = NonDetPathInfo.createPathsFromJson(paths);
@@ -84,8 +113,9 @@ public class SeedScheduler implements IOracle {
 		sched.history = history;
 		return sched;
 	}
-	
-	public static SeedScheduler createNewSeedScheduler(SamlSystem system, String pathsfilePath, double history, double greed) throws FileNotFoundException {
+
+
+	public void createNewSeedScheduler(SamlSystem system, String pathsString, double history, double greed) throws FileNotFoundException {
 		//get all states with nondets from paths
 		//calc prob values from paths
 		//combine both
@@ -98,7 +128,7 @@ public class SeedScheduler implements IOracle {
 		retriever.retrieveNondeterministicAssignments();
 		SMTInterpolConnector con = new SMTInterpolConnector(system, retriever.getProbID());
         Gson gson = new GsonBuilder().create();
-        JsonReader json = new JsonReader(new FileReader(pathsfilePath));
+        JsonReader json = new JsonReader(new FileReader(pathsString));
         JsonPathGenResult paths = gson.fromJson(json, JsonPathGenResult.class);
         HashMap<HashMap<String, Integer>, HashMap<Integer, Integer>> actionMap = new HashMap<HashMap<String,Integer>, HashMap<Integer, Integer>>();
 
@@ -126,8 +156,7 @@ public class SeedScheduler implements IOracle {
         	}
         }
         
-        SeedScheduler ret = new SeedScheduler();
-        
+
         ArrayList<Integer> componentChoiceNums = new ArrayList<>();
         List<ComponentImpl> listOfComponents = EcoreUtil2.getAllContentsOfType(system.getAst(), ComponentImpl.class);
         listOfComponents.removeIf(p -> p.eIsProxy());
@@ -147,11 +176,10 @@ public class SeedScheduler implements IOracle {
         
         System.out.println(componentChoiceNums);
         for (Entry<HashMap<String, Integer>, HashMap<Integer, Integer>> entry : actionMap.entrySet()) {
-        	ret.stateChoiceMap.put(stateToString(entry.getKey(), listOfVariables, listOfComponents), new NdetChoiceProblImpl(entry, componentChoiceNums, listOfComponents.size()));
+        	this.stateChoiceMap.put(stateToString(entry.getKey(), listOfVariables, listOfComponents), new NdetChoiceProblImpl(entry, componentChoiceNums, listOfComponents.size()));
         }
-        ret.greed = greed;
-        ret.history = history;
-        return ret;
+        this.greed = greed;
+        this.history = history;
 	}
 	
 	@Override
@@ -341,7 +369,7 @@ public class SeedScheduler implements IOracle {
 
 	@Override
 	public IOracle updateOracle(List<String> paths, boolean allHazard) {
-		return this.makeCopy()._UpdateScheduler(paths, false, allHazard);
+		return this.makeCopy()._UpdateScheduler(paths, true, allHazard);
 	}
 	
 	public SeedScheduler updateScheduler(String jsonPaths, boolean allHazard) {

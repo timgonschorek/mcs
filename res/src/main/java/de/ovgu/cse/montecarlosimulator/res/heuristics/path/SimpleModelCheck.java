@@ -21,6 +21,7 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.apache.commons.lang.NotImplementedException;
 import org.eclipse.xtext.EcoreUtil2;
 
 import com.opencsv.CSVReader;
@@ -54,8 +55,13 @@ public class SimpleModelCheck implements ISamplePathGenerator{
         
     	return null;
     }
-    
-    private NuSMVCounterExample sampleSinglePath(SamlSystem activeSamlSystem, SamlSystem transformed, StringBuilder debug) {
+
+	@Override
+	public String getSamplePathsAsJson() {
+		throw new NotImplementedException();
+	}
+
+	private NuSMVCounterExample sampleSinglePath(SamlSystem activeSamlSystem, SamlSystem transformed, StringBuilder debug) {
     	ModelCheckingAdapter adaptor = null;
     	StringBuffer model = null;
     	switch (tool) {
