@@ -71,7 +71,7 @@ public class SeedScheduler implements IOracle {
 		return stateHash.substring(0, stateHash.length()-1);
 	}
 	
-	public static SeedScheduler createNewSeedScheduler(SamlSystem system, String pathsfilePath, String seedPath) throws FileNotFoundException {
+	public static SeedScheduler createNewSeedScheduler(SamlSystem system, String pathsfilePath) throws FileNotFoundException {
 		return SeedScheduler.createNewSeedScheduler(system, pathsfilePath, 0.5, 0.5);
 	}
 	

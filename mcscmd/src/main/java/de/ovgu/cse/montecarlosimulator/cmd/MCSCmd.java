@@ -200,8 +200,10 @@ public class MCSCmd {
 //        SeedScheduler detSched = SeedScheduler.DeterminiseSeedScheduler(updateSched);
 //        System.out.println(detSched);
         
-        SeedScheduler pathSched = SeedScheduler.createSchedulerFromPaths(jsonPaths, 0.5, 0.5);
-        System.out.println(pathSched);
+        SeedScheduler sched = SeedScheduler.createNewSeedScheduler(system, pathsfilePath, 0.5, 0.5);
+        System.out.println(sched);
+//        SeedScheduler pathSched = SeedScheduler.createSchedulerFromPaths(jsonPaths, 0.5, 0.5);
+//        System.out.println(pathSched);
 //        example_ba_scheduler ba_sched = new example_ba_scheduler();
 //        System.out.println(ba_sched.toString());
 //        
