@@ -214,7 +214,8 @@ public class MCSCmd {
             System.out.println(outLine);
         }
         for(List<List<SimulationResult>> resultStack : _results) {
-            String t = _t.getTimeString();
+            //String t = _t.getTimeString();
+            String t = "placeholer_timestring_broken";
             for(List<SimulationResult> bacthRes : resultStack) {
                 for (SimulationResult res : bacthRes) {
                     outLine = res.toCsvLine();

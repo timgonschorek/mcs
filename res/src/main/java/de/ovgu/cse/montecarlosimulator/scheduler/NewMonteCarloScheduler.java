@@ -5,13 +5,10 @@ import java.io.FileNotFoundException;
 import java.io.FileReader;
 import java.io.IOException;
 import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.LinkedHashMap;
-import java.util.LinkedList;
-import java.util.Map;
+import java.util.*;
 import java.util.Map.Entry;
 
+import org.apache.commons.lang.NotImplementedException;
 import org.apache.commons.math3.util.Pair;
 
 import com.google.gson.Gson;
@@ -64,10 +61,13 @@ public class NewMonteCarloScheduler implements IOracle {
 	public INdetChoice getChoiceForState(String state) {
 		return this.stateChoiceMap.get(state);
 	}
-	
-	
-	
-	
+
+	@Override
+	public IOracle updateOracle(List<String> paths, boolean allHazard) {
+		throw new NotImplementedException();
+	}
+
+
 	//TODO: State Choice Map
 	//TODO: update Calculations
 	//TODO: collection of results

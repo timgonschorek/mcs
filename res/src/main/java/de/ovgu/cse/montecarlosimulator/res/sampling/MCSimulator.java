@@ -53,8 +53,9 @@ public class MCSimulator {
         String retString = ((CSamplingAdapter)sampler).getTrainingPaths( _noSamplesPerRun, _pathLength, _probs, m_stub,_schd.toString(), _simThreads);
         System.out.println(retString);
 
-        _schd.updateScheduler(retString, true);
-
+        System.out.println(_schd);
+        _schd = _schd.updateScheduler(retString, true);
+        System.out.println(_schd);
         return true;
     }
 
