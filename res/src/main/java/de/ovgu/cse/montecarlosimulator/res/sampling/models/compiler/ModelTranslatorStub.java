@@ -1,6 +1,5 @@
 package de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler;
 
-import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.ISampler;
 import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.helper.MsvcCompilationHelper;
 import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.translated.CSamplingAdapter;
 import de.ovgu.cse.montecarlosimulator.utils.SamlFileHelper;
@@ -13,21 +12,14 @@ import java.io.*;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.VarHandle;
 import java.lang.reflect.Constructor;
-import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
 import java.math.BigDecimal;
 import java.net.URL;
 import java.net.URLClassLoader;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
+
 import java.util.Arrays;
 import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
-import static java.lang.Thread.sleep;
 
 /**
  * \brief Dynamic class loader for java simulation code derived from the passed saml model
@@ -117,9 +109,9 @@ public class ModelTranslatorStub {
             "\t\t\t        int hits = 0;\n" +
             "\t\t\t\n" +
             "\t\t\t        ret_buf = (char *) malloc(ret_buf_size * sizeof(char));\n" +
-            "\t\t\t \n" +
             "\t\t\t        if (_train) {\n" +
-            "\t\t\t            strcat(ret_buf, \"{\\\"NonDetPathInfos\\\":[\");\n" +
+            "\t\t\t            strcat(ret_buf, \"{\");\n" +
+            "\t\t\t            strcat(ret_buf, \"\\\"NonDetPathInfos\\\":[\");\n" +
             "\t\t\t   }\n" +
             "\t\t\t \n" +
             "\t\t\t        for (unsigned int j = 0; j < runspc; ++j) {\n" +
@@ -161,8 +153,10 @@ public class ModelTranslatorStub {
             "\t\t\t                ++hits;\n" +
             "\t\t\t            }\n" +
             "\t\t\t            if (_train) {\n" +
+            "\t\t\t                strcat(ret_buf, \"{\");\n" +
             "\t\t\t                get_choice_path_str(ret_buf);\n" +
-            "\t\t\t                strcat(ret_buf, \",\");\n" +
+            "\t\t\t                strcat(ret_buf, \"}\");\n" +
+            "\t\t\t                if(j+1 < runspc) {strcat(ret_buf, \",\"); } \n" +
             "\t\t\t                if (strlen(ret_buf) < (ret_buf_size - 2500)) {\n" +
             "\t\t\t                    ret_buf_size = ret_buf_size + 10000;\n" +
             "\t\t\t                    ret_buf = (char *) realloc(ret_buf, ret_buf_size * sizeof(char));\n" +
@@ -177,7 +171,6 @@ public class ModelTranslatorStub {
             "\t\t\t        ret_buf_size = 300000;\n" +
             "\t\t\t\n" +
             "\t\t\t        res_buf = (char *) malloc(ret_buf_size * sizeof(char));\n" +
-            //"\t\t\t        res_buf[0] = \"\\0\"; \n"+
             "\t\t\t        strcat(res_buf, \"[\");\n" +
             "\t\t\t\n" +
             "\t\t\t\n" +
@@ -260,18 +253,19 @@ public class ModelTranslatorStub {
             "\t\t\t        strcat(res_buf, \"]\");\n" +
             "\t\t\t        if(cycle > 1) {strcat(res_buf, \",\");\n}\n" +
             "\t\t\t        cycle--;\n" +
-            "\t\t\t    }\n    " +
-            "printf(ret_buf);\n" +
-            "    printf(\"\\n\");\n" +
-            "    printf(res_buf);\n" +
-            "    printf(\"\\n\");" +
-            "\t\t\t\n" +
+            "\t\t\t    }\n" +
+//            "\t\t\t            printf(\" END CYCLE!!!\\ \");\n" +
+//            "printf(ret_buf);\n" +
+//            "printf(\"\\n\");\n" +
+//            "printf(res_buf);\n" +
+//            "printf(\"\\n\");" +
+//            "\t\t\t\n" +
             "\t\t\t    jstring r = (*_env)->NewStringUTF(_env, \"0.00001\");\n" +
             "\t\t\t    jobjectArray ret = (*_env)->NewObjectArray(_env, 2, (*_env)->GetObjectClass(_env, r), NULL);\n" +
             "\t\t\t\n" +
             "\t\t\t    (*_env)->SetObjectArrayElement(_env, ret, 0, (*_env)->NewStringUTF(_env, ret_buf));\n" +
             "\t\t\t    (*_env)->SetObjectArrayElement(_env, ret, 1, (*_env)->NewStringUTF(_env, res_buf));\n" +
-            "\t\t\t\n" +
+            "\t\t\t  free(ret_buf); free(res_buf);\n" +
             "\t\t\t    return ret;\n" +
             "\t\t\t};\n"
             + "#ifdef __cplusplus\n"
@@ -536,7 +530,7 @@ public class ModelTranslatorStub {
         }else {
             if(_sourceFile.isEmpty()) {
                 StringBuffer code = SamlFileHelper.getSimulationCode(_pathToModel, _modifier);
-                System.out.println(code);
+                //System.out.println(code);
                 writer.write(String.format(code.toString(), classname, classname));
                 writer.close();
             }

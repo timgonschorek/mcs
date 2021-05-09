@@ -43,6 +43,7 @@ public class NonDetPathInfo {
 		Gson gson = new Gson();
 		Type pathType = new TypeToken<ArrayList<NonDetPathInfo>>() {}.getType();
 		JsonParser jsonParser = new JsonParser();
+		//pathsString = "{\"NonDetPathInfos\":[{\"probability\":0,\"takenChoices\":{\"0;0\":[[0],[0],[0],[0]]}},{\"probability\":0,\"takenChoices\":{\"0;0\":[[0],[0]]}},{\"probability\":0,\"takenChoices\":{\"0;0\":[[0]]}},{\"probability\":0,\"takenChoices\":{\"0;0\":[[0],[0],[0]],\"1;0\":[[2]],\"1;1\":[[2,4],[5]]}},{\"probability\":0,\"takenChoices\":{\"0;0\":[[0],[0],[0]]}},{\"probability\":0,\"takenChoices\":{\"0;0\":[[0],[0],[0]],\"1;0\":[[2]],\"1;1\":[[5]]}},{\"probability\":0,\"takenChoices\":{\"0;0\":[[0],[0],[0]]}},{\"probability\":0,\"takenChoices\":{\"0;0\":[[0],[0],[0],[0]]}},{\"probability\":0,\"takenChoices\":{\"0;0\":[[0]]}},{\"probability\":0,\"takenChoices\":{\"0;0\":[[0],[0],[0],[0],[0]]}}]}";
         JsonObject jo = (JsonObject)jsonParser.parse(pathsString);
         JsonArray jsonArr = jo.getAsJsonArray("NonDetPathInfos");
         ArrayList jsonObjList = new ArrayList<NonDetPathInfo>();

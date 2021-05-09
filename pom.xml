@@ -81,9 +81,9 @@
             <version>3.8.1</version>
         </dependency>
         <dependency>
-            <groupId>de.ovgu.cse.vecs</groupId>
+            <groupId>de.ovgu.cse.vecs.saml</groupId>
             <artifactId>de.ovgu.cse.vecs.standalone</artifactId>
-            <version>3.3.6-73a020f71</version>
+            <version>3.3.6-SNAPSHOT</version>
         </dependency>
         <dependency>
             <groupId>de.ovgu.cse.vecs</groupId>

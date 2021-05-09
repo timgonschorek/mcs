@@ -255,7 +255,7 @@ public class SeedScheduler implements IOracle {
 							}
 						} else {
 							if (weightedRewards.get(entry.getKey()).get(choices).getSecond().compareTo(BigDecimal.ZERO) <= 0) {
-								BigDecimal normedReward = path.getProbability().multiply(BigDecimal.ONE.divide(probSum));
+								BigDecimal normedReward = path.getProbability().multiply(BigDecimal.ONE.divide(probSum,MathContext.DECIMAL128));
 								weightedRewards.get(entry.getKey()).replace(choices, new Pair<BigDecimal, BigDecimal>(currentReward.getFirst(),currentReward.getSecond().add(normedReward)));
 							}
 						}
