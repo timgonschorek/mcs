@@ -73,15 +73,16 @@ public class SeedScheduler implements IOracle {
 	
 	public static String stateToString(HashMap<String, Integer> state, List<VariableImpl> variables, List<ComponentImpl> components) {
 		String stateHash = "";
-		
-		for (VariableImpl var : variables ) {
+
+		for (VariableImpl var : variables) {
 			String fqn = SamlAstHelper.getFQN(var);
 			stateHash += state.get(fqn);
 			stateHash += ";";
 		}
-		
-		return stateHash.substring(0, stateHash.length()-1);
+
+		return stateHash.substring(0, stateHash.length() - 1);
 	}
+
 
 	/**
 	 *

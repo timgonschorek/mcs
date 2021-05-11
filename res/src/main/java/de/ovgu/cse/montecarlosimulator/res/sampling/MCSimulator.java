@@ -50,12 +50,12 @@ public class MCSimulator {
             sampler = new CSamplingAdapter(_probs);
         }
 
-        String retString = ((CSamplingAdapter)sampler).getTrainingPaths(_noSamplesPerRun, _pathLength, _probs, m_stub, _schd.toString(), _simThreads);
-
+        String retString = ((CSamplingAdapter)sampler).getTrainingPaths( _noSamplesPerRun, _pathLength, _probs, m_stub,_schd.toString(), _simThreads);
         System.out.println(retString);
-    System.out.println();
-        _schd.updateScheduler(retString, true);
 
+        System.out.println(_schd);
+        _schd = _schd.updateScheduler(retString, true);
+        System.out.println(_schd);
         return true;
     }
 
@@ -69,9 +69,6 @@ public class MCSimulator {
         }else if(m_simOpt == SIM_OPT.cpp){
             sampler = new CSamplingAdapter(_probs);
         }
-
-//        System.out.println("************************************ RUN ***");
-//        System.out.println("SIGMA: " + _sigma);
 
         for (int i = 0; i < _noRuns; i++) {
             int _i = i;

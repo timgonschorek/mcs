@@ -144,6 +144,44 @@ public class MCSCmd {
 //
         //String pathAsJson = 
         //JsonPathGenResult paths = gson.fromJson()
+        
+//        SeedScheduler sched = SeedScheduler.createNewSeedScheduler(system, pathsfilePath, seedPath);
+//        System.out.println(sched);
+//        System.out.println(SeedScheduler.DeterminiseSeedScheduler(sched));
+        
+        //System.out.println(NonDetPathInfo.createPathInfo("0.1:1;2=1,2|2;2=3", false));
+        
+//        String jsonPaths = "{\"NonDetPathInfos\":[{\"probability\":0.5,\"takenChoices\":{\"0;0\":[[1]]}},{\"probability\":0.45,\"takenChoices\":{\"0;0\":[[0],[1]]}},{\"probability\":0.25,\"takenChoices\":{\"0;0\":[[1]]}},{\"probability\":0.1,\"takenChoices\":{\"0;0\":[[0]],\"1;0\":[[3]]}},{\"probability\":0.1,\"takenChoices\":{\"0;0\":[[0]],\"1;0\":[[2]],\"1;1\":[[3,4]]}},{\"probability\":0.1,\"takenChoices\":{\"0;0\":[[0]],\"1;0\":[[2]],\"1;1\":[[2,4],[3,4]]}},{\"probability\":0.09,\"takenChoices\":{\"0;0\":[[0],[0]],\"1;0\":[[3]]}},{\"probability\":0.09,\"takenChoices\":{\"0;0\":[[0],[0]],\"1;0\":[[2]],\"1;1\":[[3,4]]}},{\"probability\":0.081,\"takenChoices\":{\"0;0\":[[0],[0],[0]],\"1;0\":[[3]]}},{\"probability\":0.05,\"takenChoices\":{\"0;0\":[[0]],\"1;0\":[[2]],\"1;1\":[[2,5]],\"1;2\":[[3]]}},{\"probability\":0.05,\"takenChoices\":{\"0;0\":[[0]],\"1;0\":[[2]],\"1;1\":[[3,5]]}}]}";
+//        NonDetPathInfo singlePath = NonDetPathInfo.createPathInfo("{\n" +
+//        		"      \"probability\": 0.45,\n" +
+//        		"      \"takenChoices\": {\n" +
+//        		"        \"0:0\": [\n" +
+//        		"          [\n" +
+//        		"            0\n" +
+//        		"          ],\n" +
+//        		"          [\n" +
+//        		"            1\n" +
+//        		"          ]\n" +
+//        		"        ]\n" +
+//        		"      }\n" +
+//        		"    }", true);
+        //System.out.println(singlePath);
+//        SeedScheduler updateSched = sched.updateScheduler(jsonPaths, true);
+//        
+//        
+//        System.out.println(updateSched);
+//        SeedScheduler detSched = SeedScheduler.DeterminiseSeedScheduler(updateSched);
+//        System.out.println(detSched);
+        
+//        SeedScheduler sched = SeedScheduler.createNewSeedScheduler(system, pathsfilePath, 0.5, 0.5);
+//        System.out.println(sched);
+//        SeedScheduler pathSched = SeedScheduler.createSchedulerFromPaths(jsonPaths, 0.5, 0.5);
+//        System.out.println(pathSched);
+//        example_ba_scheduler ba_sched = new example_ba_scheduler();
+//        System.out.println(ba_sched.toString());
+//        
+//        example_ba_scheduler_optimal_determinised ba_Sched_opti = new example_ba_scheduler_optimal_determinised();
+//        System.out.println(ba_Sched_opti.toString());
 
     }
 
@@ -176,7 +214,8 @@ public class MCSCmd {
             System.out.println(outLine);
         }
         for(List<List<SimulationResult>> resultStack : _results) {
-            String t = _t.getTimeString();
+            //String t = _t.getTimeString();
+            String t = "placeholer_timestring_broken";
             for(List<SimulationResult> bacthRes : resultStack) {
                 for (SimulationResult res : bacthRes) {
                     outLine = res.toCsvLine();
