@@ -58,6 +58,7 @@ public class CSamplingAdapter implements ISamplingadapter {
             samples[i] = _noSamplesPerRun.get(i);
         }
 
+
         String[] retstr = computeSamplePaths(_sigma.toString()+";", m_probstring.toString(), _lPath, samples, 1, false);
         try {
             retList = new Gson().fromJson(retstr[1], new TypeToken<List<List<SimulationResult>>>() {}.getType());

@@ -157,7 +157,7 @@ public class ModelTranslatorStub {
             "\t\t\t                get_choice_path_str(ret_buf);\n" +
             "\t\t\t                strcat(ret_buf, \"}\");\n" +
             "\t\t\t                if(j+1 < runspc) {strcat(ret_buf, \",\"); } \n" +
-            "\t\t\t                if (strlen(ret_buf) < (ret_buf_size - 2500)) {\n" +
+            "\t\t\t                if (strlen(ret_buf) < (ret_buf_size - 5000)) {\n" +
             "\t\t\t                    ret_buf_size = ret_buf_size + 10000;\n" +
             "\t\t\t                    ret_buf = (char *) realloc(ret_buf, ret_buf_size * sizeof(char));\n" +
             "\t\t\t                }\n" +
@@ -242,8 +242,8 @@ public class ModelTranslatorStub {
             "\t\t\t                }\n" +
             "\t\t\t                strcat(res_buf, tmp_buf);\n" +
             "\t\t\t                if((j+1) < sample_res[i].cnt_sample_res) {strcat(res_buf, \",\");\n}\n" +
-            "\t\t\t                if (strlen(res_buf) < (ret_buf_size - 2500)) {\n" +
-            "\t\t\t                    ret_buf_size = ret_buf_size + 10000;\n" +
+            "\t\t\t                if (strlen(res_buf) < (ret_buf_size - 5000)) {\n" +
+            "\t\t\t                    ret_buf_size = ret_buf_size + 100000;\n" +
             "\t\t\t                    res_buf = (char *) realloc(res_buf, ret_buf_size * sizeof(char));\n" +
             "\t\t\t                }\n" +
             "\t\t\t            }\n" +
