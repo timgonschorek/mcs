@@ -81,7 +81,7 @@ public class ModelTranslatorStub {
             "\t\t\t\n" +
             "\t\t\t    int cycle = _runs;\n" +
             "\t\t\t    int runspc = array_ptr[no_sample_sets-1];\n" +
-            "\t\t\t    long ret_buf_size = 300000;\n" +
+            "\t\t\t    long ret_buf_size = 3000000;\n" +
             "\t\t\t\n" +
             "\t\t\t    char **res = NULL;\n" +
             "\t\t\t    int n_spaces = 0, i;\n" +
@@ -168,7 +168,7 @@ public class ModelTranslatorStub {
             "\t\t\t            strcat(ret_buf, \"]}\");\n" +
             "\t\t\t        }\n" +
             "\t\t\t\n" +
-            "\t\t\t        ret_buf_size = 300000;\n" +
+            "\t\t\t        ret_buf_size = 3000000;\n" +
             "\t\t\t\n" +
             "\t\t\t        res_buf = (char *) malloc(ret_buf_size * sizeof(char));\n" +
             "\t\t\t        strcat(res_buf, \"[\");\n" +
@@ -259,7 +259,7 @@ public class ModelTranslatorStub {
 //            "printf(\"\\n\");\n" +
 //            "printf(res_buf);\n" +
 //            "printf(\"\\n\");" +
-//            "\t\t\t\n" +
+            "\t\t\t\n" +
             "\t\t\t    jstring r = (*_env)->NewStringUTF(_env, \"0.00001\");\n" +
             "\t\t\t    jobjectArray ret = (*_env)->NewObjectArray(_env, 2, (*_env)->GetObjectClass(_env, r), NULL);\n" +
             "\t\t\t\n" +

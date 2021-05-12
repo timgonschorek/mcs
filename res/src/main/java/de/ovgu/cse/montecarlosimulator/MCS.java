@@ -212,9 +212,9 @@ public class MCS {
             e.printStackTrace();
         }
 
-        MCSimulator mcSimulator =  new MCSimulator(_filePath, MCSimulator.SIM_OPT.cpp, true, true);
+        MCSimulator mcSimulator =  new MCSimulator(_filePath, MCSimulator.SIM_OPT.cpp, true, false);
 
-        mcSimulator.trainScheduler(pp, sched, _noRuns, _noThreads, List.of(10000), _pathLength, _ciLevel, _t, _v);
+        mcSimulator.trainScheduler(pp, sched, _noRuns, _noThreads, List.of(100), _pathLength, _ciLevel, _t, _v);
         List<List<List<SimulationResult>>> simulationResults = mcSimulator.run(pp, sched, _noRuns, _noThreads, _noSamplesPerRun, _pathLength, _ciLevel, _t, _v);
 
 //        for (String pa : pathsMap.keySet()){

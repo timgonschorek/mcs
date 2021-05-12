@@ -1,30 +1,22 @@
 package de.ovgu.cse.montecarlosimulator.scheduler;
 
-import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.FileReader;
-import java.io.IOException;
 import java.math.BigDecimal;
 import java.math.MathContext;
 import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
-import java.util.LinkedHashMap;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Map.Entry;
-import java.util.function.Predicate;
 
-import org.apache.commons.collections.ListUtils;
 import org.apache.commons.math3.util.Pair;
 import org.eclipse.xtext.EcoreUtil2;
-import org.eclipse.xtext.generator.parser.antlr.splitting.services.SimpleExpressionsGrammarAccess.FQNElements;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.stream.JsonReader;
-import com.google.gson.stream.JsonToken;
 
 import de.ovgu.cse.montecarlosimulator.res.heuristics.path.util.JsonPathGenResult;
 import de.ovgu.cse.montecarlosimulator.res.heuristics.path.util.NonDetPathInfo;
