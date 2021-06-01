@@ -7,8 +7,6 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 
-import org.apache.commons.lang.ArrayUtils;
-
 import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
@@ -18,26 +16,23 @@ import com.google.gson.reflect.TypeToken;
 
 public class NonDetPathInfo {
 	BigDecimal probability;
-	//boolean success = false;
 	HashMap<String,ArrayList<ArrayList<Integer>>> takenChoices;
 	
 	public BigDecimal getProbability() {
 		return this.probability;
 	}
 	
-//	public boolean getSuccess() {
-//		return this.success;
-//	}
+
 	
 	public HashMap<String, ArrayList<ArrayList<Integer>>> getTakenChoices(){
 		return this.takenChoices;
 	}
-	
-	private NonDetPathInfo(BigDecimal prob, boolean succ, HashMap<String, ArrayList<ArrayList<Integer>>> choices) {
+
+	public NonDetPathInfo(BigDecimal prob, HashMap<String, ArrayList<ArrayList<Integer>>> choices) {
 		this.probability = prob;
-		//this.success = succ;
 		this.takenChoices = choices;
 	}
+
 	
 	public static ArrayList<NonDetPathInfo> createPathsFromJson(String pathsString){
 		Gson gson = new Gson();
@@ -55,13 +50,13 @@ public class NonDetPathInfo {
 	
 	public static  NonDetPathInfo createPathInfo(String pathString, boolean json) {
 		if (pathString.isEmpty()) {
-			return new NonDetPathInfo(BigDecimal.ZERO, false, new HashMap<>());
+			return new NonDetPathInfo(BigDecimal.ZERO, new HashMap<>());
 		} else if (json){
 			Gson gson = new Gson();
 			return gson.fromJson(pathString, NonDetPathInfo.class);
 		} else {
 			
-			HashMap<String,ArrayList<ArrayList<Integer>>> _takenChoices = new HashMap<>();
+			HashMap<String,ArrayList<ArrayList<Integer>>> _takenChoices = new HashMap<String, ArrayList<ArrayList<Integer>>>();
 			boolean success = false;
 			BigDecimal probability = BigDecimal.ZERO;
 			String[] partStrings = pathString.split(":");
@@ -83,7 +78,7 @@ public class NonDetPathInfo {
 				}
 				_takenChoices.get(parts[0]).add(choices);
 			}
-			return new NonDetPathInfo(probability, success, _takenChoices);
+			return new NonDetPathInfo(probability, _takenChoices);
 		}
 		
 	}
@@ -94,5 +89,6 @@ public class NonDetPathInfo {
 		data += "Taken choices: " + this.takenChoices.toString();
 		return data;
 	}
+	
 
 }

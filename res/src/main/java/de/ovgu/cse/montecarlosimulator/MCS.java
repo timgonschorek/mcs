@@ -12,12 +12,11 @@ import de.ovgu.cse.vecs.saml.exceptions.SamlException;
 import de.ovgu.cse.montecarlosimulator.utils.ProbabilisticAssignmentRetriever;
 import de.ovgu.cse.vecs.saml.exceptions.validation.SamlValidationException;
 import de.ovgu.cse.vecs.saml.saml.*;
+import org.apache.commons.io.FileUtils;
 
-import java.io.BufferedWriter;
-import java.io.FileNotFoundException;
-import java.io.FileWriter;
-import java.io.IOException;
+import java.io.*;
 import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -213,8 +212,13 @@ public class MCS {
         }
 
         MCSimulator mcSimulator =  new MCSimulator(_filePath, MCSimulator.SIM_OPT.cpp, true, false);
-
-        mcSimulator.trainScheduler(pp, sched, _noRuns, _noThreads, List.of(100), _pathLength, _ciLevel, _t, _v);
+        //File initialPathsFile = new File("example_ba_ndet_paths_info.json");
+        //sched = sched.updateScheduler(FileUtils.readFileToString(initialPathsFile, StandardCharsets.UTF_8), true);
+        System.out.println(sched);
+        //mcSimulator.trainScheduler(pp, sched, _noRuns, _noThreads, List.of(1000), _pathLength, _ciLevel, _t, _v);
+        //System.out.println(sched);
+        sched = SeedScheduler.DeterminiseSeedScheduler(sched);
+        System.out.println(sched);
         List<List<List<SimulationResult>>> simulationResults = mcSimulator.run(pp, sched, _noRuns, _noThreads, _noSamplesPerRun, _pathLength, _ciLevel, _t, _v);
 
 //        for (String pa : pathsMap.keySet()){
@@ -224,6 +228,8 @@ public class MCS {
         _t.endSim();
         System.out.println("Finished Simulation");
         _t.endMCS();
+
+        System.out.println(simulationResults);
 
         return simulationResults;
     }
