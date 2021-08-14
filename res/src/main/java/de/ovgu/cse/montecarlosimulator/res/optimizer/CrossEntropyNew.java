@@ -9,7 +9,6 @@ import java.math.RoundingMode;
 import java.util.Arrays;
 import java.util.List;
 
-
 public class CrossEntropyNew extends MCS implements IOptimizer  {
 
     private int[][] m_paths;
@@ -28,7 +27,7 @@ public class CrossEntropyNew extends MCS implements IOptimizer  {
     public CrossEntropyNew(List<int[]> _paths, BigDecimal[] orig_probality) {
         this.lambdaJ= new BigDecimal[orig_probality.length];
         this.meu = orig_probality;
-        Arrays.fill(this.lambdaJ,BigDecimal.valueOf(0.5));
+        Arrays.fill(this.lambdaJ,BigDecimal.ONE);
         m_paths = new int[_paths.size()][_paths.get(0).length];
         for (int i = 0; i < _paths.size(); i++) {
             for (int j = 0; j < _paths.get(0).length; j++) {
@@ -87,7 +86,9 @@ public class CrossEntropyNew extends MCS implements IOptimizer  {
         BigDecimal numerator = BigDecimal.ONE;
         BigDecimal numeratorSummation = BigDecimal.ZERO;
 
-        for (int i = 0; i < N ; i++) {
+//        i < N initially
+
+        for (int i = 0; i < U.length ; i++) {
 
             numeratorSummation = numeratorSummation.add(numerator.multiply(z).multiply(Li).multiply(BigDecimal.valueOf(U[i])));
         }
@@ -137,7 +138,9 @@ public class CrossEntropyNew extends MCS implements IOptimizer  {
 
         return false;
     }
-    public BigDecimal[] normalise(BigDecimal[] probablities,BigDecimal[] normalisedProbalities){
+    public static BigDecimal[] normalise(BigDecimal[] probablities){
+
+        BigDecimal[] normalisedProbalities = new BigDecimal[probablities.length];
 
         for(int i=0; i<probablities.length; i++){
             if(i%2 == 0){
@@ -190,7 +193,7 @@ public class CrossEntropyNew extends MCS implements IOptimizer  {
                         denominatorRight = denominatorRight.add(calculateDenominatorRight(this.lambdaJ, UkW));
 
                     }
-                iterlambdaj = numerator.divide((denominatorLeft.multiply(denominatorRight)), RoundingMode.DOWN);
+                iterlambdaj = numerator.divide((denominatorLeft.multiply(denominatorRight)), RoundingMode.HALF_EVEN);
                 iterlambdaj = iterlambdaj.multiply(BigDecimal.valueOf(Smoothing_Alpha_const));
                 iterlambdaj = (lambdaJ[j].multiply(BigDecimal.valueOf(Smoothing_Alpha))).add(iterlambdaj);
                 iterlambdaj = iterlambdaj.round(MathContext.DECIMAL128);
@@ -205,8 +208,9 @@ public class CrossEntropyNew extends MCS implements IOptimizer  {
                 }
 
                 if(thresholdComapre(this.lambdaJ,lambdajArray)){
+                    System.out.println("lambda values: "+ Arrays.toString(lambdajArray));
+                    lambdajArray =normalise(lambdajArray);
                     System.arraycopy(lambdajArray, 0, _pNew, 0, _pNew.length);
-                    normalise(lambdajArray,_pNew);
                     return _pNew[0];
                 };
 

@@ -25,6 +25,9 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.*;
 import java.util.concurrent.*;
+import plasmaevaluator.*;
+import plasmaevaluator.Evaluate;
+import prismevaluator.*;
 
 /**
  * \brief Main class of the Importance Sampling MonteCarlo Simulator
@@ -173,10 +176,42 @@ public class MCS {
 
         CrossEntropyNew opti1 = new CrossEntropyNew(pt,originProbs);
         opti1.optimize(pNew,50000);
-//
-//        SimAnnAdamC opti = new SimAnnAdamC("0.002", "0.9", "0.999",
-//                "10e-21", r.getCorrelations(),pt, "10e-20", _v);
-//        opti.optimize(pNew, 50000);
+
+        String directory = "D:\\de\\SEM4\\6cp\\PLASMA\\fr.inria.plasmalab-1.4.4-distribution\\plasmalab-1.4.4";
+        String windowsCommand = "cmd.exe";
+        String cCommand = "/c";
+        String arguments = "D:\\de\\SEM4\\6cp\\PLASMA\\fr.inria.plasmalab-1.4.4-distribution\\plasmalab-1.4.4\\plasmacli.bat launch -m demos\\NPS3\\nps_3faults.plasma.rml:rml -r demos\\NPS3\\nps_3faults.bltl:bltl -a crossentropy -A\"Total samples\"=10000 -A\"Smoothing\"=0.5 -A\"Iterations\"=20 -A\"Nb parameters\"=6 -A\"Initial values\"=true";
+
+        List<BigDecimal[]> plasmaResults = Evaluate.runPlasma(directory,windowsCommand,cCommand,arguments);
+
+        List<BigDecimal[]> plasmaResultsNormalised = new ArrayList<>();
+
+        String prism_directory ="C:\\Program Files\\prism-4.6\\bin";
+        String prism_windowsCommand = "cmd.exe";
+        String prism_cCommand = "/c";
+        String arguments1 = "C:\\Program Files\\prism-4.6\\bin\\prism.bat";
+        String arguments2 = "nps_3faults.prism";
+        String arguments3 = "property.pctl";
+
+        BigDecimal prismEvaluationResults = prismevaluator.Evaluate.runPrism(prism_directory,prism_windowsCommand,prism_cCommand,arguments1,arguments2,arguments3);
+
+        System.out.println("prism result: "+prismEvaluationResults);
+
+//        for (int i = 0; i <plasmaResults.size()-1 ; i++) {
+//            BigDecimal[] array = plasmaResults.get(i);
+//            for (int j = 1; j < array.length-1 ; j++) {
+//                array[j] = array[j].multiply(originProbs[j-1]);
+//            }
+//            BigDecimal[] normalisedArray = new BigDecimal[array.length-1];
+//            System.arraycopy(array,1,normalisedArray,0,normalisedArray.length);
+//            normalisedArray = CrossEntropyNew.normalise(normalisedArray);
+//            plasmaResultsNormalised.add(normalisedArray);
+//        }
+////
+////        SimAnnAdamC opti = new SimAnnAdamC("0.002", "0.9", "0.999",
+////                "10e-21", r.getCorrelations(),pt, "10e-20", _v);
+////        opti.optimize(pNew, 50000);
+//        System.out.println("plasma normalised result: "+ Arrays.toString(plasmaResultsNormalised.get(plasmaResultsNormalised.size()-1)));
         _t.endOpti();
 
 // start MonteCarlo simulation
