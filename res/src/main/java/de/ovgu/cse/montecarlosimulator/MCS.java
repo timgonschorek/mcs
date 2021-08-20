@@ -180,7 +180,7 @@ public class MCS {
         String directory = "D:\\de\\SEM4\\6cp\\PLASMA\\fr.inria.plasmalab-1.4.4-distribution\\plasmalab-1.4.4";
         String windowsCommand = "cmd.exe";
         String cCommand = "/c";
-        String arguments = "D:\\de\\SEM4\\6cp\\PLASMA\\fr.inria.plasmalab-1.4.4-distribution\\plasmalab-1.4.4\\plasmacli.bat launch -m demos\\NPS3\\nps_3faults.plasma.rml:rml -r demos\\NPS3\\nps_3faults.bltl:bltl -a crossentropy -A\"Total samples\"=10000 -A\"Smoothing\"=0.5 -A\"Iterations\"=20 -A\"Nb parameters\"=6 -A\"Initial values\"=true";
+        String arguments = "D:\\de\\SEM4\\6cp\\PLASMA\\fr.inria.plasmalab-1.4.4-distribution\\plasmalab-1.4.4\\plasmacli.bat launch -m demos\\NPS3\\nps_3faults.plasma_cnt.rml:rml -r demos\\NPS3\\nps_3faults_cnt.bltl:bltl -a crossentropy -A\"Total samples\"=10000 -A\"Smoothing\"=0.5 -A\"Iterations\"=20 -A\"Nb parameters\"=6 -A\"Initial values\"=true";
 
         List<BigDecimal[]> plasmaResults = Evaluate.runPlasma(directory,windowsCommand,cCommand,arguments);
 
@@ -191,7 +191,7 @@ public class MCS {
         String prism_cCommand = "/c";
         String arguments1 = "C:\\Program Files\\prism-4.6\\bin\\prism.bat";
         String arguments2 = "nps_3faults.prism";
-        String arguments3 = "property.pctl";
+        String arguments3 = "nps_3faults.pctl";
 
         BigDecimal prismEvaluationResults = prismevaluator.Evaluate.runPrism(prism_directory,prism_windowsCommand,prism_cCommand,arguments1,arguments2,arguments3);
 

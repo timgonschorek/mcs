@@ -174,6 +174,7 @@ public class CrossEntropyNew extends MCS implements IOptimizer  {
         BigDecimal iterlambdaj = BigDecimal.ZERO;
         BigDecimal[] lambdajArray = new BigDecimal[this.lambdaJ.length];
         double Smoothing_Alpha_const = (1 - Smoothing_Alpha);
+        BigDecimal[] lambdaarrayOriginal = new BigDecimal[this.lambdaJ.length];
 
 
 
@@ -196,6 +197,7 @@ public class CrossEntropyNew extends MCS implements IOptimizer  {
                 iterlambdaj = numerator.divide((denominatorLeft.multiply(denominatorRight)), RoundingMode.HALF_EVEN);
                 iterlambdaj = iterlambdaj.multiply(BigDecimal.valueOf(Smoothing_Alpha_const));
                 iterlambdaj = (lambdaJ[j].multiply(BigDecimal.valueOf(Smoothing_Alpha))).add(iterlambdaj);
+                lambdaarrayOriginal[j] =iterlambdaj;
                 iterlambdaj = iterlambdaj.round(MathContext.DECIMAL128);
 
                 lambdajArray[j] = iterlambdaj;
@@ -209,6 +211,7 @@ public class CrossEntropyNew extends MCS implements IOptimizer  {
 
                 if(thresholdComapre(this.lambdaJ,lambdajArray)){
                     System.out.println("lambda values: "+ Arrays.toString(lambdajArray));
+//                    System.out.println("lambda original values: "+ Arrays.toString(lambdaarrayOriginal));
                     lambdajArray =normalise(lambdajArray);
                     System.arraycopy(lambdajArray, 0, _pNew, 0, _pNew.length);
                     return _pNew[0];
