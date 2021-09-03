@@ -6,6 +6,7 @@ import org.eclipse.xtext.service.DispatchingProvider;
 import java.math.BigDecimal;
 import java.math.MathContext;
 import java.math.RoundingMode;
+import java.time.LocalTime;
 import java.util.Arrays;
 import java.util.List;
 
@@ -179,16 +180,17 @@ public class CrossEntropyNew extends MCS implements IOptimizer  {
 
 
         while (J <= _maxItCnt){
+            int UkW = m_paths[0].length;
+            Li = calculateLi(this.meu, this.lambdaJ, UkW);
 
-        int UkW = m_paths[0].length;
+
             for (int j = 0; j <m_paths[0].length; j++) {
 //                Li = calculateLi(this.meu, this.lambdaJ, UkW);
 
-
                 for (int i = 0; i <m_paths.length ; i++) {
                         int[] UiK = m_paths[i];
-                        BigDecimal[] Uik_BigDecimal = convertToBigdecimalArray(UiK);
-                        Li = calculateLi(this.meu,this.lambdaJ, UkW);
+//                        BigDecimal[] Uik_BigDecimal = convertToBigdecimalArray(UiK); because int array is used and converted
+//                        Li = calculateLi(this.meu,this.lambdaJ, UkW);
                         numerator = numerator.add(calculateNumerator(Li, N, UiK));
                         denominatorLeft = denominatorLeft.add(calculateDenominatorLeft(Li, N));
                         denominatorRight = denominatorRight.add(calculateDenominatorRight(this.lambdaJ, UkW));
@@ -204,7 +206,7 @@ public class CrossEntropyNew extends MCS implements IOptimizer  {
                 numerator = BigDecimal.ZERO;
                 denominatorLeft = BigDecimal.ZERO;
                 denominatorRight = BigDecimal.ZERO;
-
+//                System.out.println("calculated lambda"+ LocalTime.now());
 
 
                 }
@@ -217,7 +219,8 @@ public class CrossEntropyNew extends MCS implements IOptimizer  {
                     return _pNew[0];
                 };
 
-                this.lambdaJ = lambdajArray;
+            this.lambdaJ = lambdajArray;
+//            System.out.println("first iteration completed");
 
 
 

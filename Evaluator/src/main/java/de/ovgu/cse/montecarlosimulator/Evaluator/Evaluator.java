@@ -18,10 +18,11 @@ import java.util.LinkedList;
 import java.util.List;
 
 public class Evaluator {
-    private static  enum EvalMode{
+    private static enum EvalMode {
         HEURISTIC
     }
-//TODO: das ganze Wkgeraffel in extra Klasse schieben
+
+    //TODO: das ganze Wkgeraffel in extra Klasse schieben
     public static void main(String[] args) {
         CommandLine cmd = parseInput(args);
 
@@ -32,13 +33,13 @@ public class Evaluator {
         EvalMode mode = null;
         try {
             mode = EvalMode.valueOf(cmd.getOptionValue("mode"));
-        }catch(IllegalArgumentException e){
-            System.err.println("Wrong evaluation mode passed! (" + cmd.getOptionValue("mode") +")");
+        } catch (IllegalArgumentException e) {
+            System.err.println("Wrong evaluation mode passed! (" + cmd.getOptionValue("mode") + ")");
         }
 
         ISamplePathGenerator generator = null;
 
-        if ( mode.equals(EvalMode.HEURISTIC)) {
+        if (mode.equals(EvalMode.HEURISTIC)) {
             try {
                 generator = new LoadPaths(pathsfilePath);
             } catch (IOException e) {
@@ -61,7 +62,7 @@ public class Evaluator {
         r.retrieveProbabilisticAssignments();
         int arraySize = r.getNumProbabilisticAss();
         ArrayList<BigDecimal> pNew = new ArrayList<>();
-        for (int i=0; i < arraySize; i++){
+        for (int i = 0; i < arraySize; i++) {
             pNew.add(new BigDecimal("0.5"));
         }
 // generate the counter example sampling paths
@@ -78,7 +79,7 @@ public class Evaluator {
         IEvaluatorTest test = null;
         StringBuilder out = new StringBuilder(genCsvHeader(arraySize));
 
-        if (mode.equals(EvalMode.HEURISTIC)){
+        if (mode.equals(EvalMode.HEURISTIC)) {
             test = new HeuristicEvaluator(r.getCorrelations(), r.getProbabilities(), pt, relPathWeigth, ptrHighestProbPath[0], cmd.getOptionValue("resolution"));
         }
 
@@ -90,15 +91,15 @@ public class Evaluator {
         }
 
         test.startTest(bufferedWriter);
-            //ResultFileWriter.writeOutput(bufferedWriter, outputFilePath);
+        //ResultFileWriter.writeOutput(bufferedWriter, outputFilePath);
 
     }
 
-    private static String genCsvHeader(int _cntPAs){
+    private static String genCsvHeader(int _cntPAs) {
         StringBuilder header = new StringBuilder();
         header.append("heuristicFctValue,");
         header.append("pathProb");
-        for (int i=0; i<_cntPAs; i++){
+        for (int i = 0; i < _cntPAs; i++) {
             header.append(",");
             header.append("p" + i);
         }
@@ -107,8 +108,9 @@ public class Evaluator {
     }
 
     /**
-     *  This option is responsible for parsing all command line inputs. It provides the following parameters:
-     *   - f (file): path to saml file representing the evaluation model
+     * This option is responsible for parsing all command line inputs. It provides the following parameters:
+     * - f (file): path to saml file representing the evaluation model
+     *
      * @param args
      * @return
      */
@@ -135,18 +137,19 @@ public class Evaluator {
         resolution.setRequired(false);
         options.addOption(resolution);
 
-        CommandLineParser parser = new DefaultParser();
+//        CommandLineParser parser = new DefaultParser();
         HelpFormatter formatter = new HelpFormatter();
 
-        try {
-            return parser.parse(options, args);
-        } catch (ParseException e) {
-            e.printStackTrace();
-            System.out.println(e.getMessage());
-            formatter.printHelp("utility-name", options);
-
-            System.exit(1);
+//        try {
+//            return parser.parse(options, args);
+//        } catch (ParseException e) {
+//            e.printStackTrace();
+//            System.out.println(e.getMessage());
+//            formatter.printHelp("utility-name", options);
+//
+//            System.exit(1);
             return null;
-        }
     }
 }
+
+

@@ -1,7 +1,7 @@
 package de.ovgu.cse.montecarlosimulator.res.heuristics.path;
 
 import de.ovgu.cse.montecarlosimulator.utils.SMTInterpolConnector;
-import de.ovgu.cse.satdcca.utils.SamlModelHelper;
+//import de.ovgu.cse.satdcca.utils.SamlModelHelper;
 import de.ovgu.cse.vecs.saml.SamlSystem;
 import de.ovgu.cse.vecs.saml.exceptions.SamlEnvironmentException;
 import de.ovgu.cse.vecs.saml.exceptions.SamlException;
@@ -62,7 +62,7 @@ public class SimpleModelCheck implements ISamplePathGenerator{
     	case NUXMV:
     		
     		adaptor = new NuXMVAdaptor(toolPath, new String[0] , true);
-    		model = SamlModelHelper.getSmvCode(transformed);
+//    		model = SamlModelHelper.getSmvCode(transformed);
     		break;
 		default:
 			throw new SamlEnvironmentException("Trying to use nonexistent modelchecking tool");

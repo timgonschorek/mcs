@@ -157,8 +157,8 @@ public class MCS {
 //                                 new BigDecimal(Double.toString(_minSamplingProb)), originProbs,
 //                                 r.getCorrelations(), pt, new BigDecimal(Double.toString(_minSamplingProb)), gvfd, _v);
 
-        SimulatedAnealing preOpti = new SimulatedAnealing(pathWeight, new BigDecimal(Double.toString(_minSamplingProb)), rp,
-                                                          r.getCorrelations(), pt, relPathWeigth, ptrHighestProbPath[0], gvfd);
+//        SimulatedAnealing preOpti = new SimulatedAnealing(pathWeight, new BigDecimal(Double.toString(_minSamplingProb)), rp,
+//                                                          r.getCorrelations(), pt, relPathWeigth, ptrHighestProbPath[0], gvfd);
 
         BigDecimal[] pNew = originProbs.clone();
  //        preOpti.optimize(pNew, 500);
@@ -175,14 +175,14 @@ public class MCS {
 //        opti.optimize(pNew,0);
 
         CrossEntropyNew opti1 = new CrossEntropyNew(pt,originProbs);
-        opti1.optimize(pNew,50000);
+        opti1.optimize(pNew,10);
 
         String directory = "D:\\de\\SEM4\\6cp\\PLASMA\\fr.inria.plasmalab-1.4.4-distribution\\plasmalab-1.4.4";
         String windowsCommand = "cmd.exe";
         String cCommand = "/c";
         String arguments = "D:\\de\\SEM4\\6cp\\PLASMA\\fr.inria.plasmalab-1.4.4-distribution\\plasmalab-1.4.4\\plasmacli.bat launch -m demos\\NPS3\\nps_3faults.plasma_cnt.rml:rml -r demos\\NPS3\\nps_3faults_cnt.bltl:bltl -a crossentropy -A\"Total samples\"=10000 -A\"Smoothing\"=0.5 -A\"Iterations\"=20 -A\"Nb parameters\"=6 -A\"Initial values\"=true";
 
-        List<BigDecimal[]> plasmaResults = Evaluate.runPlasma(directory,windowsCommand,cCommand,arguments);
+//        List<BigDecimal[]> plasmaResults = Evaluate.runPlasma(directory,windowsCommand,cCommand,arguments);
 
         List<BigDecimal[]> plasmaResultsNormalised = new ArrayList<>();
 
@@ -193,9 +193,9 @@ public class MCS {
         String arguments2 = "nps_3faults.prism";
         String arguments3 = "nps_3faults.pctl";
 
-        BigDecimal prismEvaluationResults = prismevaluator.Evaluate.runPrism(prism_directory,prism_windowsCommand,prism_cCommand,arguments1,arguments2,arguments3);
+//        BigDecimal prismEvaluationResults = prismevaluator.Evaluate.runPrism(prism_directory,prism_windowsCommand,prism_cCommand,arguments1,arguments2,arguments3);
 
-        System.out.println("prism result: "+prismEvaluationResults);
+//        System.out.println("prism result: "+prismEvaluationResults);
 
 //        for (int i = 0; i <plasmaResults.size()-1 ; i++) {
 //            BigDecimal[] array = plasmaResults.get(i);

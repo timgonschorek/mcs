@@ -19,12 +19,12 @@
         <repository>
             <id>cse-1</id>
             <name>CSE Nexus Server</name>
-            <url>http://sit.ovgu.de:8081/repository/vecsrelated/</url>
+            <url>https://sit.ovgu.de/nexus/repository/vecsrelated</url>
         </repository>
         <repository>
             <id>cse-2</id>
             <name>CSE Nexus Server</name>
-            <url>http://sit.ovgu.de:8081/repository/mcs/</url>
+            <url>https://sit.ovgu.de/nexus/repository/mcs</url>
         </repository>
     </repositories>
     <build>
@@ -77,10 +77,10 @@
             <artifactId>de.ovgu.cse.vecs.standalone</artifactId>
             <version>3.3.4-0fa929631</version>
         </dependency>
-        <dependency>
-            <groupId>de.ovgu.cse.vecs</groupId>
-            <artifactId>de.ovgu.cse.vecs.satdcca</artifactId>
-            <version>1.1-20200227.015627-31</version>
-        </dependency>
+<!--        <dependency>-->
+<!--            <groupId>de.ovgu.cse.vecs</groupId>-->
+<!--            <artifactId>de.ovgu.cse.vecs.satdcca</artifactId>-->
+<!--            <version>1.1-20200227.015627-31</version>-->
+<!--        </dependency>-->
     </dependencies>
 </project>
