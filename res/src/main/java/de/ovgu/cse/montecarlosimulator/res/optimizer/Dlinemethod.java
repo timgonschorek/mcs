@@ -15,12 +15,14 @@ public class Dlinemethod {
     BigDecimal bMax = BigDecimal.ONE.subtract(bMin);
     BigDecimal m_probWeight;
     BigDecimal[] m_relPathProbWeight;
+    List<Integer> m_lastDistPtr;
 
     List<Integer> p_distMap;
+
     protected BigDecimal linmin(List<int[]> witnessPaths, BigDecimal _minBorder, BigDecimal _maxBorder, GoalVarFuncDefinition _gvfd){
         BigDecimal ax, xx, xmin;
         n = p.size();
-        Df1dim df1dim = new Df1dim(p, xi, witnessPaths, p_distMap, m_probWeight, m_relPathProbWeight, _minBorder, _maxBorder, _gvfd);
+        Df1dim df1dim = new Df1dim(p, xi, witnessPaths, m_lastDistPtr, m_probWeight, m_relPathProbWeight, _minBorder, _maxBorder, _gvfd);
 
         //initial values for bracketing search
         ax = new BigDecimal(0);
@@ -31,36 +33,54 @@ public class Dlinemethod {
 
         xmin = dBrent.minimize(df1dim);
 
-//        System.out.println("Call DLine linmin with scalar: " + xmin);
-
-
-
         // update probability vector
         BigDecimal tmpSum = BigDecimal.ZERO;
+        int startDistPtr =0;
+        int currentDistIdx = p_distMap.get(0);
+        BigDecimal minForCentering = new BigDecimal(p.get(0).toString());
+        BigDecimal shift_value = BigDecimal.ZERO;
         for(int i=0; i < n; i++) {
-//            System.out.print("i: " + i + " xi:= " + xi[i].setScale(16, RoundingMode.HALF_EVEN).toString() + "  --  ");
             xi[i] = xi[i].multiply(xmin);
-            tmpSum = tmpSum.add(xi[i].abs());
-//            System.out.print(xi[i].setScale(9, RoundingMode.HALF_EVEN).toString() + "\n");
-        }
-        for(int i=0; i < n; i++) {
-//TODO catch division by zero by purpose
-            xi[i] = xi[i].divide(tmpSum,MathContext.DECIMAL128);
-//            tmpSum.add(xi[i]);
-//            System.out.print(xi[i].setScale(9, RoundingMode.HALF_EVEN).toString() + "\n");
-        }
-        for(int i=0; i < n; i++) {
-                if ( p.get(i).add(xi[i]).compareTo(bMin) > 0 && p.get(i).add(xi[i]).compareTo(bMax) < 0) {
-                    p.set(i, p.get(i).add(xi[i]));
-                } else if( p.get(i).add(xi[i]).compareTo(bMin) < 1) {
-                    p.set(i, bMin);
-                } else if( p.get(i).add(xi[i]).compareTo(bMax) > -1) {
-                    p.set(i, bMax);
+            p.set(i, p.get(i).add(xi[i]));
+            if(currentDistIdx != p_distMap.get(i)){
+                for (int lidx= startDistPtr; lidx < i; lidx++){
+                    p.set(lidx, p.get(lidx).divide(tmpSum, MathContext.DECIMAL128));
+                    if(p.get(lidx).compareTo(minForCentering) == -1) {
+                        minForCentering = new BigDecimal(p.get(lidx).toString());
+                    }
                 }
-//                System.out.println("pi: " + p[i].setScale(9, RoundingMode.HALF_EVEN).toString());
+                shift_value =  minForCentering.compareTo( _minBorder ) < 0 ? minForCentering.abs(MathContext.DECIMAL128).add(_minBorder) : BigDecimal.ZERO;
+                for (int lidx= startDistPtr; lidx < i; lidx++){
+                    p.set(lidx, p.get(lidx).add(shift_value));
+                }
+                tmpSum=BigDecimal.ZERO;
+                startDistPtr = i;
+                currentDistIdx = p_distMap.get(i);
+                minForCentering = new BigDecimal(p.get(i).toString());
+            }
+            tmpSum = tmpSum.add(p.get(i));
         }
-//        System.out.println("*****************************************");
-        //TODO: warum kann dise Methode negative Funktionswerte ausgeben?
+        for (int lidx= startDistPtr; lidx < n; lidx++){
+            p.set(lidx, p.get(lidx).divide(tmpSum, MathContext.DECIMAL128));
+            if(p.get(lidx).compareTo(minForCentering) == -1) {
+                minForCentering = new BigDecimal(p.get(lidx).toString());
+            }
+        }
+        if(p.get(n-1).compareTo(minForCentering) == -1) {
+            if(p.get(n-1).compareTo(minForCentering) == -1) {
+                minForCentering = new BigDecimal(p.get(n-1).toString());
+            }        }
+        shift_value =  minForCentering.compareTo( _minBorder ) < 0 ? minForCentering.abs(MathContext.DECIMAL128).add(_minBorder) : BigDecimal.ZERO;
+
+        for (int lidx= startDistPtr; lidx < n; lidx++){
+            p.set(lidx, p.get(lidx).add(shift_value));
+        }
+
+        //      cout << sum_for_centering << endl;
+
+
+
+
         return dBrent.fmin;
     }
 }

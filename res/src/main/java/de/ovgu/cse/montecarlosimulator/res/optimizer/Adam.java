@@ -159,7 +159,7 @@ public class Adam implements IOptimizer {
             if(m_verbosity) {
                 if (_maxItCnt % 1000 == 0) {
                     System.out.println(_maxItCnt);
-                    System.out.println(m_goalVarFuncDefinition.funVariance(m_originProb, _pNew, m_witnessPaths).stripTrailingZeros().toEngineeringString());
+                    System.out.println(m_goalVarFuncDefinition.funVariance(_pNew, m_witnessPaths).stripTrailingZeros().toEngineeringString());
                     System.out.println(String.format("%d ms", watch.getTime(TimeUnit.MILLISECONDS) - stoptime));
                     //System.out.println(newFunValue+ "\n");
                     stoptime = watch.getTime(TimeUnit.MILLISECONDS);
@@ -177,7 +177,7 @@ public class Adam implements IOptimizer {
 //        System.out.println(lstFunValue+ "\n");
 //        System.out.println(newFunValue+ "\n");
 
-        return m_goalVarFuncDefinition.funVariance(m_originProb, _pNew, m_witnessPaths);
+        return m_goalVarFuncDefinition.funVariance(_pNew, m_witnessPaths);
     }
 
     private boolean checkConvergence(BigDecimal[] _old, BigDecimal[] _new, BigDecimal _epsilon){

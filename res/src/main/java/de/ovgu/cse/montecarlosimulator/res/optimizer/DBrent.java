@@ -42,10 +42,10 @@ public class DBrent extends BracketMethod {
                 d1 = new BigDecimal(2.0).multiply(b.subtract(a));
                 d2 = d1;
                 if(dw.compareTo(dx) != 0){
-                    d1 = w.subtract(x).multiply(dx).divide(dx.subtract(dw),MathContext.DECIMAL128);
+                    d1 = w.subtract(x).multiply(dx).divide(dx.subtract(dw), MathContext.DECIMAL64);
                 }
                 if(dv.compareTo(dx) != 0){
-                    d2 = v.subtract(x).multiply(dx).divide(dx.subtract(dv),MathContext.DECIMAL128);
+                    d2 = v.subtract(x).multiply(dx).divide(dx.subtract(dv), MathContext.DECIMAL64);
                 }
 
                 u1 = x.add(d1);

@@ -56,6 +56,7 @@ public class OptiPathGen implements ISamplePathGenerator {
 
     Solver m_solver;
     String m_cutset;
+    String m_pathsAsJson;
     int m_pathLength, m_pathPerCutSet;
 
     public OptiPathGen(Solver _s, String _cutsetPath, int _pathLenght, int _pathPerCutSet) throws IOException {
@@ -96,6 +97,8 @@ public class OptiPathGen implements ISamplePathGenerator {
             writer.close();
         }
 
+        m_pathsAsJson = pathAsJSON;
+
         Gson gson = new GsonBuilder().create();
         JsonPathGenResult p = gson.fromJson(pathAsJSON, JsonPathGenResult.class);
 
@@ -129,7 +132,7 @@ public class OptiPathGen implements ISamplePathGenerator {
 
     @Override
     public String getSamplePathsAsJson() {
-        throw new NotImplementedException();
+        return m_pathsAsJson;
     }
 
     private native String computeSamplePaths(String _json_model, String _json_cutsets, String _solver, int _nPaths, int _pathLength);

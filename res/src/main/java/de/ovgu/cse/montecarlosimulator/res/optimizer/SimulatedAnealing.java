@@ -171,7 +171,7 @@ public class SimulatedAnealing implements IOptimizer{
         BigDecimal[] tmpOriginProb = new BigDecimal[m_originProb.size()];
         BigDecimal[] tmpNewProb = _tmpProbNew;
 
-        BigDecimal tmpFctVal = this.m_gvfd.funVariance(tmpOriginProb, tmpNewProb, m_witnessPaths);
+        BigDecimal tmpFctVal = this.m_gvfd.funVariance(tmpNewProb, m_witnessPaths);
 //        System.out.println(_minFctVal.setScale(32, RoundingMode.HALF_DOWN).stripTrailingZeros().toEngineeringString());
 
         if (_minFctVal.isNewValLowerAndUpdate(tmpFctVal, _tmpProbNew)){// && PathHelper.calcPathWeight(m_witnessPaths.get(m_ptrHighestProbPath), _tmpProbNew).compareTo(m_relPathProbWeights[m_ptrHighestProbPath]) > -1) {

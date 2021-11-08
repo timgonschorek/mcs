@@ -57,8 +57,8 @@ public class LoadPaths implements ISamplePathGenerator {
         JsonPathGenResult p = gson.fromJson(jsonReader, JsonPathGenResult.class);
         SMTInterpolConnector con;
         for(HashMap<String, HashMap<Integer, String>> path : p.getPaths()){
-        	System.out.println(JsonPathToSchedulerString(path));
-        	System.out.println(path.toString());
+        	//System.out.println(JsonPathToSchedulerString(path));
+        	//System.out.println(path.toString());
             int[] retPath = new int[probID.length];
             con = new SMTInterpolConnector(transformed, probID);
             List<Integer> tmpPT = con.retrieveProbAssignments(path);
@@ -68,7 +68,7 @@ public class LoadPaths implements ISamplePathGenerator {
                 retPath[i] = tmpPT.get(i);                
             }
             ret.add(retPath);
-            System.out.println(ArrayUtils.toString(retPath));
+            //System.out.println(ArrayUtils.toString(retPath));
         }
         return ret;
     }

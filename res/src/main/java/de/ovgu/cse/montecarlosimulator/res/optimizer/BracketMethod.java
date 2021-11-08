@@ -43,24 +43,18 @@ public class BracketMethod {
             swap(this.ax, this.bx);
             swap(this.fa, this.fb);
         }
-//        System.out.println(ax.toString());
-//        System.out.println(bx.toString());
+
         this.cx = bx.add(GOLD.multiply(bx.subtract(ax)));
         fc = df1dim.funcd(cx);
 
-//        while(fb.compareTo(fc) > 0){
         while(fb.compareTo(fc) < 0 && (fc.subtract(fb).abs()).compareTo(TINY) >= 0){
-//            System.out.println(bx.toString());
-//            System.out.println(cx.toString());
-//            System.out.println(fc.subtract(fb).abs().compareTo(TINY));
-//            System.out.println(fc.subtract(fb).abs().setScale(25, RoundingMode.HALF_DOWN));
 
             BigDecimal r = bx.subtract(ax).multiply(fb.subtract(fc));
             BigDecimal q = bx.subtract(cx).multiply(fb.subtract(fa));
             BigDecimal u = bx.subtract(bx.subtract(cx).multiply(q).subtract(bx.subtract(ax).multiply(r))
                             .divide(new BigDecimal(2).multiply(
                                     MathHelper.sign(q.subtract(r).abs().max(TINY), q.subtract(r))
-                            ),MathContext.DECIMAL128));
+                            ), MathContext.DECIMAL128));
             BigDecimal ulim = bx.add(GLIMIT.multiply(cx.subtract(bx)));
 
             if(bx.subtract(u).multiply(u.subtract(bx)).compareTo(BigDecimal.ZERO) > 0) {

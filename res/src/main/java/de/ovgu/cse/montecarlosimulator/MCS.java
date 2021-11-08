@@ -121,8 +121,7 @@ public class MCS {
 // calc the overall probabilistic weight over all paths
         BigDecimal pathWeight = PathHelper.calcProbWeight(pt, r.getProbabilities(), relPathWeigth, ptrHighestProbPath);
 
-        //Frprmn opti = new Frprmn(pathWeight, relPathWeigth, r.getProbabilities(), pt, r.getCorrelations(), new
-        // BigDecimal("0.000000001"), BigDecimal.ONE.subtract(new BigDecimal("0.000000001")));
+
         System.out.println("Finished Path Computation");
         _t.endPath();
 
@@ -172,25 +171,29 @@ public class MCS {
         for (int c : r.getCorrelations()){
             System.out.print(c + ", ");
         }
+
         System.out.println();
 
-        SimAnnAdamC opti = new SimAnnAdamC("0.02", "0.9", "0.999", "10e-21", r.getCorrelations(), pt, "1e-42", _v);
-        opti.optimize(pNew, 50000);
-        System.out.println("Finished Optimization");
+//        SimAnnAdamC opti = new SimAnnAdamC("0.02", "0.9", "0.999", "10e-21", r.getCorrelations(), pt, "1e-42", _v);
+        Frprmn opti = new Frprmn(pathWeight, relPathWeigth, r.getProbabilities(), pt, r.getCorrelations(),
+                new BigDecimal("0.000000001"), BigDecimal.ONE.subtract(new BigDecimal("0.000000001")), gvfd);
+//        System.out.println("Finished Optimization");
         _t.endOpti();
 
 //        pNew = new BigDecimal[]{new BigDecimal("0.9898610760127584855676"),new BigDecimal("0.01013892398724151443282"),new BigDecimal("0.07544003409715304700622"),new BigDecimal("0.9245599659028469529912"),new BigDecimal("0.1295029208297458063147"),new BigDecimal("0.8704970791702541936844"),new BigDecimal("0.1308111549442193695522"),new BigDecimal("0.8691888450557806304461"),new BigDecimal("0.3140472677498070770728"),new BigDecimal("0.6859527322501929229289"),};
-//        pNew = new BigDecimal[]{new BigDecimal("0.977266"),
-//                new BigDecimal("0.0227345"),
-//                new BigDecimal("0.026049"),
-//                new BigDecimal("0.973951"),
-//                new BigDecimal("7e-08"),
-//                new BigDecimal("0.99999993"),
-//                new BigDecimal("0.0818105"),
-//                new BigDecimal("0.9181895"),
-//                new BigDecimal("0.260849"),
-//                new BigDecimal("0.739151")
+//        pNew = new BigDecimal[]{
+//                new BigDecimal("0.0112087115003411"),
+//                new BigDecimal("0.9887912884996589"),
+//                new BigDecimal("0.5788542939119029"),
+//                new BigDecimal("0.421145706088097"),
+//                new BigDecimal("0.45375063577749447"),
+//                new BigDecimal("0.5462493642225056"),
+//                new BigDecimal("0.9998241487167812"),
+//                new BigDecimal("0.00017585128321892887"),
+//                new BigDecimal("0.7903399672694312"),
+//                new BigDecimal("0.20966003273056874"),
 //        };
+
 
 // start MonteCarlo simulation
         List<BigDecimal> pp = new ArrayList<>();
@@ -207,14 +210,14 @@ public class MCS {
 
         SeedScheduler sched = null;
         try {
-            sched = new SeedScheduler(transformed, _generator.getSamplePathsAsJson());
+            sched = new SeedScheduler(transformed, "/mnt/testdaten/np3/nps_3faults.paths.json");
         }catch (FileNotFoundException e){
             e.printStackTrace();
         }
 
-        MCSimulator mcSimulator =  new MCSimulator(_filePath, MCSimulator.SIM_OPT.cpp, true, false);
+        MCSimulator mcSimulator =  new MCSimulator(_filePath, MCSimulator.SIM_OPT.java, true, true);
 
-        mcSimulator.trainScheduler(pp, sched, _noRuns, _noThreads, List.of(100), _pathLength, _ciLevel, _t, _v);
+        //mcSimulator.trainScheduler(pp, sched, _noRuns, _noThreads, List.of(10000, 100000), _pathLength, _ciLevel, _t, _v);
         List<List<List<SimulationResult>>> simulationResults = mcSimulator.run(pp, sched, _noRuns, _noThreads, _noSamplesPerRun, _pathLength, _ciLevel, _t, _v);
 
 //        for (String pa : pathsMap.keySet()){

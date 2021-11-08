@@ -50,6 +50,7 @@ public class ModelTranslatorStub {
             "JNIEXPORT jobjectArray JNICALL Java_de_ovgu_cse_montecarlosimulator_res_sampling_models_compiler_translated_CSamplingAdapter_computeSamplePaths\r\n" +
             "\t\t\t         (JNIEnv * _env, jobject _object, jstring _sigma,jstring _props_string, jint _length, jintArray _no_samples, jint _runs, jboolean _train)\n" +
             "\t\t\t {\n" +
+            "\t\t\t #define MCS_PRECISION_BITS 512\n " +
             "\t\t\t    //parse number of samples\n" +
             "\t\t\t    bool is_copy;\n" +
             "\t\t\t    int no_sample_sets = (*_env)->GetArrayLength(_env, _no_samples);\n" +
