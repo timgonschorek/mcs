@@ -61,8 +61,8 @@ public class SMTInterpolConnector {
         return ret;
     }
 
-    public HashMap<HashMap<String, Integer>, List<Integer>> retrieveNondets(HashMap<String, HashMap<Integer, String>> _ce) {
-        HashMap<HashMap<String, Integer>, List<Integer>> actionMap = new HashMap<>();
+    public HashMap<HashMap<String, Integer>, ArrayList<ArrayList<Integer>>> retrieveNondets(HashMap<String, HashMap<Integer, String>> _ce) {
+        HashMap<HashMap<String, Integer>, ArrayList<ArrayList<Integer>>> actionMap = new HashMap<>();
         int[] probs = new int[m_probID.size()];
         int k = 0;
         int pathLength = _ce.values().iterator().next().size();
@@ -75,21 +75,24 @@ public class SMTInterpolConnector {
 
             addState(lastState, false, this.m_script);
 
-            actionMap.put(lastState, new ArrayList<Integer>());
+            actionMap.putIfAbsent(lastState, new ArrayList<ArrayList<Integer>>());
 
             curState = getState(_ce, k++);
             addState(curState, true, this.m_script);
 
             this.m_script.checkSat();
-
-            List<String> trueAssignments = new LinkedList<>();
+            ArrayList<Integer> actionsForThisStep = new ArrayList<>();
+            ArrayList<String> trueAssignments = new ArrayList<>();
             this.m_script.getAssignment().getTrueAssignments().forEach(a -> trueAssignments.add(a));
             for (String a : this.m_script.getAssignment().getTrueAssignments()) {
                 if (a.contains("nd_")){//is a nondet assignment
                     if(trueAssignments.contains(a.substring(0,a.indexOf("nd_")))){
-                        actionMap.get(lastState).add(Integer.parseInt(a.substring(a.indexOf("nd_")+3)));
+                        actionsForThisStep.add(Integer.parseInt(a.substring(a.indexOf("nd_")+3)));
                     }
                 }
+            }
+            if (!actionsForThisStep.isEmpty()) {
+                actionMap.get(lastState).add(actionsForThisStep);
             }
             lastState = curState;
 
@@ -100,6 +103,7 @@ public class SMTInterpolConnector {
         for (int i = 0; i < probs.length; i++){
             ret.add(new Integer(probs[i]));
         }
+        actionMap.values().removeIf(List::isEmpty);
         return actionMap;
     }
 

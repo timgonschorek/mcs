@@ -94,4 +94,8 @@ public class SimulationResult {
 
         return out.toString();
     }
+
+    public String toString(){
+        return this.toCsvLine();
+    }
 }
