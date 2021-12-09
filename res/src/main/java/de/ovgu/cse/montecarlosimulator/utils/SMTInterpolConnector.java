@@ -42,7 +42,7 @@ public class SMTInterpolConnector {
         m_alreadyDeclaredDash = new LinkedList<>();
         //we have to look the stuff up so change from an array into a hash map
         for(int i=0; i<probID.length; i++){
-            m_probID.put(probID[i], new Integer(i));
+            m_probID.put(probID[i], Integer.valueOf(i));
         }
 
         m_script.setLogic(Logics.QF_UFLIRA);
@@ -56,10 +56,16 @@ public class SMTInterpolConnector {
         HashMap<String, Integer> ret = new HashMap<>();
 
         for (Map.Entry<String, HashMap<Integer, String>> it : _ce.entrySet()){
-            ret.put(it.getKey(),new Integer(it.getValue().get(_step)));
+            ret.put(it.getKey(), Integer.valueOf(it.getValue().get(_step)));
         }
         return ret;
     }
+
+    /**
+     *
+     * @param _ce
+     * @return
+     */
 
     public HashMap<HashMap<String, Integer>, ArrayList<ArrayList<Integer>>> retrieveNondets(HashMap<String, HashMap<Integer, String>> _ce) {
         HashMap<HashMap<String, Integer>, ArrayList<ArrayList<Integer>>> actionMap = new HashMap<>();
@@ -101,9 +107,37 @@ public class SMTInterpolConnector {
         }
         LinkedList<Integer> ret = new LinkedList<>();
         for (int i = 0; i < probs.length; i++){
-            ret.add(new Integer(probs[i]));
+            ret.add(Integer.valueOf(probs[i]));
         }
         actionMap.values().removeIf(List::isEmpty);
+        return actionMap;
+    }
+
+    public ArrayList<ArrayList<Integer>> retrieveNondetsPerState(HashMap<String, Integer> state_) {
+        ArrayList<ArrayList<Integer>> actionMap = new ArrayList<>();
+        int[] probs = new int[m_probID.size()];
+        int k = 0;
+
+        this.m_script.push(1);
+
+        addState(state_, false, this.m_script);
+
+        this.m_script.checkSat();
+        ArrayList<Integer> actionsForThisStep = new ArrayList<>();
+        ArrayList<String> trueAssignments = new ArrayList<>();
+        this.m_script.getAssignment().getTrueAssignments().forEach(a -> trueAssignments.add(a));
+        for (String a : this.m_script.getAssignment().getTrueAssignments()) {
+            if (a.contains("nd_")){//is a nondet assignment
+                if(trueAssignments.contains(a.substring(0,a.indexOf("nd_")))){
+                    actionsForThisStep.add(Integer.parseInt(a.substring(a.indexOf("nd_")+3)));
+                }
+            }
+        }
+        if (!actionsForThisStep.isEmpty()) {
+            actionMap.add(actionsForThisStep);
+        }
+
+
         return actionMap;
     }
 
@@ -140,7 +174,7 @@ public class SMTInterpolConnector {
         }
         LinkedList<Integer> ret = new LinkedList<>();
         for (int i = 0; i < probs.length; i++){
-            ret.add(new Integer(probs[i]));
+            ret.add(Integer.valueOf(probs[i]));
         }
         return ret;
     }
@@ -179,7 +213,7 @@ public class SMTInterpolConnector {
 //        System.out.println("ProbArray: ");
         LinkedList<Integer> ret = new LinkedList<>();
         for (int i = 0; i < probs.length; i++){
-            ret.add(new Integer(probs[i]));
+            ret.add(Integer.valueOf(probs[i]));
 //            System.out.print(probs[i] + " , ");
         }
 //        System.out.println();

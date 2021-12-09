@@ -19,6 +19,7 @@ RUN apt-get update \
     libdsfmt-dev \
     libjsoncpp-dev \
     libgtest-dev \
+    libboost-all-dev \
     software-properties-common \
     bash-completion \
     uthash-dev \
@@ -55,6 +56,7 @@ RUN rm -f /etc/service/sshd/down
 
 RUN systemctl enable ssh
 
+RUN service ssh start
 #ENTRYPOINT service ssh restart && bash && jupyter notebook --allow-root --no-browser --ip=0.0.0.0
 
 #COPY ./mcscmd/target/mcs.jar /tmp
