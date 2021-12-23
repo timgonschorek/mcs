@@ -19,6 +19,8 @@ import com.google.common.collect.Sets;
 import de.ovgu.cse.vecs.saml.helper.SamlAstHelper;
 import de.ovgu.cse.vecs.saml.saml.NondeterministicAssignment;
 
+import static de.ovgu.cse.montecarlosimulator.utils.CartesianProduct.makeCartesianProduct;
+
 public class NondeterministicAction implements Serializable{
 	
 	private transient List<NondeterministicAssignment>  assignments = null;
@@ -50,99 +52,79 @@ public class NondeterministicAction implements Serializable{
 	}
 	
 	//componentwise input to create actions that only have one assignment per component
-	public static List<NondeterministicAction> getAllActions(List<List<NondeterministicAssignment>> assignments, List<List<Integer>> ids){
-		
-		List<List<NondeterministicAssignment>> actionAssignments = allProducts(assignments);
-		List<List<Integer>> actionIDs = allProducts(ids);
-		
-		List <NondeterministicAction> result = new ArrayList<>();
-		
-		for (int i =0; i < actionAssignments.size(); i++) {
-			result.add(new NondeterministicAction(actionAssignments.get(i), actionIDs.get(i)));
-		}
-//		for (int i = 0; i < assignments.size(); i++) {
-//			for (int j = 0; j < assignments.get(i).size(); j++) {
-//				List<NondeterministicAssignment> act = new ArrayList<>();
-//				List<Integer> id = new ArrayList<Integer>();
-//				act.add(assignments.get(i).get(j));
-//				id.add(ids.get(i).get(j));
-//				NondeterministicAction action = new NondeterministicAction(act, id);
-//				if (!result.contains(action)) {
-//					result.add(action);
-//				}
+//	public static List<NondeterministicAction> getAllActions(List<List<NondeterministicAssignment>> assignments, List<List<Integer>> ids){
+//
+//		List<List<NondeterministicAssignment>> actionAssignments = allProducts(assignments);
+//		List<List<Integer>> actionIDs = allProducts(ids);
+//
+//		List <NondeterministicAction> result = new ArrayList<>();
+//
+//		for (int i =0; i < actionAssignments.size(); i++) {
+//			result.add(new NondeterministicAction(actionAssignments.get(i), actionIDs.get(i)));
+//		}
+////		for (int i = 0; i < assignments.size(); i++) {
+////			for (int j = 0; j < assignments.get(i).size(); j++) {
+////				List<NondeterministicAssignment> act = new ArrayList<>();
+////				List<Integer> id = new ArrayList<Integer>();
+////				act.add(assignments.get(i).get(j));
+////				id.add(ids.get(i).get(j));
+////				NondeterministicAction action = new NondeterministicAction(act, id);
+////				if (!result.contains(action)) {
+////					result.add(action);
+////				}
+////			}
+////		}
+//		return result;
+//
+//	}
+	
+//	public static List<String> getAllActionIDs(List<List<NondeterministicAssignment>> assignments, List<List<Integer>> ids){
+//
+//		List<NondeterministicAction> actions = getAllActions(assignments, ids);
+//
+//		List<String> result = new ArrayList<>();
+//
+//		for (NondeterministicAction act : actions) {
+//			result.add(act.getID());
+//		}
+//		return result;
+//	}
+	
+//	private static <T> ArrayList<ArrayList<T>> allProducts(ArrayList<ArrayList<T>> lists){
+//		ArrayList<ArrayList<T>> resultLists = new ArrayList<>();
+//
+////		if (lists.size() >= 2) {
+////			resultLists.addAll(lists); //single items
+////		}
+//
+//		ArrayList<ArrayList<ArrayList<T>>> allList = powerSet(lists);
+//		for (ArrayList<ArrayList<T>> singleList : allList) {
+//			for (ArrayList<T> combination : makeCartesianProduct(singleList)) {
+//				if (!combination.isEmpty()) resultLists.add(combination);
 //			}
 //		}
-		return result;
-		
-	}
+//		return resultLists;
+//	}
 	
-	public static List<String> getAllActionIDs(List<List<NondeterministicAssignment>> assignments, List<List<Integer>> ids){
-		
-		List<NondeterministicAction> actions = getAllActions(assignments, ids);
-		
-		List<String> result = new ArrayList<>();
-		
-		for (NondeterministicAction act : actions) {
-			result.add(act.getID());
-		}
-		return result;
-	}
-	
-	private static <T> List<List<T>> allProducts(List<List<T>> lists){
-		List<List<T>> resultLists = new ArrayList<>();
-		
-//		if (lists.size() >= 2) {
-//			resultLists.addAll(lists); //single items
-//		}
-		
-		List<List<List<T>>> allList = powerSet(lists);
-		for (List<List<T>> singleList : allList) {
-			for (List<T> combination : cartesianProduct(singleList)) {
-				if (!combination.isEmpty()) resultLists.add(combination);
-			}
-		}
-		return resultLists;
-	}
-	
-	private static <T> List<List<T>> powerSet(List<T> originalSet) {
-	    List<List<T>> sets = new ArrayList<>();
-	    if (originalSet.isEmpty()) {
-	        sets.add(new ArrayList<T>());
-	        return sets;
-	    }
-	    List<T> list = new ArrayList<T>(originalSet);
-	    T head = list.get(0);
-	    List<T> rest = new ArrayList<T>(list.subList(1, list.size())); 
-	    for (List<T> set : powerSet(rest)) {
-	        List<T> newSet = new ArrayList<T>();
-	        newSet.add(head);
-	        newSet.addAll(set);
-	        sets.add(newSet);
-	        sets.add(set);
-	    }       
-	    return sets;
-	}
-	
-	private static <T> List<List<T>> cartesianProduct(List<List<T>> lists) {
-	    List<List<T>> resultLists = new ArrayList<List<T>>();
-	    if (lists.size() == 0) {
-	        resultLists.add(new ArrayList<T>());
-	        return resultLists;
-	    } else {
-	        List<T> firstList = lists.get(0);
-	        List<List<T>> remainingLists = cartesianProduct(lists.subList(1, lists.size()));
-	        for (T condition : firstList) {
-	            for (List<T> remainingList : remainingLists) {
-	                ArrayList<T> resultList = new ArrayList<T>();
-	                resultList.add(condition);
-	                resultList.addAll(remainingList);
-	                resultLists.add(resultList);
-	            }
-	        }
-	    }
-	    return resultLists;
-	}
-	
+//	private static <T> ArrayList<ArrayList<T>> powerSet(ArrayList<T> originalSet) {
+//	    ArrayList<ArrayList<T>> sets = new ArrayList<>();
+//	    if (originalSet.isEmpty()) {
+//	        sets.add(new ArrayList<T>());
+//	        return sets;
+//	    }
+//	    ArrayList<T> list = new ArrayList<T>(originalSet);
+//	    T head = list.get(0);
+//	    ArrayList<T> rest = new ArrayList<T>(list.subList(1, list.size()));
+//	    for (ArrayList<T> set : powerSet(rest)) {
+//	        ArrayList<T> newSet = new ArrayList<T>();
+//	        newSet.add(head);
+//	        newSet.addAll(set);
+//	        sets.add(newSet);
+//	        sets.add(set);
+//	    }
+//	    return sets;
+//	}
+
 	public NondeterministicAction(List<NondeterministicAssignment> assignments, List<Integer> ids) {
 		this.assignments = assignments;
 		this.ids = ids;
