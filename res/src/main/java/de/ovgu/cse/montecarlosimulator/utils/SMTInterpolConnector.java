@@ -11,11 +11,13 @@ import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistoryState;
 import de.uni_freiburg.informatik.ultimate.logic.*;
 import de.uni_freiburg.informatik.ultimate.smtinterpol.smtlib2.SMTInterpol;
 import org.eclipse.xtext.EcoreUtil2;
-import org.eclipse.xtext.nodemodel.util.NodeModelUtils;
 
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.util.*;
+import java.util.stream.Collectors;
+
+import static de.ovgu.cse.montecarlosimulator.utils.CartesianProduct.makeCartesianProduct;
 
 public class SMTInterpolConnector {
     private Script m_script;
@@ -68,6 +70,7 @@ public class SMTInterpolConnector {
      */
 
     public HashMap<HashMap<String, Integer>, ArrayList<ArrayList<Integer>>> retrieveNondets(HashMap<String, HashMap<Integer, String>> _ce) {
+
         HashMap<HashMap<String, Integer>, ArrayList<ArrayList<Integer>>> actionMap = new HashMap<>();
         int[] probs = new int[m_probID.size()];
         int k = 0;
@@ -92,7 +95,7 @@ public class SMTInterpolConnector {
             this.m_script.getAssignment().getTrueAssignments().forEach(a -> trueAssignments.add(a));
             for (String a : this.m_script.getAssignment().getTrueAssignments()) {
                 if (a.contains("nd_")){//is a nondet assignment
-                    if(trueAssignments.contains(a.substring(0,a.indexOf("nd_")))){
+                    if(trueAssignments.contains(a.substring(0,a.indexOf("nd_")))){ //a belongs to a component that has nondet in this step
                         actionsForThisStep.add(Integer.parseInt(a.substring(a.indexOf("nd_")+3)));
                     }
                 }
@@ -113,7 +116,7 @@ public class SMTInterpolConnector {
         return actionMap;
     }
 
-    public ArrayList<ArrayList<Integer>> retrieveNondetsPerState(HashMap<String, Integer> state_) {
+    public ArrayList<ArrayList<Integer>> retrieveNondetActionsForState(HashMap<String, Integer> state_) {
         ArrayList<ArrayList<Integer>> actionMap = new ArrayList<>();
         int[] probs = new int[m_probID.size()];
         int k = 0;
@@ -122,21 +125,46 @@ public class SMTInterpolConnector {
 
         addState(state_, false, this.m_script);
 
+        ArrayList<String> allNdets = new ArrayList<>();
+        HashMap<Integer,ArrayList<String>> ndetsForThisStep = new HashMap<>();
+
         this.m_script.checkSat();
         ArrayList<Integer> actionsForThisStep = new ArrayList<>();
         ArrayList<String> trueAssignments = new ArrayList<>();
         this.m_script.getAssignment().getTrueAssignments().forEach(a -> trueAssignments.add(a));
-        for (String a : this.m_script.getAssignment().getTrueAssignments()) {
-            if (a.contains("nd_")){//is a nondet assignment
-                if(trueAssignments.contains(a.substring(0,a.indexOf("nd_")))){
-                    actionsForThisStep.add(Integer.parseInt(a.substring(a.indexOf("nd_")+3)));
-                }
+
+        //grab ALL nondets in model
+        for (String a : this.m_script.getAssignment().getFalseAssignments()){
+            if (a.contains("nd_")){
+                allNdets.add(a);
             }
         }
-        if (!actionsForThisStep.isEmpty()) {
-            actionMap.add(actionsForThisStep);
+        for (String a : this.m_script.getAssignment().getTrueAssignments()) {
+            if (a.contains("nd_")){
+                allNdets.add(a);
+            }
         }
 
+        //filter out all component numbers that are relevant for the nondets of the state
+        ArrayList<Integer> usedComps = (ArrayList<Integer>) trueAssignments.stream().filter(s -> s.contains("nd_") && trueAssignments.contains(s.substring(0, s.indexOf("nd_")))).map(s -> Integer.parseInt(s.substring(s.indexOf("nd_") -1, s.indexOf("nd_")))).collect(Collectors.toList());
+        if (!usedComps.isEmpty()) {
+            ArrayList<ArrayList<Integer>> ndetsPerComp = new ArrayList<>();
+            for (int comp : usedComps) {
+                ArrayList ndets = new ArrayList();
+                for (String a : allNdets) {
+                    if (a.contains("c_"+comp)) { //if nondets for the state match a used component, add them to componentwise lists
+                        ndets.add(Integer.parseInt(a.substring(a.indexOf("nd_") + 3)));
+                    }
+                }
+                if (!ndets.isEmpty()) {
+                    ndetsPerComp.add(ndets);
+                }
+            }
+            System.out.println("ndets per comp: " + ndetsPerComp);
+
+           actionMap = makeCartesianProduct(ndetsPerComp);
+
+        }
 
         return actionMap;
     }

@@ -34,6 +34,10 @@ public class SeedScheduler implements IOracle {
 	
 	private HashMap<String, INdetChoice> stateChoiceMap = new HashMap<String, INdetChoice>(); 
 	private double history =0.5, greed = 0.5;
+	private SamlSystem system;
+	private SMTInterpolConnector con;
+	private List<VariableImpl> variables;
+	private ProbabilisticAssignmentRetriever retriever;
 		
 	
 	private SeedScheduler() {
@@ -52,10 +56,20 @@ public class SeedScheduler implements IOracle {
 		this.history = history;
 	}
 
+	/**
+	 * adds state to scheduler if the state doesn't already exist. Grabs **ALL** nondeterministic actions that are possible in the state.
+	 *
+	 * @param shortState hashstring identifying the state
+	 */
 	@Override
-	public void addCurrentState(String state) {
-		// TODO Add state to State Choice Map, if not already in Map
-		
+	public void addCurrentState(String shortState) {
+		if (!stateChoiceMap.containsKey(shortState)) {
+			//some sort of reset needs to happen for this to work. There is probably a more elegant solution.
+			this.con = new SMTInterpolConnector(system, retriever.getProbID());
+			ArrayList<ArrayList<Integer>> nondetActions = con.retrieveNondetActionsForState(stateStringToState(shortState, this.variables));
+			this.stateChoiceMap.put(shortState, new NdetChoiceProblImpl(nondetActions));
+			System.out.println("state: " + shortState + " actions: " + nondetActions);
+		}
 	}
 
 	@Override
@@ -73,6 +87,17 @@ public class SeedScheduler implements IOracle {
 		}
 
 		return stateHash.substring(0, stateHash.length() - 1);
+	}
+
+	public static HashMap<String, Integer> stateStringToState(String stateString, List<VariableImpl> variables){
+		HashMap<String, Integer> state = new HashMap<>();
+
+		String[] splits = stateString.split(";");
+
+		for (int i = 0; i < splits.length; i++){
+			state.put(SamlAstHelper.getFQN(variables.get(i)), Integer.parseInt(splits[i]));
+		}
+		return state;
 	}
 
 
@@ -117,10 +142,12 @@ public class SeedScheduler implements IOracle {
 	public void createNewSeedScheduler(SamlSystem system, String pathsString, double history, double greed) throws IOException {
 
 		//Setup
+		this.system = system;
 		ProbabilisticAssignmentRetriever retriever = new ProbabilisticAssignmentRetriever(system);
 		retriever.retrieveProbabilisticAssignments();
 		retriever.retrieveNondeterministicAssignments();
-		SMTInterpolConnector con = new SMTInterpolConnector(system, retriever.getProbID());
+		this.retriever = retriever;
+		this.con = new SMTInterpolConnector(system, retriever.getProbID());
         Gson gson = new GsonBuilder().create();
         JsonReader json = new JsonReader(new FileReader(pathsString));
         JsonPathGenResult paths = gson.fromJson(json, JsonPathGenResult.class);
@@ -128,6 +155,7 @@ public class SeedScheduler implements IOracle {
 		List<int[]> pathsAsProbAssignmentCount = pathLoader.getSamplePaths(system, system, retriever.getProbID(), null, false);
 		List<BigDecimal> probabilities = retriever.getProbabilities();
 		ArrayList<NonDetPathInfo> pathsAsNonDetPathInfo = new ArrayList<>();
+		HashMap<HashMap<String, Integer>, HashMap<Integer, Integer>> actionMap = new HashMap<HashMap<String,Integer>, HashMap<Integer, Integer>>();
 
 		//Collection of all components and variables of the system
 		ArrayList<Integer> componentChoiceNums = new ArrayList<>();
@@ -146,6 +174,7 @@ public class SeedScheduler implements IOracle {
 		}
 		List<VariableImpl> listOfVariables = EcoreUtil2.getAllContentsOfType(system.getAst(), VariableImpl.class);
 		listOfVariables.removeIf(p -> p.eIsProxy());
+		this.variables = listOfVariables;
 
 		//transforms long name of states to shortened version and puts them into NonDetPathInfo
 		for (int i = 0; i < paths.getPaths().size(); i++){
@@ -159,41 +188,10 @@ public class SeedScheduler implements IOracle {
 			pathsAsNonDetPathInfo.add(path);
 
 		}
+		this.addStatesFromPaths(pathsAsNonDetPathInfo);
         this.greed = greed;
         this.history = history;
-		HashMap<HashMap<String, Integer>, HashMap<Integer, Integer>> actionMap = new HashMap<HashMap<String,Integer>, HashMap<Integer, Integer>>();
 
-		//populates helper map with states and taken actions
-		for (HashMap<String, HashMap<Integer, String>> path : paths.getPaths()) {
-			HashMap<HashMap<String,Integer>, ArrayList<ArrayList<Integer>>> pathMap = con.retrieveNondets(path);
-			for (HashMap<String, Integer> key : pathMap.keySet()) {
-				if (!pathMap.get(key).isEmpty()) {
-					if (actionMap.containsKey(key)) {
-						for (ArrayList<Integer> ids : pathMap.get(key)) {
-							for (Integer id : ids) {
-								if (actionMap.get(key).containsKey(id)) {
-									actionMap.get(key).put(id, actionMap.get(key).get(id) + 1);
-								} else {
-									actionMap.get(key).put(id, 1);
-								}
-							}
-						}
-					} else {
-						HashMap<Integer, Integer> ndetCount = new HashMap<>();
-						for (ArrayList<Integer> ids : pathMap.get(key)) {
-							for (Integer id : ids) {
-								ndetCount.put(id, 1);
-							}
-						}
-						actionMap.put(key, ndetCount);
-					}
-				}
-			}
-		}
-		//adds blank choices in the internal map
-		for (Entry<HashMap<String, Integer>, HashMap<Integer, Integer>> entry : actionMap.entrySet()) {
-			this.stateChoiceMap.put(stateToString(entry.getKey(), listOfVariables, listOfComponents), new NdetChoiceProblImpl(entry, componentChoiceNums, listOfComponents.size()));
-		}
 		//updates internal map according to paths
         this.stateChoiceMap = this._UpdateScheduler(pathsAsNonDetPathInfo, true).stateChoiceMap;
 
@@ -219,20 +217,18 @@ public class SeedScheduler implements IOracle {
 		}
 		return this._UpdateScheduler( _paths, allHazard);
 	}
-	
+
+	/**
+	 * adds all states from a path to the scheduler via {@link #addCurrentState(String) addCurrentState}
+	 * 
+	 * @param paths paths to add
+	 */
 	private void addStatesFromPaths(ArrayList<NonDetPathInfo> paths) {
 		HashMap<String, ArrayList<ArrayList<Integer>>> pathChoices = new HashMap<>();
 		for (NonDetPathInfo path : paths) {
-			for (Entry<String,ArrayList<ArrayList<Integer>>> entry : path.getTakenChoices().entrySet()) {
-				if (pathChoices.containsKey(entry.getKey())) {
-					pathChoices.get(entry.getKey()).addAll(entry.getValue());
-				} else {
-					pathChoices.put(entry.getKey(), entry.getValue());
-				}
+			for (String state: path.getTakenChoices().keySet()){
+				this.addCurrentState(state);
 			}
-		}
-		for (Entry<String, ArrayList<ArrayList<Integer>>> entry : pathChoices.entrySet()) {
-			this.stateChoiceMap.put(entry.getKey(), new NdetChoiceProblImpl(entry.getValue()));
 		}
 	}
 	
@@ -307,7 +303,7 @@ public class SeedScheduler implements IOracle {
 			}
 			//System.out.println(positiveRewardSum);
 			for (Entry<ArrayList<Integer>, Pair<BigDecimal, BigDecimal>> actionReward : weightedRewardEntry.getValue().entrySet()) {
-				if (actionReward.getValue().getFirst().add(actionReward.getValue().getSecond()).compareTo(BigDecimal.ZERO) > 0) {
+				if (actionReward.getValue().getFirst().add(actionReward.getValue().getSecond()).compareTo(BigDecimal.ZERO) > 0) { //prevention of divison by 0 cases
 					if (allHazard) {
 						BigDecimal quality = BigDecimal.ZERO;
 						try {
@@ -321,7 +317,11 @@ public class SeedScheduler implements IOracle {
 					weightedQuality.get(weightedRewardEntry.getKey()).put(actionReward.getKey(), quality);
 					}
 				} else {
-					weightedQuality.get(weightedRewardEntry.getKey()).put(actionReward.getKey(), BigDecimal.ONE);
+					if (allHazard) { // treat special case where hazard paths don't cover all nondet actions of a state
+						weightedQuality.get(weightedRewardEntry.getKey()).put(actionReward.getKey(), BigDecimal.ZERO);
+					} else { // general case if divison by 0 would happen
+						weightedQuality.get(weightedRewardEntry.getKey()).put(actionReward.getKey(), BigDecimal.ONE);
+					}
 				}
 			}
 		}

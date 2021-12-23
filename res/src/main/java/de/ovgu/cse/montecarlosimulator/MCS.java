@@ -209,7 +209,7 @@ public class MCS {
 
         SeedScheduler sched = null;
         try {
-            sched = new SeedScheduler(transformed, "/mnt/testdaten/np3/nps_3faults.paths.json");
+            sched = new SeedScheduler(transformed, "example_ba.paths");
         }catch (FileNotFoundException e){
             e.printStackTrace();
         }
