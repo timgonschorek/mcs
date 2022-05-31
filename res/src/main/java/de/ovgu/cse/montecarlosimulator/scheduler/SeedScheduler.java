@@ -266,7 +266,7 @@ public class SeedScheduler implements IOracle {
 	
 	private SeedScheduler _UpdateScheduler(ArrayList<NonDetPathInfo> paths, boolean allHazard) {
 		
-		System.out.println(this);
+		//System.out.println(this.stateChoiceMap);
 		
 		HashMap<String, HashMap<ArrayList<Integer>, Pair<BigDecimal, BigDecimal>>> weightedRewards = new HashMap<String, HashMap<ArrayList<Integer>,Pair<BigDecimal,BigDecimal>>>();
 		
@@ -402,7 +402,7 @@ public class SeedScheduler implements IOracle {
 		}
 		
 		
-		System.out.println(this);
+		//System.out.println(this);
 		return this;
 	}
 	
