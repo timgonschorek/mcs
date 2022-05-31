@@ -44,14 +44,16 @@ public class SeedScheduler implements IOracle {
 
 	}
 
-	public SeedScheduler(SamlSystem system, String pathsfilePath) throws IOException {
-		createNewSeedScheduler(system, pathsfilePath, 0.5, 0.5);
+	public SeedScheduler(SamlSystem system, String pathsfilePath, boolean allHazard, boolean preTrain) throws IOException {
+		createNewSeedScheduler(system, pathsfilePath, 0.5, 0.5, allHazard, preTrain);
 	}
 
-	public SeedScheduler(String paths, double history, double greed) {
+	public SeedScheduler(String paths, double history, double greed, boolean allHazard, boolean preTrain) {
 		ArrayList<NonDetPathInfo> _paths = NonDetPathInfo.createPathsFromJson(paths);
 		this.addStatesFromPaths(_paths);
-		this._UpdateScheduler(_paths, true);
+		if (preTrain) {
+			this._UpdateScheduler(_paths, allHazard);
+		}
 		this.greed = greed;
 		this.history = history;
 	}
@@ -65,10 +67,15 @@ public class SeedScheduler implements IOracle {
 	public void addCurrentState(String shortState) {
 		if (!stateChoiceMap.containsKey(shortState)) {
 			//some sort of reset needs to happen for this to work. There is probably a more elegant solution.
-			this.con = new SMTInterpolConnector(system, retriever.getProbID());
+			//this.con = new SMTInterpolConnector(system, retriever.getProbID());
 			ArrayList<ArrayList<Integer>> nondetActions = con.retrieveNondetActionsForState(stateStringToState(shortState, this.variables));
+			if (nondetActions.isEmpty() || nondetActions.get(0).isEmpty()) {
+				//Problem ist das empty raus kommt obwohl empty nicht rauskommen sollte oder rausgeht
+				System.out.println("empty action: " + nondetActions + "for state: " + shortState);
+			} else {
 			this.stateChoiceMap.put(shortState, new NdetChoiceProblImpl(nondetActions));
-			System.out.println("state: " + shortState + " actions: " + nondetActions);
+			}
+			//System.out.println("state: " + shortState + " actions: " + nondetActions);
 		}
 	}
 
@@ -121,11 +128,13 @@ public class SeedScheduler implements IOracle {
 	 * @param greed weight of best new values against rest for training
 	 * @return
 	 */
-	public static SeedScheduler createSchedulerFromPaths(String paths, double history, double greed) {
+	public static SeedScheduler createSchedulerFromPaths(String paths, double history, double greed, boolean preTrain) {
 		SeedScheduler sched = new SeedScheduler();
 		ArrayList<NonDetPathInfo> _paths = NonDetPathInfo.createPathsFromJson(paths);
 		sched.addStatesFromPaths(_paths);
-		sched._UpdateScheduler(_paths, true);
+		if (preTrain) {
+			sched._UpdateScheduler(_paths, true);
+		}
 		sched.greed = greed;
 		sched.history = history;
 		return sched;
@@ -139,8 +148,10 @@ public class SeedScheduler implements IOracle {
 	 * @param greed greed parameter for calculations
 	 * @throws IOException
 	 */
-	public void createNewSeedScheduler(SamlSystem system, String pathsString, double history, double greed) throws IOException {
-
+	public void createNewSeedScheduler(SamlSystem system, String pathsString, double history, double greed, boolean allHazard, boolean preTrain) throws IOException {
+		
+		//TODO: debug this shit
+		// issue: choices end up being [] instead of not existing at all or other solution
 		//Setup
 		this.system = system;
 		ProbabilisticAssignmentRetriever retriever = new ProbabilisticAssignmentRetriever(system);
@@ -157,6 +168,8 @@ public class SeedScheduler implements IOracle {
 		ArrayList<NonDetPathInfo> pathsAsNonDetPathInfo = new ArrayList<>();
 		HashMap<HashMap<String, Integer>, HashMap<Integer, Integer>> actionMap = new HashMap<HashMap<String,Integer>, HashMap<Integer, Integer>>();
 
+		
+		//System.out.println(paths.getPaths().toString());
 		//Collection of all components and variables of the system
 		ArrayList<Integer> componentChoiceNums = new ArrayList<>();
 		List<ComponentImpl> listOfComponents = EcoreUtil2.getAllContentsOfType(system.getAst(), ComponentImpl.class);
@@ -172,6 +185,8 @@ public class SeedScheduler implements IOracle {
 				}
 			}
 		}
+		
+		//should be order that it appears in the model
 		List<VariableImpl> listOfVariables = EcoreUtil2.getAllContentsOfType(system.getAst(), VariableImpl.class);
 		listOfVariables.removeIf(p -> p.eIsProxy());
 		this.variables = listOfVariables;
@@ -184,16 +199,24 @@ public class SeedScheduler implements IOracle {
 			HashMap<HashMap<String, Integer>, ArrayList<ArrayList<Integer>>> choicesWithLongState = con.retrieveNondets(pathAsGenResult);
 			HashMap<String, ArrayList<ArrayList<Integer>>> choicesWithShortState = new HashMap<>();
 			choicesWithLongState.forEach((k,v) -> {choicesWithShortState.put(stateToString(k,listOfVariables,listOfComponents), v);});
+			//System.out.println("long:  " + choicesWithLongState);
+			//System.out.println("short: " + choicesWithShortState);
+			//System.out.println(pathAsGenResult.toString());
 			NonDetPathInfo path = new NonDetPathInfo(probabilty, choicesWithShortState);
+			path.setOriginalPath(choicesWithLongState.toString());
+			//System.out.println(path);
 			pathsAsNonDetPathInfo.add(path);
 
 		}
+		//System.out.println(pathsAsNonDetPathInfo.toString());
 		this.addStatesFromPaths(pathsAsNonDetPathInfo);
         this.greed = greed;
         this.history = history;
 
 		//updates internal map according to paths
-        this.stateChoiceMap = this._UpdateScheduler(pathsAsNonDetPathInfo, true).stateChoiceMap;
+        if (preTrain) {
+        	this.stateChoiceMap = this._UpdateScheduler(pathsAsNonDetPathInfo, allHazard).stateChoiceMap;
+        }
 
 	}
 	
@@ -210,12 +233,16 @@ public class SeedScheduler implements IOracle {
 	
 	
 	
-	private SeedScheduler _UpdateScheduler(List<String> paths, boolean json, boolean allHazard) {
+	private SeedScheduler _UpdateScheduler(List<String> paths, boolean json, boolean allHazard, boolean preTrain) {
 		ArrayList<NonDetPathInfo> _paths = new ArrayList<>();
 		for (String path : paths) {
 			_paths.add(NonDetPathInfo.createPathInfo(path,json));
 		}
-		return this._UpdateScheduler( _paths, allHazard);
+		if (preTrain) {
+			return this._UpdateScheduler( _paths, allHazard);
+		} else {
+			return this;
+		}
 	}
 
 	/**
@@ -226,22 +253,31 @@ public class SeedScheduler implements IOracle {
 	private void addStatesFromPaths(ArrayList<NonDetPathInfo> paths) {
 		HashMap<String, ArrayList<ArrayList<Integer>>> pathChoices = new HashMap<>();
 		for (NonDetPathInfo path : paths) {
+			//System.out.println(path);
+			//System.out.println(path.getOriginalPath());
 			for (String state: path.getTakenChoices().keySet()){
+				//System.out.println(state + "=>" + path.getTakenChoices().get(state));
 				this.addCurrentState(state);
+//				if (this.stateChoiceMap.get(key).)
 			}
 		}
+		
 	}
 	
 	private SeedScheduler _UpdateScheduler(ArrayList<NonDetPathInfo> paths, boolean allHazard) {
+		
+		System.out.println(this);
 		
 		HashMap<String, HashMap<ArrayList<Integer>, Pair<BigDecimal, BigDecimal>>> weightedRewards = new HashMap<String, HashMap<ArrayList<Integer>,Pair<BigDecimal,BigDecimal>>>();
 		
 		for (String key : this.stateChoiceMap.keySet()) {
 			weightedRewards.put(key, new HashMap<ArrayList<Integer>, Pair<BigDecimal, BigDecimal>>());
+			//System.out.println("key: " + key +"\nchoice: " + this.stateChoiceMap.get(key).getWholeChoice());
 			for (Pair<BigDecimal, ArrayList<Integer>> choice : this.stateChoiceMap.get(key).getWholeChoice()) {
 				Collections.sort(choice.getSecond());
 				weightedRewards.get(key).put(choice.getSecond(), new Pair<BigDecimal, BigDecimal>(BigDecimal.ZERO, BigDecimal.ZERO));
 			}
+			//System.out.println(weightedRewards.get(key));
 		}
 		
 		BigDecimal probSum = BigDecimal.ZERO;
@@ -251,18 +287,25 @@ public class SeedScheduler implements IOracle {
 		//Reward calculation
 		for (NonDetPathInfo path : paths) {
 			for (Entry<String, ArrayList<ArrayList<Integer>>> entry : path.getTakenChoices().entrySet()) {
+//				if (entry == null ) {
+//					continue;
+//				}
 				for (ArrayList<Integer> choices : entry.getValue()) {
+//					if (choices == null ) {
+//						continue;
+//					}
 					Collections.sort(choices);
 					Pair<BigDecimal, BigDecimal> currentReward = weightedRewards.get(entry.getKey()).get(choices);
 					if (allHazard) {
 						if (path.getProbability().compareTo(BigDecimal.ZERO) >= 1) {
-							if (weightedRewards.get(entry.getKey()).get(choices).getFirst().compareTo(BigDecimal.ZERO) <= 0) {
+							{
 								BigDecimal normedReward = BigDecimal.ZERO;
 								try {
 									normedReward = path.getProbability().multiply(BigDecimal.ONE.divide(probSum,MathContext.UNLIMITED));
 								} catch (ArithmeticException e) {
 									normedReward = path.getProbability().multiply(BigDecimal.ONE.divide(probSum,MathContext.DECIMAL128));
 								}
+								//stuff breaks here
 								weightedRewards.get(entry.getKey()).replace(choices, new Pair<BigDecimal, BigDecimal>(currentReward.getFirst().add(normedReward), currentReward.getSecond()));
 							}
 						} else {
@@ -287,7 +330,7 @@ public class SeedScheduler implements IOracle {
 			}
 		}
 		
-		System.out.println("weighted Rewards " +  weightedRewards);
+		//System.out.println("weighted Rewards " +  weightedRewards);
 
 		
 		HashMap<String, HashMap<ArrayList<Integer>, BigDecimal>> weightedQuality = new HashMap<>();
@@ -325,7 +368,7 @@ public class SeedScheduler implements IOracle {
 				}
 			}
 		}
-		System.out.println("weighted quality: " + weightedQuality);
+		//System.out.println("weighted quality: " + weightedQuality);
 		
 		//Sigma Calculation
 		for (Entry<String, INdetChoice> entry : this.stateChoiceMap.entrySet()) {
@@ -359,7 +402,7 @@ public class SeedScheduler implements IOracle {
 		}
 		
 		
-		
+		System.out.println(this);
 		return this;
 	}
 	
@@ -388,8 +431,8 @@ public class SeedScheduler implements IOracle {
 	}
 
 	@Override
-	public IOracle updateOracle(List<String> paths, boolean allHazard) {
-		return this.makeCopy()._UpdateScheduler(paths, true, allHazard);
+	public IOracle updateOracle(String paths, boolean allHazard) {
+		return this.makeCopy().updateScheduler(paths, allHazard);
 	}
 	
 	public SeedScheduler updateScheduler(String jsonPaths, boolean allHazard) {

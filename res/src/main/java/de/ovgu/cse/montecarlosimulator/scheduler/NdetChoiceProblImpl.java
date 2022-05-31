@@ -2,6 +2,7 @@ package de.ovgu.cse.montecarlosimulator.scheduler;
 
 import java.math.BigDecimal;
 import java.math.BigInteger;
+import java.math.MathContext;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
@@ -37,11 +38,19 @@ ArrayList <Pair<BigDecimal, ArrayList<Integer>>> stateChoices;
 		ArrayList<ArrayList<Integer>> choiceWithoutDuplicate = (ArrayList<ArrayList<Integer>>) choice.stream()
 			     .distinct()
 			     .collect(Collectors.toList());
-		BigDecimal prob = BigDecimal.ONE.divide(new BigDecimal(choiceWithoutDuplicate.size()));
+		
+		BigDecimal prob = BigDecimal.ONE;
+		if (!choiceWithoutDuplicate.isEmpty()) {
+			try {
+				prob = prob.divide(new BigDecimal(choiceWithoutDuplicate.size()),MathContext.UNLIMITED);
+			} catch (ArithmeticException e) {
+				prob = prob.divide(new BigDecimal(choiceWithoutDuplicate.size()),MathContext.DECIMAL128);
+			}
+		}
 		for (ArrayList<Integer> list : choiceWithoutDuplicate) {
 			this.stateChoices.add(new Pair<BigDecimal, ArrayList<Integer>>(prob, list));
 		}
-		System.out.println("taken nondets to choice: " + choice + " -> " + this);
+		//System.out.println("taken nondets to choice: " + choice + " -> " + this);
 		
 	}
 	public NdetChoiceProblImpl(Entry<HashMap<String, Integer>, HashMap<Integer, Integer>> entry, List<Integer> componentChoiceNums, int numOfComponents) {

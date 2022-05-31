@@ -58,9 +58,9 @@ public class MCS {
      */
     public List<List<List<SimulationResult>>> mcs(String _filePath, StringBuilder debug, ISamplePathGenerator generator,
                                       final int _pathLength, final List<Integer> _noSamplesPerRun, final CILevel _ciLevel,
-                                      final int _noRuns, final double _minSamplingProb, final Timer _t) throws IOException,
+                                      final int _noRuns, final double _minSamplingProb, final Timer _t, String pretrainPathsFilePath) throws IOException,
             SamlException {
-        return mcs(_filePath, debug, generator, _pathLength, _noSamplesPerRun, _ciLevel, _noRuns, _minSamplingProb, _t, 1, false);
+        return mcs(_filePath, debug, generator, _pathLength, _noSamplesPerRun, _ciLevel, _noRuns, _minSamplingProb, _t, 1, false, true, pretrainPathsFilePath);
     }
 
     /**
@@ -86,7 +86,7 @@ public class MCS {
      */
     public List<List<List<SimulationResult>>> mcs(String _filePath, StringBuilder _debug, ISamplePathGenerator _generator,
                                       final int _pathLength, final List<Integer> _noSamplesPerRun, final CILevel _ciLevel,
-                                      final int _noRuns, final double _minSamplingProb, final Timer _t, int _noThreads, boolean _v)
+                                      final int _noRuns, final double _minSamplingProb, final Timer _t, int _noThreads, boolean _preTraining, boolean _v, String pretrainPathsFilePath)
             throws IOException, SamlException {
 
         _t.startMCS();
@@ -209,20 +209,30 @@ public class MCS {
 
         SeedScheduler sched = null;
         try {
-            sched = new SeedScheduler(transformed, "example_ba.paths");
+            sched = new SeedScheduler(transformed, pretrainPathsFilePath, true, true);
         }catch (FileNotFoundException e){
             e.printStackTrace();
         }
+        
+        
+        
+        
 
 
         MCSimulator mcSimulator =  new MCSimulator(_filePath, MCSimulator.SIM_OPT.cpp, true, false);
+        
+        if (_preTraining) {
+        
+        //TODO: use input paths instead of generated paths
+        	
         //File initialPathsFile = new File("example_ba_ndet_paths_info.json");
         //sched = sched.updateScheduler(FileUtils.readFileToString(initialPathsFile, StandardCharsets.UTF_8), true);
-        System.out.println(sched);
-        //mcSimulator.trainScheduler(pp, sched, _noRuns, _noThreads, List.of(1000), _pathLength, _ciLevel, _t, _v);
-        //System.out.println(sched);
-        sched = SeedScheduler.DeterminiseSeedScheduler(sched);
-        System.out.println(sched);
+//        System.out.println(sched);
+//        mcSimulator.trainScheduler(pp, sched, _noRuns, _noThreads, List.of(1000), _pathLength, _ciLevel, _t, _v);
+//        //System.out.println(sched);
+//        sched = SeedScheduler.DeterminiseSeedScheduler(sched);
+//        System.out.println(sched);
+        }
 
         List<List<List<SimulationResult>>> simulationResults = mcSimulator.run(pp, sched, _noRuns, _noThreads, _noSamplesPerRun, _pathLength, _ciLevel, _t, _v);
 

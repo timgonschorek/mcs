@@ -79,7 +79,9 @@ public class MCSimulator {
                 _t.startSim();
                 List<List<SimulationResult>> result = new LinkedList<>();
                 simulationResults.add(_i, _samplingadapter.run(_noSamplesPerRun, _sigma, _pathLength, _ciLvl, _probs, m_stub, _simThreads));
-
+                
+               // trainScheduler(_probs, , _noRuns, _simThreads, _noSamplesPerRun, _pathLength, _ciLvl, _t, _v)
+                
                 return result;
             };
             tasks.add(c);

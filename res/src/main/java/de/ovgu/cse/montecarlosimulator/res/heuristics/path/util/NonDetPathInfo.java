@@ -17,6 +17,7 @@ import com.google.gson.reflect.TypeToken;
 public class NonDetPathInfo {
 	BigDecimal probability;
 	HashMap<String,ArrayList<ArrayList<Integer>>> takenChoices;
+	String originalPath;
 	
 	public BigDecimal getProbability() {
 		return this.probability;
@@ -31,6 +32,7 @@ public class NonDetPathInfo {
 	public NonDetPathInfo(BigDecimal prob, HashMap<String, ArrayList<ArrayList<Integer>>> choices) {
 		this.probability = prob;
 		this.takenChoices = choices;
+		this.originalPath = "";
 	}
 
 	
@@ -42,8 +44,13 @@ public class NonDetPathInfo {
         JsonArray jsonArr = jo.getAsJsonArray("NonDetPathInfos");
         ArrayList jsonObjList = new ArrayList<NonDetPathInfo>();
         for (JsonElement path : jsonArr) {
-        	jsonObjList.add(gson.fromJson(path, NonDetPathInfo.class));
+        	NonDetPathInfo npath = gson.fromJson(path, NonDetPathInfo.class);
+//        	jsonObjList.add(gson.fromJson(path, NonDetPathInfo.class));
+        	npath.originalPath = path.toString();
+        	jsonObjList.add(npath);
+        	
         }
+        
         return jsonObjList;
 		
 	}
@@ -88,6 +95,18 @@ public class NonDetPathInfo {
 		//data += "Success: " + this.success + "\n";
 		data += "Taken choices: " + this.takenChoices.toString();
 		return data;
+	}
+
+
+
+	public String getOriginalPath() {
+		return originalPath;
+	}
+
+
+
+	public void setOriginalPath(String originalPath) {
+		this.originalPath = originalPath;
 	}
 	
 

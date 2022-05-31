@@ -1,0 +1,325 @@
+//@Generated
+mdp
+const int vMax = 250;
+const double pbrakeBegin = 0.0000138888889;
+const double pbrakeStay = 0.4;
+const double pAccelerateBegin = 0.0000138888889;
+const double pAccelerateStay = 0.4;
+const int aMax = 5;
+const double pCrash = 2.77777778E-10;
+const double pCrashBraking = 1.38888889E-10;
+const double pMechSensorFalsePos_0 = 2.77777778E-13;
+const double pMechSensorFalsePos_1 = 5.44444445E-13;
+const double pMechSensorFalsePos_2 = 8.33333334E-13;
+const double pMechSensorFalsePos_3 = 1.11111112E-12;
+const double pMechSensorFalsePos_4 = 1.38888889E-12;
+const double pMechSensorFalsePos_5 = 1.66666668E-12;
+const double pMechSensorFalseNeg = 2.77777778E-13;
+const double pMechSensorFalseNegBraking = 5.44444445E-13;
+const double pMechSensorDefect = 2.77777778E-13;
+const double pMagSensorFalsePos_0 = 2.77777778E-13;
+const double pMagSensorFalsePos_1 = 5.44444445E-13;
+const double pMagSensorFalsePos_2 = 8.33333334E-13;
+const double pMagSensorFalsePos_3 = 1.11111112E-12;
+const double pMagSensorFalsePos_4 = 1.38888889E-12;
+const double pMagSensorFalsePos_5 = 1.66666668E-12;
+const double pMagSensorFalseNeg = 2.77777778E-13;
+const double pMagSensorFalseNegBraking = 5.44444445E-13;
+const double pMagSensorDefect = 2.77777778E-13;
+const int detectionInterval = 5;
+const int sumLevel = 4;
+const double pDetectorAWrong = 2.77777778E-13;
+const double pDetectorBWrong = 2.77777778E-13;
+const double pDetectorMonitorWrong = 2.77777778E-15;
+const double pAirbagDefect = 2.77777778E-15;
+const double pAirbagSelfIgnition = 2.77777778E-15;
+const int Sensors__COMP__Mechanic__COMP____ENUM__states__MUNE__noCrash = 0;
+const int Sensors__COMP__Mechanic__COMP____ENUM__states__MUNE__Crash = 1;
+const int Sensors__COMP__Mechanic__COMP____ENUM__states__MUNE__noSignal = 2;
+const int Sensors__COMP__Magnetic__COMP____ENUM__states__MUNE__noCrash = 0;
+const int Sensors__COMP__Magnetic__COMP____ENUM__states__MUNE__Crash = 1;
+const int Sensors__COMP__Magnetic__COMP____ENUM__states__MUNE__noSignal = 2;
+const int SensorValidator__COMP____ENUM__states__MUNE__noCrash = 0;
+const int SensorValidator__COMP____ENUM__states__MUNE__Crash = 1;
+const int crashDetectionA__COMP____ENUM__states__MUNE__noCrash = 0;
+const int crashDetectionA__COMP____ENUM__states__MUNE__Crash = 1;
+const int crashDetectionB__COMP____ENUM__states__MUNE__noCrash = 0;
+const int crashDetectionB__COMP____ENUM__states__MUNE__Crash = 1;
+const int crashDetectionMonitor__COMP____ENUM__states__MUNE__noCrash = 0;
+const int crashDetectionMonitor__COMP____ENUM__states__MUNE__Crash = 1;
+const int airbag__COMP____ENUM__states__MUNE__idle = 0;
+const int airbag__COMP____ENUM__states__MUNE__ignited = 1;
+formula H_false_pos = (car__COMP__crash__PRISM__state = 0) & (airbag__PRISM__state = airbag__COMP____ENUM__states__MUNE__ignited);
+formula H_false_pos_2 = (car__COMP__crash__PRISM__state = 1) & (airbag__PRISM__state = airbag__COMP____ENUM__states__MUNE__ignited);
+formula H_false_pos_3 = (car__COMP__crash__PRISM__state = 1) & (airbag__PRISM__state = airbag__COMP____ENUM__states__MUNE__idle);
+formula H_false_neg = airbagObserve__PRISM__state = 15;
+formula H_false_neg_2 = airbagObserve__PRISM__state = 16;
+formula car__COMP__moving = car__PRISM__velocity - aMax >= 0;
+formula car__COMP__maxSpeedReached = car__PRISM__velocity + aMax >= vMax;
+formula car__COMP__brake__COMP__stillBraking = ((car__COMP__crash__PRISM__state = 0) & (car__COMP__accelerate__PRISM__state = 0)) & (car__COMP__moving);
+formula car__COMP__accelerate__COMP__stillAccelerating = ((car__COMP__crash__PRISM__state = 0) & (car__COMP__brake__PRISM__state = 0)) & (!car__COMP__maxSpeedReached);
+formula Sensors__COMP__crashDetected = (Sensors__COMP__Mechanic__PRISM__state != Sensors__COMP__Mechanic__COMP____ENUM__states__MUNE__noCrash) & (Sensors__COMP__Magnetic__PRISM__state != Sensors__COMP__Magnetic__COMP____ENUM__states__MUNE__noCrash);
+formula Sensors__COMP__Mechanic__COMP__defect__COMP__defect__fails = Sensors__COMP__Mechanic__COMP__defect__PRISM__fail__state = 1;
+formula Sensors__COMP__Mechanic__COMP__errorMechSensorFalsePos__COMP__errorMechSensorFalsePos__fails = Sensors__COMP__Mechanic__COMP__errorMechSensorFalsePos__PRISM__fail__state = 1;
+formula Sensors__COMP__Mechanic__COMP__falseNeg__COMP__falseNeg__fails = Sensors__COMP__Mechanic__COMP__falseNeg__PRISM__fail__state = 1;
+formula Sensors__COMP__Magnetic__COMP__defect__COMP__defect__fails = Sensors__COMP__Magnetic__COMP__defect__PRISM__fail__state = 1;
+formula Sensors__COMP__Magnetic__COMP__errorMagSensorFalsePos__COMP__errorMagSensorFalsePos__fails = Sensors__COMP__Magnetic__COMP__errorMagSensorFalsePos__PRISM__fail__state = 1;
+formula Sensors__COMP__Magnetic__COMP__falseNeg__COMP__falseNeg__fails = Sensors__COMP__Magnetic__COMP__falseNeg__PRISM__fail__state = 1;
+formula crashDetectionA__COMP__wrong__COMP__wrong__fails = crashDetectionA__COMP__wrong__PRISM__fail__state = 1;
+formula crashDetectionB__COMP__wrong__COMP__wrong__fails = crashDetectionB__COMP__wrong__PRISM__fail__state = 1;
+formula crashDetectionMonitor__COMP__wrong__COMP__wrong__fails = crashDetectionMonitor__COMP__wrong__PRISM__fail__state = 1;
+formula airbag__COMP__defect__COMP__defect__fails = airbag__COMP__defect__PRISM__fail__state = 1;
+formula airbag__COMP__selfIgnition__COMP__selfIgnition__fails = airbag__COMP__selfIgnition__PRISM__fail__state = 1;
+module __INITCOMP__
+	__INITCOMP____PRISM__state: [0..1] init 1;
+	[t] true -> (__INITCOMP____PRISM__state' = 0);
+endmodule
+
+module airbagObserve
+	airbagObserve__PRISM__state: [0..16] init 0;
+	[t] (__INITCOMP____PRISM__state = 0) & ((car__COMP__crash__PRISM__state = 0) & (airbagObserve__PRISM__state = 0)) -> (airbagObserve__PRISM__state' = 0);
+	[t] (__INITCOMP____PRISM__state = 0) & ((car__COMP__crash__PRISM__state = 1) & (airbagObserve__PRISM__state = 0)) -> (airbagObserve__PRISM__state' = 1);
+	[t] (__INITCOMP____PRISM__state = 0) & (((airbag__PRISM__state = airbag__COMP____ENUM__states__MUNE__idle) & (airbagObserve__PRISM__state > 0)) & (airbagObserve__PRISM__state < 15)) -> (airbagObserve__PRISM__state' = airbagObserve__PRISM__state + 1);
+	[t] (__INITCOMP____PRISM__state = 0) & (((airbag__PRISM__state = airbag__COMP____ENUM__states__MUNE__ignited) & (airbagObserve__PRISM__state > 0)) & (airbagObserve__PRISM__state < 15)) -> (airbagObserve__PRISM__state' = 16);
+	[t] (__INITCOMP____PRISM__state = 0) & ((airbagObserve__PRISM__state = 15) | (airbagObserve__PRISM__state = 16)) -> (airbagObserve__PRISM__state' = airbagObserve__PRISM__state);
+	[t] __INITCOMP____PRISM__state = 1 -> (airbagObserve__PRISM__state' = airbagObserve__PRISM__state);
+endmodule
+
+module car
+	car__PRISM__velocity: [0..250] init 200;
+	[t] (__INITCOMP____PRISM__state = 0) & ((car__COMP__brake__PRISM__state = 0) & (car__COMP__accelerate__PRISM__state = 0)) -> (car__PRISM__velocity' = car__PRISM__velocity);
+	[t] (__INITCOMP____PRISM__state = 0) & ((car__COMP__brake__PRISM__state > 0) & (!car__COMP__moving)) -> (car__PRISM__velocity' = 0);
+	[t] (__INITCOMP____PRISM__state = 0) & ((car__COMP__brake__PRISM__state > 0) & (car__COMP__moving)) -> (car__PRISM__velocity' = car__PRISM__velocity - car__COMP__brake__PRISM__state);
+	[t] (__INITCOMP____PRISM__state = 0) & (((car__COMP__brake__PRISM__state = 0) & (car__COMP__accelerate__PRISM__state > 0)) & (!car__COMP__maxSpeedReached)) -> (car__PRISM__velocity' = car__PRISM__velocity + car__COMP__accelerate__PRISM__state);
+	[t] (__INITCOMP____PRISM__state = 0) & (((car__COMP__brake__PRISM__state = 0) & (car__COMP__accelerate__PRISM__state > 0)) & (car__COMP__maxSpeedReached)) -> (car__PRISM__velocity' = vMax);
+	[t] __INITCOMP____PRISM__state = 1 -> (car__PRISM__velocity' = car__PRISM__velocity);
+endmodule
+
+module crashDetectionA
+	crashDetectionA__PRISM__state: [0..1] init crashDetectionA__COMP____ENUM__states__MUNE__noCrash;
+	[t] (__INITCOMP____PRISM__state = 0) & ((!crashDetectionA__COMP__wrong__COMP__wrong__fails) & (SensorValidator__COMP__SensorValidator__P_STATE__state__PRISM__state = SensorValidator__COMP____ENUM__states__MUNE__Crash)) -> (crashDetectionA__PRISM__state' = crashDetectionA__COMP____ENUM__states__MUNE__Crash);
+	[t] (__INITCOMP____PRISM__state = 0) & ((!crashDetectionA__COMP__wrong__COMP__wrong__fails) & (SensorValidator__COMP__SensorValidator__P_STATE__state__PRISM__state = SensorValidator__COMP____ENUM__states__MUNE__noCrash)) -> (crashDetectionA__PRISM__state' = crashDetectionA__COMP____ENUM__states__MUNE__noCrash);
+	[t] (__INITCOMP____PRISM__state = 0) & ((crashDetectionA__COMP__wrong__COMP__wrong__fails) & (SensorValidator__COMP__SensorValidator__P_STATE__state__PRISM__state = SensorValidator__COMP____ENUM__states__MUNE__Crash)) -> (crashDetectionA__PRISM__state' = crashDetectionA__COMP____ENUM__states__MUNE__noCrash);
+	[t] (__INITCOMP____PRISM__state = 0) & ((crashDetectionA__COMP__wrong__COMP__wrong__fails) & (SensorValidator__COMP__SensorValidator__P_STATE__state__PRISM__state = SensorValidator__COMP____ENUM__states__MUNE__noCrash)) -> (crashDetectionA__PRISM__state' = crashDetectionA__COMP____ENUM__states__MUNE__Crash);
+	[t] __INITCOMP____PRISM__state = 1 -> (crashDetectionA__PRISM__state' = crashDetectionA__PRISM__state);
+endmodule
+
+module crashDetectionB
+	crashDetectionB__PRISM__state: [0..1] init crashDetectionB__COMP____ENUM__states__MUNE__noCrash;
+	[t] (__INITCOMP____PRISM__state = 0) & ((!crashDetectionB__COMP__wrong__COMP__wrong__fails) & (SensorValidator__COMP__SensorValidator__P_STATE__state__PRISM__state = SensorValidator__COMP____ENUM__states__MUNE__Crash)) -> (crashDetectionB__PRISM__state' = crashDetectionB__COMP____ENUM__states__MUNE__Crash);
+	[t] (__INITCOMP____PRISM__state = 0) & ((!crashDetectionB__COMP__wrong__COMP__wrong__fails) & (SensorValidator__COMP__SensorValidator__P_STATE__state__PRISM__state = SensorValidator__COMP____ENUM__states__MUNE__noCrash)) -> (crashDetectionB__PRISM__state' = crashDetectionB__COMP____ENUM__states__MUNE__noCrash);
+	[t] (__INITCOMP____PRISM__state = 0) & ((crashDetectionB__COMP__wrong__COMP__wrong__fails) & (SensorValidator__COMP__SensorValidator__P_STATE__state__PRISM__state = SensorValidator__COMP____ENUM__states__MUNE__Crash)) -> (crashDetectionB__PRISM__state' = crashDetectionB__COMP____ENUM__states__MUNE__noCrash);
+	[t] (__INITCOMP____PRISM__state = 0) & ((crashDetectionB__COMP__wrong__COMP__wrong__fails) & (SensorValidator__COMP__SensorValidator__P_STATE__state__PRISM__state = SensorValidator__COMP____ENUM__states__MUNE__noCrash)) -> (crashDetectionB__PRISM__state' = crashDetectionB__COMP____ENUM__states__MUNE__Crash);
+	[t] __INITCOMP____PRISM__state = 1 -> (crashDetectionB__PRISM__state' = crashDetectionB__PRISM__state);
+endmodule
+
+module crashDetectionMonitor
+	crashDetectionMonitor__PRISM__state: [0..1] init crashDetectionMonitor__COMP____ENUM__states__MUNE__noCrash;
+	[t] (__INITCOMP____PRISM__state = 0) & (((!crashDetectionMonitor__COMP__wrong__COMP__wrong__fails) & (crashDetectionA__PRISM__state = crashDetectionA__COMP____ENUM__states__MUNE__Crash)) & (crashDetectionB__PRISM__state = crashDetectionB__COMP____ENUM__states__MUNE__Crash)) -> (crashDetectionMonitor__PRISM__state' = crashDetectionMonitor__COMP____ENUM__states__MUNE__Crash);
+	[t] (__INITCOMP____PRISM__state = 0) & ((!crashDetectionMonitor__COMP__wrong__COMP__wrong__fails) & (!((crashDetectionA__PRISM__state = crashDetectionA__COMP____ENUM__states__MUNE__Crash) & (crashDetectionB__PRISM__state = crashDetectionB__COMP____ENUM__states__MUNE__Crash)))) -> (crashDetectionMonitor__PRISM__state' = crashDetectionMonitor__COMP____ENUM__states__MUNE__noCrash);
+	[t] (__INITCOMP____PRISM__state = 0) & (((crashDetectionMonitor__COMP__wrong__COMP__wrong__fails) & (crashDetectionA__PRISM__state = crashDetectionA__COMP____ENUM__states__MUNE__Crash)) & (crashDetectionB__PRISM__state = crashDetectionB__COMP____ENUM__states__MUNE__Crash)) -> (crashDetectionMonitor__PRISM__state' = crashDetectionMonitor__COMP____ENUM__states__MUNE__noCrash);
+	[t] (__INITCOMP____PRISM__state = 0) & ((crashDetectionMonitor__COMP__wrong__COMP__wrong__fails) & (!((crashDetectionA__PRISM__state = crashDetectionA__COMP____ENUM__states__MUNE__Crash) & (crashDetectionB__PRISM__state = crashDetectionB__COMP____ENUM__states__MUNE__Crash)))) -> (crashDetectionMonitor__PRISM__state' = crashDetectionMonitor__COMP____ENUM__states__MUNE__Crash);
+	[t] __INITCOMP____PRISM__state = 1 -> (crashDetectionMonitor__PRISM__state' = crashDetectionMonitor__PRISM__state);
+endmodule
+
+module airbag
+	airbag__PRISM__state: [0..1] init airbag__COMP____ENUM__states__MUNE__idle;
+	[t] (__INITCOMP____PRISM__state = 0) & (((!airbag__COMP__selfIgnition__COMP__selfIgnition__fails) & (crashDetectionMonitor__PRISM__state = crashDetectionMonitor__COMP____ENUM__states__MUNE__Crash)) & (!airbag__COMP__defect__COMP__defect__fails)) -> 1: (airbag__PRISM__state' = airbag__COMP____ENUM__states__MUNE__ignited);
+	[t] (__INITCOMP____PRISM__state = 0) & (((!airbag__COMP__selfIgnition__COMP__selfIgnition__fails) & (crashDetectionMonitor__PRISM__state = crashDetectionMonitor__COMP____ENUM__states__MUNE__Crash)) & (airbag__COMP__defect__COMP__defect__fails)) -> 1: (airbag__PRISM__state' = airbag__COMP____ENUM__states__MUNE__idle);
+	[t] (__INITCOMP____PRISM__state = 0) & ((!airbag__COMP__selfIgnition__COMP__selfIgnition__fails) & (crashDetectionMonitor__PRISM__state = crashDetectionMonitor__COMP____ENUM__states__MUNE__noCrash)) -> 1: (airbag__PRISM__state' = airbag__COMP____ENUM__states__MUNE__idle);
+	[t] (__INITCOMP____PRISM__state = 0) & (airbag__COMP__selfIgnition__COMP__selfIgnition__fails) -> 1: (airbag__PRISM__state' = airbag__COMP____ENUM__states__MUNE__ignited);
+	[t] __INITCOMP____PRISM__state = 1 -> (airbag__PRISM__state' = airbag__PRISM__state);
+endmodule
+
+module car__COMP__brake
+	car__COMP__brake__PRISM__state: [0..5] init 0;
+	[t] (__INITCOMP____PRISM__state = 0) & (!car__COMP__moving) -> (car__COMP__brake__PRISM__state' = 0);
+	[t] (__INITCOMP____PRISM__state = 0) & (((car__COMP__crash__PRISM__state = 0) & (car__COMP__accelerate__PRISM__state > 0)) & (car__COMP__moving)) -> (car__COMP__brake__PRISM__state' = car__COMP__brake__PRISM__state);
+	[t] (__INITCOMP____PRISM__state = 0) & ((car__COMP__crash__PRISM__state = 1) & (car__COMP__moving)) -> (car__COMP__brake__PRISM__state' = 5);
+	[t] (__INITCOMP____PRISM__state = 0) & ((car__COMP__brake__PRISM__state = 0) & (car__COMP__brake__COMP__stillBraking)) -> 1 - pbrakeBegin: (car__COMP__brake__PRISM__state' = 0) + pbrakeBegin / 5: (car__COMP__brake__PRISM__state' = 1) + pbrakeBegin / 5: (car__COMP__brake__PRISM__state' = 2) + pbrakeBegin / 5: (car__COMP__brake__PRISM__state' = 3) + pbrakeBegin / 5: (car__COMP__brake__PRISM__state' = 4) + pbrakeBegin / 5: (car__COMP__brake__PRISM__state' = 5);
+	[t] (__INITCOMP____PRISM__state = 0) & ((car__COMP__brake__PRISM__state = 1) & (car__COMP__brake__COMP__stillBraking)) -> (1 - pbrakeStay) / 2: (car__COMP__brake__PRISM__state' = 0) + pbrakeStay: (car__COMP__brake__PRISM__state' = 1) + (1 - pbrakeStay) / 2: (car__COMP__brake__PRISM__state' = 2);
+	[t] (__INITCOMP____PRISM__state = 0) & ((car__COMP__brake__PRISM__state = 2) & (car__COMP__brake__COMP__stillBraking)) -> (1 - pbrakeStay) / 2: (car__COMP__brake__PRISM__state' = 1) + pbrakeStay: (car__COMP__brake__PRISM__state' = 2) + (1 - pbrakeStay) / 2: (car__COMP__brake__PRISM__state' = 3);
+	[t] (__INITCOMP____PRISM__state = 0) & ((car__COMP__brake__PRISM__state = 3) & (car__COMP__brake__COMP__stillBraking)) -> (1 - pbrakeStay) / 2: (car__COMP__brake__PRISM__state' = 2) + pbrakeStay: (car__COMP__brake__PRISM__state' = 3) + (1 - pbrakeStay) / 2: (car__COMP__brake__PRISM__state' = 4);
+	[t] (__INITCOMP____PRISM__state = 0) & ((car__COMP__brake__PRISM__state = 4) & (car__COMP__brake__COMP__stillBraking)) -> (1 - pbrakeStay) / 2: (car__COMP__brake__PRISM__state' = 3) + pbrakeStay: (car__COMP__brake__PRISM__state' = 4) + (1 - pbrakeStay) / 2: (car__COMP__brake__PRISM__state' = 5);
+	[t] (__INITCOMP____PRISM__state = 0) & ((car__COMP__brake__PRISM__state = 5) & (car__COMP__brake__COMP__stillBraking)) -> 1 - pbrakeStay: (car__COMP__brake__PRISM__state' = 4) + pbrakeStay: (car__COMP__brake__PRISM__state' = 5);
+	[t] __INITCOMP____PRISM__state = 1 -> (car__COMP__brake__PRISM__state' = car__COMP__brake__PRISM__state);
+endmodule
+
+module car__COMP__accelerate
+	car__COMP__accelerate__PRISM__state: [0..5] init 0;
+	[t] (__INITCOMP____PRISM__state = 0) & (car__COMP__maxSpeedReached) -> (car__COMP__accelerate__PRISM__state' = 0);
+	[t] (__INITCOMP____PRISM__state = 0) & (((car__COMP__crash__PRISM__state = 0) & (car__COMP__brake__PRISM__state > 0)) & (!car__COMP__maxSpeedReached)) -> (car__COMP__accelerate__PRISM__state' = 0);
+	[t] (__INITCOMP____PRISM__state = 0) & ((car__COMP__crash__PRISM__state = 1) & (!car__COMP__maxSpeedReached)) -> (car__COMP__accelerate__PRISM__state' = 0);
+	[t] (__INITCOMP____PRISM__state = 0) & ((car__COMP__accelerate__PRISM__state = 0) & (car__COMP__accelerate__COMP__stillAccelerating)) -> (car__COMP__accelerate__PRISM__state' = 0);
+	[t] (__INITCOMP____PRISM__state = 0) & ((car__COMP__accelerate__PRISM__state = 0) & (car__COMP__accelerate__COMP__stillAccelerating)) -> (car__COMP__accelerate__PRISM__state' = 1);
+	[t] (__INITCOMP____PRISM__state = 0) & ((car__COMP__accelerate__PRISM__state = 0) & (car__COMP__accelerate__COMP__stillAccelerating)) -> (car__COMP__accelerate__PRISM__state' = 2);
+	[t] (__INITCOMP____PRISM__state = 0) & ((car__COMP__accelerate__PRISM__state = 0) & (car__COMP__accelerate__COMP__stillAccelerating)) -> (car__COMP__accelerate__PRISM__state' = 3);
+	[t] (__INITCOMP____PRISM__state = 0) & ((car__COMP__accelerate__PRISM__state = 0) & (car__COMP__accelerate__COMP__stillAccelerating)) -> (car__COMP__accelerate__PRISM__state' = 4);
+	[t] (__INITCOMP____PRISM__state = 0) & ((car__COMP__accelerate__PRISM__state = 0) & (car__COMP__accelerate__COMP__stillAccelerating)) -> (car__COMP__accelerate__PRISM__state' = 5);
+	[t] (__INITCOMP____PRISM__state = 0) & ((car__COMP__accelerate__PRISM__state = 1) & (car__COMP__accelerate__COMP__stillAccelerating)) -> (car__COMP__accelerate__PRISM__state' = 0);
+	[t] (__INITCOMP____PRISM__state = 0) & ((car__COMP__accelerate__PRISM__state = 1) & (car__COMP__accelerate__COMP__stillAccelerating)) -> (car__COMP__accelerate__PRISM__state' = 1);
+	[t] (__INITCOMP____PRISM__state = 0) & ((car__COMP__accelerate__PRISM__state = 1) & (car__COMP__accelerate__COMP__stillAccelerating)) -> (car__COMP__accelerate__PRISM__state' = 2);
+	[t] (__INITCOMP____PRISM__state = 0) & ((car__COMP__accelerate__PRISM__state = 2) & (car__COMP__accelerate__COMP__stillAccelerating)) -> (car__COMP__accelerate__PRISM__state' = 1);
+	[t] (__INITCOMP____PRISM__state = 0) & ((car__COMP__accelerate__PRISM__state = 2) & (car__COMP__accelerate__COMP__stillAccelerating)) -> (car__COMP__accelerate__PRISM__state' = 2);
+	[t] (__INITCOMP____PRISM__state = 0) & ((car__COMP__accelerate__PRISM__state = 2) & (car__COMP__accelerate__COMP__stillAccelerating)) -> (car__COMP__accelerate__PRISM__state' = 3);
+	[t] (__INITCOMP____PRISM__state = 0) & ((car__COMP__accelerate__PRISM__state = 3) & (car__COMP__accelerate__COMP__stillAccelerating)) -> (car__COMP__accelerate__PRISM__state' = 2);
+	[t] (__INITCOMP____PRISM__state = 0) & ((car__COMP__accelerate__PRISM__state = 3) & (car__COMP__accelerate__COMP__stillAccelerating)) -> (car__COMP__accelerate__PRISM__state' = 3);
+	[t] (__INITCOMP____PRISM__state = 0) & ((car__COMP__accelerate__PRISM__state = 3) & (car__COMP__accelerate__COMP__stillAccelerating)) -> (car__COMP__accelerate__PRISM__state' = 4);
+	[t] (__INITCOMP____PRISM__state = 0) & ((car__COMP__accelerate__PRISM__state = 4) & (car__COMP__accelerate__COMP__stillAccelerating)) -> (car__COMP__accelerate__PRISM__state' = 3);
+	[t] (__INITCOMP____PRISM__state = 0) & ((car__COMP__accelerate__PRISM__state = 4) & (car__COMP__accelerate__COMP__stillAccelerating)) -> (car__COMP__accelerate__PRISM__state' = 4);
+	[t] (__INITCOMP____PRISM__state = 0) & ((car__COMP__accelerate__PRISM__state = 4) & (car__COMP__accelerate__COMP__stillAccelerating)) -> (car__COMP__accelerate__PRISM__state' = 5);
+	[t] (__INITCOMP____PRISM__state = 0) & ((car__COMP__accelerate__PRISM__state = 5) & (car__COMP__accelerate__COMP__stillAccelerating)) -> (car__COMP__accelerate__PRISM__state' = 4);
+	[t] (__INITCOMP____PRISM__state = 0) & ((car__COMP__accelerate__PRISM__state = 5) & (car__COMP__accelerate__COMP__stillAccelerating)) -> (car__COMP__accelerate__PRISM__state' = 5);
+	[t] __INITCOMP____PRISM__state = 1 -> (car__COMP__accelerate__PRISM__state' = car__COMP__accelerate__PRISM__state);
+endmodule
+
+module car__COMP__crash
+	car__COMP__crash__PRISM__state: [0..1] init 0;
+	[t] (__INITCOMP____PRISM__state = 0) & ((car__COMP__crash__PRISM__state = 0) & (car__COMP__brake__PRISM__state = 0)) -> pCrash: (car__COMP__crash__PRISM__state' = 1) + 1 - pCrash: (car__COMP__crash__PRISM__state' = 0);
+	[t] (__INITCOMP____PRISM__state = 0) & ((car__COMP__crash__PRISM__state = 0) & (car__COMP__brake__PRISM__state > 0)) -> pCrashBraking: (car__COMP__crash__PRISM__state' = 1) + 1 - pCrashBraking: (car__COMP__crash__PRISM__state' = 0);
+	[t] (__INITCOMP____PRISM__state = 0) & (car__COMP__crash__PRISM__state = 1) -> (car__COMP__crash__PRISM__state' = 1);
+	[t] __INITCOMP____PRISM__state = 1 -> (car__COMP__crash__PRISM__state' = car__COMP__crash__PRISM__state);
+endmodule
+
+module Sensors__COMP__Mechanic
+	Sensors__COMP__Mechanic__PRISM__state: [0..2] init Sensors__COMP__Mechanic__COMP____ENUM__states__MUNE__noCrash;
+	[t] (__INITCOMP____PRISM__state = 0) & (Sensors__COMP__Mechanic__COMP__defect__COMP__defect__fails) -> (Sensors__COMP__Mechanic__PRISM__state' = Sensors__COMP__Mechanic__COMP____ENUM__states__MUNE__noSignal);
+	[t] (__INITCOMP____PRISM__state = 0) & ((!Sensors__COMP__Mechanic__COMP__defect__COMP__defect__fails) & (Sensors__COMP__Mechanic__COMP__errorMechSensorFalsePos__COMP__errorMechSensorFalsePos__fails)) -> (Sensors__COMP__Mechanic__PRISM__state' = Sensors__COMP__Mechanic__COMP____ENUM__states__MUNE__Crash);
+	[t] (__INITCOMP____PRISM__state = 0) & (((!Sensors__COMP__Mechanic__COMP__defect__COMP__defect__fails) & (!Sensors__COMP__Mechanic__COMP__errorMechSensorFalsePos__COMP__errorMechSensorFalsePos__fails)) & (Sensors__COMP__Mechanic__COMP__falseNeg__COMP__falseNeg__fails)) -> (Sensors__COMP__Mechanic__PRISM__state' = Sensors__COMP__Mechanic__COMP____ENUM__states__MUNE__noCrash);
+	[t] (__INITCOMP____PRISM__state = 0) & ((((!Sensors__COMP__Mechanic__COMP__defect__COMP__defect__fails) & (!Sensors__COMP__Mechanic__COMP__errorMechSensorFalsePos__COMP__errorMechSensorFalsePos__fails)) & (!Sensors__COMP__Mechanic__COMP__falseNeg__COMP__falseNeg__fails)) & (car__COMP__crash__PRISM__state = 0)) -> (Sensors__COMP__Mechanic__PRISM__state' = Sensors__COMP__Mechanic__COMP____ENUM__states__MUNE__noCrash);
+	[t] (__INITCOMP____PRISM__state = 0) & ((((!Sensors__COMP__Mechanic__COMP__defect__COMP__defect__fails) & (!Sensors__COMP__Mechanic__COMP__errorMechSensorFalsePos__COMP__errorMechSensorFalsePos__fails)) & (!Sensors__COMP__Mechanic__COMP__falseNeg__COMP__falseNeg__fails)) & (car__COMP__crash__PRISM__state = 1)) -> (Sensors__COMP__Mechanic__PRISM__state' = Sensors__COMP__Mechanic__COMP____ENUM__states__MUNE__Crash);
+	[t] __INITCOMP____PRISM__state = 1 -> (Sensors__COMP__Mechanic__PRISM__state' = Sensors__COMP__Mechanic__PRISM__state);
+endmodule
+
+module Sensors__COMP__Mechanic__COMP__defect
+	Sensors__COMP__Mechanic__COMP__defect__PRISM__fail__state: [-1..1] init -1;
+	[t] ((Sensors__COMP__Mechanic__COMP__defect__PRISM__fail__state = 0) | (Sensors__COMP__Mechanic__COMP__defect__PRISM__fail__state = -1)) & (true) -> pMechSensorDefect: (Sensors__COMP__Mechanic__COMP__defect__PRISM__fail__state' = 1) + 1 - pMechSensorDefect: (Sensors__COMP__Mechanic__COMP__defect__PRISM__fail__state' = 0);
+	[t] ((Sensors__COMP__Mechanic__COMP__defect__PRISM__fail__state = 0) | (Sensors__COMP__Mechanic__COMP__defect__PRISM__fail__state = -1)) & (!true) -> (Sensors__COMP__Mechanic__COMP__defect__PRISM__fail__state' = Sensors__COMP__Mechanic__COMP__defect__PRISM__fail__state);
+	[t] Sensors__COMP__Mechanic__COMP__defect__PRISM__fail__state = 1 -> (Sensors__COMP__Mechanic__COMP__defect__PRISM__fail__state' = Sensors__COMP__Mechanic__COMP__defect__PRISM__fail__state);
+endmodule
+
+module Sensors__COMP__Mechanic__COMP__errorMechSensorFalsePos
+	Sensors__COMP__Mechanic__COMP__errorMechSensorFalsePos__PRISM__fail__state: [-1..1] init -1;
+	[t] ((Sensors__COMP__Mechanic__COMP__errorMechSensorFalsePos__PRISM__fail__state = 0) | (Sensors__COMP__Mechanic__COMP__errorMechSensorFalsePos__PRISM__fail__state = -1)) & (true) -> (car__COMP__brake__PRISM__state = 0?pMechSensorFalsePos_0:(car__COMP__brake__PRISM__state = 1?pMechSensorFalsePos_1:(car__COMP__brake__PRISM__state = 2?pMechSensorFalsePos_2:(car__COMP__brake__PRISM__state = 3?pMechSensorFalsePos_3:(car__COMP__brake__PRISM__state = 4?pMechSensorFalsePos_4:pMechSensorFalsePos_5))))): (Sensors__COMP__Mechanic__COMP__errorMechSensorFalsePos__PRISM__fail__state' = 1) + 1 - ((car__COMP__brake__PRISM__state = 0?pMechSensorFalsePos_0:(car__COMP__brake__PRISM__state = 1?pMechSensorFalsePos_1:(car__COMP__brake__PRISM__state = 2?pMechSensorFalsePos_2:(car__COMP__brake__PRISM__state = 3?pMechSensorFalsePos_3:(car__COMP__brake__PRISM__state = 4?pMechSensorFalsePos_4:pMechSensorFalsePos_5)))))): (Sensors__COMP__Mechanic__COMP__errorMechSensorFalsePos__PRISM__fail__state' = 0);
+	[t] ((Sensors__COMP__Mechanic__COMP__errorMechSensorFalsePos__PRISM__fail__state = 0) | (Sensors__COMP__Mechanic__COMP__errorMechSensorFalsePos__PRISM__fail__state = -1)) & (!true) -> (Sensors__COMP__Mechanic__COMP__errorMechSensorFalsePos__PRISM__fail__state' = Sensors__COMP__Mechanic__COMP__errorMechSensorFalsePos__PRISM__fail__state);
+	[t] (Sensors__COMP__Mechanic__COMP__errorMechSensorFalsePos__PRISM__fail__state = 1) & (true) -> (car__COMP__brake__PRISM__state = 0?1 - pMechSensorFalsePos_0:(car__COMP__brake__PRISM__state = 1?1 - pMechSensorFalsePos_1:(car__COMP__brake__PRISM__state = 2?1 - pMechSensorFalsePos_2:(car__COMP__brake__PRISM__state = 3?1 - pMechSensorFalsePos_3:(car__COMP__brake__PRISM__state = 4?1 - pMechSensorFalsePos_4:1 - pMechSensorFalsePos_5))))): (Sensors__COMP__Mechanic__COMP__errorMechSensorFalsePos__PRISM__fail__state' = 0) + 1 - ((car__COMP__brake__PRISM__state = 0?1 - pMechSensorFalsePos_0:(car__COMP__brake__PRISM__state = 1?1 - pMechSensorFalsePos_1:(car__COMP__brake__PRISM__state = 2?1 - pMechSensorFalsePos_2:(car__COMP__brake__PRISM__state = 3?1 - pMechSensorFalsePos_3:(car__COMP__brake__PRISM__state = 4?1 - pMechSensorFalsePos_4:1 - pMechSensorFalsePos_5)))))): (Sensors__COMP__Mechanic__COMP__errorMechSensorFalsePos__PRISM__fail__state' = 1);
+	[t] (Sensors__COMP__Mechanic__COMP__errorMechSensorFalsePos__PRISM__fail__state = 1) & (!true) -> (Sensors__COMP__Mechanic__COMP__errorMechSensorFalsePos__PRISM__fail__state' = Sensors__COMP__Mechanic__COMP__errorMechSensorFalsePos__PRISM__fail__state);
+endmodule
+
+module Sensors__COMP__Mechanic__COMP__falseNeg
+	Sensors__COMP__Mechanic__COMP__falseNeg__PRISM__fail__state: [-1..1] init -1;
+	[t] ((Sensors__COMP__Mechanic__COMP__falseNeg__PRISM__fail__state = 0) | (Sensors__COMP__Mechanic__COMP__falseNeg__PRISM__fail__state = -1)) & (true) -> pMechSensorFalseNeg: (Sensors__COMP__Mechanic__COMP__falseNeg__PRISM__fail__state' = 1) + 1 - pMechSensorFalseNeg: (Sensors__COMP__Mechanic__COMP__falseNeg__PRISM__fail__state' = 0);
+	[t] ((Sensors__COMP__Mechanic__COMP__falseNeg__PRISM__fail__state = 0) | (Sensors__COMP__Mechanic__COMP__falseNeg__PRISM__fail__state = -1)) & (!true) -> (Sensors__COMP__Mechanic__COMP__falseNeg__PRISM__fail__state' = Sensors__COMP__Mechanic__COMP__falseNeg__PRISM__fail__state);
+	[t] (Sensors__COMP__Mechanic__COMP__falseNeg__PRISM__fail__state = 1) & (true) -> 1 - pMechSensorFalseNeg: (Sensors__COMP__Mechanic__COMP__falseNeg__PRISM__fail__state' = 0) + 1 - (1 - pMechSensorFalseNeg): (Sensors__COMP__Mechanic__COMP__falseNeg__PRISM__fail__state' = 1);
+	[t] (Sensors__COMP__Mechanic__COMP__falseNeg__PRISM__fail__state = 1) & (!true) -> (Sensors__COMP__Mechanic__COMP__falseNeg__PRISM__fail__state' = Sensors__COMP__Mechanic__COMP__falseNeg__PRISM__fail__state);
+endmodule
+
+module Sensors__COMP__Magnetic
+	Sensors__COMP__Magnetic__PRISM__state: [0..2] init Sensors__COMP__Magnetic__COMP____ENUM__states__MUNE__noCrash;
+	[t] (__INITCOMP____PRISM__state = 0) & (Sensors__COMP__Magnetic__COMP__defect__COMP__defect__fails) -> (Sensors__COMP__Magnetic__PRISM__state' = Sensors__COMP__Magnetic__COMP____ENUM__states__MUNE__noSignal);
+	[t] (__INITCOMP____PRISM__state = 0) & ((!Sensors__COMP__Magnetic__COMP__defect__COMP__defect__fails) & (Sensors__COMP__Magnetic__COMP__errorMagSensorFalsePos__COMP__errorMagSensorFalsePos__fails)) -> (Sensors__COMP__Magnetic__PRISM__state' = Sensors__COMP__Magnetic__COMP____ENUM__states__MUNE__Crash);
+	[t] (__INITCOMP____PRISM__state = 0) & (((!Sensors__COMP__Magnetic__COMP__defect__COMP__defect__fails) & (!Sensors__COMP__Magnetic__COMP__errorMagSensorFalsePos__COMP__errorMagSensorFalsePos__fails)) & (Sensors__COMP__Magnetic__COMP__falseNeg__COMP__falseNeg__fails)) -> (Sensors__COMP__Magnetic__PRISM__state' = Sensors__COMP__Magnetic__COMP____ENUM__states__MUNE__noCrash);
+	[t] (__INITCOMP____PRISM__state = 0) & ((((!Sensors__COMP__Magnetic__COMP__defect__COMP__defect__fails) & (!Sensors__COMP__Magnetic__COMP__errorMagSensorFalsePos__COMP__errorMagSensorFalsePos__fails)) & (!Sensors__COMP__Magnetic__COMP__falseNeg__COMP__falseNeg__fails)) & (car__COMP__crash__PRISM__state = 0)) -> (Sensors__COMP__Magnetic__PRISM__state' = Sensors__COMP__Magnetic__COMP____ENUM__states__MUNE__noCrash);
+	[t] (__INITCOMP____PRISM__state = 0) & ((((!Sensors__COMP__Magnetic__COMP__defect__COMP__defect__fails) & (!Sensors__COMP__Magnetic__COMP__errorMagSensorFalsePos__COMP__errorMagSensorFalsePos__fails)) & (!Sensors__COMP__Magnetic__COMP__falseNeg__COMP__falseNeg__fails)) & (car__COMP__crash__PRISM__state = 1)) -> (Sensors__COMP__Magnetic__PRISM__state' = Sensors__COMP__Magnetic__COMP____ENUM__states__MUNE__Crash);
+	[t] __INITCOMP____PRISM__state = 1 -> (Sensors__COMP__Magnetic__PRISM__state' = Sensors__COMP__Magnetic__PRISM__state);
+endmodule
+
+module Sensors__COMP__Magnetic__COMP__defect
+	Sensors__COMP__Magnetic__COMP__defect__PRISM__fail__state: [-1..1] init -1;
+	[t] ((Sensors__COMP__Magnetic__COMP__defect__PRISM__fail__state = 0) | (Sensors__COMP__Magnetic__COMP__defect__PRISM__fail__state = -1)) & (true) -> pMagSensorDefect: (Sensors__COMP__Magnetic__COMP__defect__PRISM__fail__state' = 1) + 1 - pMagSensorDefect: (Sensors__COMP__Magnetic__COMP__defect__PRISM__fail__state' = 0);
+	[t] ((Sensors__COMP__Magnetic__COMP__defect__PRISM__fail__state = 0) | (Sensors__COMP__Magnetic__COMP__defect__PRISM__fail__state = -1)) & (!true) -> (Sensors__COMP__Magnetic__COMP__defect__PRISM__fail__state' = Sensors__COMP__Magnetic__COMP__defect__PRISM__fail__state);
+	[t] Sensors__COMP__Magnetic__COMP__defect__PRISM__fail__state = 1 -> (Sensors__COMP__Magnetic__COMP__defect__PRISM__fail__state' = Sensors__COMP__Magnetic__COMP__defect__PRISM__fail__state);
+endmodule
+
+module Sensors__COMP__Magnetic__COMP__errorMagSensorFalsePos
+	Sensors__COMP__Magnetic__COMP__errorMagSensorFalsePos__PRISM__fail__state: [-1..1] init -1;
+	[t] ((Sensors__COMP__Magnetic__COMP__errorMagSensorFalsePos__PRISM__fail__state = 0) | (Sensors__COMP__Magnetic__COMP__errorMagSensorFalsePos__PRISM__fail__state = -1)) & (true) -> (car__COMP__brake__PRISM__state = 0?pMagSensorFalsePos_0:(car__COMP__brake__PRISM__state = 1?pMagSensorFalsePos_1:(car__COMP__brake__PRISM__state = 2?pMagSensorFalsePos_2:(car__COMP__brake__PRISM__state = 3?pMagSensorFalsePos_3:(car__COMP__brake__PRISM__state = 4?pMagSensorFalsePos_4:pMagSensorFalsePos_5))))): (Sensors__COMP__Magnetic__COMP__errorMagSensorFalsePos__PRISM__fail__state' = 1) + 1 - ((car__COMP__brake__PRISM__state = 0?pMagSensorFalsePos_0:(car__COMP__brake__PRISM__state = 1?pMagSensorFalsePos_1:(car__COMP__brake__PRISM__state = 2?pMagSensorFalsePos_2:(car__COMP__brake__PRISM__state = 3?pMagSensorFalsePos_3:(car__COMP__brake__PRISM__state = 4?pMagSensorFalsePos_4:pMagSensorFalsePos_5)))))): (Sensors__COMP__Magnetic__COMP__errorMagSensorFalsePos__PRISM__fail__state' = 0);
+	[t] ((Sensors__COMP__Magnetic__COMP__errorMagSensorFalsePos__PRISM__fail__state = 0) | (Sensors__COMP__Magnetic__COMP__errorMagSensorFalsePos__PRISM__fail__state = -1)) & (!true) -> (Sensors__COMP__Magnetic__COMP__errorMagSensorFalsePos__PRISM__fail__state' = Sensors__COMP__Magnetic__COMP__errorMagSensorFalsePos__PRISM__fail__state);
+	[t] (Sensors__COMP__Magnetic__COMP__errorMagSensorFalsePos__PRISM__fail__state = 1) & (true) -> (car__COMP__brake__PRISM__state = 0?1 - pMagSensorFalsePos_0:(car__COMP__brake__PRISM__state = 1?1 - pMagSensorFalsePos_1:(car__COMP__brake__PRISM__state = 2?1 - pMagSensorFalsePos_2:(car__COMP__brake__PRISM__state = 3?1 - pMagSensorFalsePos_3:(car__COMP__brake__PRISM__state = 4?1 - pMagSensorFalsePos_4:1 - pMagSensorFalsePos_5))))): (Sensors__COMP__Magnetic__COMP__errorMagSensorFalsePos__PRISM__fail__state' = 0) + 1 - ((car__COMP__brake__PRISM__state = 0?1 - pMagSensorFalsePos_0:(car__COMP__brake__PRISM__state = 1?1 - pMagSensorFalsePos_1:(car__COMP__brake__PRISM__state = 2?1 - pMagSensorFalsePos_2:(car__COMP__brake__PRISM__state = 3?1 - pMagSensorFalsePos_3:(car__COMP__brake__PRISM__state = 4?1 - pMagSensorFalsePos_4:1 - pMagSensorFalsePos_5)))))): (Sensors__COMP__Magnetic__COMP__errorMagSensorFalsePos__PRISM__fail__state' = 1);
+	[t] (Sensors__COMP__Magnetic__COMP__errorMagSensorFalsePos__PRISM__fail__state = 1) & (!true) -> (Sensors__COMP__Magnetic__COMP__errorMagSensorFalsePos__PRISM__fail__state' = Sensors__COMP__Magnetic__COMP__errorMagSensorFalsePos__PRISM__fail__state);
+endmodule
+
+module Sensors__COMP__Magnetic__COMP__falseNeg
+	Sensors__COMP__Magnetic__COMP__falseNeg__PRISM__fail__state: [-1..1] init -1;
+	[t] ((Sensors__COMP__Magnetic__COMP__falseNeg__PRISM__fail__state = 0) | (Sensors__COMP__Magnetic__COMP__falseNeg__PRISM__fail__state = -1)) & (true) -> pMagSensorFalseNeg: (Sensors__COMP__Magnetic__COMP__falseNeg__PRISM__fail__state' = 1) + 1 - pMagSensorFalseNeg: (Sensors__COMP__Magnetic__COMP__falseNeg__PRISM__fail__state' = 0);
+	[t] ((Sensors__COMP__Magnetic__COMP__falseNeg__PRISM__fail__state = 0) | (Sensors__COMP__Magnetic__COMP__falseNeg__PRISM__fail__state = -1)) & (!true) -> (Sensors__COMP__Magnetic__COMP__falseNeg__PRISM__fail__state' = Sensors__COMP__Magnetic__COMP__falseNeg__PRISM__fail__state);
+	[t] (Sensors__COMP__Magnetic__COMP__falseNeg__PRISM__fail__state = 1) & (true) -> 1 - pMagSensorFalseNegBraking: (Sensors__COMP__Magnetic__COMP__falseNeg__PRISM__fail__state' = 0) + 1 - (1 - pMagSensorFalseNegBraking): (Sensors__COMP__Magnetic__COMP__falseNeg__PRISM__fail__state' = 1);
+	[t] (Sensors__COMP__Magnetic__COMP__falseNeg__PRISM__fail__state = 1) & (!true) -> (Sensors__COMP__Magnetic__COMP__falseNeg__PRISM__fail__state' = Sensors__COMP__Magnetic__COMP__falseNeg__PRISM__fail__state);
+endmodule
+
+module SensorValidator__COMP__SensorValidator__P_STATE__state
+	SensorValidator__COMP__SensorValidator__P_STATE__state__PRISM__state: [0..1] init SensorValidator__COMP____ENUM__states__MUNE__noCrash;
+	[t] (__INITCOMP____PRISM__state = 0) & (((Sensors__COMP__crashDetected) & (SensorValidator__COMP__SensorValidator__P_STATE__counter__PRISM__counter >= detectionInterval)) & (SensorValidator__COMP__SensorValidator__P_STATE__sum__PRISM__sum < sumLevel)) -> (SensorValidator__COMP__SensorValidator__P_STATE__state__PRISM__state' = SensorValidator__COMP____ENUM__states__MUNE__noCrash);
+	[t] (__INITCOMP____PRISM__state = 0) & (((Sensors__COMP__crashDetected) & (SensorValidator__COMP__SensorValidator__P_STATE__counter__PRISM__counter >= detectionInterval)) & (SensorValidator__COMP__SensorValidator__P_STATE__sum__PRISM__sum >= sumLevel)) -> (SensorValidator__COMP__SensorValidator__P_STATE__state__PRISM__state' = SensorValidator__COMP____ENUM__states__MUNE__Crash);
+	[t] (__INITCOMP____PRISM__state = 0) & (((Sensors__COMP__crashDetected) & (SensorValidator__COMP__SensorValidator__P_STATE__counter__PRISM__counter < detectionInterval)) & (SensorValidator__COMP__SensorValidator__P_STATE__sum__PRISM__sum < sumLevel)) -> (SensorValidator__COMP__SensorValidator__P_STATE__state__PRISM__state' = SensorValidator__COMP__SensorValidator__P_STATE__state__PRISM__state);
+	[t] (__INITCOMP____PRISM__state = 0) & (((Sensors__COMP__crashDetected) & (SensorValidator__COMP__SensorValidator__P_STATE__counter__PRISM__counter < detectionInterval)) & (SensorValidator__COMP__SensorValidator__P_STATE__sum__PRISM__sum >= sumLevel)) -> (SensorValidator__COMP__SensorValidator__P_STATE__state__PRISM__state' = SensorValidator__COMP__SensorValidator__P_STATE__state__PRISM__state);
+	[t] (__INITCOMP____PRISM__state = 0) & (((!Sensors__COMP__crashDetected) & (SensorValidator__COMP__SensorValidator__P_STATE__counter__PRISM__counter >= detectionInterval)) & (SensorValidator__COMP__SensorValidator__P_STATE__sum__PRISM__sum < sumLevel)) -> (SensorValidator__COMP__SensorValidator__P_STATE__state__PRISM__state' = SensorValidator__COMP____ENUM__states__MUNE__noCrash);
+	[t] (__INITCOMP____PRISM__state = 0) & (((!Sensors__COMP__crashDetected) & (SensorValidator__COMP__SensorValidator__P_STATE__counter__PRISM__counter >= detectionInterval)) & (SensorValidator__COMP__SensorValidator__P_STATE__sum__PRISM__sum >= sumLevel)) -> (SensorValidator__COMP__SensorValidator__P_STATE__state__PRISM__state' = SensorValidator__COMP____ENUM__states__MUNE__Crash);
+	[t] (__INITCOMP____PRISM__state = 0) & ((!Sensors__COMP__crashDetected) & (SensorValidator__COMP__SensorValidator__P_STATE__counter__PRISM__counter < detectionInterval)) -> (SensorValidator__COMP__SensorValidator__P_STATE__state__PRISM__state' = SensorValidator__COMP____ENUM__states__MUNE__noCrash);
+	[t] __INITCOMP____PRISM__state = 1 -> (SensorValidator__COMP__SensorValidator__P_STATE__state__PRISM__state' = SensorValidator__COMP__SensorValidator__P_STATE__state__PRISM__state);
+endmodule
+
+module SensorValidator__COMP__SensorValidator__P_STATE__counter
+	SensorValidator__COMP__SensorValidator__P_STATE__counter__PRISM__counter: [0..detectionInterval + 1] init 0;
+	[t] (__INITCOMP____PRISM__state = 0) & (((Sensors__COMP__crashDetected) & (SensorValidator__COMP__SensorValidator__P_STATE__counter__PRISM__counter >= detectionInterval)) & (SensorValidator__COMP__SensorValidator__P_STATE__sum__PRISM__sum < sumLevel)) -> (SensorValidator__COMP__SensorValidator__P_STATE__counter__PRISM__counter' = 0);
+	[t] (__INITCOMP____PRISM__state = 0) & (((Sensors__COMP__crashDetected) & (SensorValidator__COMP__SensorValidator__P_STATE__counter__PRISM__counter >= detectionInterval)) & (SensorValidator__COMP__SensorValidator__P_STATE__sum__PRISM__sum >= sumLevel)) -> (SensorValidator__COMP__SensorValidator__P_STATE__counter__PRISM__counter' = 0);
+	[t] (__INITCOMP____PRISM__state = 0) & (((Sensors__COMP__crashDetected) & (SensorValidator__COMP__SensorValidator__P_STATE__counter__PRISM__counter < detectionInterval)) & (SensorValidator__COMP__SensorValidator__P_STATE__sum__PRISM__sum < sumLevel)) -> (SensorValidator__COMP__SensorValidator__P_STATE__counter__PRISM__counter' = SensorValidator__COMP__SensorValidator__P_STATE__counter__PRISM__counter + 1);
+	[t] (__INITCOMP____PRISM__state = 0) & (((Sensors__COMP__crashDetected) & (SensorValidator__COMP__SensorValidator__P_STATE__counter__PRISM__counter < detectionInterval)) & (SensorValidator__COMP__SensorValidator__P_STATE__sum__PRISM__sum >= sumLevel)) -> (SensorValidator__COMP__SensorValidator__P_STATE__counter__PRISM__counter' = SensorValidator__COMP__SensorValidator__P_STATE__counter__PRISM__counter + 1);
+	[t] (__INITCOMP____PRISM__state = 0) & (((!Sensors__COMP__crashDetected) & (SensorValidator__COMP__SensorValidator__P_STATE__counter__PRISM__counter >= detectionInterval)) & (SensorValidator__COMP__SensorValidator__P_STATE__sum__PRISM__sum < sumLevel)) -> (SensorValidator__COMP__SensorValidator__P_STATE__counter__PRISM__counter' = 0);
+	[t] (__INITCOMP____PRISM__state = 0) & (((!Sensors__COMP__crashDetected) & (SensorValidator__COMP__SensorValidator__P_STATE__counter__PRISM__counter >= detectionInterval)) & (SensorValidator__COMP__SensorValidator__P_STATE__sum__PRISM__sum >= sumLevel)) -> (SensorValidator__COMP__SensorValidator__P_STATE__counter__PRISM__counter' = 0);
+	[t] (__INITCOMP____PRISM__state = 0) & ((!Sensors__COMP__crashDetected) & (SensorValidator__COMP__SensorValidator__P_STATE__counter__PRISM__counter < detectionInterval)) -> (SensorValidator__COMP__SensorValidator__P_STATE__counter__PRISM__counter' = SensorValidator__COMP__SensorValidator__P_STATE__counter__PRISM__counter + 1);
+	[t] __INITCOMP____PRISM__state = 1 -> (SensorValidator__COMP__SensorValidator__P_STATE__counter__PRISM__counter' = SensorValidator__COMP__SensorValidator__P_STATE__counter__PRISM__counter);
+endmodule
+
+module SensorValidator__COMP__SensorValidator__P_STATE__sum
+	SensorValidator__COMP__SensorValidator__P_STATE__sum__PRISM__sum: [0..detectionInterval] init 0;
+	[t] (__INITCOMP____PRISM__state = 0) & (((Sensors__COMP__crashDetected) & (SensorValidator__COMP__SensorValidator__P_STATE__counter__PRISM__counter >= detectionInterval)) & (SensorValidator__COMP__SensorValidator__P_STATE__sum__PRISM__sum < sumLevel)) -> (SensorValidator__COMP__SensorValidator__P_STATE__sum__PRISM__sum' = 1);
+	[t] (__INITCOMP____PRISM__state = 0) & (((Sensors__COMP__crashDetected) & (SensorValidator__COMP__SensorValidator__P_STATE__counter__PRISM__counter >= detectionInterval)) & (SensorValidator__COMP__SensorValidator__P_STATE__sum__PRISM__sum >= sumLevel)) -> (SensorValidator__COMP__SensorValidator__P_STATE__sum__PRISM__sum' = 1);
+	[t] (__INITCOMP____PRISM__state = 0) & (((Sensors__COMP__crashDetected) & (SensorValidator__COMP__SensorValidator__P_STATE__counter__PRISM__counter < detectionInterval)) & (SensorValidator__COMP__SensorValidator__P_STATE__sum__PRISM__sum < sumLevel)) -> (SensorValidator__COMP__SensorValidator__P_STATE__sum__PRISM__sum' = SensorValidator__COMP__SensorValidator__P_STATE__sum__PRISM__sum + 1);
+	[t] (__INITCOMP____PRISM__state = 0) & (((Sensors__COMP__crashDetected) & (SensorValidator__COMP__SensorValidator__P_STATE__counter__PRISM__counter < detectionInterval)) & (SensorValidator__COMP__SensorValidator__P_STATE__sum__PRISM__sum >= sumLevel)) -> (SensorValidator__COMP__SensorValidator__P_STATE__sum__PRISM__sum' = SensorValidator__COMP__SensorValidator__P_STATE__sum__PRISM__sum);
+	[t] (__INITCOMP____PRISM__state = 0) & (((!Sensors__COMP__crashDetected) & (SensorValidator__COMP__SensorValidator__P_STATE__counter__PRISM__counter >= detectionInterval)) & (SensorValidator__COMP__SensorValidator__P_STATE__sum__PRISM__sum < sumLevel)) -> (SensorValidator__COMP__SensorValidator__P_STATE__sum__PRISM__sum' = 0);
+	[t] (__INITCOMP____PRISM__state = 0) & (((!Sensors__COMP__crashDetected) & (SensorValidator__COMP__SensorValidator__P_STATE__counter__PRISM__counter >= detectionInterval)) & (SensorValidator__COMP__SensorValidator__P_STATE__sum__PRISM__sum >= sumLevel)) -> (SensorValidator__COMP__SensorValidator__P_STATE__sum__PRISM__sum' = 0);
+	[t] (__INITCOMP____PRISM__state = 0) & ((!Sensors__COMP__crashDetected) & (SensorValidator__COMP__SensorValidator__P_STATE__counter__PRISM__counter < detectionInterval)) -> (SensorValidator__COMP__SensorValidator__P_STATE__sum__PRISM__sum' = SensorValidator__COMP__SensorValidator__P_STATE__sum__PRISM__sum);
+	[t] __INITCOMP____PRISM__state = 1 -> (SensorValidator__COMP__SensorValidator__P_STATE__sum__PRISM__sum' = SensorValidator__COMP__SensorValidator__P_STATE__sum__PRISM__sum);
+endmodule
+
+module crashDetectionA__COMP__wrong
+	crashDetectionA__COMP__wrong__PRISM__fail__state: [-1..1] init -1;
+	[t] ((crashDetectionA__COMP__wrong__PRISM__fail__state = 0) | (crashDetectionA__COMP__wrong__PRISM__fail__state = -1)) & (true) -> pDetectorAWrong: (crashDetectionA__COMP__wrong__PRISM__fail__state' = 1) + 1 - pDetectorAWrong: (crashDetectionA__COMP__wrong__PRISM__fail__state' = 0);
+	[t] ((crashDetectionA__COMP__wrong__PRISM__fail__state = 0) | (crashDetectionA__COMP__wrong__PRISM__fail__state = -1)) & (!true) -> (crashDetectionA__COMP__wrong__PRISM__fail__state' = crashDetectionA__COMP__wrong__PRISM__fail__state);
+	[t] (crashDetectionA__COMP__wrong__PRISM__fail__state = 1) & (true) -> 1 - pDetectorAWrong: (crashDetectionA__COMP__wrong__PRISM__fail__state' = 0) + 1 - (1 - pDetectorAWrong): (crashDetectionA__COMP__wrong__PRISM__fail__state' = 1);
+	[t] (crashDetectionA__COMP__wrong__PRISM__fail__state = 1) & (!true) -> (crashDetectionA__COMP__wrong__PRISM__fail__state' = crashDetectionA__COMP__wrong__PRISM__fail__state);
+endmodule
+
+module crashDetectionB__COMP__wrong
+	crashDetectionB__COMP__wrong__PRISM__fail__state: [-1..1] init -1;
+	[t] ((crashDetectionB__COMP__wrong__PRISM__fail__state = 0) | (crashDetectionB__COMP__wrong__PRISM__fail__state = -1)) & (true) -> pDetectorBWrong: (crashDetectionB__COMP__wrong__PRISM__fail__state' = 1) + 1 - pDetectorBWrong: (crashDetectionB__COMP__wrong__PRISM__fail__state' = 0);
+	[t] ((crashDetectionB__COMP__wrong__PRISM__fail__state = 0) | (crashDetectionB__COMP__wrong__PRISM__fail__state = -1)) & (!true) -> (crashDetectionB__COMP__wrong__PRISM__fail__state' = crashDetectionB__COMP__wrong__PRISM__fail__state);
+	[t] (crashDetectionB__COMP__wrong__PRISM__fail__state = 1) & (true) -> 1 - pDetectorBWrong: (crashDetectionB__COMP__wrong__PRISM__fail__state' = 0) + 1 - (1 - pDetectorBWrong): (crashDetectionB__COMP__wrong__PRISM__fail__state' = 1);
+	[t] (crashDetectionB__COMP__wrong__PRISM__fail__state = 1) & (!true) -> (crashDetectionB__COMP__wrong__PRISM__fail__state' = crashDetectionB__COMP__wrong__PRISM__fail__state);
+endmodule
+
+module crashDetectionMonitor__COMP__wrong
+	crashDetectionMonitor__COMP__wrong__PRISM__fail__state: [-1..1] init -1;
+	[t] ((crashDetectionMonitor__COMP__wrong__PRISM__fail__state = 0) | (crashDetectionMonitor__COMP__wrong__PRISM__fail__state = -1)) & (true) -> pDetectorMonitorWrong: (crashDetectionMonitor__COMP__wrong__PRISM__fail__state' = 1) + 1 - pDetectorMonitorWrong: (crashDetectionMonitor__COMP__wrong__PRISM__fail__state' = 0);
+	[t] ((crashDetectionMonitor__COMP__wrong__PRISM__fail__state = 0) | (crashDetectionMonitor__COMP__wrong__PRISM__fail__state = -1)) & (!true) -> (crashDetectionMonitor__COMP__wrong__PRISM__fail__state' = crashDetectionMonitor__COMP__wrong__PRISM__fail__state);
+	[t] (crashDetectionMonitor__COMP__wrong__PRISM__fail__state = 1) & (true) -> 1 - pDetectorMonitorWrong: (crashDetectionMonitor__COMP__wrong__PRISM__fail__state' = 0) + 1 - (1 - pDetectorMonitorWrong): (crashDetectionMonitor__COMP__wrong__PRISM__fail__state' = 1);
+	[t] (crashDetectionMonitor__COMP__wrong__PRISM__fail__state = 1) & (!true) -> (crashDetectionMonitor__COMP__wrong__PRISM__fail__state' = crashDetectionMonitor__COMP__wrong__PRISM__fail__state);
+endmodule
+
+module airbag__COMP__defect
+	airbag__COMP__defect__PRISM__fail__state: [-1..1] init -1;
+	[t] ((airbag__COMP__defect__PRISM__fail__state = 0) | (airbag__COMP__defect__PRISM__fail__state = -1)) & (crashDetectionMonitor__PRISM__state = crashDetectionMonitor__COMP____ENUM__states__MUNE__Crash) -> pAirbagDefect: (airbag__COMP__defect__PRISM__fail__state' = 1) + 1 - pAirbagDefect: (airbag__COMP__defect__PRISM__fail__state' = 0);
+	[t] ((airbag__COMP__defect__PRISM__fail__state = 0) | (airbag__COMP__defect__PRISM__fail__state = -1)) & (!(crashDetectionMonitor__PRISM__state = crashDetectionMonitor__COMP____ENUM__states__MUNE__Crash)) -> (airbag__COMP__defect__PRISM__fail__state' = airbag__COMP__defect__PRISM__fail__state);
+	[t] airbag__COMP__defect__PRISM__fail__state = 1 -> (airbag__COMP__defect__PRISM__fail__state' = airbag__COMP__defect__PRISM__fail__state);
+endmodule
+
+module airbag__COMP__selfIgnition
+	airbag__COMP__selfIgnition__PRISM__fail__state: [-1..1] init -1;
+	[t] ((airbag__COMP__selfIgnition__PRISM__fail__state = 0) | (airbag__COMP__selfIgnition__PRISM__fail__state = -1)) & (true) -> pAirbagSelfIgnition: (airbag__COMP__selfIgnition__PRISM__fail__state' = 1) + 1 - pAirbagSelfIgnition: (airbag__COMP__selfIgnition__PRISM__fail__state' = 0);
+	[t] ((airbag__COMP__selfIgnition__PRISM__fail__state = 0) | (airbag__COMP__selfIgnition__PRISM__fail__state = -1)) & (!true) -> (airbag__COMP__selfIgnition__PRISM__fail__state' = airbag__COMP__selfIgnition__PRISM__fail__state);
+	[t] airbag__COMP__selfIgnition__PRISM__fail__state = 1 -> (airbag__COMP__selfIgnition__PRISM__fail__state' = airbag__COMP__selfIgnition__PRISM__fail__state);
+endmodule
+
+//pctlSPEC X(F<4 + 1 (H_false_pos))
+

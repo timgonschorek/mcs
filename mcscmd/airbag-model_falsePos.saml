@@ -1,0 +1,396 @@
+// car behavior
+constant int    vMax := 250;
+constant double pbrakeBegin := 1.38888889E-5; // 50 times per hour
+constant double pbrakeStay := 0.4;
+constant double pAccelerateBegin := 1.38888889E-5; // 50 times per hour
+constant double pAccelerateStay := 0.4;
+constant int    aMax := 5;
+constant double pCrash := 2.77777778E-10; // 1/1000 times per hour
+constant double pCrashBraking := 1.38888889E-10; // 1/500  times per hour
+// sensors
+constant double pMechSensorFalsePos_0 := 2.77777778E-13; // EN ISO 13849-1 c
+constant double pMechSensorFalsePos_1 := 5.44444445E-13; // EN ISO 13849-1 c  *2
+constant double pMechSensorFalsePos_2 := 8.33333334E-13; // EN ISO 13849-1 c  *3
+constant double pMechSensorFalsePos_3 := 1.11111112E-12; // EN ISO 13849-1 c  *4
+constant double pMechSensorFalsePos_4 := 1.38888889E-12; // EN ISO 13849-1 c  *5
+constant double pMechSensorFalsePos_5 := 1.66666668E-12; // EN ISO 13849-1 c  *6
+constant double pMechSensorFalseNeg := 2.77777778E-13; // EN ISO 13849-1 c
+constant double pMechSensorFalseNegBraking := 5.44444445E-13; // EN ISO 13849-1 c  *2
+constant double pMechSensorDefect := 2.77777778E-13; // EN ISO 13849-1 c
+constant double pMagSensorFalsePos_0 := 2.77777778E-13; // EN ISO 13849-1 c
+constant double pMagSensorFalsePos_1 := 5.44444445E-13; // EN ISO 13849-1 c  *2
+constant double pMagSensorFalsePos_2 := 8.33333334E-13; // EN ISO 13849-1 c  *3
+constant double pMagSensorFalsePos_3 := 1.11111112E-12; // EN ISO 13849-1 c  *4
+constant double pMagSensorFalsePos_4 := 1.38888889E-12; // EN ISO 13849-1 c  *5
+constant double pMagSensorFalsePos_5 := 1.66666668E-12; // EN ISO 13849-1 c  *6
+constant double pMagSensorFalseNeg := 2.77777778E-13; // EN ISO 13849-1 c
+constant double pMagSensorFalseNegBraking := 5.44444445E-13; // EN ISO 13849-1 c  *2
+constant double pMagSensorDefect := 2.77777778E-13; // EN ISO 13849-1 c
+//crash detection
+constant int    detectionInterval := 5;
+constant int    sumLevel := 4;
+constant double pDetectorAWrong := 2.77777778E-13; // EN ISO 13849-1 c
+constant double pDetectorBWrong := 2.77777778E-13; // EN ISO 13849-1 c
+constant double pDetectorMonitorWrong := 2.77777778E-15; // EN ISO 13849-1 e
+//airbag
+constant double pAirbagDefect := 2.77777778E-15; // EN ISO 13849-1 e
+constant double pAirbagSelfIgnition := 2.77777778E-15; // EN ISO 13849-1 e
+//------------
+// Observer fuer false pos
+//------------
+component airbagObserve
+	state: [0..16] init 0; // 1..4 zaehlen bis Airbag aufgeblasen, 15 Fehler, 16 safe
+	car.crash.state = 0 & state = 0 -> (state' = 0); // kein crash -> bleib
+	car.crash.state = 1 & state = 0 -> (state' = 1); // beginne zu zaehlen wenn crash
+	airbag.state = airbag.states.idle    & state > 0 & state < 15 -> (state' = state + 1); // kein Airbag -> weiterzaehlen
+	airbag.state = airbag.states.ignited & state > 0 & state < 15 -> (state' = 16); // Airbag da -> safe state
+	airbagObserve.state = 15 | airbagObserve.state = 16 -> (state' = state); // Fehlerstate or safe state
+endcomponent
+
+//--------------------------------------------------------------------------------------------
+//car model
+//--------------------------------------------------------------------------------------------
+component car
+	formula moving := (car.velocity - aMax) >= 0;
+	formula maxSpeedReached := (car.velocity + aMax) >= vMax;
+
+	velocity: [0..250] init 200; // geschwindigkeit in mm/ms - maximum specified by maxSpeed
+	brake.state = 0 & accelerate.state = 0 -> (velocity' = velocity); // no braking or accelerating
+	brake.state > 0 & !moving -> (velocity' = 0); // car doesn't move any more
+	brake.state > 0 &  moving -> (velocity' = velocity - brake.state); // car brakes
+	brake.state = 0 & accelerate.state > 0 & !maxSpeedReached -> (velocity' = velocity + accelerate.state); // car accelerate
+	brake.state = 0 & accelerate.state > 0 &  maxSpeedReached -> (velocity' = vMax); // car reached max speed
+	component brake // strong braking
+		formula stillBraking := car.crash.state = 0 & car.accelerate.state = 0 & car.moving;
+		state: [0..5] init 0; // 0 - no brake, 1 - weak brake, ..., 5 - strong brake
+		!car.moving -> (state' = 0); // stop braking when car doesn't move
+		car.crash.state = 0 & car.accelerate.state > 0 & car.moving -> (state' = state); // accelerating - acceleration will stop when braking is active
+		car.crash.state = 1                        & car.moving -> (state' = 5); // brake as strong as possible if crash occurs
+		state = 0 & stillBraking -> 1 - pbrakeBegin:    (state' = 0) //start braking
+	                               + pbrakeBegin / 5:   (state' = 1)
+	                               + pbrakeBegin / 5:   (state' = 2)
+	                               + pbrakeBegin / 5:   (state' = 3)
+	                               + pbrakeBegin / 5:   (state' = 4)
+	                               + pbrakeBegin / 5:   (state' = 5);
+
+		state = 1 & stillBraking -> (1-pbrakeStay) / 2: (state' = 0)     //braking
+	                              +    pbrakeStay: (state' = 1)
+	                              + (1-pbrakeStay) / 2: (state' = 2);
+
+		state = 2 & stillBraking -> (1-pbrakeStay) / 2: (state' = 1)
+	                              +    pbrakeStay: (state' = 2)
+	                              + (1-pbrakeStay) / 2: (state' = 3);
+
+		state = 3 & stillBraking -> (1-pbrakeStay) / 2: (state' = 2)
+	                              +    pbrakeStay: (state' = 3)
+	                              + (1-pbrakeStay) / 2: (state' = 4);
+
+		state = 4 & stillBraking -> (1-pbrakeStay) / 2: (state' = 3)
+	                               +   pbrakeStay: (state' = 4)
+	                               +(1-pbrakeStay) / 2: (state' = 5);
+
+		state = 5 & stillBraking -> 1 - pbrakeStay: (state' = 4)
+	                               +  pbrakeStay: (state' = 5);
+	endcomponent
+
+	component accelerate // strong braking
+		formula stillAccelerating := car.crash.state = 0 & car.brake.state = 0 & !car.maxSpeedReached;
+
+		state: [0..5] init 0; // 0 - no acceleration, 1 - weak acceleration, ..., 5 - strong acceleration
+		car.maxSpeedReached -> (state' = 0); // stop accelerating when max speed reached
+		car.crash.state = 0 & car.brake.state > 0  & !car.maxSpeedReached -> (state' = 0); // braking - acceleration has to stop
+		car.crash.state = 1 & !car.maxSpeedReached -> (state' = 0); // stop accelerating when crash occurs
+		state = 0 & stillAccelerating -> choice: (state' = 0) //start accelerating
+	                                        + choice: (state' = 1)
+	                                        + choice: (state' = 2)
+	                                        + choice: (state' = 3)
+	                                        + choice: (state' = 4)
+	                                        + choice: (state' = 5);
+
+		state = 1 & stillAccelerating -> choice: (state' = 0) //accelerating
+	                                    +     choice: (state' = 1)
+	                                    +  choice: (state' = 2);
+
+		state = 2 & stillAccelerating -> choice: (state' = 1)
+	                                    +     choice: (state' = 2)
+	                                    +  choice: (state' = 3);
+
+		state = 3 & stillAccelerating -> choice: (state' = 2)
+	                                    +     choice: (state' = 3)
+	                                    +  choice: (state' = 4);
+
+		state = 4 & stillAccelerating -> choice: (state' = 3)
+	                                    +     choice: (state' = 4)
+	                                    +  choice: (state' = 5);
+
+		state = 5 & stillAccelerating -> choice: (state' = 4)
+	                                      +  choice: (state' = 5);
+	endcomponent
+
+	component crash
+		state:  [0..1] init 0;
+		state = 0 & car.brake.state = 0 -> pCrash: (state' = 1)
+	                                     +  1 - pCrash: (state' = 0);
+		state = 0 & car.brake.state > 0 -> pCrashBraking: (state' = 1)
+	                                     +  1 - pCrashBraking: (state' = 0);
+		state = 1 -> (state' = 1);
+	endcomponent
+
+endcomponent
+
+//--------------------------------------------------------------------------------------------
+// mechanic sensor with errorstates falsePos, falseNeg and defect
+//--------------------------------------------------------------------------------------------
+//sensor
+component Sensors
+	formula crashDetected := Mechanic.state != Mechanic.states.noCrash & Magnetic.state != Magnetic.states.noCrash;
+
+	component Mechanic
+		enum states := [noCrash,Crash,noSignal];
+		state: states init states.noCrash; // 0 - no crash, 1 - crash, 2 - no signal
+		// behavior of sensor if defect
+		Sensors.Mechanic.defect -> (state' = states.noSignal);
+		!Sensors.Mechanic.defect & errorMechSensorFalsePos -> (state' = states.Crash); // behavior of sensor if falsePos
+		!Sensors.Mechanic.defect & !errorMechSensorFalsePos &  Sensors.Mechanic.falseNeg -> (state' = states.noCrash); // behavior of sensor if falseNeg
+		!Sensors.Mechanic.defect & !errorMechSensorFalsePos & !Sensors.Mechanic.falseNeg & car.crash.state = 0 ->
+			(state' = states.noCrash); // behavior of sensor if not wrong
+		!Sensors.Mechanic.defect & !errorMechSensorFalsePos & !Sensors.Mechanic.falseNeg & car.crash.state = 1 ->
+			(state' = states.Crash);
+
+		// error states
+		failure defect
+			occurs perdemand true probability pMechSensorDefect;
+		endfailure
+
+//		component errorMechSensorFalsePos // peer time transient
+//			state: [0..1] init 0;
+//
+//			car.brake.state = 0 -> pMechSensorFalsePos_0: (state' = 1)
+//	                  + (1 - pMechSensorFalsePos_0): (state' = 0);
+//			car.brake.state = 1 -> pMechSensorFalsePos_1: (state' = 1)
+//	                  + (1 - pMechSensorFalsePos_1): (state' = 0);
+//			car.brake.state = 2 -> pMechSensorFalsePos_2: (state' = 1)
+//	                  + (1 - pMechSensorFalsePos_2): (state' = 0);
+//			car.brake.state = 3 -> pMechSensorFalsePos_3: (state' = 1)
+//	                  + (1 - pMechSensorFalsePos_3): (state' = 0);
+//			car.brake.state = 4 -> pMechSensorFalsePos_4: (state' = 1)
+//	                  + (1 - pMechSensorFalsePos_4): (state' = 0);
+//			car.brake.state = 5 -> pMechSensorFalsePos_5: (state' = 1)
+//	                  + (1 - pMechSensorFalsePos_5): (state' = 0);
+//		endcomponent
+		failure errorMechSensorFalsePos
+						occurs perdemand true probability if car.brake.state = 0 then pMechSensorFalsePos_0 else
+											  (if car.brake.state = 1 then pMechSensorFalsePos_1 else
+											  (if car.brake.state = 2 then pMechSensorFalsePos_2 else
+											  (if car.brake.state = 3 then pMechSensorFalsePos_3 else
+											  (if car.brake.state = 4 then pMechSensorFalsePos_4 else
+											  pMechSensorFalsePos_5))));
+			recovers perdemand true probability if car.brake.state = 0 then 1-pMechSensorFalsePos_0 else
+											  (if car.brake.state = 1 then 1-pMechSensorFalsePos_1 else
+											  (if car.brake.state = 2 then 1-pMechSensorFalsePos_2 else
+											  (if car.brake.state = 3 then 1-pMechSensorFalsePos_3 else
+											  (if car.brake.state = 4 then 1-pMechSensorFalsePos_4 else
+											  1-pMechSensorFalsePos_5))));		endfailure
+		
+
+		failure falseNeg
+			occurs perdemand true probability pMechSensorFalseNeg;
+			recovers perdemand true probability (1 - pMechSensorFalseNeg);
+		endfailure
+
+	endcomponent
+
+//--------------------------------------------------------------------------------------------
+// magnetic sensor with errorstates falsePos, falseNeg and defect
+//--------------------------------------------------------------------------------------------
+//sensor
+	component Magnetic
+		enum states := [noCrash,Crash,noSignal];
+		state: states init states.noCrash; // 0 - no crash, 1 - crash, 2 - no signal
+		Sensors.Magnetic.defect -> (state' = states.noSignal); // behavior of sensor if defect
+		!Sensors.Magnetic.defect  & errorMagSensorFalsePos -> (state' = states.Crash); // behavior of sensor if falsePos
+		!Sensors.Magnetic.defect  & !errorMagSensorFalsePos &  Sensors.Magnetic.falseNeg -> (state' = states.noCrash); // behavior of sensor if falseNeg
+		!Sensors.Magnetic.defect  & !errorMagSensorFalsePos & !Sensors.Magnetic.falseNeg & car.crash.state = 0 ->
+			(state' = states.noCrash); // behavior of sensor if not wrong
+		!Sensors.Magnetic.defect  & !errorMagSensorFalsePos & !Sensors.Magnetic.falseNeg & car.crash.state = 1 ->
+			(state' = states.Crash);
+
+		// error states
+		failure defect
+			occurs perdemand true probability pMagSensorDefect;
+		endfailure
+
+//		component errorMagSensorFalsePos // peer time transient
+//			state: [0..1] init 0;
+//			car.brake.state = 0 -> pMagSensorFalsePos_0: (state' = 1)
+//	                  + (1 - pMagSensorFalsePos_0): (state' = 0);
+//			car.brake.state = 1 -> pMagSensorFalsePos_1: (state' = 1)
+//	                  + (1 - pMagSensorFalsePos_1): (state' = 0);
+//			car.brake.state = 2 -> pMagSensorFalsePos_2: (state' = 1)
+//	                  + (1 - pMagSensorFalsePos_2): (state' = 0);
+//			car.brake.state = 3 -> pMagSensorFalsePos_3: (state' = 1)
+//	                  + (1 - pMagSensorFalsePos_3): (state' = 0);
+//			car.brake.state = 4 -> pMagSensorFalsePos_4: (state' = 1)
+//	                  + (1 - pMagSensorFalsePos_4): (state' = 0);
+//			car.brake.state = 5 -> pMagSensorFalsePos_5: (state' = 1)
+//	                  + (1 - pMagSensorFalsePos_5): (state' = 0);
+//		endcomponent
+
+		failure errorMagSensorFalsePos
+			occurs perdemand true probability if car.brake.state = 0 then pMagSensorFalsePos_0 else
+											  (if car.brake.state = 1 then pMagSensorFalsePos_1 else
+											  (if car.brake.state = 2 then pMagSensorFalsePos_2 else
+											  (if car.brake.state = 3 then pMagSensorFalsePos_3 else
+											  (if car.brake.state = 4 then pMagSensorFalsePos_4 else
+											  pMagSensorFalsePos_5))));
+			recovers perdemand true probability if car.brake.state = 0 then 1-pMagSensorFalsePos_0 else
+											  (if car.brake.state = 1 then 1-pMagSensorFalsePos_1 else
+											  (if car.brake.state = 2 then 1-pMagSensorFalsePos_2 else
+											  (if car.brake.state = 3 then 1-pMagSensorFalsePos_3 else
+											  (if car.brake.state = 4 then 1-pMagSensorFalsePos_4 else
+											  1-pMagSensorFalsePos_5))));
+		endfailure
+
+		failure falseNeg
+			occurs perdemand true probability pMagSensorFalseNeg;
+			recovers perdemand true probability (1 - pMagSensorFalseNegBraking);
+		endfailure
+
+	endcomponent
+
+endcomponent
+
+//--------------------------------------------------------------------------------------------
+// sensor validation - parallel transition
+//--------------------------------------------------------------------------------------------
+component SensorValidator
+	enum states := [noCrash,Crash];
+	state:   states init states.noCrash;
+	counter: [0..detectionInterval + 1] init 0; // max is calculated by detectionInterval+1
+	sum:     [0..detectionInterval]   init 0; // max is calculated by detectionInterval
+	// crash detected
+	Sensors.crashDetected &  counter >= detectionInterval & sum <  sumLevel -> (counter' = 0)           & (sum' = 1)
+		& (state' = states.noCrash);
+	Sensors.crashDetected &  counter >= detectionInterval & sum >= sumLevel -> (counter' = 0)           & (sum' = 1)
+		& (state' = states.Crash);
+	Sensors.crashDetected &  counter <  detectionInterval & sum <  sumLevel -> (counter' = counter + 1)
+		& (sum' = sum + 1) & (state' = state);
+	Sensors.crashDetected &  counter <  detectionInterval & sum >= sumLevel -> (counter' = counter + 1) & (sum' = sum)
+		& (state' = state);
+	// crash not detected
+	!Sensors.crashDetected & counter >= detectionInterval & sum <  sumLevel -> (counter' = 0)           & (sum' = 0)
+		& (state' = states.noCrash);
+	!Sensors.crashDetected & counter >= detectionInterval & sum >= sumLevel -> (counter' = 0)           & (sum' = 0)
+		& (state' = states.Crash);
+	!Sensors.crashDetected & counter <  detectionInterval -> (counter' = counter + 1) & (sum' = sum)
+		& (state' = states.noCrash);
+endcomponent
+
+//--------------------------------------------------------------------------------------------
+// crash detection with errorstate wrong
+//--------------------------------------------------------------------------------------------
+//double detection of crash by checking actual state + majority of last "sumLevel + 1" states (implemented as 5 with lesser level)
+component crashDetectionA
+	enum states := [noCrash,Crash];
+	state: states init states.noCrash;
+	// behavior of detector if not wrong
+	!crashDetectionA.wrong & SensorValidator.state = SensorValidator.states.Crash -> (state' = states.Crash);
+	!crashDetectionA.wrong & SensorValidator.state = SensorValidator.states.noCrash -> (state' = states.noCrash);
+	// behavior of detector if wrong
+	crashDetectionA.wrong & SensorValidator.state = SensorValidator.states.Crash -> (state' = states.noCrash);
+	crashDetectionA.wrong & SensorValidator.state = SensorValidator.states.noCrash -> (state' = states.Crash);
+
+	failure wrong
+		occurs perdemand true probability pDetectorAWrong;
+		recovers perdemand true probability (1 - pDetectorAWrong);
+	endfailure
+
+endcomponent
+
+//double detection of crash by checking actual state + majority of last "sumLevel" + 1 states (implemented as 5 with lesser level)
+component crashDetectionB
+	enum states := [noCrash,Crash];
+	state: states init states.noCrash;
+	// behavior of detector if not wrong
+	!crashDetectionB.wrong & SensorValidator.state = SensorValidator.states.Crash -> (state' = states.Crash);
+	!crashDetectionB.wrong & SensorValidator.state = SensorValidator.states.noCrash -> (state' = states.noCrash);
+	// behavior of detector if wrong
+	crashDetectionB.wrong & SensorValidator.state = SensorValidator.states.Crash -> (state' = states.noCrash);
+	crashDetectionB.wrong & SensorValidator.state = SensorValidator.states.noCrash -> (state' = states.Crash);
+
+	failure wrong
+		occurs perdemand true probability pDetectorBWrong;
+		recovers perdemand true probability (1 - pDetectorBWrong);
+	endfailure
+
+endcomponent
+
+//crash detection monitor
+component crashDetectionMonitor
+	enum states :=
+	[noCrash,Crash];
+	state: states init states.noCrash;
+	// behavior of monitor if not wrong
+	!crashDetectionMonitor.wrong &  crashDetectionA.state = crashDetectionA.states.Crash & crashDetectionB.state = crashDetectionB.states.Crash ->
+		(state' = states.Crash);
+	!crashDetectionMonitor.wrong &!(crashDetectionA.state = crashDetectionA.states.Crash & crashDetectionB.state = crashDetectionB.states.Crash) ->
+		(state' = states.noCrash);
+	// behavior of monitor if wrong
+	crashDetectionMonitor.wrong &  crashDetectionA.state = crashDetectionA.states.Crash & crashDetectionB.state = crashDetectionB.states.Crash ->
+		(state' = states.noCrash);
+	crashDetectionMonitor.wrong & !(crashDetectionA.state = crashDetectionA.states.Crash & crashDetectionB.state = crashDetectionB.states.Crash) ->
+		(state' = states.Crash);
+
+	failure wrong
+		occurs perdemand true probability pDetectorMonitorWrong;
+		recovers perdemand true probability (1 - pDetectorMonitorWrong);
+	endfailure
+
+endcomponent
+
+//--------------------------------------------------------------------------------------------
+// airbag with failure mode 'defect' and 'selfIgnition'
+//--------------------------------------------------------------------------------------------
+component airbag
+	enum states := [idle,ignited];
+	state: states init states.idle;
+	!airbag.selfIgnition & crashDetectionMonitor.state = crashDetectionMonitor.states.Crash   & !airbag.defect ->
+		1:(state' = states.ignited);
+	!airbag.selfIgnition & crashDetectionMonitor.state = crashDetectionMonitor.states.Crash   &  airbag.defect ->
+		1:(state' = states.idle);
+	!airbag.selfIgnition & crashDetectionMonitor.state = crashDetectionMonitor.states.noCrash ->
+		1:(state' = states.idle);
+	airbag.selfIgnition -> 1:(state' = states.ignited);
+
+	failure defect
+		occurs perdemand crashDetectionMonitor.state = crashDetectionMonitor.states.Crash probability pAirbagDefect;
+	endfailure
+
+	failure selfIgnition
+		occurs perdemand true probability pAirbagSelfIgnition;
+	endfailure
+
+endcomponent
+
+//--------------------------------------------------------------------------------------------
+formula H_false_pos := car.crash.state = 0 & airbag.state = airbag.states.ignited;
+formula H_false_pos_2 := car.crash.state = 1 & airbag.state = airbag.states.ignited;
+formula H_false_pos_3 := car.crash.state = 1 & airbag.state = airbag.states.idle;
+formula H_false_neg := airbagObserve.state = 15;
+formula H_false_neg_2 := airbagObserve.state = 16;
+
+//HAZARD H_false_pos;
+
+//NUSMVSPEC EF(H_false_pos);
+//NUSMVSPEC EF(H_false_neg);
+//SPEC G !H_false_pos_2;
+//SPEC G !H_false_pos;
+SPEC F<4 H_false_pos;
+//SPEC P=?[F<4 H_false_pos];
+//SPEC G !H_false_pos;
+//HAZARD H_false_pos;
+//SPEC G !H_false_neg;
+//SPEC !F H_false_pos_3;
+//SPEC !F H_false_neg_2;
+//SPEC P=?[F<=100 H_false_pos];
+//SPEC (true U<=100 H_false_pos);

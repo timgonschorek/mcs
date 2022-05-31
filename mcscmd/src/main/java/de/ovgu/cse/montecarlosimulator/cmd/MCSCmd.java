@@ -5,8 +5,14 @@ import de.ovgu.cse.montecarlosimulator.PathGenOption;
 import de.ovgu.cse.montecarlosimulator.res.heuristics.path.*;
 import de.ovgu.cse.montecarlosimulator.res.sampling.CILevel;
 import de.ovgu.cse.montecarlosimulator.res.sampling.SimulationResult;
+import de.ovgu.cse.montecarlosimulator.utils.SamlFileHelper;
 import de.ovgu.cse.montecarlosimulator.utils.Timer;
+import de.ovgu.cse.vecs.saml.SamlSystem;
 import de.ovgu.cse.vecs.saml.exceptions.SamlException;
+import de.ovgu.cse.vecs.saml.helper.modification.ModificationStack2;
+import de.ovgu.cse.vecs.saml.helper.modification.Modifier.Names;
+import de.ovgu.cse.vecs.saml.modification.translation.Translator;
+
 import org.apache.commons.cli.*;
 
 
@@ -103,6 +109,33 @@ public class MCSCmd {
                 }
                 generator = new SimpleModelCheck();
                 break;
+            case TRANSLATEPRISM:
+            	SamlSystem system = SamlFileHelper.getSamlSystemFromFile(filePath);
+            	ModificationStack2 mstack = new ModificationStack2(system, Names.PRISM);
+            	try {
+            		StringBuilder out = new StringBuilder();
+            		mstack.performModifications(out);
+            		if(!outFilePath.isEmpty()) {
+                        Path outPath = Paths.get(outFilePath);
+                        if(Files.notExists(outPath)){
+                            outPath = Files.createFile(outPath);
+                        }
+                        BufferedWriter writer = new BufferedWriter(new FileWriter(outPath.toFile()));
+                        try {
+                            writer.write(out.toString());
+                        } catch (IOException e) {
+                            e.printStackTrace();
+                        } finally {
+                            writer.close();
+                        }
+                    } else {
+                    	System.out.println(out.toString());
+                    }
+//                 
+              } catch (IOException e) {
+                  e.printStackTrace();
+              }
+            	System.exit(0);
         }
 
         System.out.println("out: " + outFilePath);
@@ -115,10 +148,10 @@ public class MCSCmd {
         Timer timer = new Timer();
         try {
             results = mcs.mcs(filePath, out, generator, pathLength, sampleSize, CILevel.five, noRuns, minProb, timer,
-                              noThreads, verbosity);
+                              noThreads, true, verbosity, pathsfilePath);
         } catch (IOException e) {
             e.printStackTrace();
-        } catch (SamlException e) {
+       } catch (SamlException e) {
             e.printStackTrace();
         } finally {
             try {
@@ -127,6 +160,7 @@ public class MCSCmd {
             } catch (IOException e) {
                 e.printStackTrace();
             }
+            System.out.println(results);
         }
         
         

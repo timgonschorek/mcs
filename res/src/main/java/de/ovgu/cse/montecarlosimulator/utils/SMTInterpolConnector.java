@@ -116,12 +116,15 @@ public class SMTInterpolConnector {
         return actionMap;
     }
 
+    //TODO: fix bugs with this
     public ArrayList<ArrayList<Integer>> retrieveNondetActionsForState(HashMap<String, Integer> state_) {
+    	
+    	//c_ is for condition not component
         ArrayList<ArrayList<Integer>> actionMap = new ArrayList<>();
         int[] probs = new int[m_probID.size()];
         int k = 0;
 
-        this.m_script.push(1);
+        this.m_script.push(1); ///??????
 
         addState(state_, false, this.m_script);
 
@@ -146,7 +149,18 @@ public class SMTInterpolConnector {
         }
 
         //filter out all component numbers that are relevant for the nondets of the state
-        ArrayList<Integer> usedComps = (ArrayList<Integer>) trueAssignments.stream().filter(s -> s.contains("nd_") && trueAssignments.contains(s.substring(0, s.indexOf("nd_")))).map(s -> Integer.parseInt(s.substring(s.indexOf("nd_") -1, s.indexOf("nd_")))).collect(Collectors.toList());
+        ArrayList<Integer> usedComps = new ArrayList<Integer>();
+        //(ArrayList<Integer>) trueAssignments.stream().filter(s -> s.contains("nd_") && trueAssignments.contains(s.substring(0, s.indexOf("nd_")))).map(s -> Integer.parseInt(s.substring(s.indexOf("c_") +2, s.indexOf("nd_")))).collect(Collectors.toList());
+        for (String a : allNdets) {
+        	
+        	if (trueAssignments.contains(a.substring(0, a.indexOf("nd_")))){
+        		//System.out.println("assignment: " + a);
+        		//System.out.println(a.indexOf("c_")+2 + " to " + a.indexOf("nd_"));
+        		String compS= a.substring(a.indexOf("c_")+2, a.indexOf("nd_"));
+        		//System.out.println("extracted component: " + compS);
+        		usedComps.add(Integer.parseInt(compS));
+        	}
+        }
         if (!usedComps.isEmpty()) {
             ArrayList<ArrayList<Integer>> ndetsPerComp = new ArrayList<>();
             for (int comp : usedComps) {
@@ -160,11 +174,15 @@ public class SMTInterpolConnector {
                     ndetsPerComp.add(ndets);
                 }
             }
-            System.out.println("ndets per comp: " + ndetsPerComp);
+            //System.out.println("ndets per comp: " + ndetsPerComp);
 
            actionMap = makeCartesianProduct(ndetsPerComp);
 
+        } else {
+        	System.out.println("Empty comps for state " + state_ + " with true ndets " + trueAssignments.stream().filter((s) -> {return s.contains("nd_");}).collect(Collectors.toList()));
         }
+        this.m_script.pop(1);
+        this.m_alreadyDeclaredDash.clear();
 
         return actionMap;
     }

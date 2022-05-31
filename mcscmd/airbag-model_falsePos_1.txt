@@ -1,0 +1,1 @@
+Estimate;Hits;BatchSize;Variance;RE;Ci05Width;Ci05-;Ci05+;Ci01Width;Ci01-;Ci01+;timeMCS;timedcca;timePath;timeOpti;timeSim

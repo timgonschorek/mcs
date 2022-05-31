@@ -67,6 +67,13 @@ public class CSamplingAdapter implements ISamplingadapter {
         }catch (Exception e){
             e.printStackTrace();
         }
+        
+        if (_sigma != null) {
+        	int b = retstr[0].indexOf("{");
+            String trainPaths =  retstr[0].substring(b);
+            _sigma.updateOracle(trainPaths, false);
+        }
+
 
 //        ret.setSampleProbs(m_sampleProbs);
 //        ret.setTrainingPathProb(BigDecimal.ZERO);
