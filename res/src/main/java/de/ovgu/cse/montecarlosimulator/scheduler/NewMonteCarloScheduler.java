@@ -63,8 +63,9 @@ public class NewMonteCarloScheduler implements IOracle {
 	}
 
 	@Override
-	public IOracle updateOracle(List<String> paths, boolean allHazard) {
+	public IOracle updateOracle(String paths, boolean allHazard) {
 		throw new NotImplementedException();
+
 	}
 
 

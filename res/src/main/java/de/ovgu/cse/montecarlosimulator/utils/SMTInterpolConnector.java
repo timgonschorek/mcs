@@ -178,9 +178,9 @@ public class SMTInterpolConnector {
 
            actionMap = makeCartesianProduct(ndetsPerComp);
 
-        } else {
-        	System.out.println("Empty comps for state " + state_ + " with true ndets " + trueAssignments.stream().filter((s) -> {return s.contains("nd_");}).collect(Collectors.toList()));
-        }
+        } //else {
+//        	System.out.println("Empty comps for state " + state_ + " with true ndets " + trueAssignments.stream().filter((s) -> {return s.contains("nd_");}).collect(Collectors.toList()));
+//        }
         this.m_script.pop(1);
         this.m_alreadyDeclaredDash.clear();
 

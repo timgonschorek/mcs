@@ -148,7 +148,7 @@ public class MCSCmd {
         Timer timer = new Timer();
         try {
             results = mcs.mcs(filePath, out, generator, pathLength, sampleSize, CILevel.five, noRuns, minProb, timer,
-                              noThreads, true, verbosity, pathsfilePath);
+                              noThreads, true, verbosity, pathsfilePath, debug);
         } catch (IOException e) {
             e.printStackTrace();
        } catch (SamlException e) {
@@ -156,7 +156,8 @@ public class MCSCmd {
         } finally {
             try {
 //                writeResults(outFilePath, results, timer, verbosity);
-                writeResults(outFilePath, results, timer, verbosity);
+                writeResults(outFilePath, results, timer, verbosity, debug);
+                
             } catch (IOException e) {
                 e.printStackTrace();
             }
@@ -236,7 +237,7 @@ public class MCSCmd {
      * @param _toCmdOut
      * @throws IOException
      */
-    private static void writeResults(String _outFilePath, List<List<List<SimulationResult>>> _results, Timer _t, boolean _toCmdOut)
+    private static void writeResults(String _outFilePath, List<List<List<SimulationResult>>> _results, Timer _t, boolean _toCmdOut, StringBuilder debug)
             throws IOException {
         StringBuilder out = new StringBuilder();
 
@@ -270,6 +271,18 @@ public class MCSCmd {
             BufferedWriter writer = new BufferedWriter(new FileWriter(outPath.toFile()));
             try {
                 writer.write(out.toString());
+            } catch (IOException e) {
+                e.printStackTrace();
+            } finally {
+                writer.close();
+            }
+            Path debugfile = Paths.get(_outFilePath + "_debug.txt");
+            if (Files.notExists(debugfile)) {
+            	debugfile = Files.createFile(debugfile);
+            }
+            writer = new BufferedWriter(new FileWriter(debugfile.toFile()));
+            try {
+                writer.write(debug.toString());
             } catch (IOException e) {
                 e.printStackTrace();
             } finally {

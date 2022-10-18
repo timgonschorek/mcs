@@ -73,6 +73,7 @@ public class MCSimulator {
         }
 
         for (int i = 0; i < _noRuns; i++) {
+        	System.out.println("Run " + (i+1));
             int _i = i;
             final ISamplingadapter _samplingadapter = sampler;
             Callable<List<List<SimulationResult>>> c = () -> {

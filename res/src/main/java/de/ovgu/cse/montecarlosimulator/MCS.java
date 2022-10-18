@@ -58,9 +58,9 @@ public class MCS {
      */
     public List<List<List<SimulationResult>>> mcs(String _filePath, StringBuilder debug, ISamplePathGenerator generator,
                                       final int _pathLength, final List<Integer> _noSamplesPerRun, final CILevel _ciLevel,
-                                      final int _noRuns, final double _minSamplingProb, final Timer _t, String pretrainPathsFilePath) throws IOException,
+                                      final int _noRuns, final double _minSamplingProb, final Timer _t, String pretrainPathsFilePath, StringBuilder output) throws IOException,
             SamlException {
-        return mcs(_filePath, debug, generator, _pathLength, _noSamplesPerRun, _ciLevel, _noRuns, _minSamplingProb, _t, 1, false, true, pretrainPathsFilePath);
+        return mcs(_filePath, debug, generator, _pathLength, _noSamplesPerRun, _ciLevel, _noRuns, _minSamplingProb, _t, 1, false, true, pretrainPathsFilePath, output);
     }
 
     /**
@@ -86,7 +86,7 @@ public class MCS {
      */
     public List<List<List<SimulationResult>>> mcs(String _filePath, StringBuilder _debug, ISamplePathGenerator _generator,
                                       final int _pathLength, final List<Integer> _noSamplesPerRun, final CILevel _ciLevel,
-                                      final int _noRuns, final double _minSamplingProb, final Timer _t, int _noThreads, boolean _preTraining, boolean _v, String pretrainPathsFilePath)
+                                      final int _noRuns, final double _minSamplingProb, final Timer _t, int _noThreads, boolean _preTraining, boolean _v, String pretrainPathsFilePath, StringBuilder debug)
             throws IOException, SamlException {
 
         _t.startMCS();
@@ -209,7 +209,7 @@ public class MCS {
 
         SeedScheduler sched = null;
         try {
-            sched = new SeedScheduler(transformed, pretrainPathsFilePath, true, true);
+            sched = new SeedScheduler(transformed, pretrainPathsFilePath, true, true, debug);
         }catch (FileNotFoundException e){
             e.printStackTrace();
         }
@@ -219,7 +219,7 @@ public class MCS {
         
 
 
-        MCSimulator mcSimulator =  new MCSimulator(_filePath, MCSimulator.SIM_OPT.cpp, true, false);
+        MCSimulator mcSimulator =  new MCSimulator(_filePath, MCSimulator.SIM_OPT.cpp, true, true);
         
         if (_preTraining) {
         
