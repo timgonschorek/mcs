@@ -100,7 +100,7 @@ public class example_ba_scheduler_optimal_determinised implements IOracle {
 		return ret;
 	}
 
-	@Override
+
 	public IOracle updateOracle(
 			String paths, boolean allHazard) {
 		// TODO Auto-generated method stub

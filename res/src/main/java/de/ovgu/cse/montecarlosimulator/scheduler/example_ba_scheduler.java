@@ -161,7 +161,6 @@ public class example_ba_scheduler implements IOracle {
 		return ret;
 	}
 
-	@Override
 	public IOracle updateOracle(
 			String paths, boolean allHazard) {
 		// TODO Auto-generated method stub
