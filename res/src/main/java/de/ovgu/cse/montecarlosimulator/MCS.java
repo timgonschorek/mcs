@@ -1,5 +1,6 @@
 package de.ovgu.cse.montecarlosimulator;
 
+import com.google.gson.Gson;
 import de.ovgu.cse.montecarlosimulator.res.heuristics.path.ISamplePathGenerator;
 import de.ovgu.cse.montecarlosimulator.res.heuristics.path.util.PathHelper;
 import de.ovgu.cse.montecarlosimulator.res.optimizer.*;
@@ -16,8 +17,10 @@ import de.ovgu.cse.vecs.saml.helper.modification.Modifier;
 import de.ovgu.cse.vecs.saml.saml.*;
 
 import java.io.BufferedWriter;
+import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.lang.reflect.Constructor;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.nio.file.Files;
@@ -40,7 +43,6 @@ public class MCS {
     HashMap<String, BigDecimal> pathsProps = new HashMap<>();
     public MCS() {
     }
-
     /**
      * \brief Main sampling method coordinating all relevant steps of the monte carlo simulation.
      * <p>
@@ -160,6 +162,8 @@ public class MCS {
 //        SimulatedAnealing preOpti = new SimulatedAnealing(pathWeight, new BigDecimal(Double.toString(_minSamplingProb)), rp,
 //                                                          r.getCorrelations(), pt, relPathWeigth, ptrHighestProbPath[0], gvfd);
 
+
+
         BigDecimal[] pNew = originProbs.clone();
  //        preOpti.optimize(pNew, 500);
 //
@@ -174,8 +178,9 @@ public class MCS {
 //        CrossEntropy opti = new CrossEntropy(pt,originProbs);
 //        opti.optimize(pNew,0);
 
-        CrossEntropyNew opti1 = new CrossEntropyNew(pt,originProbs);
-        opti1.optimize(pNew,10);
+        // cross Entropy optimisation
+        //CrossEntropyNew opti1 = new CrossEntropyNew(pt,originProbs);
+        //opti1.optimize(pNew,10);
 
         String directory = "D:\\de\\SEM4\\6cp\\PLASMA\\fr.inria.plasmalab-1.4.4-distribution\\plasmalab-1.4.4";
         String windowsCommand = "cmd.exe";
@@ -215,22 +220,29 @@ public class MCS {
         _t.endOpti();
 
 // start MonteCarlo simulation
+        ZeroVarianceApproach zeroVarianceApproach = new ZeroVarianceApproach();
+
         List<BigDecimal> pp = new ArrayList<>();
 
         System.out.println("Final Probs: ");
         for(int id : r.getCorrelations()){
             System.out.print(id +  " - ");
         }
-        System.out.println();
-        for (BigDecimal p : pNew) {
+        zeroVarianceApproach.ProbailitiyQ = CrossEntropyNew.normalise(zeroVarianceApproach.ProbailitiyQ);
+
+        System.out.println(); //pNew
+        System.out.println("pnew" + Arrays.toString(pNew)+  "pnew");
+        for (BigDecimal p : zeroVarianceApproach.ProbailitiyQ) {
             pp.add(p);
             System.out.print(p.stripTrailingZeros().toEngineeringString() + " - ");
+
         }
         System.out.println(pp.get(0).divide(pp.get(0).add(pp.get(1)), RoundingMode.HALF_DOWN));
         System.out.println(pp.get(1).divide(pp.get(0).add(pp.get(1)), RoundingMode.HALF_DOWN));
 
         System.out.print("\n");
         MCSimulator mcSimulator = new MCSimulator(_filePath, MCSimulator.SIM_OPT.java, true, true);
+        // pp is the probability going into the simulation. It is is to be changed with new calculated probabilities.
 
         List<List<List<SimulationResult>>> simulationResults = mcSimulator.run(pp, _noRuns, _noThreads, _noSamplesPerRun, _pathLength, _ciLevel, _t, _v);
 

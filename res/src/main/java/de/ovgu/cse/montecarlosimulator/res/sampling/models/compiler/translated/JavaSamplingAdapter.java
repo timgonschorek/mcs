@@ -1,5 +1,7 @@
 package de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.translated;
 
+import de.ovgu.cse.montecarlosimulator.res.optimizer.CrossEntropyNew;
+import de.ovgu.cse.montecarlosimulator.res.optimizer.ZeroVarianceApproach;
 import de.ovgu.cse.montecarlosimulator.res.sampling.CILevel;
 import de.ovgu.cse.montecarlosimulator.res.sampling.SamplingEvaluator;
 import de.ovgu.cse.montecarlosimulator.res.sampling.SamplingResult;
@@ -21,6 +23,11 @@ public class JavaSamplingAdapter implements ISamplingadapter {
     public List<List<SimulationResult>> run(final List<Integer> _noSamplesPerRun, final int _lPath, CILevel _ciLvl,
                                 List<BigDecimal> _sampled, ModelTranslatorStub _modelContructor,
                                 int _simThreads) {
+//
+//        BigDecimal[] tmp2 = ZeroVarianceApproach.addProbability();
+//        tmp2 = CrossEntropyNew.normalise(tmp2);
+//        _sampled.clear();
+//        _sampled.addAll(List.of(tmp2));
 
         List<List<SamplingEvaluator>> samplingEval = new LinkedList<>();
         int diffBatchSizes = _noSamplesPerRun.size();

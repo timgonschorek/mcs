@@ -49,8 +49,13 @@ public class OptiPathGen implements ISamplePathGenerator {
         } catch (IllegalAccessException e) {
             e.printStackTrace();
         }
-
+        String libPath = System.getProperty("java.library.path");
+        System.out.println("libpath : "+libPath);
         System.loadLibrary("bwmclib");
+
+
+
+
     }
 
     Solver m_solver;

@@ -1,5 +1,7 @@
 package de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler;
 
+import de.ovgu.cse.montecarlosimulator.res.optimizer.CrossEntropyNew;
+import de.ovgu.cse.montecarlosimulator.res.optimizer.ZeroVarianceApproach;
 import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.ISampler;
 import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.helper.MsvcCompilationHelper;
 import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.translated.CSamplingAdapter;
@@ -139,7 +141,7 @@ public class ModelTranslatorStub {
         OS currentOs = System.getProperty("os.name").contains("Win") ? OS.WIN : OS.LINUX;
 
         StringBuffer code = SamlFileHelper.getSimulationCode(_pathToModel, _modifier);
-        //System.out.println(code);
+        System.out.println(code);
         // create an empty source file
         String suffix = _modifier.equals(Modifier.Names.MCSCTC) ? ".c" : ".java";
         File sourceFile = _sourceFile.isEmpty() ? File.createTempFile("PathSampler", suffix) : new File(_sourceFile);
@@ -400,17 +402,24 @@ public class ModelTranslatorStub {
             }
             try {
                 m_cons = helloClass.getConstructor(new Class[]{BigDecimal[].class});
+
             } catch (NoSuchMethodException e) {
                 e.printStackTrace();
             }
         }
 
+    } public static BigDecimal[] getQProbaility(){
+
+        return ZeroVarianceApproach.addProbability();
     }
      public ISampler getPathSamplerClass(List<BigDecimal> _sampled){
+        BigDecimal[] tmp2 = ZeroVarianceApproach.addProbability();
+        tmp2 = CrossEntropyNew.normalise(tmp2);
 
-        BigDecimal[] tmp = new BigDecimal[_sampled.size()];
+       // BigDecimal[] tmp = new BigDecimal[_sampled.size()];
         try {
-            Object o = m_cons.newInstance(new Object[]{_sampled.toArray(tmp)});
+           Object o = m_cons.newInstance(new Object[]{_sampled.toArray(tmp2)});
+           //Object o = m_cons.newInstance(new Object[]{ModelTranslatorStub.getQProbaility()});
             return  (ISampler)o;
         } catch (IllegalAccessException | InstantiationException | InvocationTargetException e) {
             e.printStackTrace();
