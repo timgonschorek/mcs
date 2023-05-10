@@ -232,7 +232,7 @@ public class MCS {
 
         System.out.println(); //pNew
         System.out.println("pnew" + Arrays.toString(pNew)+  "pnew");
-        for (BigDecimal p : zeroVarianceApproach.ProbailitiyQ) {
+        for (BigDecimal p : pNew) {
             pp.add(p);
             System.out.print(p.stripTrailingZeros().toEngineeringString() + " - ");
 

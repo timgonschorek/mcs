@@ -11,7 +11,7 @@ import java.util.HashMap;
 import de.ovgu.cse.montecarlosimulator.res.sampling.SamplingResult;
 import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.ISampler;
 
-public class %s implements ISampler {
+public class EightStateModel implements ISampler {
 final private int idx_main__state = 0;
 	private int [][] m_stateVal = new int [1][1001];
 int getVarVal (int varPtr){
@@ -296,7 +296,7 @@ private final BigDecimal[] m_probVals2 = {
 	p_main__pt21.pow(2)
 };
 
-public %s(final BigDecimal[] pt){
+public EightStateModel(final BigDecimal[] pt){
 this.sampled_p_main__pt0 = pt[0];
 this.m_probRationVals[0] = m_probVals[0].divide(pt[0], MathContext.DECIMAL128);
 this.m_varProbRationVals[0] = m_probVals2[0].divide(pt[0], MathContext.DECIMAL128);
