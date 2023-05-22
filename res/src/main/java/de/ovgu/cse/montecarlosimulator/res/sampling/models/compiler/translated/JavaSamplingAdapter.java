@@ -45,10 +45,12 @@ public class JavaSamplingAdapter implements ISamplingadapter {
         int sampleNum = _noSamplesPerRun.get(diffBatchSizes-1);
         BigDecimal[] tmp = new BigDecimal[_sampled.size()];
         _sampled.toArray(tmp);
+        EightStateModel eightStateModel = new EightStateModel(ZeroVarianceApproach.addProbability());
         for (int i = 0; i < sampleNum; i++) {
             Callable<SamplingResult> c = () -> {
                 ISampler path = _modelContructor.getPathSamplerClass(_sampled);
-                SamplingResult ret = path.run(_lPath);
+                SamplingResult ret = eightStateModel.run(_lPath);
+               // SamplingResult ret = path.run(_lPath);
 //                path.getPath();
                 return ret;
             };

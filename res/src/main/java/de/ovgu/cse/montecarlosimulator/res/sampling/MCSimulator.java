@@ -1,9 +1,11 @@
 package de.ovgu.cse.montecarlosimulator.res.sampling;
 
+import de.ovgu.cse.montecarlosimulator.res.optimizer.ZeroVarianceApproach;
 import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.ISampler;
 import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.ISamplingadapter;
 import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.ModelTranslatorStub;
 import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.translated.CSamplingAdapter;
+import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.translated.EightStateModel;
 import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.translated.JavaSamplingAdapter;
 import de.ovgu.cse.montecarlosimulator.utils.Timer;
 import de.ovgu.cse.vecs.saml.exceptions.SamlException;
@@ -56,6 +58,7 @@ public class MCSimulator {
             Callable<List<List<SimulationResult>>> c = () -> {
                 _t.startSim();
                 List<List<SimulationResult>> result = new LinkedList<>();
+
                 simulationResults.add(_i, _samplingadapter.run(_noSamplesPerRun, _pathLength, _ciLvl, _probs, m_stub, _simThreads));
 
                 _t.endSim();

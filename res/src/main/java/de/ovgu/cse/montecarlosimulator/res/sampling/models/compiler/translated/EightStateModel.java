@@ -10,9 +10,6 @@ import de.ovgu.cse.montecarlosimulator.MCS;
 import de.ovgu.cse.montecarlosimulator.res.sampling.SamplingResult;
 import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.ISampler;
 
-//
-
-
 
 public class EightStateModel implements ISampler {
     final private int idx_main__state = 0;
@@ -42,6 +39,8 @@ public class EightStateModel implements ISampler {
     }
     private BigDecimal pathProbRatio2 = BigDecimal.ONE;
 
+//    private ArrayList<ArrayList<MCSTuple>> sndtm = new ArrayList<>();
+
 
     private void probComprehension() {
         BigDecimal pathProbRatioSum = BigDecimal.ONE;
@@ -67,7 +66,7 @@ public class EightStateModel implements ISampler {
         MCSTuple(final BigDecimal prob_, BigDecimal oldProb_, final int nextS_, int id_){
             this.m_prob = prob_;
             this.m_oldProb = oldProb_;
-            this.m_probRatio = oldProb_.divide(prob_);
+            this.m_probRatio = oldProb_.divide(prob_,RoundingMode.HALF_EVEN);
             m_next_state = nextS_;
             this.id =id_;
         }
@@ -76,24 +75,56 @@ public class EightStateModel implements ISampler {
         public int getId(){return this.id;}
         public BigDecimal getProbRatio(){return this.m_probRatio;}
     }
+    public static void returnRddtm(ArrayList<MCSTuple> rddtm,ArrayList<ArrayList<MCSTuple>> sndtm ,int index){
+        sndtm.add(index,rddtm);
+        rddtm.clear();
+    }
     void update__main(){
         ArrayList<ArrayList<ArrayList<MCSTuple>>> tmpMap = new ArrayList();
         ArrayList<ArrayList<MCSTuple>> sndtm = new ArrayList<>();
         ArrayList<MCSTuple> rddtm = new ArrayList<>();
-        rddtm.add( new MCSTuple(new BigDecimal("1/3"),new BigDecimal("1e-4"),0,0));
-        rddtm.add( new MCSTuple(new BigDecimal("1/3"), new BigDecimal("1e-3"),1,1));
-        rddtm.add( new MCSTuple(new BigDecimal("1/3"), new BigDecimal("1-(1e-4+1e-3)"),3,2));
+            //0
+        rddtm.add( new MCSTuple(new BigDecimal("9.98104799e-8"),new BigDecimal("1e-4"),0,0));
+        rddtm.add( new MCSTuple(new BigDecimal("9.98104799e-8"), new BigDecimal("1e-3"),1,1));
+        rddtm.add( new MCSTuple(new BigDecimal("0.0009970069"), new BigDecimal("0.9989"),3,2)); //0.9989
+        //1
+        rddtm.add(new MCSTuple(new BigDecimal("0.0009970069"),new BigDecimal("1e-3"),0,3));
+        rddtm.add(new MCSTuple(new BigDecimal("0.0000997007"),new BigDecimal("1e-4"),1,4));
+        rddtm.add(new MCSTuple(new BigDecimal("0.0000997007"),new BigDecimal("0.9989"),2,5)); // 0.9989
+        //2
+        rddtm.add(new MCSTuple(new BigDecimal("9.98104799e-10"),new BigDecimal("1e-6"),1,6));
+        rddtm.add(new MCSTuple(new BigDecimal("0.000098004"),new BigDecimal("1e-4"),2,7));
+        rddtm.add(new MCSTuple(new BigDecimal("0.000098004"),new BigDecimal("0.999899"),3,8)); // 0.999899
+        //3
+        rddtm.add(new MCSTuple(new BigDecimal("9.98104799e-10"),new BigDecimal("1e-6"),0,9));
+        rddtm.add(new MCSTuple(new BigDecimal("9.97005885e-7"),new BigDecimal("0.998899"),2,10)); // 0.998899
+        rddtm.add(new MCSTuple(new BigDecimal("9.98104799e-8"),new BigDecimal("1e-4"),3,11));
+        rddtm.add(new MCSTuple(new BigDecimal("0.000998004"),new BigDecimal("1e-3"),4,12));
+        //4
+        rddtm.add(new MCSTuple(new BigDecimal("9.97005885e-7"),new BigDecimal("1e-6"),3,13));
+        rddtm.add(new MCSTuple(new BigDecimal("0.000098004"),new BigDecimal("1e-4"),4,14));
+        rddtm.add(new MCSTuple(new BigDecimal("0.998002992"),new BigDecimal("0.999899"),5,15)); // 0.999899
+        //5
+        rddtm.add(new MCSTuple(new BigDecimal("9.98104799e-13"),new BigDecimal("1e-6"),4,16));
+        rddtm.add(new MCSTuple(new BigDecimal("0.000009981"),new BigDecimal("0.999999"),6,17));
+        //6
+        rddtm.add(new MCSTuple(new BigDecimal("9.98094818e-7"),new BigDecimal("0.99999"),5,18));//0.99999
+        rddtm.add(new MCSTuple(new BigDecimal("0.000009981"),new BigDecimal("1e-5"),7,19));
+        //7
+        rddtm.add(new MCSTuple(new BigDecimal("0.000009981"),new BigDecimal("1e-5"),6,20));
+        rddtm.add(new MCSTuple(new BigDecimal("0.9980948176"),new BigDecimal("0.99999"),7,21));//0.99999
+
         sndtm.add(0,rddtm);
         tmpMap.add(idx_main__state, sndtm);
         //|var | -> val | -> probs & state
 
-        BigDecimal turn = new BigDecimal(dice.nextDouble());
+        BigDecimal turn = BigDecimal.valueOf(dice.nextDouble());
         BigDecimal pSum = BigDecimal.ZERO;
         for(MCSTuple tpl : tmpMap.get(idx_main__state).get(getVarVal(idx_main__state))){
-            if (tpl.getProb().compareTo(turn.subtract(pSum)) >= 1 ) {
+            if (tpl.getProb().compareTo(turn) >= 1 ) {
                 setVarVal(idx_main__state, tpl.getNextS());
                 pathProbRatio2 = pathProbRatio2.multiply(tpl.getProbRatio());
-                //chooseTransition(tpl.getId());
+                chooseTransition(tpl.getId());
             }
         }
 
@@ -341,71 +372,71 @@ public class EightStateModel implements ISampler {
     };
 
     public EightStateModel(final BigDecimal[] pt){
-//        this.sampled_p_main__pt0 = pt[0];
-//        this.m_probRationVals[0] = m_probVals[0].divide(pt[0], MathContext.DECIMAL128);
-//        this.m_varProbRationVals[0] = m_probVals2[0].divide(pt[0], MathContext.DECIMAL128);
-//        this.sampled_p_main__pt1 = pt[1];
-//        this.m_probRationVals[1] = m_probVals[1].divide(pt[1], MathContext.DECIMAL128);
-//        this.m_varProbRationVals[1] = m_probVals2[1].divide(pt[1], MathContext.DECIMAL128);
-//        this.sampled_p_main__pt2 = pt[2];
-//        this.m_probRationVals[2] = m_probVals[2].divide(pt[2], MathContext.DECIMAL128);
-//        this.m_varProbRationVals[2] = m_probVals2[2].divide(pt[2], MathContext.DECIMAL128);
-//        this.sampled_p_main__pt3 = pt[3];
-//        this.m_probRationVals[3] = m_probVals[3].divide(pt[3], MathContext.DECIMAL128);
-//        this.m_varProbRationVals[3] = m_probVals2[3].divide(pt[3], MathContext.DECIMAL128);
-//        this.sampled_p_main__pt4 = pt[4];
-//        this.m_probRationVals[4] = m_probVals[4].divide(pt[4], MathContext.DECIMAL128);
-//        this.m_varProbRationVals[4] = m_probVals2[4].divide(pt[4], MathContext.DECIMAL128);
-//        this.sampled_p_main__pt5 = pt[5];
-//        this.m_probRationVals[5] = m_probVals[5].divide(pt[5], MathContext.DECIMAL128);
-//        this.m_varProbRationVals[5] = m_probVals2[5].divide(pt[5], MathContext.DECIMAL128);
-//        this.sampled_p_main__pt6 = pt[6];
-//        this.m_probRationVals[6] = m_probVals[6].divide(pt[6], MathContext.DECIMAL128);
-//        this.m_varProbRationVals[6] = m_probVals2[6].divide(pt[6], MathContext.DECIMAL128);
-//        this.sampled_p_main__pt7 = pt[7];
-//        this.m_probRationVals[7] = m_probVals[7].divide(pt[7], MathContext.DECIMAL128);
-//        this.m_varProbRationVals[7] = m_probVals2[7].divide(pt[7], MathContext.DECIMAL128);
-//        this.sampled_p_main__pt8 = pt[8];
-//        this.m_probRationVals[8] = m_probVals[8].divide(pt[8], MathContext.DECIMAL128);
-//        this.m_varProbRationVals[8] = m_probVals2[8].divide(pt[8], MathContext.DECIMAL128);
-//        this.sampled_p_main__pt9 = pt[9];
-//        this.m_probRationVals[9] = m_probVals[9].divide(pt[9], MathContext.DECIMAL128);
-//        this.m_varProbRationVals[9] = m_probVals2[9].divide(pt[9], MathContext.DECIMAL128);
-//        this.sampled_p_main__pt10 = pt[10];
-//        this.m_probRationVals[10] = m_probVals[10].divide(pt[10], MathContext.DECIMAL128);
-//        this.m_varProbRationVals[10] = m_probVals2[10].divide(pt[10], MathContext.DECIMAL128);
-//        this.sampled_p_main__pt11 = pt[11];
-//        this.m_probRationVals[11] = m_probVals[11].divide(pt[11], MathContext.DECIMAL128);
-//        this.m_varProbRationVals[11] = m_probVals2[11].divide(pt[11], MathContext.DECIMAL128);
-//        this.sampled_p_main__pt12 = pt[12];
-//        this.m_probRationVals[12] = m_probVals[12].divide(pt[12], MathContext.DECIMAL128);
-//        this.m_varProbRationVals[12] = m_probVals2[12].divide(pt[12], MathContext.DECIMAL128);
-//        this.sampled_p_main__pt13 = pt[13];
-//        this.m_probRationVals[13] = m_probVals[13].divide(pt[13], MathContext.DECIMAL128);
-//        this.m_varProbRationVals[13] = m_probVals2[13].divide(pt[13], MathContext.DECIMAL128);
-//        this.sampled_p_main__pt14 = pt[14];
-//        this.m_probRationVals[14] = m_probVals[14].divide(pt[14], MathContext.DECIMAL128);
-//        this.m_varProbRationVals[14] = m_probVals2[14].divide(pt[14], MathContext.DECIMAL128);
-//        this.sampled_p_main__pt15 = pt[15];
-//        this.m_probRationVals[15] = m_probVals[15].divide(pt[15], MathContext.DECIMAL128);
-//        this.sampled_p_main__pt16 = pt[16];
-//        this.m_probRationVals[16] = m_probVals[16].divide(pt[16], MathContext.DECIMAL128);
-//        this.m_varProbRationVals[16] = m_probVals2[16].divide(pt[16], MathContext.DECIMAL128);
-//        this.sampled_p_main__pt17 = pt[17];
-//        this.m_probRationVals[17] = m_probVals[17].divide(pt[17], MathContext.DECIMAL128);
-//        this.m_varProbRationVals[17] = m_probVals2[17].divide(pt[17], MathContext.DECIMAL128);
-//        this.sampled_p_main__pt18 = pt[18];
-//        this.m_probRationVals[18] = m_probVals[18].divide(pt[18], MathContext.DECIMAL128);
-//        this.m_varProbRationVals[18] = m_probVals2[18].divide(pt[18], MathContext.DECIMAL128);
-//        this.sampled_p_main__pt19 = pt[19];
-//        this.m_probRationVals[19] = m_probVals[19].divide(pt[19], MathContext.DECIMAL128);
-//        this.m_varProbRationVals[19] = m_probVals2[19].divide(pt[19], MathContext.DECIMAL128);
-//        this.sampled_p_main__pt20 = pt[20];
-//        this.m_probRationVals[20] = m_probVals[20].divide(pt[20], MathContext.DECIMAL128);
-//        this.m_varProbRationVals[20] = m_probVals2[20].divide(pt[20], MathContext.DECIMAL128);
-//        this.sampled_p_main__pt21 = pt[21];
-//        this.m_probRationVals[21] = m_probVals[21].divide(pt[21], MathContext.DECIMAL128);
-//        this.m_varProbRationVals[21] = m_probVals2[21].divide(pt[21], MathContext.DECIMAL128);
+        this.sampled_p_main__pt0 = pt[0];
+        this.m_probRationVals[0] = m_probVals[0].divide(pt[0], MathContext.DECIMAL128);
+        this.m_varProbRationVals[0] = m_probVals2[0].divide(pt[0], MathContext.DECIMAL128);
+        this.sampled_p_main__pt1 = pt[1];
+        this.m_probRationVals[1] = m_probVals[1].divide(pt[1], MathContext.DECIMAL128);
+        this.m_varProbRationVals[1] = m_probVals2[1].divide(pt[1], MathContext.DECIMAL128);
+        this.sampled_p_main__pt2 = pt[2];
+        this.m_probRationVals[2] = m_probVals[2].divide(pt[2], MathContext.DECIMAL128);
+        this.m_varProbRationVals[2] = m_probVals2[2].divide(pt[2], MathContext.DECIMAL128);
+        this.sampled_p_main__pt3 = pt[3];
+        this.m_probRationVals[3] = m_probVals[3].divide(pt[3], MathContext.DECIMAL128);
+        this.m_varProbRationVals[3] = m_probVals2[3].divide(pt[3], MathContext.DECIMAL128);
+        this.sampled_p_main__pt4 = pt[4];
+        this.m_probRationVals[4] = m_probVals[4].divide(pt[4], MathContext.DECIMAL128);
+        this.m_varProbRationVals[4] = m_probVals2[4].divide(pt[4], MathContext.DECIMAL128);
+        this.sampled_p_main__pt5 = pt[5];
+        this.m_probRationVals[5] = m_probVals[5].divide(pt[5], MathContext.DECIMAL128);
+        this.m_varProbRationVals[5] = m_probVals2[5].divide(pt[5], MathContext.DECIMAL128);
+        this.sampled_p_main__pt6 = pt[6];
+        this.m_probRationVals[6] = m_probVals[6].divide(pt[6], MathContext.DECIMAL128);
+        this.m_varProbRationVals[6] = m_probVals2[6].divide(pt[6], MathContext.DECIMAL128);
+        this.sampled_p_main__pt7 = pt[7];
+        this.m_probRationVals[7] = m_probVals[7].divide(pt[7], MathContext.DECIMAL128);
+        this.m_varProbRationVals[7] = m_probVals2[7].divide(pt[7], MathContext.DECIMAL128);
+        this.sampled_p_main__pt8 = pt[8];
+        this.m_probRationVals[8] = m_probVals[8].divide(pt[8], MathContext.DECIMAL128);
+        this.m_varProbRationVals[8] = m_probVals2[8].divide(pt[8], MathContext.DECIMAL128);
+        this.sampled_p_main__pt9 = pt[9];
+        this.m_probRationVals[9] = m_probVals[9].divide(pt[9], MathContext.DECIMAL128);
+        this.m_varProbRationVals[9] = m_probVals2[9].divide(pt[9], MathContext.DECIMAL128);
+        this.sampled_p_main__pt10 = pt[10];
+        this.m_probRationVals[10] = m_probVals[10].divide(pt[10], MathContext.DECIMAL128);
+        this.m_varProbRationVals[10] = m_probVals2[10].divide(pt[10], MathContext.DECIMAL128);
+        this.sampled_p_main__pt11 = pt[11];
+        this.m_probRationVals[11] = m_probVals[11].divide(pt[11], MathContext.DECIMAL128);
+        this.m_varProbRationVals[11] = m_probVals2[11].divide(pt[11], MathContext.DECIMAL128);
+        this.sampled_p_main__pt12 = pt[12];
+        this.m_probRationVals[12] = m_probVals[12].divide(pt[12], MathContext.DECIMAL128);
+        this.m_varProbRationVals[12] = m_probVals2[12].divide(pt[12], MathContext.DECIMAL128);
+        this.sampled_p_main__pt13 = pt[13];
+        this.m_probRationVals[13] = m_probVals[13].divide(pt[13], MathContext.DECIMAL128);
+        this.m_varProbRationVals[13] = m_probVals2[13].divide(pt[13], MathContext.DECIMAL128);
+        this.sampled_p_main__pt14 = pt[14];
+        this.m_probRationVals[14] = m_probVals[14].divide(pt[14], MathContext.DECIMAL128);
+        this.m_varProbRationVals[14] = m_probVals2[14].divide(pt[14], MathContext.DECIMAL128);
+        this.sampled_p_main__pt15 = pt[15];
+        this.m_probRationVals[15] = m_probVals[15].divide(pt[15], MathContext.DECIMAL128);
+        this.sampled_p_main__pt16 = pt[16];
+        this.m_probRationVals[16] = m_probVals[16].divide(pt[16], MathContext.DECIMAL128);
+        this.m_varProbRationVals[16] = m_probVals2[16].divide(pt[16], MathContext.DECIMAL128);
+        this.sampled_p_main__pt17 = pt[17];
+        this.m_probRationVals[17] = m_probVals[17].divide(pt[17], MathContext.DECIMAL128);
+        this.m_varProbRationVals[17] = m_probVals2[17].divide(pt[17], MathContext.DECIMAL128);
+        this.sampled_p_main__pt18 = pt[18];
+        this.m_probRationVals[18] = m_probVals[18].divide(pt[18], MathContext.DECIMAL128);
+        this.m_varProbRationVals[18] = m_probVals2[18].divide(pt[18], MathContext.DECIMAL128);
+        this.sampled_p_main__pt19 = pt[19];
+        this.m_probRationVals[19] = m_probVals[19].divide(pt[19], MathContext.DECIMAL128);
+        this.m_varProbRationVals[19] = m_probVals2[19].divide(pt[19], MathContext.DECIMAL128);
+        this.sampled_p_main__pt20 = pt[20];
+        this.m_probRationVals[20] = m_probVals[20].divide(pt[20], MathContext.DECIMAL128);
+        this.m_varProbRationVals[20] = m_probVals2[20].divide(pt[20], MathContext.DECIMAL128);
+        this.sampled_p_main__pt21 = pt[21];
+        this.m_probRationVals[21] = m_probVals[21].divide(pt[21], MathContext.DECIMAL128);
+        this.m_varProbRationVals[21] = m_probVals2[21].divide(pt[21], MathContext.DECIMAL128);
         setVarValInit(idx_main__state, 0);
     }
     public SamplingResult run(int l) {
