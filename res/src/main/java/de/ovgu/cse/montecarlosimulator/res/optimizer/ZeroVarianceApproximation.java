@@ -3,6 +3,7 @@ package de.ovgu.cse.montecarlosimulator.res.optimizer;
 import com.google.gson.internal.bind.SqlDateTypeAdapter;
 
 import java.math.BigDecimal;
+import java.math.BigInteger;
 import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -14,7 +15,7 @@ public class ZeroVarianceApproximation {
         private long currentState = 0;
 
 
-        public Node(BigDecimal probabilitiesNextState, long nesxtState, long currentState) {
+        public Node(final BigDecimal probabilitiesNextState, long nesxtState, long currentState) {
             ProbabilitiesNextState = probabilitiesNextState;
             this.nextState = nesxtState;
             this.currentState = currentState;
@@ -69,7 +70,7 @@ public class ZeroVarianceApproximation {
 
         // considering only shortest path for vCap calculation.
         ArrayList<Node> nodeArrayListShortest = new ArrayList<>();
-        nodeArrayListShortest.add(new Node(new BigDecimal("0.9989"), 3, 0));
+        nodeArrayListShortest.add(new Node(new BigDecimal(BigInteger.ZERO), 3, 0));
 
         nodeArrayListShortest.add(new Node(new BigDecimal("1e-3"), 4, 3));
 

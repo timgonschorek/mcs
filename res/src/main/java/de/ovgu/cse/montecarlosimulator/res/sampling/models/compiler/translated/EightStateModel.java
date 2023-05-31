@@ -66,7 +66,11 @@ public class EightStateModel implements ISampler {
         MCSTuple(final BigDecimal prob_, BigDecimal oldProb_, final int nextS_, int id_){
             this.m_prob = prob_;
             this.m_oldProb = oldProb_;
-            this.m_probRatio = oldProb_.divide(prob_,RoundingMode.HALF_EVEN);
+            if(m_prob.equals(BigDecimal.ZERO)){
+                this.m_probRatio = BigDecimal.ZERO;
+            }else{
+                this.m_probRatio = oldProb_.divide(prob_,RoundingMode.HALF_EVEN);
+            }
             m_next_state = nextS_;
             this.id =id_;
         }
@@ -82,49 +86,76 @@ public class EightStateModel implements ISampler {
     void update__main(){
         ArrayList<ArrayList<ArrayList<MCSTuple>>> tmpMap = new ArrayList();
         ArrayList<ArrayList<MCSTuple>> sndtm = new ArrayList<>();
-        ArrayList<MCSTuple> rddtm = new ArrayList<>();
-            //0
-        rddtm.add( new MCSTuple(new BigDecimal("9.98104799e-8"),new BigDecimal("1e-4"),0,0));
-        rddtm.add( new MCSTuple(new BigDecimal("9.98104799e-8"), new BigDecimal("1e-3"),1,1));
-        rddtm.add( new MCSTuple(new BigDecimal("0.0009970069"), new BigDecimal("0.9989"),3,2)); //0.9989
-        //1
-        rddtm.add(new MCSTuple(new BigDecimal("0.0009970069"),new BigDecimal("1e-3"),0,3));
-        rddtm.add(new MCSTuple(new BigDecimal("0.0000997007"),new BigDecimal("1e-4"),1,4));
-        rddtm.add(new MCSTuple(new BigDecimal("0.0000997007"),new BigDecimal("0.9989"),2,5)); // 0.9989
-        //2
-        rddtm.add(new MCSTuple(new BigDecimal("9.98104799e-10"),new BigDecimal("1e-6"),1,6));
-        rddtm.add(new MCSTuple(new BigDecimal("0.000098004"),new BigDecimal("1e-4"),2,7));
-        rddtm.add(new MCSTuple(new BigDecimal("0.000098004"),new BigDecimal("0.999899"),3,8)); // 0.999899
-        //3
-        rddtm.add(new MCSTuple(new BigDecimal("9.98104799e-10"),new BigDecimal("1e-6"),0,9));
-        rddtm.add(new MCSTuple(new BigDecimal("9.97005885e-7"),new BigDecimal("0.998899"),2,10)); // 0.998899
-        rddtm.add(new MCSTuple(new BigDecimal("9.98104799e-8"),new BigDecimal("1e-4"),3,11));
-        rddtm.add(new MCSTuple(new BigDecimal("0.000998004"),new BigDecimal("1e-3"),4,12));
-        //4
-        rddtm.add(new MCSTuple(new BigDecimal("9.97005885e-7"),new BigDecimal("1e-6"),3,13));
-        rddtm.add(new MCSTuple(new BigDecimal("0.000098004"),new BigDecimal("1e-4"),4,14));
-        rddtm.add(new MCSTuple(new BigDecimal("0.998002992"),new BigDecimal("0.999899"),5,15)); // 0.999899
-        //5
-        rddtm.add(new MCSTuple(new BigDecimal("9.98104799e-13"),new BigDecimal("1e-6"),4,16));
-        rddtm.add(new MCSTuple(new BigDecimal("0.000009981"),new BigDecimal("0.999999"),6,17));
-        //6
-        rddtm.add(new MCSTuple(new BigDecimal("9.98094818e-7"),new BigDecimal("0.99999"),5,18));//0.99999
-        rddtm.add(new MCSTuple(new BigDecimal("0.000009981"),new BigDecimal("1e-5"),7,19));
-        //7
-        rddtm.add(new MCSTuple(new BigDecimal("0.000009981"),new BigDecimal("1e-5"),6,20));
-        rddtm.add(new MCSTuple(new BigDecimal("0.9980948176"),new BigDecimal("0.99999"),7,21));//0.99999
+        BigDecimal zerodecimal = BigDecimal.ZERO;
 
-        sndtm.add(0,rddtm);
+        ArrayList<MCSTuple> rddtm0 = new ArrayList<>();
+            //0
+        rddtm0.add( 0,new MCSTuple(new BigDecimal("9.98901E-05"),new BigDecimal("1e-4"),0,0));
+        rddtm0.add( 1,new MCSTuple(new BigDecimal("0.0009988"), new BigDecimal("1e-3"),1,1));
+        rddtm0.add( 2,new MCSTuple(new BigDecimal("0.998901309"), new BigDecimal("0.9989"),3,2)); //0.9989
+        sndtm.add(0,rddtm0);
+
+        //1
+        ArrayList<MCSTuple> rddtm1 = new ArrayList<>();
+
+        rddtm1.add(0,new MCSTuple(zerodecimal,new BigDecimal("0.000999002"),0,3));
+        rddtm1.add(1,new MCSTuple(new BigDecimal("9.98901E-05"),new BigDecimal("1e-4"),1,4));
+        rddtm1.add(2,new MCSTuple(new BigDecimal("0.998901108"),new BigDecimal("0.9989"),2,5)); // 0.9989
+
+        sndtm.add(1,rddtm1);
+        //2
+        ArrayList<MCSTuple> rddtm2 = new ArrayList<>();
+
+        rddtm2.add(0,new MCSTuple(new BigDecimal("9.98799E-07"),new BigDecimal("1e-6"),1,6));
+        rddtm2.add(1,new MCSTuple(new BigDecimal("9.99899E-05"),new BigDecimal("1e-4"),2,7));
+        rddtm2.add(2,new MCSTuple(new BigDecimal("0.999899011"),new BigDecimal("0.999899"),3,8)); // 0.999899
+        sndtm.add(2,rddtm2);
+        //3
+        ArrayList<MCSTuple> rddtm3 = new ArrayList<>();
+        rddtm3.add(0,new MCSTuple(new BigDecimal("4.99725E-07"),new BigDecimal("1e-6"),0,9));
+        rddtm3.add(1,new MCSTuple(new BigDecimal("0.499674099"),new BigDecimal("0.998899"),2,10)); // 0.998899
+        rddtm3.add(2,new MCSTuple(new BigDecimal("5.00275E-05"),new BigDecimal("1e-4"),3,11));
+        rddtm3.add(3,new MCSTuple(new BigDecimal("0.500275374"),new BigDecimal("1e-3"),4,12));
+        sndtm.add(3,rddtm3);
+        //4
+        ArrayList<MCSTuple> rddtm4 = new ArrayList<>();
+
+        rddtm4.add(0,new MCSTuple(new BigDecimal("9.999E-10"),new BigDecimal("1e-6"),3,13));
+        rddtm4.add(1,new MCSTuple(new BigDecimal("9.999E-05"),new BigDecimal("1e-4"),4,14));
+        rddtm4.add(2,new MCSTuple(new BigDecimal("0.999900009"),new BigDecimal("0.999899"),5,15)); // 0.999899
+        sndtm.add(4,rddtm4);
+        //5
+        ArrayList<MCSTuple> rddtm5 = new ArrayList<>();
+
+        rddtm5.add(0,new MCSTuple(new BigDecimal("9.99898E-07"),new BigDecimal("1e-6"),4,16));
+        rddtm5.add(1,new MCSTuple(new BigDecimal("0.997009474"),new BigDecimal("0.999999"),6,17));
+        sndtm.add(5,rddtm5);
+        //6
+        ArrayList<MCSTuple> rddtm6 = new ArrayList<>();
+
+        rddtm6.add(0,new MCSTuple(new BigDecimal("0.49999975"),new BigDecimal("0.99999"),5,18));//0.99999
+        rddtm6.add(1,new MCSTuple(new BigDecimal("0.50000025"),new BigDecimal("1e-5"),7,19));
+        sndtm.add(6,rddtm6);
+        //7
+        ArrayList<MCSTuple> rddtm7 = new ArrayList<>();
+
+        rddtm7.add(0,new MCSTuple(new BigDecimal("1.00002E-10"),new BigDecimal("1e-5"),6,20));
+        rddtm7.add(1,new MCSTuple(new BigDecimal("1"),new BigDecimal("0.99999"),7,21));//0.99999
+        sndtm.add(7,rddtm7);
+
         tmpMap.add(idx_main__state, sndtm);
         //|var | -> val | -> probs & state
 
         BigDecimal turn = BigDecimal.valueOf(dice.nextDouble());
         BigDecimal pSum = BigDecimal.ZERO;
+        //intention: idx_main__state has state val getVarVal(idx_main__state)
         for(MCSTuple tpl : tmpMap.get(idx_main__state).get(getVarVal(idx_main__state))){
             if (tpl.getProb().compareTo(turn) >= 1 ) {
                 setVarVal(idx_main__state, tpl.getNextS());
                 pathProbRatio2 = pathProbRatio2.multiply(tpl.getProbRatio());
                 chooseTransition(tpl.getId());
+                return;
+            } else {turn = turn.subtract(tpl.getProb());
             }
         }
 
