@@ -9,8 +9,6 @@ import de.ovgu.cse.vecs.saml.helper.modification.Modifier;
 
 import javax.tools.*;
 import java.io.*;
-import java.lang.invoke.MethodHandles;
-import java.lang.invoke.VarHandle;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
 import java.math.BigDecimal;
@@ -279,6 +277,36 @@ public class ModelTranslatorStub {
         LINUX
     }
 
+    private static void loadGeneratedNativeLibrary(File parentDir, String classname) throws IOException {
+        File libraryFile = new File(parentDir, System.mapLibraryName(classname));
+        if (!libraryFile.isFile()) {
+            throw new IOException("Generated native library not found: " + libraryFile.getAbsolutePath());
+        }
+        System.load(libraryFile.getAbsolutePath());
+    }
+
+    private static void runProcess(ProcessBuilder processBuilder, String description, boolean debug) throws IOException {
+        processBuilder.redirectErrorStream(true);
+        Process process = processBuilder.start();
+        StringBuilder output = new StringBuilder();
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(process.getInputStream()))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                output.append(line).append(System.lineSeparator());
+                if (debug) {
+                    System.out.println(line);
+                }
+            }
+            int exitCode = process.waitFor();
+            if (exitCode != 0) {
+                throw new IOException(description + " failed with exit code " + exitCode + System.lineSeparator() + output);
+            }
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IOException(description + " interrupted", e);
+        }
+    }
+
     public ModelTranslatorStub(String _pathToModel, Modifier.Names _modifier, String _sourceFile, boolean _debug) throws IOException, SamlException {
         Class<?> helloClass = null;
         OS currentOs = System.getProperty("os.name").contains("Win") ? OS.WIN : OS.LINUX;
@@ -355,25 +383,7 @@ public class ModelTranslatorStub {
                                       "\"" + javaHome + "\\include\\win32\"",
                                       "\"" + parentDir + classname + ".obj" + "\""
                                             ));
-                clProcess.redirectErrorStream(true);
-                Process clp = clProcess.start();
-
-                BufferedReader r = new BufferedReader(new InputStreamReader(clp.getInputStream()));
-                String line = "";
-                while (clp.isAlive()) {
-                    if(_debug) {
-                        line = r.readLine();
-                    if (line == null) {
-                        break;
-                    }
-                        if(_debug) { System.out.println(line); }
-                    }
-                    try {
-                        Thread.sleep(10);
-                    } catch (InterruptedException e) {
-                        e.printStackTrace();
-                    }
-                }
+                runProcess(clProcess, "MSVC compile", _debug);
 
 
                 if(_debug) {
@@ -396,46 +406,13 @@ public class ModelTranslatorStub {
                                      "\"" + winSdkLibPath + "\\ucrt\\x64\"",
                                      "\"" + winSdkLibPath + "\\um\\x64\"",
                                     "\"" + parentDir + classname + ".dll" + "\"",
-                                     "\"" + System.getProperty("user.dir") + "\\mpfr.lib\""
+                                    "\"" + System.getProperty("user.dir") + "\\mpfr.lib\""
                                 ));
 
-                linkProcess.redirectErrorStream(true);
-                Process linkp = linkProcess.start();
-                r = new BufferedReader(new InputStreamReader(linkp.getInputStream()));
+                runProcess(linkProcess, "MSVC link", _debug);
 
-                while (linkp.isAlive()) {
-                    if(_debug) {
-                        line = r.readLine();
-                        if (line == null) {
-                            break;
-                        }
-                        if(_debug){System.out.println(line);}
-                    }
-                    try {
-                        Thread.sleep(10);
-                    } catch (InterruptedException e) {
-                        e.printStackTrace();
-                    }
-                }
-
-                try {
-                    String pathToAdd = parentDir;
-                    MethodHandles.Lookup cl = MethodHandles.privateLookupIn(ClassLoader.class, MethodHandles.lookup());
-                    VarHandle sys_paths = cl.findStaticVarHandle(ClassLoader.class, "sys_paths", String[].class);
-                    //get array of paths
-                    final String[] paths = (String[]) sys_paths.get();
-
-                    //add the new path
-                    final String[] newPaths = Arrays.copyOf(paths, paths.length + 1);
-                    newPaths[newPaths.length-1] = pathToAdd;
-                    sys_paths.set(newPaths);
-                } catch (NoSuchFieldException e) {
-                    e.printStackTrace();
-                } catch (IllegalAccessException e) {
-                    e.printStackTrace();
-                }
                 //load system library
-                System.loadLibrary(classname);
+                loadGeneratedNativeLibrary(new File(parentDir), classname);
                 //load class
                 helloClass = CSamplingAdapter.class;
                 try {
@@ -453,7 +430,7 @@ public class ModelTranslatorStub {
                 }
 
                 String parentDir = sourceFile.getParentFile().getAbsolutePath();
-                String gcc_tmpl = "gcc -I %s -I %s -fpic -shared -pthread %s -Wl,-lmpfr,-ldSFMT,-o,%s";
+                File libraryFile = new File(parentDir, System.mapLibraryName(classname));
                 ProcessBuilder linkProcess = new ProcessBuilder(
                         "gcc" ,
                                 "-I",
@@ -462,48 +439,18 @@ public class ModelTranslatorStub {
                                 javaHome + "/include/linux",
                                 "-fpic",
                                 "-shared",
+                                "-pthread",
                                 sourceFile.getAbsolutePath(),
-                                "-Wl,-lmpfr,-ldSFMT,-o," + parentDir + "/" + "lib" +  classname + ".so"
+                                "-lmpfr",
+                                "-ldSFMT",
+                                "-o",
+                                libraryFile.getAbsolutePath()
                         );
 
-                linkProcess.redirectErrorStream(true);
-                Process linkp = linkProcess.start();
-                BufferedReader r = new BufferedReader(new InputStreamReader(linkp.getInputStream()));
-                String line = "";
-                while (linkp.isAlive()) {
-                    if(true) {
-                        line = r.readLine();
-                        if (line == null) {
-                            break;
-                        }
-                        System.out.println(line);
-                    }
-                    try {
-                        Thread.sleep(100);
-                    } catch (InterruptedException e) {
-                        e.printStackTrace();
-                    }
-                }
-
-                try {
-                    String pathToAdd = parentDir;
-                    MethodHandles.Lookup cl = MethodHandles.privateLookupIn(ClassLoader.class, MethodHandles.lookup());
-                    VarHandle sys_paths = cl.findStaticVarHandle(ClassLoader.class, "usr_paths", String[].class);
-                    //get array of paths
-                    final String[] paths = (String[]) sys_paths.get();
-
-                    //add the new path
-                    final String[] newPaths = Arrays.copyOf(paths, paths.length + 1);
-                    newPaths[newPaths.length-1] = pathToAdd;
-                    sys_paths.set(newPaths);
-                } catch (NoSuchFieldException e) {
-                    e.printStackTrace();
-                } catch (IllegalAccessException e) {
-                    e.printStackTrace();
-                }
+                runProcess(linkProcess, "gcc link", _debug);
 
                 //load system library
-                System.loadLibrary(classname);
+                loadGeneratedNativeLibrary(new File(parentDir), classname);
                 //load class
                 helloClass = CSamplingAdapter.class;
                 try {

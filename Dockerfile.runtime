@@ -3,10 +3,12 @@ FROM eclipse-temurin:21-jdk-jammy
 RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
     ca-certificates \
     gcc \
+    libc6-dev \
     libgcc-s1 \
     libstdc++6 \
     libgmp10 \
     libmpfr6 \
+    libmpfr-dev \
     libjsoncpp25 \
     libgoogle-glog0v5 \
     libcholmod3 \
@@ -16,6 +18,7 @@ RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-ins
     libatlas3-base \
     libtbb12 \
     libdsfmt-dev \
+    uthash-dev \
   && apt-get clean && rm -rf /var/lib/apt/lists/*
 
 COPY --chown=root:root sit.ovgu.de.crt /usr/local/share/ca-certificates/sit.ovgu.de.crt
