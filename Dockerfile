@@ -1,7 +1,6 @@
-FROM ubuntu:20.04
+FROM openjdk:21-rc-jdk-slim-bookworm
 
-RUN apt-get update \
-  && DEBIAN_FRONTEND=noninteractive apt-get install -y ssh \
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
     build-essential \
     gcc \
     g++ \
@@ -11,55 +10,98 @@ RUN apt-get update \
     rsync \
     tar \
     git \
-    python \
+    docker.io \
+    wget \
+    ca-certificates \
+    openssh-server \
+    sudo \
+    maven \
+    python3.11 \
+    python-is-python3 \
     python3-pip \
-    openjdk-11-jdk \
+    python3-venv \
+    software-properties-common \
+    bash-completion \
+    uthash-dev \
+    valgrind \
     libgmp-dev \
     libmpfr-dev \
     libdsfmt-dev \
     libjsoncpp-dev \
     libgtest-dev \
     libboost-all-dev \
-    software-properties-common \
-    bash-completion \
-    uthash-dev \
-    maven \
-  && apt-get clean
+    libtbb-dev \
+    libgoogle-glog-dev \
+    libgflags-dev \
+    libatlas-base-dev \
+    libeigen3-dev \
+    libsuitesparse-dev \
+    zlib1g-dev \
+  && apt-get clean && rm -rf /var/lib/apt/lists/*
 
-RUN update-alternatives --install /usr/bin/python python /usr/bin/python3.8 1 # works as long as python 3.8 is installed
-                                                                              # within the container
-RUN python -m pip install -U pip
-RUN python -m pip install jupyter
+RUN python -m venv /opt/pyenv && \
+    /opt/pyenv/bin/python -m pip install --no-cache-dir -U pip && \
+    /opt/pyenv/bin/python -m pip install --no-cache-dir \
+      jupyter \
+      pandas \
+      numpy \
+      matplotlib \
+      prettytable \
+      dash \
+      jupyter-dash
 
+RUN mkdir -p /usr/local/ceres && \
+    cd /usr/local/ceres && \
+    wget http://ceres-solver.org/ceres-solver-2.1.0.tar.gz && \
+    tar zxf ceres-solver-2.1.0.tar.gz && \
+    mkdir ceres-bin && \
+    cd ceres-bin && \
+    cmake ../ceres-solver-2.1.0 && \
+    make -j"$(nproc)" && \
+    make test && \
+    make install
 
-ADD docker.lib/optimathsat-1.7.2-linux-64-bit.tar.gz /optimathsat
-RUN cp /optimathsat/optimathsat-1.7.2-linux-64-bit/lib/libmathsat.a /usr/lib
-RUN cp /optimathsat/optimathsat-1.7.2-linux-64-bit/include/* /usr/include/
+COPY --chown=root:root docker.lib/optimathsat-1.7.3-linux-64-bit.tar.gz /tmp/optimathsat.tar.gz
+RUN mkdir -p /opt/optimathsat && \
+    tar -xzf /tmp/optimathsat.tar.gz -C /opt/optimathsat && \
+    cp /opt/optimathsat/optimathsat-1.7.3-linux-64-bit/lib/libmathsat.a /usr/lib/x86_64-linux-gnu/ && \
+    cp /opt/optimathsat/optimathsat-1.7.3-linux-64-bit/include/* /usr/include/ && \
+    rm -f /tmp/optimathsat.tar.gz
 
-ADD docker.lib/yices-2.6.2-x86_64-pc-linux-gnu-static-gmp.tar.gz /yices
-RUN cp /yices/yices-2.6.2/lib/libyices.a /usr/lib
-RUN cp /yices/yices-2.6.2/include/* /usr/include/
+COPY --chown=root:root docker.lib/z3-4.12.2-x64-glibc-2.31 /opt/z3
+RUN cp /opt/z3/bin/libz3.so /usr/lib/x86_64-linux-gnu/ && \
+    cp /opt/z3/bin/libz3.a /usr/lib/x86_64-linux-gnu/ && \
+    cp -r /opt/z3/include/* /usr/include/ && \
+    ldconfig
 
-COPY docker.lib/ /app
-RUN cp /app/libz3.so.4.8 /usr/lib
-RUN cp /app/libz3.so.4.8.11.0 /usr/lib
-#RUN cp /app/libjsoncpp.so /usr/lib
-RUN cp /app/libjsoncpp.so.24 /usr/lib
+ENV JAVA_HOME=/usr/local/openjdk-21
+ENV PATH="/opt/pyenv/bin:$JAVA_HOME/bin:${PATH}"
 
-RUN ldconfig
+# Compatibility path for older IntelliJ run configs that still point to Java 11.
+RUN mkdir -p /usr/lib/jvm && \
+    ln -sfn "${JAVA_HOME}" /usr/lib/jvm/java-11-openjdk-amd64
 
-RUN useradd -m user && yes password | passwd user
+# Register OVGU certificate for system tools and Java (Maven/JDK TLS)
+COPY --chown=root:root sit.ovgu.de.crt /usr/local/share/ca-certificates/sit.ovgu.de.crt
+RUN update-ca-certificates && \
+    "$JAVA_HOME/bin/keytool" -importcert \
+    -file /usr/local/share/ca-certificates/sit.ovgu.de.crt \
+    -alias ovgu-internal-ca \
+    -keystore "$JAVA_HOME/lib/security/cacerts" \
+    -storepass changeit \
+    -noprompt
 
-RUN echo "JAVA_HOME=/usr/lib/jvm/java-11-openjdk-amd64" >> /etc/environment
+RUN mkdir -p /app
+COPY --chown=root:root docker.lib/ /app
+RUN mkdir -p /opt/mcs
+COPY --chown=root:root mcscmd/target/mcs.jar /opt/mcs/mcs.jar
 
-RUN rm -f /etc/service/sshd/down
+# Create user and keep sudo workflow from the new base Dockerfile.
+RUN useradd -m user && \
+    usermod -aG sudo user && \
+    usermod -aG docker user && \
+    echo "user ALL=(ALL) NOPASSWD:ALL" >> /etc/sudoers && \
+    chown -R user:user /tmp /app /opt/mcs
 
-RUN systemctl enable ssh
-
-RUN service ssh start
-#ENTRYPOINT service ssh restart && bash && jupyter notebook --allow-root --no-browser --ip=0.0.0.0
-
-#COPY ./mcscmd/target/mcs.jar /tmp
-
-#WORKDIR /app
-#ENTRYPOINT ["java","mcs"]
+USER user
+WORKDIR /app

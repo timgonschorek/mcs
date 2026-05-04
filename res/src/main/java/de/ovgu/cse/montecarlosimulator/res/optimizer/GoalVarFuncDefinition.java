@@ -30,6 +30,7 @@ public class GoalVarFuncDefinition {
         m_precalced_numerators = new BigDecimal[_witnessPaths.size()];
         m_relPathWeigth = _relPathWeigth;
         BigDecimal pSqSum = BigDecimal.ZERO;
+        BigDecimal pSum = BigDecimal.ZERO;
 
         for (int k = 0; k < _witnessPaths.size(); k++) {
 //        for (int[] witness : _witnessPaths) {
@@ -37,10 +38,12 @@ public class GoalVarFuncDefinition {
             for (int i = 0; i < _p.length; i++) {
                 numerator = numerator.multiply(_p[i].pow((_witnessPaths.get(k))[i]));
             }
+            pSqSum = pSqSum.add(numerator);
             System.out.println("pathProb= " + numerator);
             m_precalced_numerators[k] = numerator.pow(2);
             pSqSum = pSqSum.add(m_precalced_numerators[k]);
         }
+        System.out.println("pSum= " + pSum.toEngineeringString());
         System.out.println("pSqSum= " + pSqSum.toEngineeringString());
     }
 

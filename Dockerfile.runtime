@@ -1,0 +1,66 @@
+FROM eclipse-temurin:21-jdk-jammy
+
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+    ca-certificates \
+    gcc \
+    libgcc-s1 \
+    libstdc++6 \
+    libgmp10 \
+    libmpfr6 \
+    libjsoncpp25 \
+    libgoogle-glog0v5 \
+    libcholmod3 \
+    libcxsparse3 \
+    libsuitesparseconfig5 \
+    liblapack3 \
+    libatlas3-base \
+    libtbb12 \
+    libdsfmt-dev \
+  && apt-get clean && rm -rf /var/lib/apt/lists/*
+
+COPY --chown=root:root sit.ovgu.de.crt /usr/local/share/ca-certificates/sit.ovgu.de.crt
+RUN update-ca-certificates && \
+    keytool -importcert \
+    -file /usr/local/share/ca-certificates/sit.ovgu.de.crt \
+    -alias ovgu-internal-ca \
+    -keystore "${JAVA_HOME}/lib/security/cacerts" \
+    -storepass changeit \
+    -noprompt
+
+RUN mkdir -p /opt/mcs/native/z3
+COPY --chown=root:root mcscmd/target/mcs.jar /opt/mcs/mcs.jar
+COPY --chown=root:root mcscmd/target/bwmc-native /opt/mcs/native/bwmc-native
+COPY --chown=root:root mcscmd/target/mcsopti-lib /opt/mcs/native/mcsopti-lib
+COPY --chown=root:root docker.lib/z3-4.12.2-x64-glibc-2.31/bin/libz3.so /opt/mcs/native/z3/libz3.so
+COPY --chown=root:root docker.lib/z3-4.12.2-x64-glibc-2.31/bin/z3 /opt/mcs/native/z3/z3
+COPY --chown=root:root docker.lib/optimathsat-1.7.3-linux-64-bit.tar.gz /tmp/optimathsat.tar.gz
+
+# Normalize the mcsopti native lib path independent of versioned folder names.
+RUN set -eux; \
+    mkdir -p /opt/mcs/solvers/optimathsat; \
+    tar -xzf /tmp/optimathsat.tar.gz -C /opt/mcs/solvers/optimathsat --strip-components=1; \
+    rm -f /tmp/optimathsat.tar.gz; \
+    mcsopti_so_dir="$(find /opt/mcs/native/mcsopti-lib -type f -name 'libmcsopti.so*' -print | head -n 1 | xargs -r dirname)"; \
+    if [ -z "${mcsopti_so_dir}" ]; then \
+      echo "libmcsopti.so not found under /opt/mcs/native/mcsopti-lib" >&2; \
+      exit 1; \
+    fi; \
+    ln -s "${mcsopti_so_dir}" /opt/mcs/native/mcsopti-current; \
+    bwmc_so="$(find /opt/mcs/native/bwmc-native -type f -name 'libbwmclib.so*' -print | head -n 1)"; \
+    if [ -z "${bwmc_so}" ]; then \
+      echo "libbwmclib.so not found under /opt/mcs/native/bwmc-native" >&2; \
+      exit 1; \
+    fi; \
+    mkdir -p /opt/mcs/bwmc-native; \
+    ln -s "${bwmc_so}" /opt/mcs/bwmc-native/libbwmclib.so; \
+    if [ ! -e /lib/x86_64-linux-gnu/libglog.so.1 ] && [ -e /lib/x86_64-linux-gnu/libglog.so.0.4.0 ]; then \
+      ln -s /lib/x86_64-linux-gnu/libglog.so.0.4.0 /lib/x86_64-linux-gnu/libglog.so.1; \
+    fi
+
+ENV BWMC_NATIVE_DIR=/opt/mcs/native/bwmc-native
+ENV LD_LIBRARY_PATH=/opt/mcs/native/z3:/opt/mcs/native/mcsopti-current:/opt/mcs/native/mcsopti-lib:/opt/mcs/native/bwmc-native:/opt/mcs/bwmc-native
+ENV OPTIMATHSAT_HOME=/opt/mcs/solvers/optimathsat
+ENV PATH=/opt/mcs/native/z3:/opt/mcs/solvers/optimathsat/bin:${PATH}
+ENV JAVA_TOOL_OPTIONS="-Dbwmc.native.dir=/opt/mcs/bwmc-native -Dmcsopti.native.dir=/opt/mcs/native/mcsopti-current -Djava.library.path=/opt/mcs/native/z3:/opt/mcs/native/mcsopti-current:/opt/mcs/native/mcsopti-lib:/opt/mcs/native/bwmc-native:/opt/mcs/bwmc-native"
+
+WORKDIR /opt/mcs

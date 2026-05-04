@@ -5,21 +5,28 @@ import de.ovgu.cse.montecarlosimulator.PathGenOption;
 import de.ovgu.cse.montecarlosimulator.res.heuristics.path.*;
 import de.ovgu.cse.montecarlosimulator.res.sampling.CILevel;
 import de.ovgu.cse.montecarlosimulator.res.sampling.SimulationResult;
+import de.ovgu.cse.montecarlosimulator.utils.ProbabilisticAssignmentRetriever;
+import de.ovgu.cse.montecarlosimulator.utils.SamlFileHelper;
 import de.ovgu.cse.montecarlosimulator.utils.Timer;
+import de.ovgu.cse.vecs.saml.SamlSystem;
 import de.ovgu.cse.vecs.saml.exceptions.SamlException;
+import de.ovgu.cse.vecs.saml.exceptions.validation.SamlValidationException;
 import org.apache.commons.cli.*;
+import org.eclipse.core.commands.IStateListener;
 
 
-import java.io.BufferedWriter;
-import java.io.FileWriter;
-import java.io.IOException;
+import java.io.*;
+import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.EnumMap;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -27,83 +34,55 @@ public class MCSCmd {
 // TODO a) sample model ohne seed
 // TODO b) notwendige Modelleigenschaften identifizieren
 // TODO c) saubere Einbindung der Scheduler Aufrufe
+    private static final Map<PathGenOption, ModeValidationGroup> MODE_VALIDATION_GROUPS = createModeValidationGroups();
+
     public static void main(String[] args) throws IOException, SamlException {
-        System.out.println("This is the new MonteCarlo Simulator Version 1.1.0");
+        System.out.println("This is the new MonteCarlo Simulator Version 2.0.0");
         System.out.println("Working Directory = " + System.getProperty("user.dir"));
 
 
         CommandLine cmd = parseInput(args);
         PathGenOption mode = searchEnum(PathGenOption.class, cmd.getOptionValue("mode"));
-        String t = cmd.getOptionValue("tool");
-        String tp = cmd.getOptionValue("toolpath");
+        if (mode == null) {
+            throw new IllegalArgumentException("Unsupported mode: " + cmd.getOptionValue("mode"));
+        }
+
+        try {
+            validateModeOptions(cmd, mode);
+            if (mode == PathGenOption.BWMCPATHPROBS) {
+                executeBwmcPathProbabilityMode(cmd);
+                return;
+            }
+            if (mode == PathGenOption.PRINTPATHS) {
+                executePrintPathsMode(cmd);
+                return;
+            }
+        } catch (IllegalArgumentException e) {
+            System.err.println(e.getMessage());
+            return;
+        }
+
         String filePath = cmd.getOptionValue("f");
         String pathsfilePath = cmd.getOptionValue("paths");
-        String outFilePath = cmd.getOptionValue("o");
-        //String seedPath = cmd.getOptionValue("seed");
+        String outFilePath = cmd.hasOption("o") ? cmd.getOptionValue("o") : "";
 
         int pathLength = Integer.parseInt(cmd.getOptionValue("l"));
         int pathgenPathLength = cmd.hasOption("pl") ? Integer.parseInt(cmd.getOptionValue("pl")) : pathLength;
-        ArrayList<Integer> sampleSize = new ArrayList<Integer>();
-        String sOption = cmd.getOptionValue("s");
-        if(sOption.contains("{")) {
-            Arrays.asList(sOption.substring(1, sOption.length() - 1).split(",")).forEach(s -> sampleSize.add(Integer.parseInt(s)));
-        } else {
-            sampleSize.add(Integer.parseInt(sOption));
-        }
+
+        ArrayList<Integer> sampleSize = parseSampleSizes(cmd.getOptionValue("s"));
+        boolean hasProbs = cmd.hasOption("probs");
+        ArrayList<BigDecimal> sampleProbs = parseSampleProbabilities(cmd);
+
         int noRuns = Integer.parseInt(cmd.getOptionValue("r"));
-        int pathPerCutSet = Integer.parseInt(cmd.getOptionValue("ppcs"));
+        int pathPerCutSet = cmd.hasOption("ppcs") ? Integer.parseInt(cmd.getOptionValue("ppcs")) : -1;
         int noThreads = cmd.hasOption("threads") ? Integer.parseInt(cmd.getOptionValue("threads")) : 1;
         double minProb = cmd.hasOption("minprob") ? Double.parseDouble(cmd.getOptionValue("minprob")) : 1;
-        boolean verbosity = cmd.hasOption("verbosity") ? true : false;
+        double epsilon = cmd.hasOption("epsilon") ? Double.parseDouble(cmd.getOptionValue("epsilon")) : 1;
 
-        SatDccaGenerator.ToolOption option = SatDccaGenerator.ToolOption.NUXMV;
+        boolean verbosity = cmd.hasOption("verbosity");
+        boolean nondet = cmd.hasOption("containsnondet");
 
-        String toolPath = "nuxmv";
-        StringBuilder debug = new StringBuilder();
-
-        //default is load paths
-        ISamplePathGenerator generator = null;// = new LoadPaths(pathsfilePath);
-        
-        
-        
-
-        switch (mode) {
-            case SATDCCA:
-                if (t != null) {
-                    try {
-                        option = SatDccaGenerator.ToolOption.valueOf(t);
-                        if (tp != null) {
-                            toolPath = tp;
-                        }
-                    } catch (IllegalArgumentException e) {
-                        System.err.println("The tool " + t + "is not a valid parameter!");
-                        System.err.println("Valid parameters");
-                    }
-                }
-                generator = new SatDccaGenerator(option, toolPath);
-                break;
-            case LOADPATHS:
-                try {
-                    generator = new LoadPaths(pathsfilePath);
-                } catch (IOException e) {
-                    e.printStackTrace();
-                }
-                break;
-            case OPTIPATHGEN:
-                try {
-                    generator = new OptiPathGen(OptiPathGen.Solver.valueOf(cmd.getOptionValue("ps")),
-                                                cmd.getOptionValue("mcs"), pathgenPathLength, pathPerCutSet);
-                } catch (IOException e) {
-                    e.printStackTrace();
-                }
-                break;
-            case MODELCHECK:
-                if (tp != null) {
-                    toolPath = tp;
-                }
-                generator = new SimpleModelCheck();
-                break;
-        }
+        ISamplePathGenerator generator = createGenerator(cmd, mode, pathsfilePath, pathgenPathLength, pathPerCutSet);
 
         System.out.println("out: " + outFilePath);
         System.out.println("in: " + filePath);
@@ -114,8 +93,8 @@ public class MCSCmd {
         List<List<List<SimulationResult>>> results = new LinkedList<>();
         Timer timer = new Timer();
         try {
-            results = mcs.mcs(filePath, out, generator, pathLength, sampleSize, CILevel.five, noRuns, minProb, timer,
-                              noThreads, verbosity);
+            results = mcs.mcs(filePath, out, generator,  pathLength, sampleSize, CILevel.five, noRuns, minProb, epsilon, timer,
+                              noThreads, verbosity, nondet, hasProbs, sampleProbs);
         } catch (IOException e) {
             e.printStackTrace();
         } catch (SamlException e) {
@@ -206,16 +185,17 @@ public class MCSCmd {
             throws IOException {
         StringBuilder out = new StringBuilder();
 
-        String outLine = "Estimate;Hits;BatchSize;Variance;RE;Ci05Width;Ci05-;Ci05+;Ci01Width;Ci01-;Ci01+;" +
+        String header = "Estimate;Hits;BatchSize;Variance;RE;Ci05Width;Ci05-;Ci05+;Ci01Width;Ci01-;Ci01+;" +
                 //"pathProb;sampleProbs;" +
                 "timeMCS;timedcca;timePath;timeOpti;timeSim";
-        out.append(outLine).append(System.lineSeparator());
+        String outLine = "";
+        //out.append(outLine).append(System.lineSeparator());
         if(_toCmdOut) {
-            System.out.println(outLine);
+            System.out.println(header);
         }
         for(List<List<SimulationResult>> resultStack : _results) {
-            //String t = _t.getTimeString();
-            String t = "placeholer_timestring_broken";
+            String t = _t.getTimeString();
+            //String t = "placeholer_timestring_broken";
             for(List<SimulationResult> bacthRes : resultStack) {
                 for (SimulationResult res : bacthRes) {
                     outLine = res.toCsvLine();
@@ -233,9 +213,15 @@ public class MCSCmd {
             if(Files.notExists(outPath)){
                 outPath = Files.createFile(outPath);
             }
-            BufferedWriter writer = new BufferedWriter(new FileWriter(outPath.toFile()));
+            BufferedWriter writer = new BufferedWriter(new FileWriter(outPath.toFile(), true));
             try {
-                writer.write(out.toString());
+                BufferedReader br = new BufferedReader(new FileReader(outPath.toFile()));
+                if (br.readLine() == null) {
+                    writer.append(header).append(System.lineSeparator());
+                }
+                br.close();
+
+                writer.append(out.toString());
             } catch (IOException e) {
                 e.printStackTrace();
             } finally {
@@ -329,34 +315,54 @@ public class MCSCmd {
 
         Option pathLength = new Option("l", "length", true, "maximum length of a " +
                 "simulation trace");
-        pathLength.setRequired(true);
+        pathLength.setRequired(false);
         options.addOption(pathLength);
 
         Option pathgenPathLength = new Option("pl", "pathgen-length", true, "maximum " +
                 "length of a sample path used for the optimization");
-        pathgenPathLength.setRequired(true);
+        pathgenPathLength.setRequired(false);
         options.addOption(pathgenPathLength);
 
         Option sampleSize = new Option("s", "samples", true, "no of samples per run");
-        sampleSize.setRequired(true);
+        sampleSize.setRequired(false);
         options.addOption(sampleSize);
 
         Option noRuns = new Option("r", "runs", true, "no of simulation runs");
-        noRuns.setRequired(true);
+        noRuns.setRequired(false);
         options.addOption(noRuns);
 
         Option outFile = new Option("o", "outFile", true, "csv file for saving " +
                 "simulation results");
-        outFile.setRequired(true);
+        outFile.setRequired(false);
         options.addOption(outFile);
+
+        Option jsonOutFile = new Option("jo", "json-out", true, "json file for saving generated path probabilities");
+        jsonOutFile.setRequired(false);
+        options.addOption(jsonOutFile);
 
         Option verbosity = new Option("v", "verbosity", true, "verbosity level");
         verbosity.setRequired(false);
         options.addOption(verbosity);
+
+        Option cnd = new Option("cnd", "containsnondet", false, "does the model contains non deterministic behavior?");
+        cnd.setRequired(false);
+        options.addOption(cnd);
+
+        Option scheduler = new Option("sc", "scheduler", true, "scheduler input file");
+        scheduler.setRequired(false);
+        options.addOption(scheduler);
         
-//        Option seed = new Option("se", "seed", true, "path so seed file");
-//        seed.setRequired(true);
-//        options.addOption(seed);
+        Option epsilon = new Option("e", "epsilon", true, "epsilon for the optimization");
+        epsilon.setRequired(false);
+        options.addOption(epsilon);
+
+        Option probs = new Option("pr", "probs", true, "probability distribution for MCS");
+        probs.setRequired(false);
+        options.addOption(probs);
+
+        Option normalize = new Option("norm", "normalize", false, "normalize returned path probabilities");
+        normalize.setRequired(false);
+        options.addOption(normalize);
 
         /*
          * End of Option section
@@ -394,5 +400,194 @@ public class MCSCmd {
             }
         }
         return null;
+    }
+
+    private static void executeBwmcPathProbabilityMode(CommandLine cmd) throws IOException, SamlException {
+        String modelPath = cmd.getOptionValue("f");
+        String cutsetPath = cmd.getOptionValue("mcs");
+        int pathLength = cmd.hasOption("pl")
+                ? Integer.parseInt(cmd.getOptionValue("pl"))
+                : Integer.parseInt(cmd.getOptionValue("l"));
+        int pathPerCutSet = cmd.hasOption("ppcs")
+                ? Integer.parseInt(cmd.getOptionValue("ppcs"))
+                : -1;
+        OptiPathGen.Solver solver = cmd.hasOption("ps")
+                ? OptiPathGen.Solver.valueOf(cmd.getOptionValue("ps"))
+                : OptiPathGen.Solver.optiZ3;
+        boolean normalize = cmd.hasOption("norm");
+
+        BwmcPathProbabilityService service = new BwmcPathProbabilityService();
+        BwmcPathProbabilityService.BwmcPathProbabilityRequest request =
+                new BwmcPathProbabilityService.BwmcPathProbabilityRequest(
+                        modelPath,
+                        cutsetPath,
+                        solver,
+                        pathLength,
+                        pathPerCutSet,
+                        normalize
+                );
+
+        BwmcPathProbabilityService.BwmcPathProbabilityResult result = service.compute(request);
+        String resultAsJson = service.toJson(result, true);
+        System.out.println(resultAsJson);
+
+        String outputPath = cmd.hasOption("jo") ? cmd.getOptionValue("jo") : cmd.getOptionValue("o");
+        if (outputPath != null && !outputPath.trim().isEmpty()) {
+            Path outPath = Paths.get(outputPath);
+            if (Files.notExists(outPath)) {
+                outPath = Files.createFile(outPath);
+            }
+            try (BufferedWriter writer = new BufferedWriter(new FileWriter(outPath.toFile(), false))) {
+                writer.write(resultAsJson);
+            }
+        }
+    }
+
+    private static void executePrintPathsMode(CommandLine cmd) throws IOException, SamlException {
+        String filePath = cmd.getOptionValue("f");
+        String pathsfilePath = cmd.getOptionValue("paths");
+
+        SamlSystem activeSamlSystem = SamlFileHelper.getSamlSystemFromFile(filePath);
+        SamlSystem transformed = SamlFileHelper.prepareSamlSystem(activeSamlSystem);
+
+        ProbabilisticAssignmentRetriever retriever = new ProbabilisticAssignmentRetriever(transformed);
+        retriever.retrieveProbabilisticAssignments();
+
+        ISamplePathGenerator generator;
+        try {
+            generator = new LoadPaths(pathsfilePath);
+        } catch (IOException e) {
+            throw new IOException("Could not load paths from " + pathsfilePath, e);
+        }
+
+        StringBuilder pOut = new StringBuilder();
+        retriever.getProbabilities().forEach(p -> System.out.print(p + ","));
+        System.out.println();
+        System.out.print("[");
+        retriever.getCorrelations().forEach(id -> System.out.print(id + ","));
+        System.out.print("]");
+        generator.getSamplePaths(activeSamlSystem, transformed, retriever.getProbID(), pOut, true);
+        System.out.println(pOut);
+    }
+
+    private static ISamplePathGenerator createGenerator(CommandLine cmd, PathGenOption mode, String pathsfilePath,
+                                                        int pathgenPathLength, int pathPerCutSet) throws IOException {
+        switch (mode) {
+            case SATDCCA:
+                SatDccaGenerator.ToolOption option = SatDccaGenerator.ToolOption.NUXMV;
+                String tool = cmd.getOptionValue("tool");
+                String toolPath = "nuxmv";
+                String configuredToolPath = cmd.getOptionValue("toolpath");
+
+                if (tool != null) {
+                    try {
+                        option = SatDccaGenerator.ToolOption.valueOf(tool);
+                        if (configuredToolPath != null) {
+                            toolPath = configuredToolPath;
+                        }
+                    } catch (IllegalArgumentException e) {
+                        System.err.println("The tool " + tool + "is not a valid parameter!");
+                        System.err.println("Valid parameters");
+                    }
+                }
+                return new SatDccaGenerator(option, toolPath);
+            case LOADPATHS:
+                return new LoadPaths(pathsfilePath);
+            case OPTIPATHGEN:
+                return new OptiPathGen(OptiPathGen.Solver.valueOf(cmd.getOptionValue("ps")),
+                                       cmd.getOptionValue("mcs"),
+                                       pathgenPathLength,
+                                       pathPerCutSet);
+            case MODELCHECK:
+                return new SimpleModelCheck();
+            default:
+                throw new IllegalArgumentException("Unsupported simulation mode: " + mode);
+        }
+    }
+
+    private static ArrayList<Integer> parseSampleSizes(String sampleOption) {
+        ArrayList<Integer> sampleSize = new ArrayList<Integer>();
+        if (sampleOption.contains("{")) {
+            Arrays.asList(sampleOption.substring(1, sampleOption.length() - 1).split(","))
+                  .forEach(s -> sampleSize.add(Integer.parseInt(s)));
+        } else {
+            sampleSize.add(Integer.parseInt(sampleOption));
+        }
+        return sampleSize;
+    }
+
+    private static ArrayList<BigDecimal> parseSampleProbabilities(CommandLine cmd) {
+        ArrayList<BigDecimal> sampleProbs = new ArrayList<BigDecimal>();
+        if (cmd.hasOption("probs")) {
+            String probsValue = cmd.getOptionValue("probs");
+            Arrays.asList(probsValue.split(",")).forEach(p -> sampleProbs.add(new BigDecimal(p)));
+        }
+        return sampleProbs;
+    }
+
+    private static Map<PathGenOption, ModeValidationGroup> createModeValidationGroups() {
+        Map<PathGenOption, ModeValidationGroup> groups = new EnumMap<PathGenOption, ModeValidationGroup>(PathGenOption.class);
+        groups.put(PathGenOption.PRINTPATHS, new ModeValidationGroup(new String[]{"f", "paths"}));
+        groups.put(PathGenOption.BWMCPATHPROBS, new ModeValidationGroup(new String[]{"f", "mcs"}, new String[]{"pl", "l"}));
+        groups.put(PathGenOption.LOADPATHS, new ModeValidationGroup(new String[]{"f", "paths", "l", "s", "r"}));
+        groups.put(PathGenOption.OPTIPATHGEN, new ModeValidationGroup(new String[]{"f", "mcs", "ps", "l", "s", "r"}));
+        groups.put(PathGenOption.SATDCCA, new ModeValidationGroup(new String[]{"f", "l", "s", "r"}));
+        groups.put(PathGenOption.MODELCHECK, new ModeValidationGroup(new String[]{"f", "l", "s", "r"}));
+        return Collections.unmodifiableMap(groups);
+    }
+
+    private static void validateModeOptions(CommandLine cmd, PathGenOption mode) {
+        ModeValidationGroup validationGroup = MODE_VALIDATION_GROUPS.get(mode);
+        if (validationGroup == null) {
+            throw new IllegalArgumentException("Unsupported mode: " + mode);
+        }
+
+        requireOptions(cmd, validationGroup.requiredOptions);
+        for (String[] oneOfOptionGroup : validationGroup.oneOfOptionGroups) {
+            requireAtLeastOneOption(cmd, mode, oneOfOptionGroup);
+        }
+    }
+
+    private static void requireOptions(CommandLine cmd, String... options) {
+        for (String option : options) {
+            requireOptionValue(cmd, option);
+        }
+    }
+
+    private static void requireOptionValue(CommandLine cmd, String option) {
+        String value = cmd.getOptionValue(option);
+        if (value == null || value.trim().isEmpty()) {
+            throw new IllegalArgumentException("Missing required option -" + option);
+        }
+    }
+
+    private static void requireAtLeastOneOption(CommandLine cmd, PathGenOption mode, String... options) {
+        for (String option : options) {
+            if (cmd.hasOption(option) && cmd.getOptionValue(option) != null && !cmd.getOptionValue(option).trim().isEmpty()) {
+                return;
+            }
+        }
+        throw new IllegalArgumentException("Missing required option group for mode " + mode + ": one of " + formatOptionGroup(options) + " must be provided.");
+    }
+
+    private static String formatOptionGroup(String[] options) {
+        StringBuilder formatted = new StringBuilder();
+        for (int i = 0; i < options.length; i++) {
+            if (i > 0) {
+                formatted.append(", ");
+            }
+            formatted.append("-").append(options[i]);
+        }
+        return formatted.toString();
+    }
+
+    private static final class ModeValidationGroup {
+        private final String[] requiredOptions;
+        private final String[][] oneOfOptionGroups;
+
+        private ModeValidationGroup(String[] requiredOptions, String[]... oneOfOptionGroups) {
+            this.requiredOptions = requiredOptions;
+            this.oneOfOptionGroups = oneOfOptionGroups;
+        }
     }
 }

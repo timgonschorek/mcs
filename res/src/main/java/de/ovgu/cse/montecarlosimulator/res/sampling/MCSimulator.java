@@ -78,9 +78,9 @@ public class MCSimulator {
             Callable<List<List<SimulationResult>>> c = () -> {
                 _t.startSim();
                 List<List<SimulationResult>> result = new LinkedList<>();
-                simulationResults.add(_i, _samplingadapter.run(_noSamplesPerRun, _sigma, _pathLength, _ciLvl, _probs, m_stub, _simThreads));
+//                simulationResults.add(_i, _samplingadapter.run(_noSamplesPerRun, _sigma, _pathLength, _ciLvl, _probs, m_stub, _simThreads));
 
-                return result;
+                return _samplingadapter.run(_noSamplesPerRun, _sigma, _pathLength, _ciLvl, _probs, m_stub, _simThreads);
             };
             tasks.add(c);
         }
@@ -91,10 +91,13 @@ public class MCSimulator {
         _noSamplesPerRun.toArray(batchSamSize);
         try {
             List<Future<List<List<SimulationResult>>>> results = exec.invokeAll(tasks);
+            int i = 0;
             for (Future<List<List<SimulationResult>>> fr : results) {
-                    //simulationResults.add(fr.get());
+                simulationResults.add(i++, fr.get());
             }
         } catch (InterruptedException e) {
+            e.printStackTrace();
+        } catch (ExecutionException e) {
             e.printStackTrace();
         } finally {
             exec.shutdown();
@@ -187,8 +190,6 @@ public class MCSimulator {
         } finally {
             exec.shutdown();
         }
-
         return simResults;
     }
-
 }

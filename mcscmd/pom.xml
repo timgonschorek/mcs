@@ -4,13 +4,22 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <parent>
         <artifactId>montecarlosimulator</artifactId>
-        <groupId>de.ovgu.cse.montecarlosimulator</groupId>
+        <groupId>de.ovgu.csse.mcs</groupId>
         <version>1.0-SNAPSHOT</version>
     </parent>
     <modelVersion>4.0.0</modelVersion>
     <artifactId>mcscmd</artifactId>
-    <groupId>de.ovgu.cse.montecarlosimulator</groupId>
-    <version>1.0-SNAPSHOT</version>
+    <properties>
+        <!-- This is the only module that should be deployed -->
+        <maven.deploy.skip>false</maven.deploy.skip>
+        <mcs.dist.repo.url>https://sit.ovgu.de/nexus374/repository/mcs-dist/</mcs.dist.repo.url>
+        <mcs.dist.repo.id>mcs-dist</mcs.dist.repo.id>
+        <mcs.dist.file.name>mcs-${project.version}.tar.gz</mcs.dist.file.name>
+        <mcs.dist.version.dir>${project.version}</mcs.dist.version.dir>
+        <mcs.docker.image>sit.ovgu.de:8083/montecarlo/eval/mcs</mcs.docker.image>
+        <mcs.docker.file>Dockerfile.runtime</mcs.docker.file>
+        <mcs.docker.skip>false</mcs.docker.skip>
+    </properties>
     <build>
         <plugins>
             <plugin>
@@ -25,22 +34,6 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-assembly-plugin</artifactId>
                 <version>3.1.1</version>
-                <configuration>
-                    <descriptorRefs>
-                        <descriptorRef>jar-with-dependencies</descriptorRef>
-                    </descriptorRefs>
-                    <archive>
-                        <addMavenDescriptor>false</addMavenDescriptor>
-                        <manifest>
-                            <addClasspath>true</addClasspath>
-                            <mainClass>de.ovgu.cse.montecarlosimulator.cmd.MCSCmd</mainClass>
-                        </manifest>
-                    </archive>
-                    <finalName>
-                        mcs
-                    </finalName>
-                    <appendAssemblyId>false</appendAssemblyId>
-                </configuration>
                 <executions>
                     <execution>
                         <id>make-assembly</id>
@@ -48,6 +41,141 @@
                         <goals>
                             <goal>single</goal>
                         </goals>
+                        <configuration>
+                            <descriptorRefs>
+                                <descriptorRef>jar-with-dependencies</descriptorRef>
+                            </descriptorRefs>
+                            <archive>
+                                <addMavenDescriptor>false</addMavenDescriptor>
+                                <manifest>
+                                    <addClasspath>true</addClasspath>
+                                    <mainClass>de.ovgu.cse.montecarlosimulator.cmd.MCSCmd</mainClass>
+                                </manifest>
+                            </archive>
+                            <finalName>mcs</finalName>
+                            <appendAssemblyId>false</appendAssemblyId>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>make-dist</id>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>single</goal>
+                        </goals>
+                        <configuration>
+                            <descriptors>
+                                <descriptor>src/assembly/mcs-dist.xml</descriptor>
+                            </descriptors>
+                            <finalName>mcs-${project.version}</finalName>
+                            <appendAssemblyId>false</appendAssemblyId>
+                            <attach>false</attach>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>wagon-maven-plugin</artifactId>
+                <version>2.0.2</version>
+                <executions>
+                    <execution>
+                        <id>upload-mcs-dist</id>
+                        <phase>deploy</phase>
+                        <goals>
+                            <goal>upload-single</goal>
+                        </goals>
+                        <configuration>
+                            <fromFile>${project.build.directory}/mcs.jar</fromFile>
+                            <url>${mcs.dist.repo.url}</url>
+                            <serverId>${mcs.dist.repo.id}</serverId>
+                            <toFile>${mcs.dist.version.dir}/mcs-${project.version}.jar</toFile>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>upload-mcs-dist-archive</id>
+                        <phase>deploy</phase>
+                        <goals>
+                            <goal>upload-single</goal>
+                        </goals>
+                        <configuration>
+                            <fromFile>${project.build.directory}/${mcs.dist.file.name}</fromFile>
+                            <url>${mcs.dist.repo.url}</url>
+                            <serverId>${mcs.dist.repo.id}</serverId>
+                            <toFile>${mcs.dist.version.dir}/${mcs.dist.file.name}</toFile>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>upload-docker-context</id>
+                        <phase>deploy</phase>
+                        <goals>
+                            <goal>upload</goal>
+                        </goals>
+                        <configuration>
+                            <fromDir>${maven.multiModuleProjectDirectory}</fromDir>
+                            <includes>Dockerfile,Dockerfile.runtime,docker.lib/**,sit.ovgu.de.crt</includes>
+                            <url>${mcs.dist.repo.url}</url>
+                            <serverId>${mcs.dist.repo.id}</serverId>
+                            <toDir>${mcs.dist.version.dir}</toDir>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <version>3.6.3</version>
+                <configuration>
+                    <skip>${mcs.docker.skip}</skip>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>docker-build-image</id>
+                        <phase>deploy</phase>
+                        <goals>
+                            <goal>exec</goal>
+                        </goals>
+                        <configuration>
+                            <workingDirectory>${maven.multiModuleProjectDirectory}</workingDirectory>
+                            <executable>docker</executable>
+                            <arguments>
+                                <argument>build</argument>
+                                <argument>--file</argument>
+                                <argument>${mcs.docker.file}</argument>
+                                <argument>--tag</argument>
+                                <argument>${mcs.docker.image}:${project.version}</argument>
+                                <argument>--tag</argument>
+                                <argument>${mcs.docker.image}:latest</argument>
+                                <argument>${maven.multiModuleProjectDirectory}</argument>
+                            </arguments>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>docker-push-version</id>
+                        <phase>deploy</phase>
+                        <goals>
+                            <goal>exec</goal>
+                        </goals>
+                        <configuration>
+                            <executable>docker</executable>
+                            <arguments>
+                                <argument>push</argument>
+                                <argument>${mcs.docker.image}:${project.version}</argument>
+                            </arguments>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>docker-push-latest</id>
+                        <phase>deploy</phase>
+                        <goals>
+                            <goal>exec</goal>
+                        </goals>
+                        <configuration>
+                            <executable>docker</executable>
+                            <arguments>
+                                <argument>push</argument>
+                                <argument>${mcs.docker.image}:latest</argument>
+                            </arguments>
+                        </configuration>
                     </execution>
                 </executions>
             </plugin>
@@ -60,7 +188,7 @@
             <version>1.4</version>
         </dependency>
         <dependency>
-            <groupId>de.ovgu.cse.montecarlosimulator</groupId>
+            <groupId>de.ovgu.csse.mcs</groupId>
             <artifactId>res</artifactId>
             <version>1.0-SNAPSHOT</version>
         </dependency>

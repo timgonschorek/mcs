@@ -63,10 +63,14 @@ public class LoadPaths implements ISamplePathGenerator {
             con = new SMTInterpolConnector(transformed, probID);
             List<Integer> tmpPT = con.retrieveProbAssignments(path);
 
+            debug.append("[");
+
             String pathString;
             for (int i=0; i < retPath.length; i++){
-                retPath[i] = tmpPT.get(i);                
+                retPath[i] = tmpPT.get(i);
+                debug.append(tmpPT.get(i)).append(",");
             }
+            debug.append("]").append(System.lineSeparator());
             ret.add(retPath);
             //System.out.println(ArrayUtils.toString(retPath));
         }
@@ -135,4 +139,5 @@ public class LoadPaths implements ISamplePathGenerator {
     protected void setPaths(List<String[]> _paths){
         this.m_input = _paths;
     }
+
 }

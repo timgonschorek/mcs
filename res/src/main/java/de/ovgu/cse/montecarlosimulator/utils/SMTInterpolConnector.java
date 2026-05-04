@@ -10,6 +10,7 @@ import de.ovgu.cse.vecs.saml.saml.impl.*;
 import de.ovgu.cse.vecs.saml.simulator.history.SimulatorHistoryState;
 import de.uni_freiburg.informatik.ultimate.logic.*;
 import de.uni_freiburg.informatik.ultimate.smtinterpol.smtlib2.SMTInterpol;
+import org.eclipse.emf.ecore.EObject;
 import org.eclipse.xtext.EcoreUtil2;
 import org.eclipse.xtext.nodemodel.util.NodeModelUtils;
 
@@ -450,7 +451,20 @@ public class SMTInterpolConnector {
         }
         Term test = addToScript(src.getValue(), s);
         Term newS = addToScript(src.getNewState(), s);
-        return s.term("=", addToScript(src.getNewState(), s), addToScript(src.getValue(), s));
+        return s.term("=", newS, test);
+    }
+
+    private Term addToScript(EObject src, Script s) {
+        if (src instanceof Expression) {
+            return addToScript((Expression) src, s);
+        }
+        if (src instanceof NewState) {
+            return addToScript((NewState) src, s);
+        }
+        if (src instanceof IgnorableNode) {
+            return addToScript((IgnorableNode) src, s);
+        }
+        throw new IllegalArgumentException("Unsupported AST node type: " + src.getClass().getName());
     }
 
 

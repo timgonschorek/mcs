@@ -21,6 +21,7 @@ public class PathHelper {
         int ptrPathWeights = 0, ptrHighestPathWeight = 0;
         for (int[] path : _paths) {
             pathWeights[ptrPathWeights] = calcPathWeight(path, _probs);
+            System.out.println("Path_" + ptrPathWeights  + ": "+ pathWeights[ptrPathWeights]);
             if(pathWeights[ptrPathWeights].compareTo(highestPathWeight) == 1){
                 highestPathWeight = pathWeights[ptrPathWeights];
                 ptrHighestPathWeight = ptrPathWeights;

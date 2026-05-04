@@ -1,18 +1,33 @@
 package de.ovgu.cse.montecarlosimulator;
 
+import com.google.inject.Inject;
+import com.google.inject.Injector;
 import de.ovgu.cse.montecarlosimulator.res.heuristics.path.ISamplePathGenerator;
 import de.ovgu.cse.montecarlosimulator.res.heuristics.path.util.PathHelper;
 import de.ovgu.cse.montecarlosimulator.res.optimizer.*;
+import de.ovgu.cse.montecarlosimulator.res.optimizer.cstubs.CeresStub;
 import de.ovgu.cse.montecarlosimulator.res.sampling.*;
 import de.ovgu.cse.montecarlosimulator.scheduler.SeedScheduler;
 import de.ovgu.cse.montecarlosimulator.utils.SamlFileHelper;
 import de.ovgu.cse.montecarlosimulator.utils.Timer;
+import de.ovgu.cse.vecs.saml.SamlStandaloneSetup;
 import de.ovgu.cse.vecs.saml.SamlSystem;
 import de.ovgu.cse.vecs.saml.exceptions.SamlException;
 import de.ovgu.cse.montecarlosimulator.utils.ProbabilisticAssignmentRetriever;
 import de.ovgu.cse.vecs.saml.exceptions.validation.SamlValidationException;
+import de.ovgu.cse.vecs.saml.helper.parsing.IParseHelper;
+import de.ovgu.cse.vecs.saml.helper.parsing.SamlParseHelper;
 import de.ovgu.cse.vecs.saml.saml.*;
-import org.apache.commons.io.FileUtils;
+import org.eclipse.core.runtime.URIUtil;
+import org.eclipse.emf.common.util.URI;
+import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.resource.Resource;
+import org.eclipse.emf.ecore.util.EcoreUtil;
+import org.eclipse.xtext.nodemodel.ICompositeNode;
+import org.eclipse.xtext.nodemodel.util.NodeModelUtils;
+import org.eclipse.xtext.resource.*;
+import org.eclipse.xtext.serializer.ISerializer;
+import org.w3c.dom.Node;
 
 import java.io.*;
 import java.math.BigDecimal;
@@ -21,7 +36,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.*;
-import java.util.concurrent.*;
 
 /**
  * \brief Main class of the Importance Sampling MonteCarlo Simulator
@@ -33,6 +47,7 @@ public class MCS {
     HashMap<String, BigDecimal> pathsProps = new HashMap<>();
     public MCS() {
     }
+
 
     /**
      * \brief Main sampling method coordinating all relevant steps of the monte carlo simulation.
@@ -58,24 +73,26 @@ public class MCS {
      */
     public List<List<List<SimulationResult>>> mcs(String _filePath, StringBuilder debug, ISamplePathGenerator generator,
                                       final int _pathLength, final List<Integer> _noSamplesPerRun, final CILevel _ciLevel,
-                                      final int _noRuns, final double _minSamplingProb, final Timer _t) throws IOException,
+                                      final int _noRuns, final double _minSamplingProb, final double epsilon_, final Timer _t) throws IOException,
             SamlException {
-        return mcs(_filePath, debug, generator, _pathLength, _noSamplesPerRun, _ciLevel, _noRuns, _minSamplingProb, _t, 1, false);
+        return mcs(_filePath, debug, generator, _pathLength, _noSamplesPerRun, _ciLevel, _noRuns, _minSamplingProb, epsilon_, _t, 1, false, false, false, new ArrayList<>());
     }
+
+
 
     /**
      * \brief Main sampling method coordinating all relevant steps of the monte carlo simulation.
      * <p>
      * This is the main sampling method of the MonteCarlo Rare Event Simulator. From this method, all important calls
      * are coordinated. This includes:
-     *  - load of the {@code SamlSystem} from the passed file path
-     *  - generation of the representative paths for the optimization
-     *  - the optimization itself
-     *  - the simulation of with the given set of sampled probabilities
+     * - load of the {@code SamlSystem} from the passed file path
+     * - generation of the representative paths for the optimization
+     * - the optimization itself
+     * - the simulation of with the given set of sampled probabilities
      *
      * @param _filePath        path to the saml model
-     * @param _debug            return of the debug output
-     * @param _generator        generator method implementing the {@ref ISamplePathGenerator} interface
+     * @param _debug           return of the debug output
+     * @param _generator       generator method implementing the {@ref ISamplePathGenerator} interface
      * @param _pathLength      max length of each simulation run path, i.e., the number of steps simulated
      * @param _noSamplesPerRun number of samples generated per mcs simulation run
      * @param _ciLevel         ci significance level to be used the for the confidence interval computation
@@ -83,14 +100,22 @@ public class MCS {
      * @param _minSamplingProb minimal probability that can be set for the optimization
      * @param _t               time used to stop the time for each particular set of the simulation
      * @param _noThreads       number of thread uesed for the simulation
+     * @param _v
+     * @param nondet
+     * @param sampleOnly_
+     * @param sampleProbs_
      */
     public List<List<List<SimulationResult>>> mcs(String _filePath, StringBuilder _debug, ISamplePathGenerator _generator,
-                                      final int _pathLength, final List<Integer> _noSamplesPerRun, final CILevel _ciLevel,
-                                      final int _noRuns, final double _minSamplingProb, final Timer _t, int _noThreads, boolean _v)
+                        final int _pathLength, final List<Integer> _noSamplesPerRun, final CILevel _ciLevel,
+                        final int _noRuns, final double _minSamplingProb, final double epsilon_, final Timer _t,
+                        final int _noThreads, final boolean _v, final boolean nondet, final boolean sampleOnly_,
+                        ArrayList sampleProbs_)
             throws IOException, SamlException {
 
+        List<int[]> pt = null;
+
         _t.startMCS();
-        System.out.println("Start Model Setup");
+        if(_v){System.out.println("Start Model Setup");}
 
 // translate the system
         activeSamlSystem = SamlFileHelper.getSamlSystemFromFile(_filePath);
@@ -98,58 +123,97 @@ public class MCS {
             throw new SamlValidationException("Wrong specification provided!");
         }
         SamlSystem transformed = SamlFileHelper.prepareSamlSystem(activeSamlSystem);
+//        Resource.Factory.Registry.INSTANCE.getExtensionToFactoryMap().containsKey("saml");
+//        XtextResourceSet resourceSet = (XtextResourceSet) activeSamlSystem.getXtextResource().getResourceSet();
+//        IResourceFactory rsf = (IResourceFactory) Resource.Factory.Registry.INSTANCE.getExtensionToFactoryMap().get("saml");
+            ISerializer serializer = transformed.getXtextResource().getSerializer();
+//        String transformedString = transformed.getXtextResource().getSerializer().serialize(transformed.getAst());
+//        InputStream inS = new ByteArrayInputStream(StandardCharsets.UTF_16.encode(transformedString).array());
+//        URI uri = URI.createURI("memory:/" + inS.hashCode() + ".saml");
+//        resourceSet.addLoadOption(XtextResource.OPTION_RESOLVE_ALL, Boolean.TRUE);
+//        XtextResource resource = (XtextResource)rsf.createResource(uri);
+//        transformed.setXtextResource(resource);
+//        resourceSet.getResources().add(resource);
+//        resource.load(inS, resourceSet.getLoadOptions());
+        //transformed = SamlFileHelper.getSamlSystemFromStream(inS);
 
-// retrieve information necessary for setting up the optimization heuristic environment as probabilistic assignments,
+    // retrieve information necessary for setting up the optimization heuristic environment as probabilistic assignments,
 // the probabilities and the which probabilities can be changed, and what are the min values for the minimization of
 // optimized probability
+
         ProbabilisticAssignmentRetriever r = new ProbabilisticAssignmentRetriever(transformed);
         r.retrieveProbabilisticAssignments();
-        System.out.println("Finished Model Setup");
+        int pacnt = 0;
+        for (ProbabilisticAssignment pa : r.getProbID()) {
+            List l = pa.eAdapters();
+            EObject roadToParentcomp = pa.eContainer();
+            while(!(roadToParentcomp instanceof Component)) {
+                roadToParentcomp = roadToParentcomp.eContainer();
+            }
+            System.out.println(((Component) roadToParentcomp).getName());
+            ICompositeNode n = NodeModelUtils.getNode(pa);
 
-
+            if(n == null) {
+                try {
+                    System.out.println("[" + pacnt++ + "]: " + serializer.serialize(pa));
+                }catch (Exception e){
+                    //do nothing
+                }
+                continue;
+            }
+            System.out.println("[" + pacnt++ + "]: " + NodeModelUtils.getTokenText(n));
+        }
+        if(_v){System.out.println("Finished Model Setup");}
         _t.startDCCA();
         _t.endDCCA();
-
+        //BigDecimal[] pNew = new BigDecimal[r.getProbabilities().size()];
+        ArrayList<BigDecimal> pNew = new ArrayList<>();
+        if(!sampleOnly_) {
 // generate the counter example sampling paths
-        _t.startPath();
-        System.out.println("Start Path Computation");
-        List<int[]> pt = _generator.getSamplePaths(activeSamlSystem, transformed, r.getProbID(), _debug, false);
+            _t.startPath();
+            if(_v){System.out.println("Start Path Computation");}
 
-        BigDecimal[] relPathWeigth = new BigDecimal[pt.size()];
-        int[] ptrHighestProbPath = new int[1];
+            pt = _generator.getSamplePaths(activeSamlSystem, transformed, r.getProbID(), _debug, false);
+
+            BigDecimal[] relPathWeigth = new BigDecimal[pt.size()];
+            int[] ptrHighestProbPath = new int[1];
 // calc the overall probabilistic weight over all paths
-        BigDecimal pathWeight = PathHelper.calcProbWeight(pt, r.getProbabilities(), relPathWeigth, ptrHighestProbPath);
+            BigDecimal pathWeight = PathHelper.calcProbWeight(pt, r.getProbabilities(), relPathWeigth, ptrHighestProbPath);
 
 
-        System.out.println("Finished Path Computation");
-        _t.endPath();
+            if(_v){System.out.println("Finished Path Computation");}
+            _t.endPath();
 
-        List<BigDecimal> rp = r.getProbabilities();
-        BigDecimal[] originProbs = new BigDecimal[rp.size()];
+            List<BigDecimal> rp = r.getProbabilities();
 
-        for (int i=0; i < rp.size(); i++){
-            originProbs[i] =rp.get(i);
-            System.out.print("\"" + rp.get(i).doubleValue() + "\", ");
-        }
+            BigDecimal[] originProbs = new BigDecimal[rp.size()];
 
-
-        for(int[] path : pt){
-            System.out.print("{");
-            for (int beta : path){
-                System.out.print(beta + ",");
-//                pathString.append(beta + ";");
+            for (int i = 0; i < rp.size(); i++) {
+                originProbs[i] = rp.get(i);
+                if(_v){System.out.print("\"" + rp.get(i).doubleValue() + "\", ");}
             }
-            System.out.print("},\n");
-//            pathsMap.put(pathString.toString(), 0);
-//            pathsProps.put(pathString.toString(), PathHelper.calcPathWeight(path, rp));
-            // System.out.println(";");
-        }
 
-        GoalVarFuncDefinition gvfd = new GoalVarFuncDefinition(originProbs, pt, relPathWeigth);
+            if (_v){
+                System.out.print("[");
+                for(BigDecimal p : rp){
+                    System.out.print("\"" + p.toString() + "\",");
+                }
+                System.out.print("]");
 
-//execute the optimization
-        _t.startOpti();
-        System.out.println("Start Optimization");
+                for (int[] path : pt) {
+                    System.out.print("[");
+                    for (int beta : path) {
+                        System.out.print(beta + ",");
+                    }
+                    System.out.print("],\n");
+                }
+            }
+//
+            GoalVarFuncDefinition gvfd = new GoalVarFuncDefinition(originProbs, pt, relPathWeigth);
+//
+////execute the optimization
+            _t.startOpti();
+//        System.out.println("Start Optimization");
 
 //        AdaMax opti = new AdaMax(new BigDecimal("0.02"), new BigDecimal("0.9"), new BigDecimal("0.999"),
 //                                 new BigDecimal(Double.toString(_minSamplingProb)), originProbs,
@@ -158,83 +222,88 @@ public class MCS {
 //        SimulatedAnealing preOpti = new SimulatedAnealing(pathWeight, new BigDecimal(Double.toString(_minSamplingProb)), rp,
 //                                                          r.getCorrelations(), pt, relPathWeigth, ptrHighestProbPath[0], gvfd);
 
-        BigDecimal[] pNew = originProbs.clone();
+
 //        preOpti.optimize(pNew, 500);
 //
 //
 //        Adam opti = new Adam(new BigDecimal("0.002"), new BigDecimal("0.9"), new BigDecimal("0.999"),
 //                new BigDecimal(Double.toString(_minSamplingProb)), originProbs,
 //                r.getCorrelations(), pt, new BigDecimal(Double.toString(_minSamplingProb)), gvfd, new BigDecimal("10e-15"), _v);
+            double [] probs = new double[r.getProbabilities().size()];
 
-        System.out.println("Get Correlations\n");
-        for (int c : r.getCorrelations()){
-            System.out.print(c + ", ");
-        }
+            for (int i=0; i < r.getProbabilities().size(); i++){
+                probs[i] = r.getProbabilities().get(i).doubleValue();
+            }
 
-        System.out.println();
+            BigDecimal[] ret = new BigDecimal[r.getProbabilities().size()];
+            CeresStub ceres = new CeresStub(probs, pt, r.getCorrelations(), new BigDecimal(Double.toString(_minSamplingProb)));
+
+            ceres.optimize(ret, -1);
+            System.out.println("Get Correlations\n");
+            for (int c : r.getCorrelations()) {
+                System.out.print(c + ", ");
+            }
+            pNew = new ArrayList<>(List.of(ret));
+            System.out.println();
 
 //        SimAnnAdamC opti = new SimAnnAdamC("0.02", "0.9", "0.999", "10e-21", r.getCorrelations(), pt, "1e-42", _v);
-        Frprmn opti = new Frprmn(pathWeight, relPathWeigth, r.getProbabilities(), pt, r.getCorrelations(),
-                new BigDecimal("0.000000001"), BigDecimal.ONE.subtract(new BigDecimal("0.000000001")), gvfd);
-//        System.out.println("Finished Optimization");
-        _t.endOpti();
 
-//        pNew = new BigDecimal[]{new BigDecimal("0.9898610760127584855676"),new BigDecimal("0.01013892398724151443282"),new BigDecimal("0.07544003409715304700622"),new BigDecimal("0.9245599659028469529912"),new BigDecimal("0.1295029208297458063147"),new BigDecimal("0.8704970791702541936844"),new BigDecimal("0.1308111549442193695522"),new BigDecimal("0.8691888450557806304461"),new BigDecimal("0.3140472677498070770728"),new BigDecimal("0.6859527322501929229289"),};
-//        pNew = new BigDecimal[]{
-//                new BigDecimal("0.0112087115003411"),
-//                new BigDecimal("0.9887912884996589"),
-//                new BigDecimal("0.5788542939119029"),
-//                new BigDecimal("0.421145706088097"),
-//                new BigDecimal("0.45375063577749447"),
-//                new BigDecimal("0.5462493642225056"),
-//                new BigDecimal("0.9998241487167812"),
-//                new BigDecimal("0.00017585128321892887"),
-//                new BigDecimal("0.7903399672694312"),
-//                new BigDecimal("0.20966003273056874"),
-//        };
+//        FrprmStub opti = new FrprmStub(pathWeight, relPathWeigth, r.getProbabilities(), pt, r.getCorrelations(),
+//                new BigDecimal(String.valueOf(_minSamplingProb)), new BigDecimal(String.valueOf(epsilon_)), gvfd);
+//       opti.optimize(pNew, 10000);
+            //        System.out.println("Finished Optimization");
+            _t.endOpti();
 
-
+            //pNew = originProbs.clone();
+            //pNew.add( new BigDecimal(0.999999999999), new BigDecimal(0.000000000001), new BigDecimal(0.5), new BigDecimal(0.5), new BigDecimal(0.5), new BigDecimal(0.5)
+            //};
+        }else {
+            pNew =  sampleProbs_;
+        }
 // start MonteCarlo simulation
-        List<BigDecimal> pp = new ArrayList<>();
+        //List<BigDecimal> pp = new ArrayList<>();
 
-        System.out.println("Final Probs: ");
+        if(_v){System.out.println("Final Probs: ");}
         for (BigDecimal p : pNew) {
-            pp.add(p);
-            System.out.print(p.stripTrailingZeros().toEngineeringString() + " - ");
+            if(_v){System.out.print(p.stripTrailingZeros().toEngineeringString() + " - ");}
         }
 
-        System.out.println("Start Simulation");
+        if(_v){System.out.println("Start Simulation");}
         _t.startSim();
-        System.out.print("\n");
+        if(_v){System.out.print("\n");}
 
+
+        MCSimulator mcSimulator =  new MCSimulator(_filePath, MCSimulator.SIM_OPT.cpp, true, true);
         SeedScheduler sched = null;
-        try {
-            sched = new SeedScheduler(transformed, "/mnt/testdaten/np3/nps_3faults.paths.json");
-        }catch (FileNotFoundException e){
-            e.printStackTrace();
+        //BigDecimal[] relPathWeigth = new BigDecimal[pt.size()];
+        //int[] ptrHighestProbPath = new int[1];
+        //BigDecimal pathWeight = PathHelper.calcProbWeight(pt, pNew, relPathWeigth, ptrHighestProbPath);
+
+        if(nondet) {
+            try {
+                sched = new SeedScheduler(transformed, "/mnt/testdaten/np3/nps_3faults.paths.json");
+            } catch (FileNotFoundException e) {
+                e.printStackTrace();
+            }
+            //File initialPathsFile = new File("example_ba_ndet_paths_info.json");
+            //sched = sched.updateScheduler(FileUtils.readFileToString(initialPathsFile, StandardCharsets.UTF_8), true);
+            System.out.println(sched);
+            //mcSimulator.trainScheduler(pp, sched, _noRuns, _noThreads, List.of(1000), _pathLength, _ciLevel, _t, _v);
+            //System.out.println(sched);
+            sched = SeedScheduler.DeterminiseSeedScheduler(sched);
+            System.out.println(sched);
         }
-
-
-        MCSimulator mcSimulator =  new MCSimulator(_filePath, MCSimulator.SIM_OPT.cpp, true, false);
-        //File initialPathsFile = new File("example_ba_ndet_paths_info.json");
-        //sched = sched.updateScheduler(FileUtils.readFileToString(initialPathsFile, StandardCharsets.UTF_8), true);
-        System.out.println(sched);
-        //mcSimulator.trainScheduler(pp, sched, _noRuns, _noThreads, List.of(1000), _pathLength, _ciLevel, _t, _v);
-        //System.out.println(sched);
-        sched = SeedScheduler.DeterminiseSeedScheduler(sched);
-        System.out.println(sched);
-
-        List<List<List<SimulationResult>>> simulationResults = mcSimulator.run(pp, sched, _noRuns, _noThreads, _noSamplesPerRun, _pathLength, _ciLevel, _t, _v);
+        List<List<List<SimulationResult>>> simulationResults  = mcSimulator.run(pNew, sched, _noRuns, _noThreads, _noSamplesPerRun, _pathLength, _ciLevel, _t, _v);
 
 //        for (String pa : pathsMap.keySet()){
 //            System.out.println(pa + " - " + pathsMap.get(pa) + " : " + pathsProps.get(pa));
 //        }
 
         _t.endSim();
-        System.out.println("Finished Simulation");
+        if(_v){System.out.println("Finished Simulation");}
         _t.endMCS();
 
-        System.out.println(simulationResults);
+        if(_v){System.out.println(simulationResults);}
 
         return simulationResults;
     }

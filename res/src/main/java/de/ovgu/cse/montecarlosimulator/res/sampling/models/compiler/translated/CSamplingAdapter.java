@@ -40,7 +40,7 @@ public class CSamplingAdapter implements ISamplingadapter {
         System.out.println("SCHEDULER STRING");
         System.out.println(_sigma+";");
 //        String t = "1;2=0:2;1:3|0;0=0:0;1:1|1;0=0:2;1:3|1;1=0:2,4;0:2,5;0:3,5;1:3,4";
-        String[] retstr = computeSamplePaths(_sigma+";", m_probstring.toString(), _lPath, samples, 1, true);
+        String[] retstr = computeSamplePaths(_sigma+";", m_probstring.toString(), _lPath, samples, 1, false);
 //
 
         int b = retstr[0].indexOf("{");
@@ -61,7 +61,7 @@ public class CSamplingAdapter implements ISamplingadapter {
 
         String[] retstr = computeSamplePaths(_sigma==null ? "" : _sigma.toString()+";", m_probstring.toString(), _lPath, samples, 1, false);
         try {
-            //System.out.println("retstr: " + retstr[1]);
+            System.out.println("retstr: " + retstr[1]);
             retList = new Gson().fromJson(retstr[1], new TypeToken<List<List<SimulationResult>>>() {}.getType());
 
         }catch (Exception e){

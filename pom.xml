@@ -5,7 +5,7 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
-    <groupId>de.ovgu.cse.montecarlosimulator</groupId>
+    <groupId>de.ovgu.csse.mcs</groupId>
     <artifactId>montecarlosimulator</artifactId>
     <packaging>pom</packaging>
     <version>1.0-SNAPSHOT</version>
@@ -14,6 +14,18 @@
         <!--module>evaluator</module-->
         <module>mcscmd</module>
     </modules>
+    <distributionManagement>
+        <repository>
+            <id>ovgu-nexus-releases</id>
+            <name>OVGU Nexus MCS Libraries</name>
+            <url>https://sit.ovgu.de/nexus/repository/mcs_libraries/</url>
+        </repository>
+        <snapshotRepository>
+            <id>ovgu-nexus-snapshots</id>
+            <name>OVGU Nexus MCS Libraries</name>
+            <url>https://sit.ovgu.de/nexus/repository/mcs_libraries/</url>
+        </snapshotRepository>
+    </distributionManagement>
 
     <repositories>
         <repository>
@@ -21,20 +33,15 @@
             <name>CSE Nexus Server</name>
             <url>https://sit.ovgu.de/nexus/repository/vecsrelated/</url>
         </repository>
-<!--        <repository>-->
-<!--            <id>mvn1</id>-->
-<!--            <name>Maven 1</name>-->
-<!--            <url>https://search.maven.org/</url>-->
-<!--        </repository>-->
-<!--        <repository>-->
-<!--            <id>mvn2</id>-->
-<!--            <name>maven2</name>-->
-<!--            <url>https://repo1.maven.org/maven2/</url>-->
-<!--        </repository>-->
+        <repository>
+            <id>cse-3</id>
+            <name>CSE Nexus Server3</name>
+            <url>https://sit.ovgu.de/nexus/repository/vecs-deps-snapshot/</url>
+        </repository>
         <repository>
             <id>cse-2</id>
             <name>CSE Nexus Server2</name>
-            <url>https://sit.ovgu.de/nexus/repository/mcs/</url>
+            <url>https://sit.ovgu.de/nexus/repository/mcs_libraries/</url>
         </repository>
     </repositories>
     <build>
@@ -47,12 +54,63 @@
                     <target>8</target>
                 </configuration>
             </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-dependency-plugin</artifactId>
+                <version>3.6.1</version>
+                <configuration>
+                    <markersDirectory>${user.home}/.m2/dependency-maven-plugin-markers/${project.groupId}/${project.artifactId}</markersDirectory>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>unpack-bwmc-lib</id>
+                        <phase>process-resources</phase>
+                        <goals>
+                            <goal>unpack</goal>
+                        </goals>
+                        <configuration>
+                            <artifactItems>
+                                <artifactItem>
+                                    <groupId>de.ovgu.csse.bwmc</groupId>
+                                    <artifactId>bwmc-native</artifactId>
+                                    <version>0.5.0</version>
+                                    <classifier>linux-x86_64</classifier>
+                                    <type>jar</type>
+                                    <outputDirectory>${project.build.directory}/bwmc-native</outputDirectory>
+                                    <includes>**/*.so,**/*.so.*,**/*.a,**/*.dll,**/*.dylib,**/*.dylib.*</includes>
+                                </artifactItem>
+                            </artifactItems>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>unpack-mcsopti-lib</id>
+                        <phase>process-resources</phase>
+                        <goals>
+                            <goal>unpack</goal>
+                        </goals>
+                        <configuration>
+                            <artifactItems>
+                                <artifactItem>
+                                    <groupId>de.ovgu.csse.mcs</groupId>
+                                    <artifactId>mcsopti-lib</artifactId>
+                                    <version>0.0.1</version>
+                                    <type>zip</type>
+                                    <outputDirectory>${project.build.directory}/mcsopti-lib</outputDirectory>
+                                    <includes>**/*.so,**/*.so.*,**/*.a,**/*.dll,**/*.dylib,**/*.dylib.*</includes>
+                                </artifactItem>
+                            </artifactItems>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
         </plugins>
     </build>
     <properties>
         <!-- set every encoding to UTF-8 -->
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.build.resourceEncoding>UTF-8</project.build.resourceEncoding>
+        <!-- By default, skip deploy for all modules; mcscmd overrides this -->
+        <maven.deploy.skip>true</maven.deploy.skip>
         <!-- Versions -->
         <tycho-version>1.2.0</tycho-version>
         <java-version>1.11</java-version>
@@ -81,14 +139,29 @@
             <version>3.8.1</version>
         </dependency>
         <dependency>
-            <groupId>de.ovgu.cse.vecs</groupId>
+            <groupId>de.ovgu.cse.vecs.saml</groupId>
             <artifactId>de.ovgu.cse.vecs.standalone</artifactId>
-            <version>3.3.6-f169ff81c</version>
+            <version>4.0.2-mcs-20260422.100001-6</version>
+        </dependency>
+<!--        <dependency>-->
+<!--            <groupId>de.ovgu.cse.vecs</groupId>-->
+<!--            <artifactId>de.ovgu.cse.vecs.satdcca</artifactId>-->
+<!--            <version>1.1-SNAPSHOT</version>-->
+<!--        </dependency>-->
+        <dependency>
+            <groupId>de.ovgu.csse.mcs</groupId>
+            <artifactId>mcsopti-lib</artifactId>
+            <version>0.0.1</version>
+            <type>zip</type>
+            <scope>runtime</scope>
         </dependency>
         <dependency>
-            <groupId>de.ovgu.cse.vecs</groupId>
-            <artifactId>de.ovgu.cse.vecs.satdcca</artifactId>
-            <version>1.1-20200227.015627-31</version>
+            <groupId>de.ovgu.csse.bwmc</groupId>
+            <artifactId>bwmc-native</artifactId>
+            <version>0.5.0</version>
+            <classifier>linux-x86_64</classifier>
+            <type>jar</type>
+            <scope>runtime</scope>
         </dependency>
     </dependencies>
 </project>

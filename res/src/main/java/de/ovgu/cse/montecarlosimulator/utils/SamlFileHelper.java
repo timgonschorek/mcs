@@ -1,5 +1,7 @@
 package de.ovgu.cse.montecarlosimulator.utils;
 
+import com.google.inject.Inject;
+import de.ovgu.cse.vecs.saml.SamlStandaloneSetup;
 import de.ovgu.cse.vecs.saml.SamlSystem;
 import de.ovgu.cse.vecs.saml.exceptions.SamlException;
 import de.ovgu.cse.vecs.saml.external.jniAdaptor.JniAdaptor;
@@ -14,6 +16,7 @@ import org.eclipse.xtext.EcoreUtil2;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
 import java.math.BigDecimal;
 
 public class SamlFileHelper {
@@ -25,10 +28,23 @@ public class SamlFileHelper {
      * @throws IOException  problems with file handling
      * @throws SamlException    problems while generating the <code>SamlSystem</code>
      */
+    @Inject
+    static IParseHelper parseHelper;
     public static SamlSystem getSamlSystemFromFile(String path) throws IOException, SamlException {
         File file = new File(path);
-        IParseHelper parseHelper = SamlParseHelper.getStandaloneInstance();
+        if(!SamlStandaloneSetup.alreadySetUp())
+            parseHelper = SamlParseHelper.getStandaloneInstance();
+
         SamlSystem system = parseHelper.parseURI(file.toURI().toString());
+
+        return system;
+    }
+
+    public static SamlSystem getSamlSystemFromStream(InputStream s_) throws IOException, SamlException {
+        if(!SamlStandaloneSetup.alreadySetUp())
+            parseHelper = SamlParseHelper.getStandaloneInstance();
+
+        SamlSystem system = parseHelper.parseStream(s_);
 
         return system;
     }
