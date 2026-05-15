@@ -60,16 +60,6 @@ public class ModelTranslatorStub {
             "\t\t\t        sample_res[i].samples_left = array_ptr[i];\n" +
             "\t\t\t        sample_res[i].cnt_sample_res = 1;\n" +
             "\t\t\t        sample_res[i].sample_results = (struct sim_results*) malloc(sizeof(struct sim_results));\n" +
-            "\t\t\t        mpfr_init2(sample_res[i].sample_results[0].avg, MCS_PRECISION_BITS);\n" +
-            "\t\t\t        mpfr_set_ui(sample_res[i].sample_results[0].avg, 0, MPFR_RNDN);\n" +
-            "\t\t\t        mpfr_init2(sample_res[i].sample_results[0].avg_var, MCS_PRECISION_BITS);\n" +
-            "\t\t\t        mpfr_set_ui(sample_res[i].sample_results[0].avg_var, 0, MPFR_RNDN);\n" +
-            "\t\t\t    }\n" +
-            "\t\t\t \n" +
-            "\t\t\t   for (int i = 0; i < no_sample_sets; ++i) {\n" +
-            "\t\t\t        sample_res[i].samples_left = sample_res[i].cnt_samples;\n" +
-            "\t\t\t        sample_res[i].cnt_sample_res = 1;\n" +
-            "\t\t\t        sample_res[i].sample_results = (struct sim_results*) malloc(sizeof(struct sim_results));\n" +
             "\t\t\t        sample_res[i].sample_results[0].hit = 0;\n" +
             "\t\t\t        mpfr_init2(sample_res[i].sample_results[0].avg, MCS_PRECISION_BITS);\n" +
             "\t\t\t        mpfr_set_ui(sample_res[i].sample_results[0].avg, 0, MPFR_RNDN);\n" +
@@ -98,15 +88,17 @@ public class ModelTranslatorStub {
             "\t\t\t    res = (char **) realloc(res, sizeof(char *) * (n_spaces + 1));\n" +
             "\t\t\t    res[n_spaces] = 0;\n" +
             "\t\t\t    char *scheduler_str = (*_env)->GetStringUTFChars(_env, _sigma, NULL);\n" +
-            "\t\t\t    char *ret_buf;\n" +
-            "\t\t\t    char *res_buf;\n" +
+            "\t\t\t    char *ret_buf = NULL;\n" +
+            "\t\t\t    char *res_buf = NULL;\n" +
             "\t\t\t \n" +
             "\t\t\t    while(cycle > 0) {\n" +
             "\t\t\t        dsfmt_t dsfmt;\n" +
             "\t\t\t        dsfmt_init_gen_rand(&dsfmt, time(NULL));\n" +
             "\t\t\t        int hits = 0;\n" +
             "\t\t\t\n" +
+            "\t\t\t        free(ret_buf); free(res_buf); ret_buf = NULL; res_buf = NULL;\n" +
             "\t\t\t        ret_buf = (char *) malloc(ret_buf_size * sizeof(char));\n" +
+            "\t\t\t        ret_buf[0] = '\\0';\n" +
             "\t\t\t        if (_train) {\n" +
             "\t\t\t            strcat(ret_buf, \"{\");\n" +
             "\t\t\t            strcat(ret_buf, \"\\\"NonDetPathInfos\\\":[\");\n" +
@@ -155,7 +147,7 @@ public class ModelTranslatorStub {
             "\t\t\t                get_choice_path_str(ret_buf);\n" +
             "\t\t\t                strcat(ret_buf, \"}\");\n" +
             "\t\t\t                if(j+1 < runspc) {strcat(ret_buf, \",\"); } \n" +
-            "\t\t\t                if (strlen(ret_buf) < (ret_buf_size - 50000)) {\n" +
+            "\t\t\t                if (strlen(ret_buf) >= (ret_buf_size - 50000)) {\n" +
             "\t\t\t                    ret_buf_size = ret_buf_size + 100000;\n" +
             "\t\t\t                    ret_buf = (char *) realloc(ret_buf, ret_buf_size * sizeof(char));\n" +
             "\t\t\t                }\n" +
@@ -169,6 +161,7 @@ public class ModelTranslatorStub {
             "\t\t\t        ret_buf_size = 3000000;\n" +
             "\t\t\t\n" +
             "\t\t\t        res_buf = (char *) malloc(ret_buf_size * sizeof(char));\n" +
+            "\t\t\t        res_buf[0] = '\\0';\n" +
             "\t\t\t        strcat(res_buf, \"[\");\n" +
             "\t\t\t\n" +
             "\t\t\t\n" +
@@ -232,15 +225,17 @@ public class ModelTranslatorStub {
             "\t\t\t                            tmp_buf,\n" +
             "\t\t\t                            \"{ \\\"m_hits\\\" : \\\"%.32Rg\\\", \\\"m_noSamples\\\" : \\\"%.32Rg\\\",  \\\"m_estimate\\\" : \\\"%.32Rg\\\", \\\"m_variance\\\" : \\\"%.32Rg\\\", \\\"m_ciWidth\\\" : \\\"%.32Rg\\\", \\\"m_ciWidth01\\\" : \\\"%.32Rg\\\"}\",\n" +
             "\t\t\t                            hits_mpfr, runs_mpfr, estimate, variance, ciwidth_05, ciwidth_01);\n" +
+            "\t\t\t                    mpfr_clears(estimate, variance, variance_sq, sd, z[0], z[1], sd_div_runs, ciwidth_05, ciwidth_01, ciwidth_05_low, ciwidth_05_upper, (mpfr_ptr)NULL);\n" +
             "\t\t\t                } else {\n" +
             "\t\t\t                    mpfr_sprintf(\n" +
             "\t\t\t                            tmp_buf,\n" +
             "\t\t\t                            \"{ \\\"m_hits\\\" : \\\"0\\\" , \\\"m_noSamples\\\" : \\\"%.32Rg\\\", \\\"m_estimate\\\" : \\\"0\\\", \\\"m_variance\\\" : \\\"0\\\", \\\"m_ciWidth\\\" : \\\"0\\\", \\\"m_ciWidth01\\\" : \\\"0\\\"}\", runs_mpfr);\n" +
             "\t\t\t\n" +
             "\t\t\t                }\n" +
+            "\t\t\t                mpfr_clears(zero, hits_mpfr, runs_mpfr, (mpfr_ptr)NULL);\n" +
             "\t\t\t                strcat(res_buf, tmp_buf);\n" +
             "\t\t\t                if((j+1) < sample_res[i].cnt_sample_res) {strcat(res_buf, \",\");\n}\n" +
-            "\t\t\t                if (strlen(res_buf) < (ret_buf_size - 50000)) {\n" +
+            "\t\t\t                if (strlen(res_buf) >= (ret_buf_size - 50000)) {\n" +
             "\t\t\t                    ret_buf_size = ret_buf_size + 100000;\n" +
             "\t\t\t                    res_buf = (char *) realloc(res_buf, ret_buf_size * sizeof(char));\n" +
             "\t\t\t                }\n" +
@@ -263,7 +258,18 @@ public class ModelTranslatorStub {
             "\t\t\t\n" +
             "\t\t\t    (*_env)->SetObjectArrayElement(_env, ret, 0, (*_env)->NewStringUTF(_env, ret_buf));\n" +
             "\t\t\t    (*_env)->SetObjectArrayElement(_env, ret, 1, (*_env)->NewStringUTF(_env, res_buf));\n" +
-            "\t\t\t  free(ret_buf); free(res_buf);\n" +
+            "\t\t\t    free(ret_buf); free(res_buf);\n" +
+            "\t\t\t    for (int i = 0; i < no_sample_sets; ++i) {\n" +
+            "\t\t\t        for (int j = 0; j < sample_res[i].cnt_sample_res; ++j) {\n" +
+            "\t\t\t            mpfr_clears(sample_res[i].sample_results[j].avg, sample_res[i].sample_results[j].avg_var, (mpfr_ptr)NULL);\n" +
+            "\t\t\t        }\n" +
+            "\t\t\t        free(sample_res[i].sample_results);\n" +
+            "\t\t\t    }\n" +
+            "\t\t\t    free(sample_res);\n" +
+            "\t\t\t    free(res);\n" +
+            "\t\t\t    (*_env)->ReleaseStringUTFChars(_env, _props_string, str);\n" +
+            "\t\t\t    (*_env)->ReleaseStringUTFChars(_env, _sigma, scheduler_str);\n" +
+            "\t\t\t    (*_env)->ReleaseIntArrayElements(_env, _no_samples, array_ptr, JNI_ABORT);\n" +
             "\t\t\t    return ret;\n" +
             "\t\t\t};\n"
             + "#ifdef __cplusplus\n"

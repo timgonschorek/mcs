@@ -73,7 +73,7 @@ JNIEXPORT jstring JNICALL Java_de_ovgu_cse_montecarlosimulator_res_sampling_mode
 
         mpfr_t sd;
         mpfr_init2(sd, MCS_PRECISION_BITS * 4);
-        mpfr_sqr(sd, variance, MPFR_RNDN);
+        mpfr_sqrt(sd, variance, MPFR_RNDN);
 
         mpfr_t z[2];
         mpfr_init_set_str(z[0], "1.96", 10, MPFR_RNDN);
@@ -95,10 +95,14 @@ JNIEXPORT jstring JNICALL Java_de_ovgu_cse_montecarlosimulator_res_sampling_mode
         mpfr_sprintf(ret_buf, "{ \"m_hits\" : \"%.4096Rg\" , \"m_noSamples\" : \"%.4096Rg\", \"m_estimate\" : \"%.4096Rg\", \"m_variance\" : \"%.4096Rg\", "
                                   "\"m_ciWidth\" : \"%.4096Rg\", \"m_ciWidth01\" : \"%.4096Rg\"}",
                      hits_mpfr, runs_mpfr, estimate, variance, ciwidth_05, ciwidth_01);
+        mpfr_clears(estimate, variance, variance_sq, sd, z[0], z[1], sd_div_runs, ciwidth_05, ciwidth_01, (mpfr_ptr)NULL);
     }else{
         mpfr_sprintf(ret_buf, "{ \"m_hits\" : \"0\" , \"m_noSamples\" : \"%.4096Rg\", \"m_estimate\" : \"0\", \"m_variance\" : \"0\", "
                               "\"m_ciWidth\" : \"0\", \"m_ciWidth01\" : \"0\"}", runs_mpfr);
 
     }
-    return (*_env)->NewStringUTF(_env, ret_buf);
+    mpfr_clears(avg, zero, hits_mpfr, runs_mpfr, (mpfr_ptr)NULL);
+    free(res);
+    jstring ret = (*_env)->NewStringUTF(_env, ret_buf);
+    return ret;
 }
