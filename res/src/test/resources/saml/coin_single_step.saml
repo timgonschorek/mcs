@@ -1,0 +1,7 @@
+component coin
+    state: [0..1] init 0;
+    state = 0 -> 0.3:(state' = 1) + 0.7:(state' = state);
+    state = 1 -> state' = state;
+endcomponent
+
+SPEC F<5 (coin.state = 1);

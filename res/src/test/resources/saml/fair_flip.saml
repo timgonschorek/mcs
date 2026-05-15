@@ -1,0 +1,7 @@
+component flip
+    state: [0..1] init 0;
+    state = 0 -> 0.5:(state' = 1) + 0.5:(state' = state);
+    state = 1 -> state' = state;
+endcomponent
+
+SPEC F<3 (flip.state = 1);
