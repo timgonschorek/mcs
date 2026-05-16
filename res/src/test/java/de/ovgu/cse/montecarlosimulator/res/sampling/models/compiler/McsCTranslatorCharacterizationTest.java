@@ -64,51 +64,53 @@ class McsCTranslatorCharacterizationTest {
         assertContains(c, "sampled_p_coin__pt1");
         assertContains(c, "transitionCounterIdx_p_coin__pt0");
         assertContains(c, "transitionCounterIdx_p_coin__pt1");
-        // ptCnt drives the arrays. Exactly 2 buckets expected.
-        assertMatches(c, "static\\s+unsigned\\s+int\\s+transitionCounter\\[2\\]\\s*;",
-                "expected transitionCounter array of size 2");
-        assertMatches(c, "static\\s+mpfr_t\\s+probVals\\[2\\]\\s*;",
-                "expected probVals array of size 2");
+        // ptCnt drives the per-simulation arrays. Each one must carry the MCS_THREAD_LOCAL
+        // qualifier so concurrent JNI entries don't share state.
+        assertMatches(c, "static\\s+MCS_THREAD_LOCAL\\s+unsigned\\s+int\\s+transitionCounter\\[2\\]\\s*;",
+                "expected thread-local transitionCounter array of size 2");
+        assertMatches(c, "static\\s+MCS_THREAD_LOCAL\\s+mpfr_t\\s+probVals\\[2\\]\\s*;",
+                "expected thread-local probVals array of size 2");
+        assertMatches(c, "static\\s+MCS_THREAD_LOCAL\\s+double\\s+mcs_cdf\\[2\\]\\s*;",
+                "expected thread-local mcs_cdf array of size 2");
     }
 
     /**
-     * Pins the cumulative-CDF logic emitted in {@code translate(ProbabilisticAssignment)} — the
-     * "B1" finding from the review.
+     * Pins the pre-computed-CDF lookup emitted by {@code translate(ProbabilisticAssignment)}.
      *
-     * <p>The translator emits the sampling check as a chain like:
-     * <pre>
-     *   if (mpfr_get_d(sampled_p_coin__pt0, MPFR_RNDN) &gt;= _turn) { ... } else
-     *   if (mpfr_get_d(sampled_p_coin__pt1, MPFR_RNDN) &gt;= _turn
-     *       - mpfr_get_d(sampled_p_coin__pt0, MPFR_RNDN)) { ... } else
-     *   { fprintf(stderr, ...); }
-     * </pre>
-     * This test asserts that exact shape so refactors of the CDF logic don't silently change
-     * the semantics. If you intend to switch to a forward-accumulating CDF, this test must be
-     * updated alongside the change.
+     * <p>Hot path is now a single indexed double comparison against {@code mcs_cdf[idx]} where
+     * {@code mcs_cdf[]} is populated once in {@code init()} from the sampled probabilities.
+     * Replaced the older per-branch n-term {@code mpfr_get_d(...)} subtraction.
+     *
+     * <p>If the CDF representation changes again, update both this test and the corresponding
+     * init-time accumulator emitted by {@link de.ovgu.cse.vecs.saml.modification.translation.mcs.McsSamlTranslatorCTc}.
      */
     @Test
-    void cumulativeCdfLogicMatchesExpectedShape() throws Exception {
+    void cumulativeCdfLookupMatchesExpectedShape() throws Exception {
         String c = translateResource("saml/coin_single_step.saml");
 
-        // pt0: no subtraction term (it is the first branch).
+        // Branch check for pt0.
         Pattern pt0 = Pattern.compile(
-                "if\\s*\\(\\s*mpfr_get_d\\(\\s*sampled_p_coin__pt0\\s*,\\s*MPFR_RNDN\\s*\\)" +
-                "\\s*>=\\s*_turn\\s*\\)",
+                "if\\s*\\(\\s*_turn\\s*<=\\s*mcs_cdf\\[\\s*transitionCounterIdx_p_coin__pt0\\s*\\]\\s*\\)",
                 Pattern.DOTALL);
         if (!pt0.matcher(c).find()) {
-            fail("expected `if (mpfr_get_d(sampled_p_coin__pt0, MPFR_RNDN) >= _turn)` for first " +
+            fail("expected `if (_turn <= mcs_cdf[transitionCounterIdx_p_coin__pt0])` for first " +
                  "branch; see generated.c at " + tempDir);
         }
 
-        // pt1: subtraction of previously accumulated probability sampled_p_coin__pt0.
+        // Branch check for pt1.
         Pattern pt1 = Pattern.compile(
-                "if\\s*\\(\\s*mpfr_get_d\\(\\s*sampled_p_coin__pt1\\s*,\\s*MPFR_RNDN\\s*\\)" +
-                "\\s*>=\\s*_turn\\s*-\\s*mpfr_get_d\\(\\s*sampled_p_coin__pt0\\s*,\\s*MPFR_RNDN\\s*\\)\\s*\\)",
+                "if\\s*\\(\\s*_turn\\s*<=\\s*mcs_cdf\\[\\s*transitionCounterIdx_p_coin__pt1\\s*\\]\\s*\\)",
                 Pattern.DOTALL);
         if (!pt1.matcher(c).find()) {
-            fail("expected `if (mpfr_get_d(sampled_p_coin__pt1, ...) >= _turn - mpfr_get_d(sampled_p_coin__pt0, ...))` " +
-                 "for the second branch; see generated.c at " + tempDir);
+            fail("expected `if (_turn <= mcs_cdf[transitionCounterIdx_p_coin__pt1])` for second " +
+                 "branch; see generated.c at " + tempDir);
         }
+
+        // The init() function must accumulate into mcs_cdf[] for both branches.
+        assertMatches(c, "mcs_cdf\\[\\s*0\\s*\\]\\s*=\\s*mcs_cdf_acc",
+                "expected mcs_cdf[0] to be assigned from the accumulator in init()");
+        assertMatches(c, "mcs_cdf\\[\\s*1\\s*\\]\\s*=\\s*mcs_cdf_acc",
+                "expected mcs_cdf[1] to be assigned from the accumulator in init()");
     }
 
     @Test
@@ -162,17 +164,36 @@ class McsCTranslatorCharacterizationTest {
     }
 
     /**
-     * Documents the deliberate German-typo string emitted by {@code translate(ProbabilisticAssignments)}.
-     * This isn't a "this code is correct" assertion — it's a tripwire. If someone fixes the typo
-     * (good!) this test will fail and remind the reviewer to also update any logs/dashboards that
-     * grep for the misspelled string in production runs.
+     * Pins the MCS_THREAD_LOCAL macro definition emitted at the top of the C output and confirms
+     * the per-simulation globals declared inside basicMember (path probability accumulators,
+     * is_haz, the dsfmt pointer, the scheduler tree, the taken-decision pointer) carry the
+     * qualifier. If anyone drops the macro or downgrades a member to a plain static, the JNI
+     * entry stops being reentrant.
      */
     @Test
-    void probabilisticFallbackStillUsesKnownTypoString() throws Exception {
+    void threadLocalMacroAndCoreGlobalsArePinned() throws Exception {
         String c = translateResource("saml/coin_single_step.saml");
 
-        // Typo "proabilistic" is in the current source. When fixing, update this test too.
-        assertContains(c, "Something bad happened with the proabilistic assignments!");
+        // Macro spells out one definition per toolchain; the preprocessor picks one.
+        assertMatches(c, "#\\s*define\\s+MCS_THREAD_LOCAL\\s+__declspec\\(thread\\)",
+                "expected MSVC variant of MCS_THREAD_LOCAL");
+        assertMatches(c, "#\\s*define\\s+MCS_THREAD_LOCAL\\s+__thread",
+                "expected gcc/clang variant of MCS_THREAD_LOCAL");
+        assertMatches(c, "#\\s*define\\s+MCS_THREAD_LOCAL\\s+_Thread_local",
+                "expected C11 fallback variant of MCS_THREAD_LOCAL");
+
+        assertMatches(c, "static\\s+MCS_THREAD_LOCAL\\s+int\\s+stateValPtr\\s*=\\s*0\\s*;",
+                "expected thread-local stateValPtr");
+        assertMatches(c, "static\\s+MCS_THREAD_LOCAL\\s+mpfr_t\\s+pathProbRatio\\s*,\\s*pathVarprobRatio\\s*,\\s*pathProb\\s*;",
+                "expected thread-local path probability accumulators");
+        assertMatches(c, "static\\s+MCS_THREAD_LOCAL\\s+bool\\s+is_haz\\s*=\\s*false\\s*;",
+                "expected thread-local is_haz");
+        assertMatches(c, "MCS_THREAD_LOCAL\\s+dsfmt_t\\s*\\*\\s*dsfmt\\s*;",
+                "expected thread-local dsfmt pointer");
+        assertMatches(c, "MCS_THREAD_LOCAL\\s+struct\\s+decision\\s*\\*\\s*cur_taken_decision\\s*;",
+                "expected thread-local cur_taken_decision");
+        assertMatches(c, "MCS_THREAD_LOCAL\\s+struct\\s+state_machine\\s+sm\\s*;",
+                "expected thread-local state_machine sm");
     }
 
     // ------------------------------------------------------------------------------------

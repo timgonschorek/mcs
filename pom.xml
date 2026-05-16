@@ -59,7 +59,7 @@
                 <artifactId>maven-dependency-plugin</artifactId>
                 <version>3.6.1</version>
                 <configuration>
-                    <markersDirectory>${user.home}/.m2/dependency-maven-plugin-markers/${project.groupId}/${project.artifactId}</markersDirectory>
+                    <markersDirectory>${project.build.directory}/dependency-maven-plugin-markers</markersDirectory>
                 </configuration>
                 <executions>
                     <execution>
@@ -73,7 +73,7 @@
                                 <artifactItem>
                                     <groupId>de.ovgu.csse.bwmc</groupId>
                                     <artifactId>bwmc-native</artifactId>
-                                    <version>0.5.0</version>
+                                    <version>${bwmc.native.version}</version>
                                     <classifier>linux-x86_64</classifier>
                                     <type>jar</type>
                                     <outputDirectory>${project.build.directory}/bwmc-native</outputDirectory>
@@ -83,7 +83,7 @@
                         </configuration>
                     </execution>
                     <execution>
-                        <id>unpack-mcsopti-lib</id>
+                        <id>unpack-mcsopti-native</id>
                         <phase>process-resources</phase>
                         <goals>
                             <goal>unpack</goal>
@@ -92,10 +92,11 @@
                             <artifactItems>
                                 <artifactItem>
                                     <groupId>de.ovgu.csse.mcs</groupId>
-                                    <artifactId>mcsopti-lib</artifactId>
-                                    <version>0.0.1</version>
-                                    <type>zip</type>
-                                    <outputDirectory>${project.build.directory}/mcsopti-lib</outputDirectory>
+                                    <artifactId>mcsopti-native</artifactId>
+                                    <version>${mcsopti.native.version}</version>
+                                    <classifier>linux-x86_64</classifier>
+                                    <type>jar</type>
+                                    <outputDirectory>${project.build.directory}/mcsopti-native</outputDirectory>
                                     <includes>**/*.so,**/*.so.*,**/*.a,**/*.dll,**/*.dylib,**/*.dylib.*</includes>
                                 </artifactItem>
                             </artifactItems>
@@ -114,6 +115,8 @@
         <!-- Versions -->
         <tycho-version>1.2.0</tycho-version>
         <java-version>1.11</java-version>
+        <mcsopti.native.version>0.1.0</mcsopti.native.version>
+        <bwmc.native.version>1.0.0</bwmc.native.version>
     </properties>
     <dependencies>
         <dependency>
@@ -141,7 +144,7 @@
         <dependency>
             <groupId>de.ovgu.cse.vecs.saml</groupId>
             <artifactId>de.ovgu.cse.vecs.standalone</artifactId>
-            <version>4.0.2-mcs-20260422.100001-6</version>
+            <version>4.0.5-mcs-SNAPSHOT</version>
         </dependency>
 <!--        <dependency>-->
 <!--            <groupId>de.ovgu.cse.vecs</groupId>-->
@@ -150,15 +153,16 @@
 <!--        </dependency>-->
         <dependency>
             <groupId>de.ovgu.csse.mcs</groupId>
-            <artifactId>mcsopti-lib</artifactId>
-            <version>0.0.1</version>
-            <type>zip</type>
+            <artifactId>mcsopti-native</artifactId>
+            <version>${mcsopti.native.version}</version>
+            <classifier>linux-x86_64</classifier>
+            <type>jar</type>
             <scope>runtime</scope>
         </dependency>
         <dependency>
             <groupId>de.ovgu.csse.bwmc</groupId>
             <artifactId>bwmc-native</artifactId>
-            <version>0.5.0</version>
+            <version>${bwmc.native.version}</version>
             <classifier>linux-x86_64</classifier>
             <type>jar</type>
             <scope>runtime</scope>
