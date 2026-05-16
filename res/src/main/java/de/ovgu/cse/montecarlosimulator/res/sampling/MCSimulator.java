@@ -18,6 +18,23 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.concurrent.*;
 
+/**
+ * Drives sample-path simulation: builds the native/Java sampler once from a SAML/source file via
+ * {@link ModelTranslatorStub} and then dispatches {@code _noRuns} simulation runs over an
+ * executor pool with {@code _simThreads} workers.
+ *
+ * <p><b>Concurrency:</b> {@link #run} fans out across {@code _simThreads} workers and each worker
+ * gets its own {@link ISamplingadapter} instance (constructed inside the {@code Callable}) so that
+ * adapter-level state (probability string buffers etc.) cannot be raced.</p>
+ *
+ * <p><b>Native side reentrancy:</b> the generated JNI-loaded simulation library — built by
+ * VECS4's {@code McsSamlTranslatorCTc} — declares every per-simulation global as
+ * {@code MCS_THREAD_LOCAL}, so multiple Java worker threads can enter {@code computeSamplePaths}
+ * concurrently and each thread sees independent state (path buffer, MPFR scalars, dSFMT cursor,
+ * scheduler tree, transition counters, CDF cache). This requires the VECS4 jar to be built from
+ * the parallel-ready translator; older jars produce non-reentrant code and concurrent calls will
+ * corrupt globals.</p>
+ */
 public class MCSimulator {
     public enum SIM_OPT{
         java,
@@ -42,53 +59,39 @@ public class MCSimulator {
     }
 
     public boolean trainScheduler(List<BigDecimal> _probs, SeedScheduler _schd,  int _noRuns, int _simThreads, List<Integer> _noSamplesPerRun, int _pathLength, CILevel _ciLvl, Timer _t, boolean _v){
-
-        ISamplingadapter sampler = null;
-        if(m_simOpt == SIM_OPT.java){
-            sampler = new JavaSamplingAdapter(_probs);
-        }else if(m_simOpt == SIM_OPT.cpp){
-            sampler = new CSamplingAdapter(_probs);
-        }
-
+        // Sequential training loop: each run sees the previous run's updated scheduler. Don't
+        // share the adapter across iterations — keep adapter-level scratch buffers isolated and
+        // give the native side a clean entry per iteration.
         for (int i = 0; i < _noRuns; i++) {
+            ISamplingadapter sampler = newSampler(_probs);
             String retString = ((CSamplingAdapter) sampler).getTrainingPaths(_noSamplesPerRun, _pathLength, _probs, m_stub, _schd.toString(), _simThreads);
-//        System.out.println(retString);
-
-//        System.out.println(_schd);
             _schd = _schd.updateScheduler(retString, true);
-//        System.out.println(_schd);
         }
         return true;
     }
 
-    public synchronized List<List<List<SimulationResult>>> run(List<BigDecimal> _probs, IOracle _sigma, int _noRuns, int _simThreads, List<Integer> _noSamplesPerRun, int _pathLength, CILevel _ciLvl, Timer _t, boolean _v){
+    public List<List<List<SimulationResult>>> run(List<BigDecimal> _probs, IOracle _sigma, int _noRuns, int _simThreads, List<Integer> _noSamplesPerRun, int _pathLength, CILevel _ciLvl, Timer _t, boolean _v){
         ArrayList<List<List<SimulationResult>>> simulationResults = new ArrayList<>();
 
         List<Callable<List<List<SimulationResult>>>> tasks = new ArrayList<>();
-        ISamplingadapter sampler = null;
-        if(m_simOpt == SIM_OPT.java){
-            sampler = new JavaSamplingAdapter(_probs);
-        }else if(m_simOpt == SIM_OPT.cpp){
-            sampler = new CSamplingAdapter(_probs);
-        }
 
         for (int i = 0; i < _noRuns; i++) {
-            int _i = i;
-            final ISamplingadapter _samplingadapter = sampler;
             Callable<List<List<SimulationResult>>> c = () -> {
+                // Construct a fresh sampler per task so adapter-level state isn't shared between
+                // workers. With a thread-local-aware native lib this is purely defensive; with an
+                // older lib it at least keeps the Java-side scratch buffers isolated.
+                ISamplingadapter localSampler = newSampler(_probs);
                 _t.startSim();
-                List<List<SimulationResult>> result = new LinkedList<>();
-//                simulationResults.add(_i, _samplingadapter.run(_noSamplesPerRun, _sigma, _pathLength, _ciLvl, _probs, m_stub, _simThreads));
-
-                return _samplingadapter.run(_noSamplesPerRun, _sigma, _pathLength, _ciLvl, _probs, m_stub, _simThreads);
+                try {
+                    return localSampler.run(_noSamplesPerRun, _sigma, _pathLength, _ciLvl, _probs, m_stub, _simThreads);
+                } finally {
+                    _t.endSim();
+                }
             };
             tasks.add(c);
         }
 
         ExecutorService exec = Executors.newFixedThreadPool(_simThreads);
-
-        Integer[] batchSamSize = new Integer[_noSamplesPerRun.size()];
-        _noSamplesPerRun.toArray(batchSamSize);
         try {
             List<Future<List<List<SimulationResult>>>> results = exec.invokeAll(tasks);
             int i = 0;
@@ -96,7 +99,7 @@ public class MCSimulator {
                 simulationResults.add(i++, fr.get());
             }
         } catch (InterruptedException e) {
-            e.printStackTrace();
+            Thread.currentThread().interrupt();
         } catch (ExecutionException e) {
             e.printStackTrace();
         } finally {
@@ -104,6 +107,13 @@ public class MCSimulator {
         }
 
         return simulationResults;
+    }
+
+    private ISamplingadapter newSampler(List<BigDecimal> probs) {
+        if (m_simOpt == SIM_OPT.java) {
+            return new JavaSamplingAdapter(probs);
+        }
+        return new CSamplingAdapter(probs);
     }
 
         /**
