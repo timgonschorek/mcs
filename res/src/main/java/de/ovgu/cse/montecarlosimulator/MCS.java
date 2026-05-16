@@ -208,11 +208,19 @@ public class MCS {
                     System.out.print("],\n");
                 }
             }
+            if (pt.isEmpty()) {
+                String noPathsMessage = "No sample paths generated; skipping probability optimization and using original probabilities.";
+                System.err.println(noPathsMessage);
+                if (_debug != null) {
+                    _debug.append(noPathsMessage).append(System.lineSeparator());
+                }
+                pNew = new ArrayList<>(rp);
+            } else {
 //
-            GoalVarFuncDefinition gvfd = new GoalVarFuncDefinition(originProbs, pt, relPathWeigth);
+                GoalVarFuncDefinition gvfd = new GoalVarFuncDefinition(originProbs, pt, relPathWeigth);
 //
 ////execute the optimization
-            _t.startOpti();
+                _t.startOpti();
 //        System.out.println("Start Optimization");
 
 //        AdaMax opti = new AdaMax(new BigDecimal("0.02"), new BigDecimal("0.9"), new BigDecimal("0.999"),
@@ -229,22 +237,22 @@ public class MCS {
 //        Adam opti = new Adam(new BigDecimal("0.002"), new BigDecimal("0.9"), new BigDecimal("0.999"),
 //                new BigDecimal(Double.toString(_minSamplingProb)), originProbs,
 //                r.getCorrelations(), pt, new BigDecimal(Double.toString(_minSamplingProb)), gvfd, new BigDecimal("10e-15"), _v);
-            double [] probs = new double[r.getProbabilities().size()];
+                double [] probs = new double[r.getProbabilities().size()];
 
-            for (int i=0; i < r.getProbabilities().size(); i++){
-                probs[i] = r.getProbabilities().get(i).doubleValue();
-            }
+                for (int i=0; i < r.getProbabilities().size(); i++){
+                    probs[i] = r.getProbabilities().get(i).doubleValue();
+                }
 
-            BigDecimal[] ret = new BigDecimal[r.getProbabilities().size()];
-            CeresStub ceres = new CeresStub(probs, pt, r.getCorrelations(), new BigDecimal(Double.toString(_minSamplingProb)));
+                BigDecimal[] ret = new BigDecimal[r.getProbabilities().size()];
+                CeresStub ceres = new CeresStub(probs, pt, r.getCorrelations(), new BigDecimal(Double.toString(_minSamplingProb)));
 
-            ceres.optimize(ret, -1);
-            System.out.println("Get Correlations\n");
-            for (int c : r.getCorrelations()) {
-                System.out.print(c + ", ");
-            }
-            pNew = new ArrayList<>(List.of(ret));
-            System.out.println();
+                ceres.optimize(ret, -1);
+                System.out.println("Get Correlations\n");
+                for (int c : r.getCorrelations()) {
+                    System.out.print(c + ", ");
+                }
+                pNew = new ArrayList<>(List.of(ret));
+                System.out.println();
 
 //        SimAnnAdamC opti = new SimAnnAdamC("0.02", "0.9", "0.999", "10e-21", r.getCorrelations(), pt, "1e-42", _v);
 
@@ -252,7 +260,8 @@ public class MCS {
 //                new BigDecimal(String.valueOf(_minSamplingProb)), new BigDecimal(String.valueOf(epsilon_)), gvfd);
 //       opti.optimize(pNew, 10000);
             //        System.out.println("Finished Optimization");
-            _t.endOpti();
+                _t.endOpti();
+            }
 
             //pNew = originProbs.clone();
             //pNew.add( new BigDecimal(0.999999999999), new BigDecimal(0.000000000001), new BigDecimal(0.5), new BigDecimal(0.5), new BigDecimal(0.5), new BigDecimal(0.5)
@@ -269,7 +278,6 @@ public class MCS {
         }
 
         if(_v){System.out.println("Start Simulation");}
-        _t.startSim();
         if(_v){System.out.print("\n");}
 
 
@@ -299,7 +307,6 @@ public class MCS {
 //            System.out.println(pa + " - " + pathsMap.get(pa) + " : " + pathsProps.get(pa));
 //        }
 
-        _t.endSim();
         if(_v){System.out.println("Finished Simulation");}
         _t.endMCS();
 

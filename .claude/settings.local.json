@@ -1,0 +1,40 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(mvn -pl res -am test-compile -q)",
+      "Bash(mvn -pl res -am test -Dtest=McsCTranslatorCharacterizationTest -DfailIfNoTests=false)",
+      "Bash(mvn -pl res test -Dtest=McsCTranslatorCharacterizationTest -DfailIfNoTests=false)",
+      "Bash(mvn -pl res test -Dtest=McsCEndToEndNativeTest -DfailIfNoTests=false)",
+      "Bash(mvn -pl res test)",
+      "Bash(git add *)",
+      "Bash(git commit -m ' *)",
+      "Bash(git -C \"G:/repos/dive/vecs4\" log -1 --stat)",
+      "Bash(mvn -pl de.ovgu.cse.vecs.saml -am compile -Dmaven.repo.local=../m2 -q)",
+      "Bash(mvn -pl res -am -U test)",
+      "Bash(mvn -pl res dependency:resolve -U -Dincludes=de.ovgu.cse.vecs.saml:de.ovgu.cse.vecs.standalone)",
+      "Bash(docker pull *)",
+      "Bash(docker run *)",
+      "Bash(cp \"/c/Program Files/Java/jdk-21.0.7/lib/security/cacerts\" \"/tmp/mcs-cacerts\")",
+      "Bash(keytool -importcert -trustcacerts -file G:/repos/diss/montecarlosimulator/sit.ovgu.de.crt -alias ovgu-internal-ca -keystore /tmp/mcs-cacerts -storepass changeit -noprompt)",
+      "Bash(MAVEN_OPTS=\"-Djavax.net.ssl.trustStore=/tmp/mcs-cacerts -Djavax.net.ssl.trustStorePassword=changeit\" mvn -pl res -am -U dependency:resolve -Dincludes=de.ovgu.cse.vecs.saml:de.ovgu.cse.vecs.standalone)",
+      "Bash(curl --cacert \"G:/repos/diss/montecarlosimulator/sit.ovgu.de.crt\" -s \"https://sit.ovgu.de/nexus374/repository/vecs-deps-snapshot/de/ovgu/cse/vecs/saml/de.ovgu.cse.vecs.standalone/4.0.4-mcs-SNAPSHOT/maven-metadata.xml\")",
+      "Bash(curl --cacert \"G:/repos/diss/montecarlosimulator/sit.ovgu.de.crt\" -s \"https://sit.ovgu.de/nexus374/repository/vecs-deps-snapshot/de/ovgu/cse/vecs/saml/\")",
+      "Bash(curl --cacert \"G:/repos/diss/montecarlosimulator/sit.ovgu.de.crt\" -sv \"https://sit.ovgu.de/nexus374/repository/vecs-deps-snapshot/de/ovgu/cse/vecs/saml/de.ovgu.cse.vecs.standalone/\")",
+      "Bash(curl -k -s \"https://sit.ovgu.de/nexus374/repository/vecs-deps-snapshot/de/ovgu/cse/vecs/saml/de.ovgu.cse.vecs.standalone/4.0.4-mcs-SNAPSHOT/maven-metadata.xml\")",
+      "Bash(curl -k -s \"https://sit.ovgu.de/nexus374/repository/vecs-deps-snapshot/de/ovgu/cse/vecs/saml/de.ovgu.cse.vecs.standalone/maven-metadata.xml\")",
+      "Bash(curl -k -s \"https://sit.ovgu.de/nexus374/repository/vecs-deps-snapshot/de/ovgu/cse/vecs/saml/de.ovgu.cse.vecs.standalone/\")",
+      "Bash(curl -k -s \"https://sit.ovgu.de/nexus374/repository/vecs-deps/de/ovgu/cse/vecs/saml/de.ovgu.cse.vecs.standalone/maven-metadata.xml\")",
+      "Bash(curl -k -s \"https://sit.ovgu.de/nexus374/repository/vecs-deps-snapshot/de/ovgu/cse/vecs/saml/de.ovgu.cse.vecs.standalone/4.0.5-mcs-SNAPSHOT/maven-metadata.xml\")",
+      "Bash(MAVEN_OPTS=\"-Djavax.net.ssl.trustStore=/tmp/mcs-cacerts -Djavax.net.ssl.trustStorePassword=changeit\" mvn -pl res -am -U test)",
+      "Bash(MAVEN_OPTS=\"-Djavax.net.ssl.trustStore=/tmp/mcs-cacerts -Djavax.net.ssl.trustStorePassword=changeit\" mvn -pl res test -Dtest=McsCTranslatorCharacterizationTest)",
+      "Bash(MAVEN_OPTS=\"-Djavax.net.ssl.trustStore=/tmp/mcs-cacerts -Djavax.net.ssl.trustStorePassword=changeit\" mvn -pl res test)",
+      "Bash(bash \"G:/repos/diss/montecarlosimulator/.mvn/bootstrap-truststore.sh\")",
+      "Bash(rm -rf __TRACKED_VAR__/.m2/repository/de/ovgu/cse/vecs/saml/de.ovgu.cse.vecs.standalone/4.0.5-mcs-SNAPSHOT/)",
+      "Bash(mvn -pl res -am -U dependency:resolve -Dincludes=de.ovgu.cse.vecs.saml:de.ovgu.cse.vecs.standalone)",
+      "Bash(MAVEN_OPTS=\"-Djavax.net.ssl.trustStore=$\\(pwd\\)/.mvn-truststore -Djavax.net.ssl.trustStorePassword=changeit\" mvn -pl res -am -U dependency:resolve -Dincludes=de.ovgu.cse.vecs.saml:de.ovgu.cse.vecs.standalone)",
+      "Bash(mvn -pl res test -Dtest=McsCTranslatorCharacterizationTest -DforkCount=0 -Dsurefire.failIfNoSpecifiedTests=false)",
+      "Bash(jar tf *)",
+      "Bash(MAVEN_OPTS=\"-Djavax.net.ssl.trustStore=$\\(pwd\\)/.mvn-truststore -Djavax.net.ssl.trustStorePassword=changeit\" mvn -pl res dependency:tree -Dincludes='*vecs.saml*')"
+    ]
+  }
+}

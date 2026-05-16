@@ -200,9 +200,9 @@ public class MCSCmd {
                 for (SimulationResult res : bacthRes) {
                     outLine = res.toCsvLine();
                     if (_toCmdOut) {
-                        System.out.println(outLine + ";" + t);
+                        System.out.println(outLine + t);
                     }
-                    out.append(outLine + ";" + t).append(System.lineSeparator());
+                    out.append(outLine).append(t).append(System.lineSeparator());
                 }
                 System.out.println();
             }
@@ -247,6 +247,9 @@ public class MCSCmd {
      *  -l,--length <arg>       maximum length of a simulation trace
      *  -m,--mode <arg>         path gen mode
      *  -mcs,--mcs-file <arg>   path to the minimal cut set file
+     *  -mcsa,--mcs-algorithm <arg> MCS generation algorithm {cardinality, model-shrink, environment}
+     *  -mcsm,--mcs-max-cutsets <arg> maximum generated cutsets; <= 0 means no limit
+     *  -mcss,--mcs-max-cutset-size <arg> maximum generated cutset size; <= 0 means no limit
      *  -mp,--minprob <arg>     minimum possible transition probability for the sampling probability optimization
      *  -o,--outFile <arg>      csv file for saving simulation results
      *  -p,--paths <arg>        path to file containing training paths
@@ -293,6 +296,21 @@ public class MCSCmd {
                 " set file");
         mcsPath.setRequired(false);
         options.addOption(mcsPath);
+
+        Option mcsAlgorithm = new Option("mcsa", "mcs-algorithm", true, "MCS generation algorithm " +
+                "{cardinality, model-shrink, environment}");
+        mcsAlgorithm.setRequired(false);
+        options.addOption(mcsAlgorithm);
+
+        Option maxCutsets = new Option("mcsm", "mcs-max-cutsets", true, "maximum number of generated " +
+                "minimal cut sets; values less than or equal to zero mean no limit");
+        maxCutsets.setRequired(false);
+        options.addOption(maxCutsets);
+
+        Option maxCutsetSize = new Option("mcss", "mcs-max-cutset-size", true, "maximum generated cut set " +
+                "size; values less than or equal to zero mean no limit");
+        maxCutsetSize.setRequired(false);
+        options.addOption(maxCutsetSize);
 
         Option pathsPerCutSet = new Option("ppcs", "paths-per-cutset", true, "number " +
                 "of paths to be generated per cut set");
@@ -498,6 +516,14 @@ public class MCSCmd {
                                        cmd.getOptionValue("mcs"),
                                        pathgenPathLength,
                                        pathPerCutSet);
+            case OPTIPATHGENMCS:
+                return new OptiPathGen(OptiPathGen.Solver.valueOf(cmd.getOptionValue("ps")))
+                        .enableGeneratedMcsOptimizedPathCounts(
+                                pathgenPathLength,
+                                pathPerCutSet > 0 ? pathPerCutSet : 2,
+                                parseOptionalNonNegativeInt(cmd, "mcsm", 0),
+                                parseOptionalNonNegativeInt(cmd, "mcss", 0),
+                                parseMcsAlgorithm(cmd));
             case MODELCHECK:
                 return new SimpleModelCheck();
             default:
@@ -525,12 +551,36 @@ public class MCSCmd {
         return sampleProbs;
     }
 
+    private static int parseOptionalNonNegativeInt(CommandLine cmd, String option, int defaultValue) {
+        if (!cmd.hasOption(option) || cmd.getOptionValue(option) == null || cmd.getOptionValue(option).trim().isEmpty()) {
+            return defaultValue;
+        }
+        return Integer.parseInt(cmd.getOptionValue(option));
+    }
+
+    private static OptiPathGen.McsAlgorithm parseMcsAlgorithm(CommandLine cmd) {
+        if (!cmd.hasOption("mcsa") || cmd.getOptionValue("mcsa") == null || cmd.getOptionValue("mcsa").trim().isEmpty()) {
+            return OptiPathGen.McsAlgorithm.CARDINALITY;
+        }
+
+        String rawValue = cmd.getOptionValue("mcsa").trim();
+        String normalizedName = rawValue.replace('-', '_');
+        for (OptiPathGen.McsAlgorithm algorithm : OptiPathGen.McsAlgorithm.values()) {
+            if (algorithm.name().equalsIgnoreCase(normalizedName)
+                    || algorithm.nativeName().equalsIgnoreCase(rawValue)) {
+                return algorithm;
+            }
+        }
+        throw new IllegalArgumentException("Unsupported MCS algorithm: " + rawValue);
+    }
+
     private static Map<PathGenOption, ModeValidationGroup> createModeValidationGroups() {
         Map<PathGenOption, ModeValidationGroup> groups = new EnumMap<PathGenOption, ModeValidationGroup>(PathGenOption.class);
         groups.put(PathGenOption.PRINTPATHS, new ModeValidationGroup(new String[]{"f", "paths"}));
         groups.put(PathGenOption.BWMCPATHPROBS, new ModeValidationGroup(new String[]{"f", "mcs"}, new String[]{"pl", "l"}));
         groups.put(PathGenOption.LOADPATHS, new ModeValidationGroup(new String[]{"f", "paths", "l", "s", "r"}));
         groups.put(PathGenOption.OPTIPATHGEN, new ModeValidationGroup(new String[]{"f", "mcs", "ps", "l", "s", "r"}));
+        groups.put(PathGenOption.OPTIPATHGENMCS, new ModeValidationGroup(new String[]{"f", "ps", "l", "s", "r"}));
         groups.put(PathGenOption.SATDCCA, new ModeValidationGroup(new String[]{"f", "l", "s", "r"}));
         groups.put(PathGenOption.MODELCHECK, new ModeValidationGroup(new String[]{"f", "l", "s", "r"}));
         return Collections.unmodifiableMap(groups);

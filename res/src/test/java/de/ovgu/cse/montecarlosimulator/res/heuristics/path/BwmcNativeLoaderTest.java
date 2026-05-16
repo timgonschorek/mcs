@@ -92,7 +92,8 @@ class BwmcNativeLoaderTest {
     void findLoadCandidateFallsBackToVersionedLibrary() throws IOException {
         String mapped = "libbwmclib.so";
         Path dir = Files.createDirectory(tempDir.resolve("native-versioned"));
-        Path versioned = Files.createFile(dir.resolve("libbwmclib.so.0.5.0"));
+        Files.createFile(dir.resolve("libbwmclib.so.0.5.0"));
+        Path versioned = Files.createFile(dir.resolve("libbwmclib.so.1.0.0"));
 
         Path found = BwmcNativeLoader.findLoadCandidate(mapped, dir);
 
@@ -104,7 +105,8 @@ class BwmcNativeLoaderTest {
         String mapped = "libbwmclib.so";
         Path dir = Files.createDirectory(tempDir.resolve("native-nested"));
         Path nestedDir = Files.createDirectories(dir.resolve("linux-x86_64").resolve("lib"));
-        Path nestedVersioned = Files.createFile(nestedDir.resolve("libbwmclib.so.0.5.0"));
+        Files.createFile(nestedDir.resolve("libbwmclib.so.0.5.0"));
+        Path nestedVersioned = Files.createFile(nestedDir.resolve("libbwmclib.so.1.0.0"));
 
         Path found = BwmcNativeLoader.findLoadCandidate(mapped, dir);
 

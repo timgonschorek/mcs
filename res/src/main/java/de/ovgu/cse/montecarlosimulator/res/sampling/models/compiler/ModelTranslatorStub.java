@@ -108,7 +108,7 @@ public class ModelTranslatorStub {
             "\t\t\t   }\n" +
             "\t\t\t \n" +
             "\t\t\t        for (unsigned int j = 0; j < runspc; ++j) {\n" +
-            "\t\t\t            init(res, &dsfmt, scheduler_str);\n" +
+            "\t\t\t            init(res, &dsfmt, scheduler_str, _length);\n" +
             "\t\t\t \n" +
             "\t\t\t            run(_length, false);\n" +
             "\t\t\t\n" +

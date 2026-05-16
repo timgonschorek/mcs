@@ -2,6 +2,7 @@ package de.ovgu.cse.montecarlosimulator.utils;
 
 import org.apache.commons.lang3.time.StopWatch;
 
+import java.util.Collections;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
@@ -11,14 +12,14 @@ public class Timer {
     private long m_startMCS = 0, m_endMCS = 0;
     private long m_startPath = 0, m_endPath = 0;
     private long m_startOpti = 0, m_endOpti = 0;
-    private long m_startSim = 0, m_endSim = 0;
     private long m_startDCCA = 0, m_endDCCA = 0;
+    private final ThreadLocal<Long> m_startSim = new ThreadLocal<>();
 
-    private List<Long> m_simTimes = new LinkedList<>();
+    private List<Long> m_simTimes = Collections.synchronizedList(new LinkedList<>());
 
     public void startMCS(){
         m_watch.start();
-        m_startMCS = m_watch.getNanoTime();
+        m_startMCS = m_watch.getTime(TimeUnit.MILLISECONDS);
     }
 
 
@@ -58,13 +59,18 @@ public class Timer {
 
 
     public void startSim(){
-        m_startSim  = m_watch.getTime(TimeUnit.MILLISECONDS);
+        m_startSim.set(m_watch.getTime(TimeUnit.MILLISECONDS));
     }
 
 
     public void endSim(){
-        m_endSim = m_watch.getTime(TimeUnit.MILLISECONDS) - m_startSim;
-        m_simTimes.add(m_endSim);
+        Long startSim = m_startSim.get();
+        if (startSim == null) {
+            return;
+        }
+        long simTime = m_watch.getTime(TimeUnit.MILLISECONDS) - startSim;
+        m_simTimes.add(simTime);
+        m_startSim.remove();
     }
 
     public String getMcsTimeAsString(){
@@ -84,9 +90,12 @@ public class Timer {
     }
 
     public String getSimTimeAsString(){
-        String ret = String.format("%d ms", m_simTimes.get(0));
-        m_simTimes.remove(0);
-        return ret;
+        synchronized (m_simTimes) {
+            if (m_simTimes.isEmpty()) {
+                return "0 ms";
+            }
+            return String.format("%d ms", m_simTimes.remove(0));
+        }
     }
 
     public long getMcsTime(){
@@ -106,7 +115,9 @@ public class Timer {
     }
 
     public long getSimTime(int _idx){
-        return m_simTimes.get(_idx);
+        synchronized (m_simTimes) {
+            return m_simTimes.get(_idx);
+        }
     }
 
     public String getTimeString(){

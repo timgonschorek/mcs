@@ -1,6 +1,12 @@
 //
 // Created by Tim Gonschorek on 03.08.2020.
 //
+// LEGACY REFERENCE — this file is NOT part of the runtime build. The actual JNI body that gets
+// compiled at simulation time is assembled as a Java string in ModelTranslatorStub.java
+// (m_cMainCode_body) and concatenated with the SAML→C output from McsSamlTranslatorCTc. This
+// .c is kept for historical reference only; its init/run signatures are no longer in sync with
+// the generator.
+//
 #include "de_ovgu_cse_montecarlosimulator_res_sampling_models_compiler_translated_CSamplingAdapter.h"
 
 #include <string.h>
