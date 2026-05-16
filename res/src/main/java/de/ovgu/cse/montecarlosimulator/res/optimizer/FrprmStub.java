@@ -1,9 +1,8 @@
 package de.ovgu.cse.montecarlosimulator.res.optimizer;
 
-import java.lang.invoke.MethodHandles;
-import java.lang.invoke.VarHandle;
+import de.ovgu.cse.montecarlosimulator.res.optimizer.cstubs.CeresStub;
+
 import java.math.BigDecimal;
-import java.util.Arrays;
 import java.util.List;
 
 public class FrprmStub  implements IOptimizer{
@@ -19,29 +18,9 @@ public class FrprmStub  implements IOptimizer{
     BigDecimal epsilon;
     GoalVarFuncDefinition gvfd;
     static {
-        try{
-            String pathToAdd = System.getProperty("user.dir");
-            MethodHandles.Lookup cl = MethodHandles.privateLookupIn(ClassLoader.class, MethodHandles.lookup());
-            VarHandle sys_paths = cl.findStaticVarHandle(ClassLoader.class, "usr_paths", String[].class);
-            //get array of paths
-            final String[] paths = (String[]) sys_paths.get();
-            //            System.out.println(paths[0]);
-            //add the new path
-            final String[] newPaths = Arrays.copyOf(paths, paths.length + 1);
-            newPaths[newPaths.length-1] = pathToAdd;
-            sys_paths.set(newPaths);
-            //            System.out.println(System.getProperty("user.dir"));
-            //            System.out.println(System.getProperty("java.library.path"));
-            System.setProperty("java.library.path", System.getProperty("java.library.path") + ";" + ".");
-            //            System.out.println(System.getProperty("java.library.path"));
-
-        } catch (NoSuchFieldException e) {
-            e.printStackTrace();
-        } catch (IllegalAccessException e) {
-            e.printStackTrace();
-        }
-
-        System.loadLibrary("mcsopti");
+        // Both FrprmStub and CeresStub use libmcsopti; route lookup through the shared loader
+        // so the multi-directory search heuristic (env, -D, target/, /opt/mcs/...) applies here too.
+        CeresStub.loadNativeLibrary();
     }
 
     public FrprmStub(BigDecimal _probWeight, final BigDecimal[] _relPathWeigth, List<BigDecimal> _pp, List<int[]> _paths,

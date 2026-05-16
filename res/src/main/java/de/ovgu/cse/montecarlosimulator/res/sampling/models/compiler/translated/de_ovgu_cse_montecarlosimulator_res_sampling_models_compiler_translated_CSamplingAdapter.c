@@ -15,35 +15,30 @@ JNIEXPORT jstring JNICALL Java_de_ovgu_cse_montecarlosimulator_res_sampling_mode
 
     char ** res  = NULL;
     int n_spaces = 0, i;
-    // read jstring to char*
+    // GetStringUTFChars hands out a buffer that strtok mutates; make a local copy first.
     const char* str = (*_env)->GetStringUTFChars(_env, _props_string, NULL );
-    printf("T1\n");
+    char* str_copy = strdup(str);
+    (*_env)->ReleaseStringUTFChars(_env, _props_string, str );
     // split string and append tokens to 'res'
-    char *  p    = strtok (str, ";");
+    char *  p    = strtok (str_copy, ";");
     while (p)
     {
         res = realloc (res, sizeof (char*) * ++n_spaces);
         if (res == NULL){ exit(-1); /* memory allocation failed */ }
-        //printf("%s", p);
         res[n_spaces-1] = p;
         p = strtok (NULL, ";");
     }
-    printf("T2\n");
 
     // realloc one extra element for the last NULL
     res = realloc (res, sizeof (char*) * (n_spaces+1));
     res[n_spaces] = 0;
-    // release string elements
-    (*_env)->ReleaseStringUTFChars(_env, _props_string, str );
     int hits = 0;
     mpfr_t avg;
     mpfr_init2(avg, MCS_PRECISION_BITS * 4);
     mpfr_set_ui(avg, 0, MPFR_RNDN);
     char ret_buf[30000];
-    printf("T3\n");
 
     for (unsigned int i = 0; i < _runs; ++i) {
-        //printf("sim");
         init(res);
         run(_length);
         mpfr_add(avg, avg, pathProbRatio, MPFR_RNDN);
@@ -55,7 +50,6 @@ JNIEXPORT jstring JNICALL Java_de_ovgu_cse_montecarlosimulator_res_sampling_mode
     mpfr_t zero;
     mpfr_init2(zero, MCS_PRECISION_BITS * 4);
     mpfr_set_ui(zero, 0, MPFR_RNDN);
-    printf("T4\n");
     mpfr_t hits_mpfr;
     mpfr_init_set_ui(hits_mpfr, hits, MPFR_RNDN);
     mpfr_t runs_mpfr;
@@ -103,6 +97,7 @@ JNIEXPORT jstring JNICALL Java_de_ovgu_cse_montecarlosimulator_res_sampling_mode
     }
     mpfr_clears(avg, zero, hits_mpfr, runs_mpfr, (mpfr_ptr)NULL);
     free(res);
+    free(str_copy);
     jstring ret = (*_env)->NewStringUTF(_env, ret_buf);
     return ret;
 }

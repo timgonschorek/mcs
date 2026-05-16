@@ -15,8 +15,11 @@ import java.math.BigDecimal;
 import java.net.URL;
 import java.net.URLClassLoader;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 
 
 /**
@@ -277,7 +280,7 @@ public class ModelTranslatorStub {
             + "#endif\n"
             + "#endif";
 
-    static Constructor<?> m_cons;
+    private Constructor<?> m_cons;
     private enum OS{
         WIN,
         LINUX
@@ -289,6 +292,52 @@ public class ModelTranslatorStub {
             throw new IOException("Generated native library not found: " + libraryFile.getAbsolutePath());
         }
         System.load(libraryFile.getAbsolutePath());
+    }
+
+    /**
+     * Pick the lexicographically-last entry of {@code parent.listFiles()} as a stand-in for "newest
+     * version". File.listFiles() returns entries in unspecified order, so sort explicitly. We sort
+     * by version-style numeric segments where present, falling back to plain string compare.
+     */
+    private static File pickLatestVersionedChild(File parent) throws IOException {
+        File[] children = parent.listFiles();
+        if (children == null || children.length == 0) {
+            throw new IOException("No versioned subdirectory found under: " + parent.getAbsolutePath());
+        }
+        List<File> sorted = new ArrayList<>(Arrays.asList(children));
+        sorted.sort(Comparator.comparing(File::getName, ModelTranslatorStub::compareVersionLike));
+        return sorted.get(sorted.size() - 1);
+    }
+
+    private static int compareVersionLike(String a, String b) {
+        String[] partsA = a.split("[^0-9]+");
+        String[] partsB = b.split("[^0-9]+");
+        int max = Math.max(partsA.length, partsB.length);
+        for (int i = 0; i < max; i++) {
+            long pa = parseLongSafe(i < partsA.length ? partsA[i] : "");
+            long pb = parseLongSafe(i < partsB.length ? partsB[i] : "");
+            int cmp = Long.compare(pa, pb);
+            if (cmp != 0) {
+                return cmp;
+            }
+        }
+        return a.toLowerCase(Locale.ROOT).compareTo(b.toLowerCase(Locale.ROOT));
+    }
+
+    private static long parseLongSafe(String s) {
+        if (s == null || s.isEmpty()) return 0L;
+        try { return Long.parseLong(s); } catch (NumberFormatException ignored) { return 0L; }
+    }
+
+    private static String requireJavaHome() throws IOException {
+        String javaHome = System.getenv("JAVA_HOME");
+        if (javaHome == null || javaHome.isEmpty()) {
+            javaHome = System.getProperty("java.home");
+        }
+        if (javaHome == null || javaHome.isEmpty()) {
+            throw new IOException("JAVA_HOME (or java.home) must be set so JNI headers can be located.");
+        }
+        return javaHome;
     }
 
     private static void runProcess(ProcessBuilder processBuilder, String description, boolean debug) throws IOException {
@@ -318,7 +367,11 @@ public class ModelTranslatorStub {
         OS currentOs = System.getProperty("os.name").contains("Win") ? OS.WIN : OS.LINUX;
         // create an empty source file
         String suffix = _modifier.equals(Modifier.Names.MCSCTC) ? ".c" : ".java";
-        File sourceFile = _sourceFile.isEmpty() ? File.createTempFile("PathSampler", suffix) : new File(_sourceFile);
+        boolean tempSource = _sourceFile.isEmpty();
+        File sourceFile = tempSource ? File.createTempFile("PathSampler", suffix) : new File(_sourceFile);
+        if (tempSource) {
+            sourceFile.deleteOnExit();
+        }
 
         // generate the source code, using the source filename as the class name
         String classname = sourceFile.getName().split("\\.")[0];
@@ -327,7 +380,7 @@ public class ModelTranslatorStub {
         FileWriter writer = new FileWriter(sourceFile, true);
 
         if(_modifier.equals(Modifier.Names.MCSCTC)){
-            if(_sourceFile.isEmpty()) {
+            if(tempSource) {
                 // build the c program
 
                 StringBuffer code = SamlFileHelper.getSimulationCode(_pathToModel, _modifier);
@@ -339,83 +392,64 @@ public class ModelTranslatorStub {
                 writer.write(finalCode);
                 writer.close();
             }
+            String optFlags = System.getProperty("mcs.native.optflags", "");
             if(currentOs.equals(OS.WIN)) {
                 String msvcPathPrefix = MsvcCompilationHelper.getMSVCPath() + "\\VC\\";
                 String msvcPathTools = msvcPathPrefix + "Tools\\MSVC";
-                //find java home
-                String javaHome = System.getenv("JAVA_HOME");
-                String m_clCMDFormatStr = "%s /I%s /I%s /I%s /I%s /I%s /Fo:%s";
-                String m_linkFormatStr = "%s /LIBPATH:%s /LIBPATH:%s /LIBPATH:%s /OUT:%s /DLL %s";
+                String javaHome = requireJavaHome();
                 File msvcFolder = new File(msvcPathTools);
-                // get the latest version folder within the MSVC folder
-                List<File> fileList = Arrays.asList(msvcFolder.listFiles());
-                String msvcFolderPath = (fileList.get(fileList.size() - 1)).getAbsolutePath();
+                String msvcFolderPath = pickLatestVersionedChild(msvcFolder).getAbsolutePath();
                 msvcPathTools = msvcFolderPath + "\\bin\\Hostx64\\x64\\";
-                // find Win10 SDK
-                String winSdkIncPath = "C:\\Program Files (x86)\\Windows Kits\\10\\Include\\";
-                File winSdkFolder = new File(winSdkIncPath);
-                // get the latest version folder within the MSVC folder
-                fileList = Arrays.asList(winSdkFolder.listFiles());
-                winSdkIncPath = (fileList.get(fileList.size() - 1)).getAbsolutePath();
-                String winSdkLibPath = "C:\\Program Files (x86)\\Windows Kits\\10\\Lib\\";
-                winSdkFolder = new File(winSdkLibPath);
-                // get the latest version folder within the MSVC folder
-                fileList = Arrays.asList(winSdkFolder.listFiles());
-                winSdkLibPath = (fileList.get(fileList.size() - 1)).getAbsolutePath();
+                String winSdkIncPath = pickLatestVersionedChild(new File("C:\\Program Files (x86)\\Windows Kits\\10\\Include\\")).getAbsolutePath();
+                String winSdkLibPath = pickLatestVersionedChild(new File("C:\\Program Files (x86)\\Windows Kits\\10\\Lib\\")).getAbsolutePath();
 
                 String parentDir = sourceFile.getParentFile().getAbsolutePath() + File.separator;
+                String objPath = parentDir + classname + ".obj";
+                String dllPath = parentDir + classname + ".dll";
+                String srcPath = parentDir + classname + ".c";
+                String userDir = System.getProperty("user.dir");
+                String defaultClOpt = "/O2";
+                String clOpt = optFlags.isEmpty() ? defaultClOpt : optFlags;
 
-                if(_debug) {
-                    System.out.println("\"" + msvcPathTools + "cl.exe" + "\"");
-                    System.out.println("-c" + String.format(m_clCMDFormatStr,
-                                                            "\"" + parentDir + classname + ".c" + "\"",
-                                                            "\"" + System.getProperty("user.dir") + "\"",
-                                                            "\"" + msvcFolderPath + "\\include\"",
-                                                            "\""+ winSdkIncPath + "\\ucrt\"",
-                                                            "\"" + javaHome + "\\include\"",
-                                                            "\"" + javaHome + "\\include\\win32\"",
-                                                            "\"" + parentDir + classname + ".obj" + "\""
-                                                           ));
+                // ProcessBuilder quotes arguments containing whitespace itself on Windows; passing
+                // each option as its own list element keeps cl.exe's parser happy.
+                List<String> clCmd = new ArrayList<>();
+                clCmd.add(msvcPathTools + "cl.exe");
+                clCmd.add("/nologo");
+                clCmd.add(clOpt);
+                clCmd.add("/c");
+                clCmd.add(srcPath);
+                clCmd.add("/I" + userDir);
+                clCmd.add("/I" + msvcFolderPath + "\\include");
+                clCmd.add("/I" + winSdkIncPath + "\\ucrt");
+                clCmd.add("/I" + javaHome + "\\include");
+                clCmd.add("/I" + javaHome + "\\include\\win32");
+                clCmd.add("/Fo:" + objPath);
+                if (_debug) {
+                    System.out.println(String.join(" ", clCmd));
                 }
-                ProcessBuilder clProcess = new ProcessBuilder(
-                        "\"" + msvcPathTools + "cl.exe\"",
-                        "-c",
-                        String.format(m_clCMDFormatStr,
-                                      "\"" + parentDir + classname + ".c" + "\"",
-                                      "\"" + System.getProperty("user.dir") + "\"",
-                                      "\"" + msvcFolderPath + "\\include\"",
-                                      "\"" + winSdkIncPath + "\\ucrt\"",
-                                      "\"" + javaHome + "\\include\"",
-                                      "\"" + javaHome + "\\include\\win32\"",
-                                      "\"" + parentDir + classname + ".obj" + "\""
-                                            ));
-                runProcess(clProcess, "MSVC compile", _debug);
+                runProcess(new ProcessBuilder(clCmd), "MSVC compile", _debug);
 
-
-                if(_debug) {
-                    System.out.println("\"" + msvcPathTools + "link.exe" + "\"");
-                    System.out.println(String.format(m_linkFormatStr,
-                                                     "\"" + parentDir + classname + ".obj" + "\"",
-                                                     "\"" + msvcFolderPath + "\\lib\\x64\"",
-                                                     "\"" + winSdkLibPath + "\\ucrt\\x64\"",
-                                                     "\"" + winSdkLibPath + "\\um\\x64\"",
-                                                     "\"" + parentDir + classname + ".dll" + "\"",
-                                                     "\"" + System.getProperty("user.dir") + "\\mpfr.lib\""
-                                                    ));
+                List<String> linkCmd = new ArrayList<>();
+                linkCmd.add(msvcPathTools + "link.exe");
+                linkCmd.add("/nologo");
+                linkCmd.add(objPath);
+                linkCmd.add("/LIBPATH:" + msvcFolderPath + "\\lib\\x64");
+                linkCmd.add("/LIBPATH:" + winSdkLibPath + "\\ucrt\\x64");
+                linkCmd.add("/LIBPATH:" + winSdkLibPath + "\\um\\x64");
+                linkCmd.add("/OUT:" + dllPath);
+                linkCmd.add("/DLL");
+                linkCmd.add(userDir + "\\mpfr.lib");
+                if (_debug) {
+                    System.out.println(String.join(" ", linkCmd));
                 }
+                runProcess(new ProcessBuilder(linkCmd), "MSVC link", _debug);
 
-                ProcessBuilder linkProcess = new ProcessBuilder(
-                        "\"" + msvcPathTools + "link.exe\"" ,
-                        String.format(m_linkFormatStr,
-                                     "\"" + parentDir + classname + ".obj" + "\"",
-                                     "\"" + msvcFolderPath + "\\lib\\x64\"",
-                                     "\"" + winSdkLibPath + "\\ucrt\\x64\"",
-                                     "\"" + winSdkLibPath + "\\um\\x64\"",
-                                    "\"" + parentDir + classname + ".dll" + "\"",
-                                    "\"" + System.getProperty("user.dir") + "\\mpfr.lib\""
-                                ));
-
-                runProcess(linkProcess, "MSVC link", _debug);
+                if (tempSource) {
+                    new File(srcPath).deleteOnExit();
+                    new File(objPath).deleteOnExit();
+                    new File(dllPath).deleteOnExit();
+                }
 
                 //load system library
                 loadGeneratedNativeLibrary(new File(parentDir), classname);
@@ -428,32 +462,39 @@ public class ModelTranslatorStub {
                 }
             }else{
 
-                //String javaHome = "$JAVA_HOME";
-                String javaHome = System.getenv("JAVA_HOME");
-
-                if(javaHome.isEmpty()){
-                    System.err.println("No JAVA_HOME set. Please set the JAVA_HOME environment variable!!!");
-                }
-
+                String javaHome = requireJavaHome();
                 String parentDir = sourceFile.getParentFile().getAbsolutePath();
                 File libraryFile = new File(parentDir, System.mapLibraryName(classname));
-                ProcessBuilder linkProcess = new ProcessBuilder(
-                        "gcc" ,
-                                "-I",
-                                javaHome + "/include",
-                                "-I",
-                                javaHome + "/include/linux",
-                                "-fpic",
-                                "-shared",
-                                "-pthread",
-                                sourceFile.getAbsolutePath(),
-                                "-lmpfr",
-                                "-ldSFMT",
-                                "-o",
-                                libraryFile.getAbsolutePath()
-                        );
+                String cc = System.getenv().getOrDefault("CC", "cc");
+                String defaultGccOpt = "-O2 -DNDEBUG";
+                List<String> linkCmd = new ArrayList<>();
+                linkCmd.add(cc);
+                for (String opt : (optFlags.isEmpty() ? defaultGccOpt : optFlags).split("\\s+")) {
+                    if (!opt.isEmpty()) {
+                        linkCmd.add(opt);
+                    }
+                }
+                linkCmd.add("-I");
+                linkCmd.add(javaHome + "/include");
+                linkCmd.add("-I");
+                linkCmd.add(javaHome + "/include/linux");
+                linkCmd.add("-fpic");
+                linkCmd.add("-shared");
+                linkCmd.add("-pthread");
+                linkCmd.add(sourceFile.getAbsolutePath());
+                linkCmd.add("-lmpfr");
+                linkCmd.add("-ldSFMT");
+                linkCmd.add("-o");
+                linkCmd.add(libraryFile.getAbsolutePath());
 
-                runProcess(linkProcess, "gcc link", _debug);
+                if (_debug) {
+                    System.out.println(String.join(" ", linkCmd));
+                }
+                runProcess(new ProcessBuilder(linkCmd), cc + " compile", _debug);
+
+                if (tempSource) {
+                    libraryFile.deleteOnExit();
+                }
 
                 //load system library
                 loadGeneratedNativeLibrary(new File(parentDir), classname);
@@ -466,7 +507,7 @@ public class ModelTranslatorStub {
                 }
             }
         }else {
-            if(_sourceFile.isEmpty()) {
+            if(tempSource) {
                 StringBuffer code = SamlFileHelper.getSimulationCode(_pathToModel, _modifier);
                 writer.write(String.format(code.toString(), classname, classname));
                 writer.close();
