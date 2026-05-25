@@ -14,8 +14,8 @@ import java.util.List;
 
 public class CSamplingAdapter implements ISamplingadapter {
 
-    StringBuilder m_probstring = new StringBuilder();
-    List<BigDecimal>  m_sampleProbs;
+    protected final StringBuilder m_probstring = new StringBuilder();
+    protected List<BigDecimal>  m_sampleProbs;
 
     public CSamplingAdapter(List<BigDecimal> _sampled){
         int i = 0;
@@ -31,11 +31,7 @@ public class CSamplingAdapter implements ISamplingadapter {
     public String getTrainingPaths(final List<Integer> _noSamplesPerRun, final int _lPath, List<BigDecimal> _sampled,
                                    ModelTranslatorStub _modelContructor, String _sigma, int _simThreads) {
 
-        int[] samples = new int[_noSamplesPerRun.size()];
-
-        for (int i = 0; i < _noSamplesPerRun.size(); i++) {
-            samples[i] = _noSamplesPerRun.get(i);
-        }
+        int[] samples = toSampleArray(_noSamplesPerRun);
 
         System.out.println("SCHEDULER STRING");
         System.out.println(_sigma+";");
@@ -52,14 +48,24 @@ public class CSamplingAdapter implements ISamplingadapter {
                                             int _simThreads) {
         List<List<SimulationResult>> retList = new LinkedList<>();
         retList.add(new LinkedList<SimulationResult>());
-        int[] samples = new int[_noSamplesPerRun.size()];
-
-        for (int i = 0; i < _noSamplesPerRun.size(); i++) {
-            samples[i] = _noSamplesPerRun.get(i);
-        }
+        int[] samples = toSampleArray(_noSamplesPerRun);
 
 
         String[] retstr = computeSamplePaths(_sigma==null ? "" : _sigma.toString()+";", m_probstring.toString(), _lPath, samples, 1, false);
+        return parseSimulationResults(retstr);
+    }
+
+    protected int[] toSampleArray(final List<Integer> noSamplesPerRun) {
+        int[] samples = new int[noSamplesPerRun.size()];
+        for (int i = 0; i < noSamplesPerRun.size(); i++) {
+            samples[i] = noSamplesPerRun.get(i);
+        }
+        return samples;
+    }
+
+    protected List<List<SimulationResult>> parseSimulationResults(String[] retstr) {
+        List<List<SimulationResult>> retList = new LinkedList<>();
+        retList.add(new LinkedList<SimulationResult>());
         try {
             System.out.println("retstr: " + retstr[1]);
             retList = new Gson().fromJson(retstr[1], new TypeToken<List<List<SimulationResult>>>() {}.getType());
@@ -77,7 +83,7 @@ public class CSamplingAdapter implements ISamplingadapter {
         return retList;
     }
 
-    private native String[] computeSamplePaths(String _sigma, String _probs, int _pathLength, int[] _noSamples, int _runs,
-                                               boolean _train);
+    protected native String[] computeSamplePaths(String _sigma, String _probs, int _pathLength, int[] _noSamples,
+                                                 int _runs, boolean _train);
 
 }

@@ -1,5 +1,6 @@
 FROM openjdk:21-rc-jdk-slim-bookworm
 
+# Includes native dependencies for generated MCS/Precomputed C simulators.
 RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
     build-essential \
     gcc \
@@ -77,6 +78,9 @@ RUN cp /opt/z3/bin/libz3.so /usr/lib/x86_64-linux-gnu/ && \
 ENV JAVA_HOME=/usr/local/openjdk-21
 ENV PATH="/opt/pyenv/bin:$JAVA_HOME/bin:${PATH}"
 
+RUN test -f /usr/include/mpfr.h && \
+    test -f /usr/include/dSFMT.h
+
 # Compatibility path for older IntelliJ run configs that still point to Java 11.
 RUN mkdir -p /usr/lib/jvm && \
     ln -sfn "${JAVA_HOME}" /usr/lib/jvm/java-11-openjdk-amd64
@@ -94,7 +98,7 @@ RUN update-ca-certificates && \
 RUN mkdir -p /app
 COPY --chown=root:root docker.lib/ /app
 RUN mkdir -p /opt/mcs
-COPY --chown=root:root mcscmd/target/mcs.jar /opt/mcs/mcs.jar
+#COPY --chown=root:root mcscmd/target/mcs.jar /opt/mcs/mcs.jar
 
 # Create user and keep sudo workflow from the new base Dockerfile.
 RUN useradd -m user && \
@@ -102,6 +106,5 @@ RUN useradd -m user && \
     usermod -aG docker user && \
     echo "user ALL=(ALL) NOPASSWD:ALL" >> /etc/sudoers && \
     chown -R user:user /tmp /app /opt/mcs
-
 USER user
 WORKDIR /app

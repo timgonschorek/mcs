@@ -7,6 +7,10 @@ import de.ovgu.cse.montecarlosimulator.res.heuristics.path.util.PathHelper;
 import de.ovgu.cse.montecarlosimulator.res.optimizer.*;
 import de.ovgu.cse.montecarlosimulator.res.optimizer.cstubs.CeresStub;
 import de.ovgu.cse.montecarlosimulator.res.sampling.*;
+import de.ovgu.cse.montecarlosimulator.res.sampling.precomputed.CeresSamplingProbabilityOptimizer;
+import de.ovgu.cse.montecarlosimulator.res.sampling.precomputed.PrecomputedPolicyMapBuilder;
+import de.ovgu.cse.montecarlosimulator.res.sampling.precomputed.PrecomputedPolicySetup;
+import de.ovgu.cse.montecarlosimulator.res.sampling.precomputed.PrecomputedSamplingPolicy;
 import de.ovgu.cse.montecarlosimulator.scheduler.SeedScheduler;
 import de.ovgu.cse.montecarlosimulator.utils.SamlFileHelper;
 import de.ovgu.cse.montecarlosimulator.utils.Timer;
@@ -46,6 +50,81 @@ public class MCS {
     HashMap<String, Integer> pathsMap = new HashMap<>();
     HashMap<String, BigDecimal> pathsProps = new HashMap<>();
     public MCS() {
+    }
+
+    public List<List<List<SimulationResult>>> simulatePrecomputed(
+            String filePath,
+            List<BigDecimal> originalProbabilities,
+            PrecomputedSamplingPolicy policy,
+            int pathLength,
+            List<Integer> noSamplesPerRun,
+            CILevel ciLevel,
+            int noRuns,
+            int noThreads,
+            Timer timer,
+            boolean verbose) throws IOException, SamlException {
+        if (originalProbabilities.size() != policy.getTransitionCount()) {
+            throw new IllegalArgumentException("Original probability vector and precomputed policy have different sizes");
+        }
+        MCSimulator mcSimulator = new MCSimulator(filePath, MCSimulator.SIM_OPT.precomputedCpp, true, verbose, policy);
+        return mcSimulator.run(originalProbabilities, null, noRuns, noThreads, noSamplesPerRun, pathLength, ciLevel, timer, verbose);
+    }
+
+    public List<List<List<SimulationResult>>> simulatePrecomputed(
+            String filePath,
+            PrecomputedSamplingPolicy policy,
+            int pathLength,
+            List<Integer> noSamplesPerRun,
+            CILevel ciLevel,
+            int noRuns,
+            int noThreads,
+            Timer timer,
+            boolean verbose) throws IOException, SamlException {
+        return simulatePrecomputed(filePath, policy.getDefaultProbabilities(), policy, pathLength, noSamplesPerRun,
+                ciLevel, noRuns, noThreads, timer, verbose);
+    }
+
+    public PrecomputedPolicySetup precomputePolicy(
+            String filePath,
+            ISamplePathGenerator generator,
+            int pathLength,
+            BigDecimal minSamplingProbability,
+            StringBuilder debug,
+            boolean verbose) throws IOException, SamlException {
+        SamlSystem activeSamlSystem = SamlFileHelper.getSamlSystemFromFile(filePath);
+        if (!checkForRightSpec(activeSamlSystem)) {
+            throw new SamlValidationException("Wrong specification provided!");
+        }
+        SamlSystem transformed = SamlFileHelper.prepareSamlSystem(activeSamlSystem);
+
+        ProbabilisticAssignmentRetriever retriever = new ProbabilisticAssignmentRetriever(transformed);
+        retriever.retrieveProbabilisticAssignments();
+
+        StringBuilder effectiveDebug = debug == null ? new StringBuilder() : debug;
+        List<int[]> paths = generator.getSamplePaths(activeSamlSystem, transformed, retriever.getProbID(), effectiveDebug, verbose);
+
+        PrecomputedPolicyMapBuilder builder = new PrecomputedPolicyMapBuilder(
+                retriever.getProbabilities(),
+                retriever.getCorrelations(),
+                minSamplingProbability,
+                new CeresSamplingProbabilityOptimizer());
+
+        PrecomputedSamplingPolicy policy;
+        String pathJson = generator.getSamplePathsAsJson();
+        if (pathJson != null && !pathJson.trim().isEmpty()) {
+            policy = builder.buildFromPathJson(pathJson, transformed, retriever.getProbID(), pathLength);
+            if (policy.getEntries().isEmpty() && paths != null && !paths.isEmpty()) {
+                effectiveDebug.append("BWMC path JSON contained no concrete path steps; falling back to initial-key transition counts.")
+                        .append(System.lineSeparator());
+                policy = builder.buildFromResidualPaths(
+                        PrecomputedPolicyMapBuilder.residualPathsForInitialKey(paths, pathLength));
+            }
+        } else {
+            policy = builder.buildFromResidualPaths(
+                    PrecomputedPolicyMapBuilder.residualPathsForInitialKey(paths, pathLength));
+        }
+
+        return new PrecomputedPolicySetup(retriever.getProbabilities(), policy);
     }
 
 
@@ -387,4 +466,3 @@ public class MCS {
         }
     }
 }
-

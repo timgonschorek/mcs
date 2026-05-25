@@ -9,6 +9,9 @@ public class JsonPathGenResult {
 
     public List<HashMap<String, HashMap<Integer, String>>> getPaths() {
         List<HashMap<String, HashMap<Integer, String>>> ret = new LinkedList<>();
+        if (paths == null) {
+            return ret;
+        }
         for(Path p : paths)
         {
             ret.add(p.getSteps());

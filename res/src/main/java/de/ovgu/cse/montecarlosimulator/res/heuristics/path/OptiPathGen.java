@@ -354,8 +354,30 @@ public class OptiPathGen implements ISamplePathGenerator {
 
         OptimizedGeneratedMcsResult result = new GsonBuilder().create().fromJson(pathsJson, OptimizedGeneratedMcsResult.class);
         List<int[]> paths = extractGeneratedPathCounts(result, transformed, probID, debug);
+        if (!paths.isEmpty()) {
+            return paths;
+        }
+
+        if (debug != null) {
+            debug.append("BWMC generated MCS path API returned no concrete paths; trying optimized transition-count API.")
+                    .append(System.lineSeparator());
+        }
+        result = computeOptimizedPathsWithGeneratedMcs(
+                transformed,
+                effectivePathsPerCutSet,
+                pathLength,
+                maxCutsets,
+                maxCutsetSize,
+                mcsAlgorithm);
+        if (printPath) {
+            System.out.println(m_pathsAsJson);
+        }
+        paths = extractGeneratedPathCounts(result, transformed, probID, debug);
+        if (paths.isEmpty()) {
+            paths = extractOptimizedTransitionCountPaths(result, probID.length, debug);
+        }
         if (paths.isEmpty() && debug != null) {
-            debug.append("BWMC generated MCS path API returned no paths.")
+            debug.append("BWMC generated MCS optimized path API returned no paths.")
                     .append(System.lineSeparator());
         }
         return paths;

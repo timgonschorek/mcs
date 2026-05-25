@@ -5,6 +5,8 @@ import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.ISamplingada
 import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.ModelTranslatorStub;
 import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.translated.CSamplingAdapter;
 import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.translated.JavaSamplingAdapter;
+import de.ovgu.cse.montecarlosimulator.res.sampling.models.compiler.translated.PrecomputedCSamplingAdapter;
+import de.ovgu.cse.montecarlosimulator.res.sampling.precomputed.PrecomputedSamplingPolicy;
 import de.ovgu.cse.montecarlosimulator.scheduler.IOracle;
 import de.ovgu.cse.montecarlosimulator.scheduler.SeedScheduler;
 import de.ovgu.cse.montecarlosimulator.utils.Timer;
@@ -38,13 +40,23 @@ import java.util.concurrent.*;
 public class MCSimulator {
     public enum SIM_OPT{
         java,
-        cpp
+        cpp,
+        precomputedCpp
     }
 
     private ModelTranslatorStub m_stub;
     private SIM_OPT m_simOpt;
+    private PrecomputedSamplingPolicy m_precomputedPolicy;
 
     public MCSimulator(String _simFilePath,  SIM_OPT _simOpt, boolean _samlInput, boolean debug) throws IOException, SamlException {
+        this(_simFilePath, _simOpt, _samlInput, debug, null);
+    }
+
+    public MCSimulator(String _simFilePath, SIM_OPT _simOpt, boolean _samlInput, boolean debug,
+                       PrecomputedSamplingPolicy precomputedPolicy) throws IOException, SamlException {
+        if (_simOpt == SIM_OPT.precomputedCpp && precomputedPolicy == null) {
+            throw new IllegalArgumentException("precomputedCpp requires a precomputed sampling policy");
+        }
         String filePath = "";
         String sourceFile = "";
         if(_samlInput){
@@ -53,12 +65,26 @@ public class MCSimulator {
         {
             sourceFile = _simFilePath;
         }
-        m_stub =  new ModelTranslatorStub(filePath, _simOpt==SIM_OPT.cpp ? Modifier.Names.MCSCTC : Modifier.Names.MCSJAVATC, sourceFile, debug);
+        m_stub =  new ModelTranslatorStub(filePath, modifierFor(_simOpt), sourceFile, debug);
 
         m_simOpt = _simOpt;
+        m_precomputedPolicy = precomputedPolicy;
+    }
+
+    private static Modifier.Names modifierFor(SIM_OPT simOpt) {
+        if (simOpt == SIM_OPT.java) {
+            return Modifier.Names.MCSJAVATC;
+        }
+        if (simOpt == SIM_OPT.cpp) {
+            return Modifier.Names.MCSCTC;
+        }
+        return Modifier.Names.valueOf(ModelTranslatorStub.PRECOMPUTED_C_MODIFIER_NAME);
     }
 
     public boolean trainScheduler(List<BigDecimal> _probs, SeedScheduler _schd,  int _noRuns, int _simThreads, List<Integer> _noSamplesPerRun, int _pathLength, CILevel _ciLvl, Timer _t, boolean _v){
+        if (m_simOpt == SIM_OPT.precomputedCpp) {
+            throw new UnsupportedOperationException("precomputedCpp does not support scheduler training yet.");
+        }
         // Sequential training loop: each run sees the previous run's updated scheduler. Don't
         // share the adapter across iterations — keep adapter-level scratch buffers isolated and
         // give the native side a clean entry per iteration.
@@ -112,6 +138,9 @@ public class MCSimulator {
     private ISamplingadapter newSampler(List<BigDecimal> probs) {
         if (m_simOpt == SIM_OPT.java) {
             return new JavaSamplingAdapter(probs);
+        }
+        if (m_simOpt == SIM_OPT.precomputedCpp) {
+            return new PrecomputedCSamplingAdapter(probs, m_precomputedPolicy);
         }
         return new CSamplingAdapter(probs);
     }
